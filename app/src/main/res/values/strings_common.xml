@@ -9,12 +9,27 @@
     <string name="common_btn_sign_up">Sign Up</string>
     <string name="common_btn_continue_with_facebook">Continue with Facebook</string>
     <string name="common_btn_continue_with_google">Continue with Google</string>
+    <string name="common_btn_back">Back</string>
+    <string name="common_bnt_tourism">Tourism</string>
+    <string name="common_btn_owner">Owner</string>
 
-    <!-- Text Input -->
-    <string name="common_text_input_email">Email*</string>
-    <string name="common_text_input_email_hint">user@example.com</string>
-    <string name="common_text_input_password">Password*</string>
-    <string name="common_text_input_password_hint">Please enter password</string>
+    <!-- Text Label -->
+    <string name="common_label_name">Name</string>
+    <string name="common_label_email">Email</string>
+    <string name="common_label_password">Password</string>
+    <string name="common_label_confirm_password">Confirm Password</string>
+    <string name="common_label_phone">Phone</string>
+    <string name="common_label_dob">Date of birth</string>
+
+    <!-- Text Input Hint -->
+    <string name="common_hint_email">user@example.com</string>
+    <string name="common_hint_password">Please enter password</string>
+    <string name="common_hint_confirm_password">Please enter confirm password</string>
+    <string name="common_hint_first_name">First name</string>
+    <string name="common_hint_last_name">Last name</string>
+    <string name="common_hint_phone">### ### ###</string>
+    <string name="common_hint_dob">Select</string>
+
     
     <!-- Check Box -->
     <string name="common_check_box_remember">Remember Me</string>

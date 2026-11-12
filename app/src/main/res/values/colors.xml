@@ -10,7 +10,7 @@
     <!-- UI Background and Surface -->
     <color name="background">#FFFFFF</color>
     <color name="surface">#A9A9A9</color>
-    <color name="mute">#CCCCCC</color>
+    <color name="mute">#F2F2F2</color>
 
     <!-- Text Color -->
     <color name="text_primary">#1D1B20</color>
