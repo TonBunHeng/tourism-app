@@ -1,226 +1,717 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    android:background="@color/background"
+    tools:context=".ui.auth.RegisterActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingStart="@dimen/spacing_xl"
+        android:paddingEnd="@dimen/spacing_xl"
+        android:paddingTop="@dimen/spacing_md"
+        android:paddingBottom="@dimen/spacing_huge">
 
-        <!-- ផ្នែកខាងលើ: ប៊ូតុង Back និងជម្រើស Tourism / Owner -->
+        <!-- =========================
+             Top Bar: Back & Toggle (Tourism / Owner)
+             ========================= -->
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
             <TextView
+                android:id="@+id/tvBack"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingTop="@dimen/spacing_sm"
+                android:paddingBottom="@dimen/spacing_sm"
+                android:paddingStart="@dimen/spacing_xs"
+                android:paddingEnd="@dimen/spacing_md"
                 android:text="@string/common_btn_back"
-                android:textStyle="bold"
-                android:layout_centerVertical="true"/>
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/title_medium"
+                android:textStyle="bold" />
 
-            <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/toggleGroup"
+            <!-- Segmented Control Container -->
+            <LinearLayout
+                android:id="@+id/toggleContainer"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerInParent="true"
-                app:singleSelection="true">
+                android:background="@drawable/bg_toggle_container"
+                android:orientation="horizontal"
+                android:padding="@dimen/spacing_xs">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnTourism"
+                <TextView
+                    android:id="@+id/btnTabTourism"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/bg_toggle_active"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minWidth="@dimen/toggle_min_width"
+                    android:paddingStart="@dimen/toggle_padding_horizontal"
+                    android:paddingEnd="@dimen/toggle_padding_horizontal"
+                    android:paddingTop="@dimen/spacing_sm"
+                    android:paddingBottom="@dimen/spacing_sm"
                     android:text="@string/common_bnt_tourism"
-                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"/>
+                    android:textColor="@color/on_primary"
+                    android:textSize="@dimen/body_medium"
+                    android:textStyle="bold" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnOwner"
+                <TextView
+                    android:id="@+id/btnTabOwner"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/bg_toggle_inactive"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:minWidth="@dimen/toggle_min_width"
+                    android:paddingStart="@dimen/toggle_padding_horizontal"
+                    android:paddingEnd="@dimen/toggle_padding_horizontal"
+                    android:paddingTop="@dimen/spacing_sm"
+                    android:paddingBottom="@dimen/spacing_sm"
                     android:text="@string/common_btn_owner"
-                    style="@style/Widget.MaterialComponents.Button"/>
-            </com.google.android.material.button.MaterialButtonToggleGroup>
+                    android:textColor="@color/text_subdued"
+                    android:textSize="@dimen/body_medium"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
         </RelativeLayout>
 
-        <!-- ចំណងជើងធំ -->
+        <!-- Main Title -->
         <TextView
+            android:id="@+id/tvSignUpTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/auth_sign_up"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:textColor="#003380"
+            android:layout_marginTop="@dimen/spacing_xxl"
             android:gravity="center"
-            android:layout_marginTop="32dp"/>
+            android:text="@string/auth_sing_up"
+            android:textColor="@color/primary"
+            android:textSize="@dimen/headline_medium"
+            android:textStyle="bold" />
 
+        <!-- Subtitle -->
         <TextView
+            android:id="@+id/tvSignUpSubTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_sm"
+            android:layout_marginBottom="@dimen/spacing_xl"
+            android:gravity="center"
             android:text="@string/auth_sign_up_des"
-            android:gravity="center"
-            android:textColor="#666666"
-            android:layout_marginBottom="24dp"/>
+            android:textColor="@color/text_subdued"
+            android:textSize="@dimen/body_medium" />
 
-        <!-- First name and Last name -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/common_label_name"
-            android:textStyle="bold"
-            android:layout_marginBottom="@dimen/spacing_md"/>
-
-        <com.google.android.material.textfield.TextInputLayout
+        <!-- ==============================================
+             TOURISM FORM CONTAINER
+             ============================================== -->
+        <LinearLayout
+            android:id="@+id/layoutTourismForm"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            style="@style/AppTextInput.Layout">
+            android:orientation="vertical"
+            android:visibility="visible">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:layout_width="match_parent"
+            <!-- Name Label -->
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:hint="@string/common_hint_first_name"
-                android:inputType="textPersonName"
-                style="@style/AppTextInput.Fill"/>
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/common_label_name"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/label_large"
+                android:textStyle="bold" />
 
-        <com.google.android.material.textfield.TextInputLayout
+            <!-- First Name -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/AppTextInput.Layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etTourismFirstName"
+                    style="@style/AppTextInput.Fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/common_hint_first_name"
+                    android:inputType="textPersonName" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Last Name -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/AppTextInput.Layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etTourismLastName"
+                    style="@style/AppTextInput.Fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/common_hint_last_name"
+                    android:inputType="textPersonName" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Email Label -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_sm"
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/common_label_email"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/label_large"
+                android:textStyle="bold" />
+
+            <!-- Email -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/AppTextInput.Layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etTourismEmail"
+                    style="@style/AppTextInput.Fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/common_hint_email"
+                    android:inputType="textEmailAddress" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Phone Label -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_sm"
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/common_label_phone"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/label_large"
+                android:textStyle="bold" />
+
+            <!-- Phone -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/AppTextInput.Layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etTourismPhone"
+                    style="@style/AppTextInput.Fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/common_hint_phone"
+                    android:inputType="phone" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Date of birth Label -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_sm"
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/common_label_dob"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/label_large"
+                android:textStyle="bold" />
+
+            <!-- Date of birth -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilDateOfBirth"
+                style="@style/AppTextInput.Layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etDatePicker"
+                    style="@style/AppTextInput.Fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:cursorVisible="false"
+                    android:focusable="true"
+                    android:focusableInTouchMode="false"
+                    android:hint="@string/common_hint_dob" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Password Label -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_sm"
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/common_label_password"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/label_large"
+                android:textStyle="bold" />
+
+            <!-- Password -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/AppTextInput.Layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etTourismPassword"
+                    style="@style/AppTextInput.Fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/common_hint_password"
+                    android:inputType="textPassword" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Confirm Password Label -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_sm"
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/common_label_confirm_password"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/label_large"
+                android:textStyle="bold" />
+
+            <!-- Confirm Password -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/AppTextInput.Layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etTourismConfirmPassword"
+                    style="@style/AppTextInput.Fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/common_hint_confirm_password"
+                    android:inputType="textPassword" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+        </LinearLayout>
+
+        <!-- ==============================================
+             OWNER FORM CONTAINER
+             ============================================== -->
+        <LinearLayout
+            android:id="@+id/layoutOwnerForm"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            style="@style/AppTextInput.Layout">
+            android:orientation="vertical"
+            android:visibility="gone">
 
-            <com.google.android.material.textfield.TextInputEditText
+            <!-- Business Owner Label -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/common_label_business_owner"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/label_large"
+                android:textStyle="bold" />
+
+            <!-- First Name -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/AppTextInput.Layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etOwnerFirstName"
+                    style="@style/AppTextInput.Fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/common_hint_first_name"
+                    android:inputType="textPersonName" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Last Name -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/AppTextInput.Layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etOwnerLastName"
+                    style="@style/AppTextInput.Fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/common_hint_last_name"
+                    android:inputType="textPersonName" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Business Owner Name Label -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_sm"
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/common_label_business_owner_name"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/label_large"
+                android:textStyle="bold" />
+
+            <!-- Business Owner Name Field -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/AppTextInput.Layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etBusinessOwnerName"
+                    style="@style/AppTextInput.Fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/common_hint_first_name"
+                    android:inputType="textPersonName" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Phone Label -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_sm"
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/common_label_phone"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/label_large"
+                android:textStyle="bold" />
+
+            <!-- Phone -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/AppTextInput.Layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etOwnerPhone"
+                    style="@style/AppTextInput.Fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/common_hint_phone"
+                    android:inputType="phone" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Email Label -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_sm"
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/common_label_email"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/label_large"
+                android:textStyle="bold" />
+
+            <!-- Email -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/AppTextInput.Layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etOwnerEmail"
+                    style="@style/AppTextInput.Fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/common_hint_email"
+                    android:inputType="textEmailAddress" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Address Label -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_sm"
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/common_label_address"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/label_large"
+                android:textStyle="bold" />
+
+            <!-- Street Address -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/AppTextInput.Layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etStreetAddress"
+                    style="@style/AppTextInput.Fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/common_hint_street_address"
+                    android:inputType="textPostalAddress" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Street Address Line 2 -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/AppTextInput.Layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etStreetAddressLine2"
+                    style="@style/AppTextInput.Fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/common_hint_street_address_line_2"
+                    android:inputType="textPostalAddress" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Row: City and State/ Province -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/common_hint_last_name"
-                android:inputType="textPersonName"
-                style="@style/AppTextInput.Fill"/>
-        </com.google.android.material.textfield.TextInputLayout>
+                android:baselineAligned="false"
+                android:orientation="horizontal">
 
-        <!-- Email -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/common_label_email"
-            android:textStyle="bold"
-            android:layout_marginBottom="@dimen/spacing_md"/>
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/AppTextInput.Layout"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/spacing_xs"
+                    android:layout_weight="1">
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            style="@style/AppTextInput.Layout">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etCity"
+                        style="@style/AppTextInput.Fill"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/common_hint_city"
+                        android:inputType="textPostalAddress" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputEditText
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/AppTextInput.Layout"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_xs"
+                    android:layout_weight="1">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etStateProvince"
+                        style="@style/AppTextInput.Fill"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/common_hint_state_province"
+                        android:inputType="textPostalAddress" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+            </LinearLayout>
+
+            <!-- Row: Postal / Zip code and Country -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/common_hint_email"
-                android:inputType="textEmailAddress"
-                style="@style/AppTextInput.Fill"/>
-        </com.google.android.material.textfield.TextInputLayout>
+                android:baselineAligned="false"
+                android:orientation="horizontal">
 
-        <!-- Phone -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/common_label_phone"
-            android:textStyle="bold"
-            android:layout_marginBottom="@dimen/spacing_md"/>
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/AppTextInput.Layout"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/spacing_xs"
+                    android:layout_weight="1">
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            style="@style/AppTextInput.Layout">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etPostalZip"
+                        style="@style/AppTextInput.Fill"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/common_hint_postal_zip"
+                        android:inputType="textPostalAddress" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputEditText
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/AppTextInput.Layout"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_xs"
+                    android:layout_weight="1">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etCountry"
+                        style="@style/AppTextInput.Fill"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/common_hint_country"
+                        android:inputType="textPostalAddress" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+            </LinearLayout>
+
+            <!-- Type of Business Label -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_sm"
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/common_label_type_of_business"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/label_large"
+                android:textStyle="bold" />
+
+            <!-- Type of Business Dropdown -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilBusinessType"
+                style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/common_hint_phone"
-                android:inputType="phone"
-                style="@style/AppTextInput.Fill"/>
-        </com.google.android.material.textfield.TextInputLayout>
+                app:endIconMode="dropdown_menu"
+                app:endIconTint="@color/text_disable">
 
-        <!-- Date of birth -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/common_label_dob"
-            android:textStyle="bold"
-            android:layout_marginBottom="@dimen/spacing_md"/>
+                <AutoCompleteTextView
+                    android:id="@+id/actBusinessType"
+                    style="@style/AppTextInput.Fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/common_hint_choose_business_type"
+                    android:inputType="none" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilDateOfBirth"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            style="@style/AppTextInput.Layout"
-            app:endIconMode="custom"
-            app:endIconDrawable="@drawable/ic_calendar">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etDatePicker"
-                android:layout_width="match_parent"
+            <!-- Password Label -->
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:hint="@string/common_hint_dob"
-                android:focusable="false"
-                android:clickable="true"
-                android:cursorVisible="false"
-                style="@style/AppTextInput.Fill"/>
+                android:layout_marginTop="@dimen/spacing_sm"
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/common_label_password"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/label_large"
+                android:textStyle="bold" />
 
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <!-- Password -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/common_label_password"
-            android:textStyle="bold"
-            android:layout_marginBottom="@dimen/spacing_md"/>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            style="@style/AppTextInput.Layout">
-
-            <com.google.android.material.textfield.TextInputEditText
+            <!-- Password -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etOwnerPassword"
+                    style="@style/AppTextInput.Fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/common_hint_password"
+                    android:inputType="textPassword" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Confirm Password Label -->
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:hint="@string/common_hint_password"
-                android:inputType="textPassword"
-                style="@style/AppTextInput.Fill"/>
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_marginTop="@dimen/spacing_sm"
+                android:layout_marginBottom="@dimen/spacing_sm"
+                android:text="@string/common_label_confirm_password"
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/label_large"
+                android:textStyle="bold" />
 
-        <!-- Confirm Password -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/common_label_confirm_password"
-            android:textStyle="bold"
-            android:layout_marginBottom="@dimen/spacing_md"/>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            style="@style/AppTextInput.Layout">
-
-            <com.google.android.material.textfield.TextInputEditText
+            <!-- Confirm Password -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="@string/common_hint_confirm_password"
-                android:inputType="textPassword"
-                style="@style/AppTextInput.Fill"/>
-        </com.google.android.material.textfield.TextInputLayout>
-        <!-- អ្នកអាច Copy TextInputLayout នេះសម្រាប់វាល (Fields) ផ្សេងៗទៀតដូចជា Last name, Phone, Email... -->
+                android:layout_height="wrap_content">
 
-        <!-- Sign Up button -->
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etOwnerConfirmPassword"
+                    style="@style/AppTextInput.Fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/common_hint_confirm_password"
+                    android:inputType="textPassword" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+        </LinearLayout>
+
+        <!-- Sign Up Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSignUp"
+            style="@style/AppButton.Primary"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_xl"
+            android:layout_height="@dimen/button_height"
+            android:layout_marginTop="@dimen/spacing_xxl"
             android:text="@string/common_btn_sign_up"
-            style="@style/AppButton.Primary"/>
+            android:textAllCaps="false"
+            android:textSize="@dimen/body_large"
+            android:textStyle="bold"
+            app:cornerRadius="@dimen/round_md" />
+
+        <!-- Footer: Already have an account? Sign In -->
+<!--        <LinearLayout-->
+<!--            android:layout_width="match_parent"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_marginTop="@dimen/spacing_xl"-->
+<!--            android:gravity="center"-->
+<!--            android:orientation="horizontal">-->
+
+<!--            <TextView-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:text="@string/auth_already_have_accounts"-->
+<!--                android:textColor="@color/text_subdued"-->
+<!--                android:textSize="@dimen/body_medium" />-->
+
+<!--            <TextView-->
+<!--                android:id="@+id/tvSignIn"-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:background="?attr/selectableItemBackgroundBorderless"-->
+<!--                android:clickable="true"-->
+<!--                android:focusable="true"-->
+<!--                android:text="@string/common_btn_sign_in"-->
+<!--                android:textColor="@color/primary"-->
+<!--                android:textSize="@dimen/body_medium"-->
+<!--                android:textStyle="bold" />-->
+
+<!--        </LinearLayout>-->
+
+        <!-- "———— Or ————" Divider -->
+<!--        <LinearLayout-->
+<!--            android:layout_width="@dimen/divider_width"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_gravity="center_horizontal"-->
+<!--            android:layout_marginTop="@dimen/spacing_lg"-->
+<!--            android:gravity="center_vertical"-->
+<!--            android:orientation="horizontal">-->
+
+<!--            <View-->
+<!--                android:layout_width="0dp"-->
+<!--                android:layout_height="@dimen/divider_line_height"-->
+<!--                android:layout_weight="1"-->
+<!--                android:background="@color/divider_color" />-->
+
+<!--            <TextView-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:layout_marginStart="@dimen/spacing_md"-->
+<!--                android:layout_marginEnd="@dimen/spacing_md"-->
+<!--                android:text="@string/auth_or_divider"-->
+<!--                android:textColor="@color/text_disable"-->
+<!--                android:textSize="@dimen/body_medium" />-->
+
+<!--            <View-->
+<!--                android:layout_width="0dp"-->
+<!--                android:layout_height="@dimen/divider_line_height"-->
+<!--                android:layout_weight="1"-->
+<!--                android:background="@color/divider_color" />-->
+
+<!--        </LinearLayout>-->
 
     </LinearLayout>
+
 </androidx.core.widget.NestedScrollView>

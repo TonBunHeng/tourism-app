@@ -5,9 +5,11 @@
     <string name="auth_sign_guide">Please sing in your account before to use this app!</string>
     <string name="auth_no_account">Don’t have an account?</string>
     <string name="auth_or">or</string>
-    
+    <string name="auth_or_divider">Or</string>
+
     <!-- Sign Up Screen -->
     <string name="auth_sign_up">Sign Up</string>
+    <string name="auth_sing_up">Sing Up</string>
     <string name="auth_sign_up_des">Create new account before to use this app.</string>
-    
+    <string name="auth_already_have_accounts">Already have an accounts? </string>
 </resources>
