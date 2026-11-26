@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/traveller_screen_bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/traveller_navy"
+        android:paddingHorizontal="@dimen/spacing_20"
+        android:paddingVertical="@dimen/spacing_18">
+
+        <TextView
+            android:id="@+id/tvHeaderTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#FFFFFF"
+            android:textSize="@dimen/title_header"
+            android:textStyle="bold"
+            tools:text="Explore" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/spacing_xxl">
+
+        <ImageView
+            android:id="@+id/ivPlaceholderIcon"
+            android:layout_width="@dimen/icon_xxl"
+            android:layout_height="@dimen/icon_xxl"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_nav_explore"
+            android:tint="@color/traveller_navy"
+            tools:ignore="UseAppTint" />
+
+        <TextView
+            android:id="@+id/tvPlaceholderTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_14"
+            android:textColor="@color/traveller_text_dark"
+            android:textSize="@dimen/title_medium"
+            android:textStyle="bold"
+            tools:text="Explore Cambodia" />
+
+        <TextView
+            android:id="@+id/tvPlaceholderSubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/round_sm"
+            android:gravity="center"
+            android:textColor="@color/traveller_text_muted"
+            android:textSize="@dimen/body_medium"
+            tools:text="Interactive map and curated spots coming soon." />
+
+    </LinearLayout>
+
+</LinearLayout>

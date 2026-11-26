@@ -1,0 +1,77 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="180dp"
+    android:height="140dp"
+    android:viewportWidth="180"
+    android:viewportHeight="140">
+    <!-- Sky -->
+    <path android:pathData="M0,0H180V65H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="90"
+                android:endY="65"
+                android:startX="90"
+                android:startY="0"
+                android:type="linear">
+                <item
+                    android:color="#7DD3FC"
+                    android:offset="0.0" />
+                <item
+                    android:color="#E0F2FE"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Distant green island hills -->
+    <path
+        android:fillColor="#166534"
+        android:pathData="M0,48 Q45,26 95,42 Q140,28 180,44 L180,68 L0,68 Z" />
+    <path
+        android:fillColor="#15803D"
+        android:pathData="M0,54 Q30,38 72,50 Q120,38 180,52 L180,68 L0,68 Z" />
+    <!-- Turquoise lagoon water -->
+    <path android:pathData="M0,62H180V140H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="180"
+                android:endY="120"
+                android:startX="0"
+                android:startY="62"
+                android:type="linear">
+                <item
+                    android:color="#0891B2"
+                    android:offset="0.0" />
+                <item
+                    android:color="#22D3EE"
+                    android:offset="0.6" />
+                <item
+                    android:color="#67E8F9"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Curved white sandy beach -->
+    <path
+        android:fillColor="#F5EFE6"
+        android:pathData="M115,64 Q90,95 55,140 L180,140 L180,64 Z" />
+    <path
+        android:fillColor="#E7DEC8"
+        android:pathData="M128,64 Q102,98 76,140 L180,140 L180,64 Z" />
+    <!-- Palm trees on shore -->
+    <path
+        android:fillColor="#065F46"
+        android:pathData="M0,52 Q28,55 48,78 L0,108 Z" />
+    <path
+        android:fillColor="#16A34A"
+        android:pathData="M148,54 Q138,76 144,104 L180,104 L180,54 Z" />
+    <!-- Longtail boats in crystal water -->
+    <path
+        android:fillColor="#78350F"
+        android:pathData="M42,96 Q58,92 70,96 Q58,100 42,96 Z" />
+    <path
+        android:fillColor="#92400E"
+        android:pathData="M78,80 Q92,77 102,80 Q92,83 78,80 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,94h10v3h-10z" />
+</vector>

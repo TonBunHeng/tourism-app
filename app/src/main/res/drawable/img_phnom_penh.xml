@@ -1,0 +1,45 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="180dp"
+    android:height="140dp"
+    android:viewportWidth="180"
+    android:viewportHeight="140">
+    <!-- Dusk sky -->
+    <path android:pathData="M0,0H180V100H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="90"
+                android:endY="100"
+                android:startX="90"
+                android:startY="0"
+                android:type="linear">
+                <item
+                    android:color="#1E3A8A"
+                    android:offset="0.0" />
+                <item
+                    android:color="#EC4899"
+                    android:offset="0.65" />
+                <item
+                    android:color="#F59E0B"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Royal Palace golden roof & spire -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M30,100 L30,78 L58,72 L75,58 L90,26 L105,58 L122,72 L150,78 L150,100 Z" />
+    <path
+        android:fillColor="#FFFBEB"
+        android:pathData="M36,100h108v-18h-108z" />
+    <path
+        android:fillColor="#B45309"
+        android:pathData="M88,24 L90,14 L92,24 Z" />
+    <!-- Mekong river -->
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M0,100H180V140H0Z" />
+    <path
+        android:fillColor="#4DFBBF24"
+        android:pathData="M50,108h80v4h-80zM65,120h50v3h-50z" />
+</vector>

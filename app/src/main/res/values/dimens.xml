@@ -3,18 +3,29 @@
     <!-- Typography -->
     <dimen name="headline_large">32sp</dimen>
     <dimen name="headline_medium">28sp</dimen>
+    <dimen name="headline_small">24sp</dimen>
     <dimen name="title_large">22sp</dimen>
-    <dimen name="title_medium">16sp</dimen>
+    <dimen name="title_header">21sp</dimen>
+    <dimen name="title_medium">18sp</dimen>
+    <dimen name="title_small">16sp</dimen>
     <dimen name="body_large">16sp</dimen>
     <dimen name="body_medium">14sp</dimen>
+    <dimen name="body_small">13sp</dimen>
     <dimen name="label_large">14sp</dimen>
     <dimen name="label_medium">12sp</dimen>
-    
+    <dimen name="label_small">11.5sp</dimen>
+    <dimen name="label_micro">11sp</dimen>
+
     <!-- Spacing -->
+    <dimen name="spacing_xxs">2dp</dimen>
     <dimen name="spacing_xs">4dp</dimen>
     <dimen name="spacing_sm">8dp</dimen>
+    <dimen name="spacing_10">10dp</dimen>
     <dimen name="spacing_md">12dp</dimen>
+    <dimen name="spacing_14">14dp</dimen>
     <dimen name="spacing_lg">16dp</dimen>
+    <dimen name="spacing_18">18dp</dimen>
+    <dimen name="spacing_20">20dp</dimen>
     <dimen name="spacing_xl">24dp</dimen>
     <dimen name="spacing_xxl">32dp</dimen>
     
@@ -24,4 +35,18 @@
     <dimen name="round_md">12dp</dimen>
     <dimen name="round_lg">16dp</dimen>
     <dimen name="round_xl">24dp</dimen>
+    <dimen name="round_pill">999dp</dimen>
+
+    <!-- Icons & Components -->
+    <dimen name="icon_xs">12dp</dimen>
+    <dimen name="icon_sm">16dp</dimen>
+    <dimen name="icon_md">24dp</dimen>
+    <dimen name="icon_lg">32dp</dimen>
+    <dimen name="icon_xl">40dp</dimen>
+    <dimen name="icon_xxl">56dp</dimen>
+
+    <!-- Navigation Bar -->
+    <dimen name="nav_icon_size">24dp</dimen>
+    <dimen name="nav_label_size">11.5sp</dimen>
+    <dimen name="nav_padding_vertical">10dp</dimen>
 </resources>

@@ -1,0 +1,53 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="180dp"
+    android:height="140dp"
+    android:viewportWidth="180"
+    android:viewportHeight="140">
+    <path android:pathData="M0,0H180V90H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="90"
+                android:endY="90"
+                android:startX="90"
+                android:startY="0"
+                android:type="linear">
+                <item
+                    android:color="#38BDF8"
+                    android:offset="0.0" />
+                <item
+                    android:color="#BAE6FD"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Bokor Mountains -->
+    <path
+        android:fillColor="#065F46"
+        android:pathData="M0,82 L42,38 L92,72 L138,32 L180,68 L180,96 L0,96 Z" />
+    <path
+        android:fillColor="#047857"
+        android:pathData="M0,90 L55,58 L112,84 L160,55 L180,76 L180,96 L0,96 Z" />
+    <!-- Kampot River -->
+    <path android:pathData="M0,92H180V140H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="180"
+                android:endY="140"
+                android:startX="0"
+                android:startY="92"
+                android:type="linear">
+                <item
+                    android:color="#0D9488"
+                    android:offset="0.0" />
+                <item
+                    android:color="#0F766E"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Sunlit river shimmer -->
+    <path
+        android:fillColor="#66FFFFFF"
+        android:pathData="M45,108h36v3h-36zM82,120h48v3h-48zM28,128h30v2.5h-30z" />
+</vector>

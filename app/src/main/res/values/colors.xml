@@ -22,4 +22,35 @@
     <color name="warning">#ED6C02</color>
     <color name="info">#1976D2</color>
     <color name="error">#BA1A1A</color>
+
+    <!-- Traveller Home Screen Palette -->
+    <color name="traveller_navy">#003E83</color>
+    <color name="traveller_navy_light">#0F4F99</color>
+    <color name="traveller_nav_inactive">#8CB4E3</color>
+    <color name="traveller_screen_bg">#F8FAFC</color>
+    <color name="traveller_card_bg">#FFFFFF</color>
+    <color name="traveller_card_stroke">#E6ECF3</color>
+    <color name="traveller_search_bg">#EFF3F8</color>
+    <color name="traveller_chip_bg">#EFF3F8</color>
+    <color name="traveller_chip_selected_bg">#081426</color>
+    <color name="traveller_text_dark">#0F172A</color>
+    <color name="traveller_text_muted">#64748B</color>
+    <color name="traveller_text_hint">#94A3B8</color>
+    <color name="traveller_badge_blue_bg">#E0ECFF</color>
+    <color name="traveller_badge_blue_text">#2563EB</color>
+    <color name="traveller_tag_bg">#F1F5F9</color>
+    <color name="traveller_tag_text">#475569</color>
+    <color name="traveller_tag_highlight_bg">#E0F2FE</color>
+    <color name="traveller_tag_highlight_text">#0284C7</color>
+    <color name="traveller_rating_bg">#FEF3C7</color>
+    <color name="traveller_rating_text">#B45309</color>
+    <color name="traveller_star">#F59E0B</color>
+    <color name="traveller_pin_red">#EF4444</color>
+    <color name="traveller_pin_teal">#0EA5E9</color>
+    <color name="traveller_dot_historical">#3B82F6</color>
+    <color name="traveller_dot_nature">#10B981</color>
+    <color name="traveller_dot_culture">#F59E0B</color>
+    <color name="traveller_dot_beaches">#06B6D4</color>
+    <color name="traveller_map_cta_start">#2575FC</color>
+    <color name="traveller_map_cta_end">#3B82F6</color>
 </resources>

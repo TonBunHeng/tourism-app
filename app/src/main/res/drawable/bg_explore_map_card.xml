@@ -1,0 +1,70 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="180dp"
+    android:height="95dp"
+    android:viewportWidth="360"
+    android:viewportHeight="190">
+    <!-- Deep night ocean gradient -->
+    <path android:pathData="M0,0H360V190H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="360"
+                android:endY="190"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear">
+                <item
+                    android:color="#06213F"
+                    android:offset="0.0" />
+                <item
+                    android:color="#051B33"
+                    android:offset="0.55" />
+                <item
+                    android:color="#031122"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft ambient map glow spots -->
+    <path
+        android:fillColor="#1A38BDF8"
+        android:pathData="M210,108m-24,0a24,24 0,1 1,48 0a24,24 0,1 1,-48 0" />
+    <path
+        android:fillColor="#1410B981"
+        android:pathData="M295,44m-32,0a32,32 0,1 1,64 0a32,32 0,1 1,-64 0" />
+    <path
+        android:fillColor="#143B82F6"
+        android:pathData="M75,145m-40,0a40,40 0,1 1,80 0a40,40 0,1 1,-80 0" />
+
+    <!-- Subtle curved geo discovery route arcs -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M118,124 Q190,40 340,18"
+        android:strokeAlpha="0.22"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="1.4" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M70,170 Q180,120 330,130"
+        android:strokeAlpha="0.18"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="1.2" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M180,10 Q255,75 245,180"
+        android:strokeAlpha="0.16"
+        android:strokeColor="#22D3EE"
+        android:strokeWidth="1.2" />
+
+    <!-- Small glowing geo nodes -->
+    <path
+        android:fillColor="#4D38BDF8"
+        android:pathData="M188,68m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+    <path
+        android:fillColor="#4D10B981"
+        android:pathData="M275,112m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+    <path
+        android:fillColor="#4DF59E0B"
+        android:pathData="M238,48m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
+</vector>

@@ -1,0 +1,39 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="180dp"
+    android:height="140dp"
+    android:viewportWidth="180"
+    android:viewportHeight="140">
+    <!-- Misty forest sky -->
+    <path android:pathData="M0,0H180V140H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="90"
+                android:endY="140"
+                android:startX="90"
+                android:startY="0"
+                android:type="linear">
+                <item
+                    android:color="#A7F3D0"
+                    android:offset="0.0" />
+                <item
+                    android:color="#065F46"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Rainforest cliffs -->
+    <path
+        android:fillColor="#064E3B"
+        android:pathData="M0,36 Q48,20 75,55 L75,140 L0,140 Z" />
+    <path
+        android:fillColor="#047857"
+        android:pathData="M180,30 Q130,24 105,58 L105,140 L180,140 Z" />
+    <!-- Waterfall -->
+    <path
+        android:fillColor="#E0F2FE"
+        android:pathData="M75,48 L105,48 L112,130 L68,130 Z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M0,122 Q90,115 180,124 L180,140 L0,140 Z" />
+</vector>

@@ -1,0 +1,68 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="180dp"
+    android:height="140dp"
+    android:viewportWidth="180"
+    android:viewportHeight="140">
+    <!-- Sunrise sky gradient -->
+    <path android:pathData="M0,0H180V98H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="90"
+                android:endY="98"
+                android:startX="90"
+                android:startY="0"
+                android:type="linear">
+                <item
+                    android:color="#7C3AED"
+                    android:offset="0.0" />
+                <item
+                    android:color="#F472B6"
+                    android:offset="0.45" />
+                <item
+                    android:color="#FBBF24"
+                    android:offset="0.88" />
+                <item
+                    android:color="#FEF08A"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Glowing sun -->
+    <path
+        android:fillColor="#FEF9C3"
+        android:pathData="M90,78m-18,0a18,18 0,1 1,36 0a18,18 0,1 1,-36 0" />
+    <!-- Temple silhouette (5 lotus towers) -->
+    <path
+        android:fillColor="#2E1B3A"
+        android:pathData="M24,98 L24,84 L38,84 L43,66 L48,84 L62,84 L66,60 L72,84 L82,84 L90,42 L98,84 L108,84 L114,60 L120,84 L132,84 L137,66 L142,84 L156,84 L156,98 Z" />
+    <!-- Central tower tier details -->
+    <path
+        android:fillColor="#1F1129"
+        android:pathData="M85,54 L90,34 L95,54 ZM63,68 L66,52 L69,68 ZM111,68 L114,52 L117,68 Z" />
+    <!-- Reflection pond -->
+    <path android:pathData="M0,98H180V140H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="90"
+                android:endY="140"
+                android:startX="90"
+                android:startY="98"
+                android:type="linear">
+                <item
+                    android:color="#F59E0B"
+                    android:offset="0.0" />
+                <item
+                    android:color="#9D174D"
+                    android:offset="0.65" />
+                <item
+                    android:color="#3B0764"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Water reflection silhouette -->
+    <path
+        android:fillColor="#4D2E1B3A"
+        android:pathData="M43,98 L48,116 L66,120 L90,134 L114,120 L132,116 L137,98 Z" />
+</vector>
