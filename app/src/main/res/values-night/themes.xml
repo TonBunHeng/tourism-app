@@ -4,5 +4,6 @@
         <!-- Customize your dark theme here. -->
         <item name="colorPrimary">@color/primary</item>
         <item name="android:background">@color/background</item>
+<!--        <item name="icon">@color/primary</item>-->
     </style>
 </resources>
