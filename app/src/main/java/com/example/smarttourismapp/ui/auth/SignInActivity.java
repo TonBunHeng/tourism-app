@@ -52,11 +52,12 @@ public class SignInActivity extends AppCompatActivity {
             }
         });
 
-        // Click on SignUp button
+        // Click on Sign up button
         btnSignUp.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(SignInActivity.this, RegisterActivity.class));
+
             }
         });
     }

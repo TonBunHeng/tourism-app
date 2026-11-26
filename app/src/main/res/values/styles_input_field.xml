@@ -2,21 +2,27 @@
 <resources>
     <!-- Input Layout -->
     <style name="AppTextInput.Layout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="boxCornerRadiusTopStart">10dp</item>
-        <item name="boxCornerRadiusTopEnd">10dp</item>
-        <item name="boxCornerRadiusBottomStart">10dp</item>
-        <item name="boxCornerRadiusBottomEnd">10dp</item>
-<!--        <item name="">@color/surface</item>-->
-
+        <item name="boxBackgroundColor">@color/mute</item>
+        <item name="boxCornerRadiusTopStart">@dimen/input_corner_radius</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/input_corner_radius</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/input_corner_radius</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/input_corner_radius</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">0dp</item>
+        <item name="boxStrokeColor">@android:color/transparent</item>
+        <item name="hintEnabled">false</item>
+        <item name="android:layout_marginBottom">@dimen/spacing_md</item>
     </style>
 
     <!-- Input Fill -->
-    <style name="AppTextInput.Fill" parent="Widget.Material3.TextInputEditText.FilledBox">
-        <item name="boxCornerRadiusTopStart">10dp</item>
-        <item name="boxCornerRadiusTopEnd">10dp</item>
-        <item name="boxCornerRadiusBottomStart">10dp</item>
-        <item name="boxCornerRadiusBottomEnd">10dp</item>
-        <item name="backgroundColor">@color/surface</item>
+    <style name="AppTextInput.Fill" parent="Widget.Material3.TextInputEditText.OutlinedBox">
+        <item name="android:paddingStart">@dimen/input_padding_horizontal</item>
+        <item name="android:paddingEnd">@dimen/input_padding_horizontal</item>
+        <item name="android:paddingTop">@dimen/input_padding_vertical</item>
+        <item name="android:paddingBottom">@dimen/input_padding_vertical</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_hint</item>
+        <item name="android:textSize">@dimen/body_medium</item>
     </style>
 
 </resources>
