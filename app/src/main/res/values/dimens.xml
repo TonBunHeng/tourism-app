@@ -39,6 +39,11 @@
     <dimen name="round_xxl">24dp</dimen>
 
     <!-- Component Dimensions -->
+    <dimen name="icon_xxl">64dp</dimen>
+    <dimen name="nav_padding_vertical">10dp</dimen>
+    <dimen name="nav_icon_size">24dp</dimen>
+    <dimen name="nav_label_size">11sp</dimen>
+
     <dimen name="button_height">52dp</dimen>
     <dimen name="toggle_min_width">92dp</dimen>
     <dimen name="toggle_padding_horizontal">18dp</dimen>
