@@ -29,6 +29,35 @@
     <color name="info">#1976D2</color>
     <color name="error">#BA1A1A</color>
 
+    <!-- Notifications Screen Palette -->
+    <color name="notif_screen_bg">#F7F8FC</color>
+    <color name="notif_header_bg">#FFFFFF</color>
+    <color name="notif_card_bg">#FFFFFF</color>
+    <color name="notif_card_unread_bg">#EEF3FF</color>
+    <color name="notif_card_stroke">#E8EBF4</color>
+    <color name="notif_card_unread_stroke">#C5D3F8</color>
+    <color name="notif_accent_blue">#3B5FD4</color>
+    <color name="notif_accent_orange">#E97B2A</color>
+    <color name="notif_accent_gold">#D4950A</color>
+    <color name="notif_badge_new_bg">#3B5FD4</color>
+    <color name="notif_badge_new_text">#FFFFFF</color>
+    <color name="notif_badge_count_bg">#1D2742</color>
+    <color name="notif_tab_active_bg">#1D2742</color>
+    <color name="notif_tab_inactive_bg">#FFFFFF</color>
+    <color name="notif_tab_active_text">#FFFFFF</color>
+    <color name="notif_tab_inactive_text">#4B5563</color>
+    <color name="notif_mark_read_bg">#EEF3FF</color>
+    <color name="notif_mark_read_text">#3B5FD4</color>
+    <color name="notif_section_label">#8B95A6</color>
+    <color name="notif_unread_dot">#1D2742</color>
+    <color name="notif_icon_concierge_bg">#E0E8FF</color>
+    <color name="notif_icon_booking_bg">#DDEEFF</color>
+    <color name="notif_icon_perk_bg">#FFF2DC</color>
+    <color name="notif_icon_guide_bg">#E8E8F8</color>
+    <color name="notif_left_accent_unread">#3B5FD4</color>
+    <color name="notif_chevron_color">#CBD5E1</color>
+    <color name="notif_unread_alert_text">#3B5FD4</color>
+
     <!-- Traveller Home Screen Palette -->
     <color name="traveller_navy">#003E83</color>
     <color name="traveller_navy_light">#0F4F99</color>
