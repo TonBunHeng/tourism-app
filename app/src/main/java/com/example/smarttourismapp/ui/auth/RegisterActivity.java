@@ -17,9 +17,10 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.widget.NestedScrollView;
 
-import com.example.smarttourismapp.MainActivity;
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.ui.business.BusinessMainActivity;
 import com.example.smarttourismapp.ui.common.datetimepicker.DatePicker;
+import com.example.smarttourismapp.ui.traveller.TravellerMainActivity;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
@@ -146,9 +147,12 @@ public class RegisterActivity extends AppCompatActivity {
 //        });
 
         btnSignUp.setOnClickListener(v -> {
-            String role = isTourismSelected ? "Tourism" : "Owner";
-            Intent i = new Intent(RegisterActivity.this , MainActivity.class);
+            Class<?> targetActivity = isTourismSelected
+                    ? TravellerMainActivity.class
+                    : BusinessMainActivity.class;
+            Intent i = new Intent(RegisterActivity.this, targetActivity);
             startActivity(i);
+            finish();
         });
     }
 }
