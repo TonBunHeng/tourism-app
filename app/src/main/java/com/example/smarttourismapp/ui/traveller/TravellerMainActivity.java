@@ -3,11 +3,13 @@ package com.example.smarttourismapp.ui.traveller;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.SystemBarStyle;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,6 +26,7 @@ import com.example.smarttourismapp.R;
 public class TravellerMainActivity extends AppCompatActivity {
 
     private static final String STATE_ACTIVE_TAB = "state_active_tab";
+    private static final String STATE_PREVIOUS_TAB = "state_previous_tab";
 
     private static final int TAB_HOME = 0;
     private static final int TAB_EXPLORE = 1;
@@ -31,6 +34,8 @@ public class TravellerMainActivity extends AppCompatActivity {
     private static final int TAB_SAVED = 3;
     private static final int TAB_PROFILE = 4;
 
+    private View rootMain;
+    private LinearLayout bottomNavBar;
     private ImageView ivNavHome, ivNavExplore, ivNavChat, ivNavSaved, ivNavProfile;
     private TextView tvNavHome, tvNavExplore, tvNavChat, tvNavSaved, tvNavProfile;
 
@@ -41,6 +46,7 @@ public class TravellerMainActivity extends AppCompatActivity {
     private Fragment profileFragment;
 
     private int activeTab = TAB_HOME;
+    private int previousTab = TAB_HOME;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,10 +58,16 @@ public class TravellerMainActivity extends AppCompatActivity {
         );
         setContentView(R.layout.activity_traveller_main);
 
-        final LinearLayout bottomNavBar = findViewById(R.id.bottomNavBar);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+        rootMain = findViewById(R.id.main);
+        bottomNavBar = findViewById(R.id.bottomNavBar);
+        ViewCompat.setOnApplyWindowInsetsListener(rootMain, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0);
+            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+            boolean isChatFullscreen = activeTab == TAB_CHAT
+                    && getSupportFragmentManager().getBackStackEntryCount() == 0;
+            int bottomInset = Math.max(systemBars.bottom, ime.bottom);
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right,
+                    isChatFullscreen ? bottomInset : 0);
 
             if (bottomNavBar != null) {
                 int baseBottom = Math.round(10 * getResources().getDisplayMetrics().density);
@@ -72,13 +84,24 @@ public class TravellerMainActivity extends AppCompatActivity {
         bindViews();
         initFragments(savedInstanceState);
         setupBottomNavigation();
+        setupBackNavigation();
         updateNavSelection(activeTab);
+        updateBottomBarVisibility();
     }
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_ACTIVE_TAB, activeTab);
+        outState.putInt(STATE_PREVIOUS_TAB, previousTab);
+    }
+
+    public void openProfileTab() {
+        switchTab(TAB_PROFILE, profileFragment, "PROFILE");
+    }
+
+    public void openExploreTab() {
+        switchTab(TAB_EXPLORE, exploreFragment, "EXPLORE");
     }
 
     private void bindViews() {
@@ -99,18 +122,11 @@ public class TravellerMainActivity extends AppCompatActivity {
         FragmentManager fm = getSupportFragmentManager();
         if (savedInstanceState == null) {
             activeTab = TAB_HOME;
+            previousTab = TAB_HOME;
             homeFragment = new TravellerHomeFragment();
             exploreFragment = new TravellerExploreFragment();
-            chatFragment = TravellerPlaceholderFragment.newInstance(
-                    "Chat Assistant",
-                    "Ask AI for custom itineraries, ferry times, and temple tips.",
-                    R.drawable.ic_nav_chat
-            );
-            savedFragment = TravellerPlaceholderFragment.newInstance(
-                    "Saved Places",
-                    "Your bookmarked beaches, temples, and packages appear here.",
-                    R.drawable.ic_nav_saved
-            );
+            chatFragment = new TravellerChatFragment();
+            savedFragment = new TravellerSavedFragment();
             profileFragment = TravellerPlaceholderFragment.newInstance(
                     "Profile",
                     "linart • Siem Reap, Cambodia",
@@ -122,6 +138,7 @@ public class TravellerMainActivity extends AppCompatActivity {
                     .commit();
         } else {
             activeTab = savedInstanceState.getInt(STATE_ACTIVE_TAB, TAB_HOME);
+            previousTab = savedInstanceState.getInt(STATE_PREVIOUS_TAB, TAB_HOME);
             homeFragment = fm.findFragmentByTag("HOME");
             if (homeFragment == null) {
                 homeFragment = new TravellerHomeFragment();
@@ -132,19 +149,11 @@ public class TravellerMainActivity extends AppCompatActivity {
             }
             chatFragment = fm.findFragmentByTag("CHAT");
             if (chatFragment == null) {
-                chatFragment = TravellerPlaceholderFragment.newInstance(
-                        "Chat Assistant",
-                        "Ask AI for custom itineraries, ferry times, and temple tips.",
-                        R.drawable.ic_nav_chat
-                );
+                chatFragment = new TravellerChatFragment();
             }
             savedFragment = fm.findFragmentByTag("SAVED");
             if (savedFragment == null) {
-                savedFragment = TravellerPlaceholderFragment.newInstance(
-                        "Saved Places",
-                        "Your bookmarked beaches, temples, and packages appear here.",
-                        R.drawable.ic_nav_saved
-                );
+                savedFragment = new TravellerSavedFragment();
             }
             profileFragment = fm.findFragmentByTag("PROFILE");
             if (profileFragment == null) {
@@ -171,6 +180,27 @@ public class TravellerMainActivity extends AppCompatActivity {
         navProfile.setOnClickListener(v -> switchTab(TAB_PROFILE, profileFragment, "PROFILE"));
     }
 
+    private void setupBackNavigation() {
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                FragmentManager fm = getSupportFragmentManager();
+                if (fm.getBackStackEntryCount() > 0) {
+                    fm.popBackStack();
+                    return;
+                }
+                if (activeTab == TAB_CHAT) {
+                    int target = previousTab == TAB_CHAT ? TAB_HOME : previousTab;
+                    switchTab(target, getFragmentForTab(target), getTagForTab(target));
+                    return;
+                }
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+                setEnabled(true);
+            }
+        });
+    }
+
     private void switchTab(int tabIndex, Fragment targetFragment, String tag) {
         FragmentManager fm = getSupportFragmentManager();
         if (fm.getBackStackEntryCount() > 0) {
@@ -178,7 +208,11 @@ public class TravellerMainActivity extends AppCompatActivity {
         }
 
         if (activeTab == tabIndex && fm.findFragmentByTag(tag) != null) {
+            updateBottomBarVisibility();
             return;
+        }
+        if (tabIndex == TAB_CHAT && activeTab != TAB_CHAT) {
+            previousTab = activeTab;
         }
         activeTab = tabIndex;
 
@@ -187,6 +221,49 @@ public class TravellerMainActivity extends AppCompatActivity {
         tx.commit();
 
         updateNavSelection(tabIndex);
+        updateBottomBarVisibility();
+    }
+
+    private void updateBottomBarVisibility() {
+        if (bottomNavBar != null) {
+            boolean showBar = activeTab != TAB_CHAT;
+            bottomNavBar.setVisibility(showBar ? View.VISIBLE : View.GONE);
+        }
+        if (rootMain != null) {
+            ViewCompat.requestApplyInsets(rootMain);
+        }
+    }
+
+    private Fragment getFragmentForTab(int tab) {
+        switch (tab) {
+            case TAB_EXPLORE:
+                return exploreFragment;
+            case TAB_CHAT:
+                return chatFragment;
+            case TAB_SAVED:
+                return savedFragment;
+            case TAB_PROFILE:
+                return profileFragment;
+            case TAB_HOME:
+            default:
+                return homeFragment;
+        }
+    }
+
+    private String getTagForTab(int tab) {
+        switch (tab) {
+            case TAB_EXPLORE:
+                return "EXPLORE";
+            case TAB_CHAT:
+                return "CHAT";
+            case TAB_SAVED:
+                return "SAVED";
+            case TAB_PROFILE:
+                return "PROFILE";
+            case TAB_HOME:
+            default:
+                return "HOME";
+        }
     }
 
     private void updateNavSelection(int selectedTab) {

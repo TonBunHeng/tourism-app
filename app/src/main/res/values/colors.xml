@@ -90,4 +90,19 @@
     <color name="traveller_dot_beaches">#06B6D4</color>
     <color name="traveller_map_cta_start">#2575FC</color>
     <color name="traveller_map_cta_end">#3B82F6</color>
+
+    <!-- AI Travel Guide Chat Palette -->
+    <color name="chat_screen_bg">#F6F8FC</color>
+    <color name="chat_header_bg">#FFFFFF</color>
+    <color name="chat_divider">#EAEFF5</color>
+    <color name="chat_navy_dark">#0B1B32</color>
+    <color name="chat_status_pill_bg">#E8EEF8</color>
+    <color name="chat_status_pill_text">#1E293B</color>
+    <color name="chat_expert_pill_bg">#FDE8C8</color>
+    <color name="chat_expert_pill_text">#8C5310</color>
+    <color name="chat_date_pill_bg">#E8ECF4</color>
+    <color name="chat_duration_pill_bg">#E6EEFF</color>
+    <color name="chat_duration_pill_text">#1E3A8A</color>
+    <color name="chat_bubble_stroke">#EBF0F7</color>
+    <color name="chat_input_stroke">#E2E8F0</color>
 </resources>
