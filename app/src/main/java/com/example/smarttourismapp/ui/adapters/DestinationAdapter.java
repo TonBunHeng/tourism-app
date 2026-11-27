@@ -73,15 +73,14 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
         Context context = holder.itemView.getContext();
 
         holder.ivDestination.setImageResource(item.getImageResId());
+        if (holder.ivTransportIcon != null && item.getOverlayIconResId() != 0) {
+            holder.ivTransportIcon.setImageResource(item.getOverlayIconResId());
+        }
         holder.tvProvince.setText(item.getProvince());
         holder.tvTitle.setText(item.getTitle());
         holder.tvRating.setText(String.format(Locale.US, "%.1f (%s)", item.getRating(), item.getReviewCount()));
         holder.tvPrice.setText(String.format(Locale.US, "$%d", item.getPricePerDay()));
         holder.tvTransport.setText(isGridMode ? item.getTransportGridLabel() : item.getTransportListLabel());
-
-        if (item.getOverlayIconResId() != 0 && holder.ivTransportIcon != null) {
-            holder.ivTransportIcon.setImageResource(item.getOverlayIconResId());
-        }
 
         holder.btnBookmark.setImageResource(
                 item.isBookmarked() ? R.drawable.ic_bookmark_filled : R.drawable.ic_bookmark_outline
@@ -90,10 +89,14 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
         bindTags(context, holder.chipGroupTags, item);
 
         holder.btnBookmark.setOnClickListener(v -> {
+            int pos = holder.getBindingAdapterPosition();
+            if (pos == RecyclerView.NO_POSITION) {
+                return;
+            }
             item.setBookmarked(!item.isBookmarked());
-            notifyItemChanged(holder.getAdapterPosition());
+            notifyItemChanged(pos);
             if (listener != null) {
-                listener.onBookmarkToggled(item, holder.getAdapterPosition());
+                listener.onBookmarkToggled(item, pos);
             }
         });
 
@@ -114,11 +117,21 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
 
         if (item.getTags() != null) {
             for (String tag : item.getTags()) {
-                chipGroup.addView(createTagView(context, tag, false, padH, padV, textSizeSp));
+                chipGroup.addView(createTagView(context, tag, false, false, padH, padV, textSizeSp));
             }
         }
         if (item.getHighlightTag() != null && !item.getHighlightTag().isEmpty()) {
-            chipGroup.addView(createTagView(context, item.getHighlightTag(), true, padH, padV, textSizeSp));
+            boolean isGreenHighlight = "Nature".equalsIgnoreCase(item.getCategory())
+                    || "Hiking".equalsIgnoreCase(item.getHighlightTag());
+            chipGroup.addView(createTagView(
+                    context,
+                    item.getHighlightTag(),
+                    true,
+                    isGreenHighlight,
+                    padH,
+                    padV,
+                    textSizeSp
+            ));
         }
     }
 
@@ -126,6 +139,7 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
             Context context,
             String text,
             boolean highlighted,
+            boolean greenHighlight,
             int padH,
             int padV,
             float textSizeSp
@@ -136,7 +150,10 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
         tv.setIncludeFontPadding(false);
         tv.setPadding(padH, padV, padH, padV);
         tv.setTypeface(Typeface.DEFAULT, highlighted ? Typeface.BOLD : Typeface.NORMAL);
-        if (highlighted) {
+        if (highlighted && greenHighlight) {
+            tv.setBackgroundResource(R.drawable.bg_tag_highlight_green);
+            tv.setTextColor(ContextCompat.getColor(context, R.color.traveller_tag_green_text));
+        } else if (highlighted) {
             tv.setBackgroundResource(R.drawable.bg_tag_highlight);
             tv.setTextColor(ContextCompat.getColor(context, R.color.traveller_tag_highlight_text));
         } else {
@@ -157,6 +174,7 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
 
     static class ViewHolder extends RecyclerView.ViewHolder {
         final ImageView ivDestination;
+        final ImageView ivTransportIcon;
         final ImageButton btnBookmark;
         final TextView tvTransport;
         final TextView tvProvince;
@@ -169,6 +187,7 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             ivDestination = itemView.findViewById(R.id.ivDestination);
+            ivTransportIcon = itemView.findViewById(R.id.ivTransportIcon);
             btnBookmark = itemView.findViewById(R.id.btnBookmark);
             tvTransport = itemView.findViewById(R.id.tvTransport);
             tvProvince = itemView.findViewById(R.id.tvProvince);

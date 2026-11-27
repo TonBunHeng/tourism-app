@@ -19,21 +19,18 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.smarttourismapp.R;
-import com.example.smarttourismapp.model.CategoryChip;
+import com.example.smarttourismapp.data.repository.DestinationRepository;
 import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.ui.adapters.CategoryAdapter;
 import com.example.smarttourismapp.ui.adapters.DestinationAdapter;
+import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
-
 public class TravellerHomeFragment extends Fragment {
 
-    private final List<Destination> allDestinations = new ArrayList<>();
     private final List<Destination> filteredDestinations = new ArrayList<>();
 
     private DestinationAdapter destinationAdapter;
@@ -73,21 +70,16 @@ public class TravellerHomeFragment extends Fragment {
         RecyclerView rvCategories = view.findViewById(R.id.rvCategories);
         RecyclerView rvDestinations = view.findViewById(R.id.rvDestinations);
 
-        seedDestinations();
-
         // Setup Category Chips
-        List<CategoryChip> categories = Arrays.asList(
-                new CategoryChip("All", "All (5)", 0, false),
-                new CategoryChip("Historical", "Historical", R.color.traveller_dot_historical, true),
-                new CategoryChip("Nature", "Nature", R.color.traveller_dot_nature, true),
-                new CategoryChip("Culture", "Culture", R.color.traveller_dot_culture, true),
-                new CategoryChip("Beaches", "Beaches", R.color.traveller_dot_beaches, true)
-        );
         rvCategories.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
-        CategoryAdapter categoryAdapter = new CategoryAdapter(categories, selectedCategoryKey, category -> {
-            selectedCategoryKey = category.getKey();
-            applyFilters();
-        });
+        CategoryAdapter categoryAdapter = new CategoryAdapter(
+                DestinationRepository.getInstance().getCategoryChips(),
+                selectedCategoryKey,
+                category -> {
+                    selectedCategoryKey = category.getKey();
+                    applyFilters();
+                }
+        );
         rvCategories.setAdapter(categoryAdapter);
 
         // Setup Destinations List / Grid
@@ -108,7 +100,7 @@ public class TravellerHomeFragment extends Fragment {
         });
         rvDestinations.setAdapter(destinationAdapter);
 
-        // Default to List mode (first screenshot) and allow toggling to Grid mode (second screenshot)
+        // Default to List mode and allow toggling to Grid mode
         updateViewModeToggle(false);
         btnGridView.setOnClickListener(v -> updateViewModeToggle(true));
         btnListView.setOnClickListener(v -> updateViewModeToggle(false));
@@ -141,15 +133,23 @@ public class TravellerHomeFragment extends Fragment {
         applyFilters();
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (destinationAdapter != null) {
+            applyFilters();
+        }
+    }
+
     private void updateViewModeToggle(boolean gridMode) {
         destinationAdapter.setGridMode(gridMode);
         if (gridMode) {
-            btnGridView.setBackgroundResource(R.drawable.bg_toggle_active);
+            btnGridView.setBackgroundResource(R.drawable.bg_view_toggle_active);
             btnListView.setBackground(null);
             btnGridView.setColorFilter(ContextCompat.getColor(requireContext(), R.color.traveller_text_dark));
             btnListView.setColorFilter(ContextCompat.getColor(requireContext(), R.color.traveller_text_hint));
         } else {
-            btnListView.setBackgroundResource(R.drawable.bg_toggle_active);
+            btnListView.setBackgroundResource(R.drawable.bg_view_toggle_active);
             btnGridView.setBackground(null);
             btnListView.setColorFilter(ContextCompat.getColor(requireContext(), R.color.traveller_text_dark));
             btnGridView.setColorFilter(ContextCompat.getColor(requireContext(), R.color.traveller_text_hint));
@@ -160,7 +160,7 @@ public class TravellerHomeFragment extends Fragment {
         filteredDestinations.clear();
         String queryLower = searchQuery.toLowerCase(Locale.US);
 
-        for (Destination destination : allDestinations) {
+        for (Destination destination : DestinationRepository.getInstance().getDestinations()) {
             boolean matchesCategory = "All".equals(selectedCategoryKey)
                     || destination.getCategory().equalsIgnoreCase(selectedCategoryKey);
             boolean matchesQuery = queryLower.isEmpty()
@@ -175,70 +175,6 @@ public class TravellerHomeFragment extends Fragment {
 
         destinationAdapter.notifyDataSetChanged();
         tvPlacesCount.setText(getString(R.string.traveller_places_count_format, filteredDestinations.size()));
-    }
-
-    private void seedDestinations() {
-        allDestinations.clear();
-        allDestinations.add(new Destination(
-                "koh_rong",
-                "Koh Rong Island",
-                "Preah Sihanouk Province",
-                "Beaches",
-                4.8,
-                "2.5k",
-                "45m Catamaran",
-                "45m Fast Catamaran",
-                Arrays.asList("White Sand", "Crystal Water"),
-                "Bioluminescent",
-                45,
-                R.drawable.img_koh_rong,
-                false
-        ));
-        allDestinations.add(new Destination(
-                "angkor_wat",
-                "Angkor Wat Heritage",
-                "Siem Reap Province",
-                "Historical",
-                4.9,
-                "8.1k",
-                "15m Tuk-Tuk",
-                "15m Tuk-Tuk Ride",
-                Arrays.asList("UNESCO", "Sunrise Tour"),
-                "Historical",
-                35,
-                R.drawable.img_angkor_wat,
-                false
-        ));
-        allDestinations.add(new Destination(
-                "kampot_bokor",
-                "Kampot & Bokor Park",
-                "Kampot Province",
-                "Nature",
-                4.7,
-                "1.4k",
-                "30m Riverside",
-                "30m Mountain Drive",
-                Arrays.asList("Pepper Farm", "Waterfall"),
-                "Nature",
-                28,
-                R.drawable.img_kampot,
-                false
-        ));
-        allDestinations.add(new Destination(
-                "royal_palace",
-                "Royal Palace Heritage",
-                "Phnom Penh",
-                "Culture",
-                4.6,
-                "3.2k",
-                "10m Cyclo",
-                "10m City Cyclo",
-                Arrays.asList("Silver Pagoda", "Riverfront"),
-                "Culture",
-                22,
-                R.drawable.img_phnom_penh,
-                false
-        ));
     }
 
     private void openNotifications() {

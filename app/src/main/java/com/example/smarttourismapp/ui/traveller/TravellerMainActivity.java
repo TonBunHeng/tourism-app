@@ -9,17 +9,21 @@ import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.SystemBarStyle;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.example.smarttourismapp.R;
 
 public class TravellerMainActivity extends AppCompatActivity {
+
+    private static final String STATE_ACTIVE_TAB = "state_active_tab";
 
     private static final int TAB_HOME = 0;
     private static final int TAB_EXPLORE = 1;
@@ -68,7 +72,13 @@ public class TravellerMainActivity extends AppCompatActivity {
         bindViews();
         initFragments(savedInstanceState);
         setupBottomNavigation();
-        updateNavSelection(TAB_HOME);
+        updateNavSelection(activeTab);
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_ACTIVE_TAB, activeTab);
     }
 
     private void bindViews() {
@@ -86,13 +96,11 @@ public class TravellerMainActivity extends AppCompatActivity {
     }
 
     private void initFragments(Bundle savedInstanceState) {
+        FragmentManager fm = getSupportFragmentManager();
         if (savedInstanceState == null) {
+            activeTab = TAB_HOME;
             homeFragment = new TravellerHomeFragment();
-            exploreFragment = TravellerPlaceholderFragment.newInstance(
-                    "Explore",
-                    "Discover interactive maps and 34 spots across Cambodia.",
-                    R.drawable.ic_nav_explore
-            );
+            exploreFragment = new TravellerExploreFragment();
             chatFragment = TravellerPlaceholderFragment.newInstance(
                     "Chat Assistant",
                     "Ask AI for custom itineraries, ferry times, and temple tips.",
@@ -109,35 +117,43 @@ public class TravellerMainActivity extends AppCompatActivity {
                     R.drawable.ic_nav_profile
             );
 
-            getSupportFragmentManager()
-                    .beginTransaction()
+            fm.beginTransaction()
                     .replace(R.id.navHostFragment, homeFragment, "HOME")
                     .commit();
         } else {
-            homeFragment = getSupportFragmentManager().findFragmentByTag("HOME");
+            activeTab = savedInstanceState.getInt(STATE_ACTIVE_TAB, TAB_HOME);
+            homeFragment = fm.findFragmentByTag("HOME");
             if (homeFragment == null) {
                 homeFragment = new TravellerHomeFragment();
             }
-            exploreFragment = TravellerPlaceholderFragment.newInstance(
-                    "Explore",
-                    "Discover interactive maps and 34 spots across Cambodia.",
-                    R.drawable.ic_nav_explore
-            );
-            chatFragment = TravellerPlaceholderFragment.newInstance(
-                    "Chat Assistant",
-                    "Ask AI for custom itineraries, ferry times, and temple tips.",
-                    R.drawable.ic_nav_chat
-            );
-            savedFragment = TravellerPlaceholderFragment.newInstance(
-                    "Saved Places",
-                    "Your bookmarked beaches, temples, and packages appear here.",
-                    R.drawable.ic_nav_saved
-            );
-            profileFragment = TravellerPlaceholderFragment.newInstance(
-                    "Profile",
-                    "linart • Siem Reap, Cambodia",
-                    R.drawable.ic_nav_profile
-            );
+            exploreFragment = fm.findFragmentByTag("EXPLORE");
+            if (exploreFragment == null) {
+                exploreFragment = new TravellerExploreFragment();
+            }
+            chatFragment = fm.findFragmentByTag("CHAT");
+            if (chatFragment == null) {
+                chatFragment = TravellerPlaceholderFragment.newInstance(
+                        "Chat Assistant",
+                        "Ask AI for custom itineraries, ferry times, and temple tips.",
+                        R.drawable.ic_nav_chat
+                );
+            }
+            savedFragment = fm.findFragmentByTag("SAVED");
+            if (savedFragment == null) {
+                savedFragment = TravellerPlaceholderFragment.newInstance(
+                        "Saved Places",
+                        "Your bookmarked beaches, temples, and packages appear here.",
+                        R.drawable.ic_nav_saved
+                );
+            }
+            profileFragment = fm.findFragmentByTag("PROFILE");
+            if (profileFragment == null) {
+                profileFragment = TravellerPlaceholderFragment.newInstance(
+                        "Profile",
+                        "linart • Siem Reap, Cambodia",
+                        R.drawable.ic_nav_profile
+                );
+            }
         }
     }
 
@@ -156,12 +172,17 @@ public class TravellerMainActivity extends AppCompatActivity {
     }
 
     private void switchTab(int tabIndex, Fragment targetFragment, String tag) {
-        if (activeTab == tabIndex) {
+        FragmentManager fm = getSupportFragmentManager();
+        if (fm.getBackStackEntryCount() > 0) {
+            fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        }
+
+        if (activeTab == tabIndex && fm.findFragmentByTag(tag) != null) {
             return;
         }
         activeTab = tabIndex;
 
-        FragmentTransaction tx = getSupportFragmentManager().beginTransaction();
+        FragmentTransaction tx = fm.beginTransaction();
         tx.replace(R.id.navHostFragment, targetFragment, tag);
         tx.commit();
 

@@ -13,7 +13,7 @@ public class Destination {
     private final String reviewCount;
     private final String transportListLabel;
     private final String transportGridLabel;
-    @DrawableRes
+@DrawableRes
     private final int overlayIconResId;
     private final List<String> tags;
     private final String highlightTag;
@@ -87,8 +87,7 @@ public class Destination {
     }
 
     public int getOverlayIconResId() {
-        return overlayIconResId;
-    }
+        return overlayIconResId;    }
 
     public List<String> getTags() {
         return tags;
