@@ -127,6 +127,17 @@ public class TravellerExploreFragment extends Fragment {
         );
         rvCategories.setAdapter(categoryAdapter);
 
+        // Listen for bookmark updates from TravellerDestinationDetailFragment
+        getParentFragmentManager().setFragmentResultListener(
+                TravellerDestinationDetailFragment.RESULT_BOOKMARK_KEY,
+                getViewLifecycleOwner(),
+                (requestKey, bundle) -> {
+                    if (destinationAdapter != null) {
+                        applyFilters();
+                    }
+                }
+        );
+
         // Destinations list / large-card view
         rvDestinations.setLayoutManager(new LinearLayoutManager(requireContext()));
         destinationAdapter = new DestinationAdapter(
@@ -134,7 +145,7 @@ public class TravellerExploreFragment extends Fragment {
                 new DestinationAdapter.OnDestinationActionListener() {
                     @Override
                     public void onDestinationClicked(Destination destination) {
-                        showToast("Opening " + destination.getTitle());
+                        openDestinationDetail(destination);
                     }
 
                     @Override
@@ -381,6 +392,14 @@ public class TravellerExploreFragment extends Fragment {
                 .beginTransaction()
                 .replace(R.id.navHostFragment, NotificationsFragment.newInstance(), "NOTIFICATIONS")
                 .addToBackStack("NOTIFICATIONS")
+                .commit();
+    }
+
+    private void openDestinationDetail(Destination destination) {
+        requireActivity().getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.navHostFragment, TravellerDestinationDetailFragment.newInstance(destination), "DETAIL")
+                .addToBackStack("DETAIL")
                 .commit();
     }
 
