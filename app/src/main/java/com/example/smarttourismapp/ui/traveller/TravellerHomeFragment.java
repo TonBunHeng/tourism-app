@@ -29,6 +29,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
+import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
+
 public class TravellerHomeFragment extends Fragment {
 
     private final List<Destination> allDestinations = new ArrayList<>();
@@ -130,7 +132,7 @@ public class TravellerHomeFragment extends Fragment {
 
         // Header & Map interactions
         locationRow.setOnClickListener(v -> showToast("Current location: Siem Reap, Cambodia"));
-        btnNotification.setOnClickListener(v -> showToast("No new notifications"));
+        btnNotification.setOnClickListener(v -> openNotifications());
         btnFilter.setOnClickListener(v -> showToast("Filter options"));
         View.OnClickListener mapClick = v -> showToast("Opening 34 spots on interactive map");
         btnViewMapSpots.setOnClickListener(mapClick);
@@ -237,6 +239,14 @@ public class TravellerHomeFragment extends Fragment {
                 R.drawable.img_phnom_penh,
                 false
         ));
+    }
+
+    private void openNotifications() {
+        requireActivity().getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.navHostFragment, NotificationsFragment.newInstance(), "NOTIFICATIONS")
+                .addToBackStack("NOTIFICATIONS")
+                .commit();
     }
 
     private void showToast(String message) {
