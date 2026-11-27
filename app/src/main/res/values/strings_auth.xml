@@ -12,4 +12,27 @@
     <string name="auth_sing_up">Sing Up</string>
     <string name="auth_sign_up_des">Create new account before to use this app.</string>
     <string name="auth_already_have_accounts">Already have an accounts? </string>
+
+    <!-- Forget Password Screen -->
+    <string name="auth_forget_password">Forget Password</string>
+    <string name="auth_forget_password_subtitle">We will send code to your email</string>
+    <string name="auth_required_asterisk">*</string>
+    <string name="auth_hint_enter_email">Please enter your Email</string>
+    <string name="auth_btn_send">Send</string>
+    <string name="auth_error_email_empty">Please enter your email</string>
+    <string name="auth_error_email_invalid">Please enter a valid email address</string>
+    <string name="auth_reset_code_sent">Verification code sent to your email</string>
+
+    <!-- Reset Password Screen -->
+    <string name="auth_reset_password">Reset Password</string>
+    <string name="auth_reset_password_subtitle">Your new password must be different from\npreviously used passwords</string>
+    <string name="auth_label_new_password">New Password</string>
+    <string name="auth_hint_new_password">Please enter your new password</string>
+    <string name="auth_hint_confirm_new_password">Please enter your confirm password</string>
+    <string name="auth_btn_set_new_password">Set new password</string>
+    <string name="auth_error_password_empty">Please enter your new password</string>
+    <string name="auth_error_password_short">Password must be at least 6 characters</string>
+    <string name="auth_error_confirm_password_empty">Please enter your confirm password</string>
+    <string name="auth_error_password_mismatch">Passwords do not match</string>
+    <string name="auth_password_reset_success">Password has been reset successfully</string>
 </resources>
