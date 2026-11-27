@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bottom Navigation -->
+    <string name="biz_nav_home">Home</string>
+    <string name="biz_nav_dashboard">DashBoard</string>
+    <string name="biz_nav_message">Message</string>
+    <string name="biz_nav_review">Review</string>
+    <string name="biz_nav_profile">Profile</string>
+
+    <!-- Business Home Screen -->
+    <string name="biz_eyebrow_daily_ops">BUSINESS / DAILY OPERATIONS</string>
+    <string name="biz_home_greeting">Good morning, Alex</string>
+    <string name="biz_home_search_hint">Search orders, invoices, or staff</string>
+    <string name="biz_hero_eyebrow">TODAY\'S OPERATIONS</string>
+    <string name="biz_hero_title">Keep orders moving.\nKeep your team in sync.</string>
+    <string name="biz_hero_subtitle">12 orders are ready for fulfillment</string>
+    <string name="biz_section_daily_priorities">Daily priorities</string>
+    <string name="biz_action_view_all">View all</string>
+    <string name="biz_priority_tag">OPERATIONS • TODAY</string>
+    <string name="biz_priority_title">Fulfill 12 orders before 5:00 PM</string>
+    <string name="biz_priority_meta">Warehouse A · 3 staff assigned</string>
+    <string name="biz_section_recent_activity">Recent activity</string>
+    <string name="biz_action_see_feed">See feed</string>
+    <string name="biz_activity_initials">JL</string>
+    <string name="biz_activity_title">Jamie Lee · 2h ago</string>
+    <string name="biz_activity_subtitle">Inventory synced. Stock is up to date.</string>
+
+    <!-- Business Dashboard Screen -->
+    <string name="biz_eyebrow_performance">BUSINESS / PERFORMANCE</string>
+    <string name="biz_dashboard_title">Business Overview</string>
+    <string name="biz_kpi_revenue_value">$12.4k</string>
+    <string name="biz_kpi_revenue_label">Monthly Revenue</string>
+    <string name="biz_kpi_customers_value">1,240</string>
+    <string name="biz_kpi_customers_label">Customers this month</string>
+    <string name="biz_chart_title">Revenue Growth</string>
+    <string name="biz_chart_growth">↑ 12% this month</string>
+    <string name="biz_chart_insight">Strongest sales on Saturdays. Review weekend marketing.</string>
+    <string name="biz_section_transactions">Recent Transactions</string>
+    <string name="biz_tx_1_title">Office Supplies</string>
+    <string name="biz_tx_1_meta">Vendor: Staples · Oct 14</string>
+    <string name="biz_tx_1_amount">-$450</string>
+    <string name="biz_tx_2_title">Marketing Services</string>
+    <string name="biz_tx_2_meta">Vendor: Ad Agency · Oct 13</string>
+    <string name="biz_tx_2_amount">-$1,200</string>
+
+    <!-- Business Message Inbox Screen -->
+    <string name="biz_inbox_title">Owner Inbox</string>
+    <string name="biz_inbox_search_hint">Search customers, suppliers, staff&#8230;</string>
+    <string name="biz_filter_all">All</string>
+    <string name="biz_filter_unread">Unread 8</string>
+    <string name="biz_filter_staff">Staff</string>
+    <string name="biz_inbox_footer">Managing your business, one message at a time.</string>
+
+    <!-- Business Chat Detail Screen -->
+    <string name="biz_chat_msg_1">Hi Alex, could you confirm if Order #1024 for Wat Bo is on the afternoon tuk-tuk route?</string>
+    <string name="biz_chat_msg_2">Hi Jamie! Yes, our driver just picked it up from Pub Street Branch.</string>
+    <string name="biz_chat_msg_3">Estimated arrival is around 2:15 PM. I will send live tracking shortly.</string>
+    <string name="biz_chat_msg_4">Thank you so much for the quick update!</string>
+    <string name="biz_chat_msg_5">Also, please add 2 extra cutlery packs if still possible.</string>
+    <string name="biz_chat_msg_6">All set — we notified the courier before departure.</string>
+
+    <!-- Business Review Screen -->
+    <string name="biz_owner_badge_role">KH BUSINESS OWNER</string>
+    <string name="biz_owner_badge_city"> | Siem Reap</string>
+    <string name="biz_review_eyebrow">CUSTOMER EXPERIENCE • SIEM REAP</string>
+    <string name="biz_review_title">Customer Reviews &amp;\nFeedback</string>
+    <string name="biz_review_subtitle">Real-time customer ratings, recommendations, and complaints across Siem Reap branches.</string>
+    <string name="biz_tab_all_reviews">All Reviews</string>
+    <string name="biz_tab_recommendations">Recommendations</string>
+    <string name="biz_tab_complaints">Complaints</string>
+    <string name="biz_tab_complaints_count">14</string>
+    <string name="biz_rating_score">4.8</string>
+    <string name="biz_rating_out_of">/ 5.0</string>
+    <string name="biz_rating_trend">↑ +0.3 vs last month</string>
+    <string name="biz_rating_summary">342 total reviews across Siem Reap branches this month</string>
+    <string name="biz_stat_recommended_val">286</string>
+    <string name="biz_stat_recommended_lbl">Recommended</string>
+    <string name="biz_stat_complaints_val">14</string>
+    <string name="biz_stat_complaints_lbl">Complaints</string>
+    <string name="biz_stat_pending_val">8</string>
+    <string name="biz_stat_pending_lbl">Pending Reply</string>
+    <string name="biz_section_latest_feedback">Latest Customer Feedback</string>
+    <string name="biz_action_filter_branch">Filter by Branch</string>
+
+    <!-- Business Profile Screen -->
+    <string name="biz_account_title">Business Account</string>
+    <string name="biz_owner_name">Alex Morgan</string>
+    <string name="biz_owner_role">Owner &amp; Founder</string>
+    <string name="biz_owner_location">SiemReap • Cambodia</string>
+    <string name="biz_owner_bio">Managing daily operations, team performance, and financial health across all locations.</string>
+    <string name="biz_stat_staff_val">12</string>
+    <string name="biz_stat_staff_lbl">Active Staff</string>
+    <string name="biz_stat_locations_val">4</string>
+    <string name="biz_stat_locations_lbl">Locations</string>
+    <string name="biz_stat_revenue_val">$12.4k</string>
+    <string name="biz_stat_revenue_lbl">Monthly Revenue</string>
+    <string name="biz_btn_manage_settings">Manage Business Settings</string>
+    <string name="biz_menu_team">Team Management</string>
+    <string name="biz_menu_notifications">Business Notifications</string>
+    <string name="biz_menu_notifications_on">On</string>
+    <string name="biz_menu_security">Security &amp; Access</string>
+    <string name="biz_menu_support">Owner Support</string>
+    <string name="biz_version_label">Business Operations v2.0</string>
+    <string name="biz_sign_out">Sign out</string>
+</resources>
