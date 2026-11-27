@@ -1,10 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="traveller_greeting">Welcome Back, linart!</string>
+    <string name="traveller_explore_title">Explore Cambodia!</string>
     <string name="traveller_location">Siem Reap, Cambodia</string>
     <string name="traveller_search_hint">Search temples, islands, parks…</string>
     <string name="traveller_popular_destinations">Popular Destinations</string>
+    <string name="traveller_all_destinations">All Destinations</string>
     <string name="traveller_places_count_format">%d places</string>
+    <string name="traveller_place_count_single">1 place</string>
+    <string name="traveller_empty_title">No destinations found</string>
+    <string name="traveller_empty_subtitle">Try another keyword, category, or reset your filters.</string>
+    <string name="traveller_reset_filters">Reset Filters</string>
+    <string name="traveller_filter_title">Sort &amp; Filter</string>
+    <string name="traveller_sort_by">Sort by</string>
+    <string name="traveller_sort_recommended">Recommended</string>
+    <string name="traveller_sort_rating">Highest Rated</string>
+    <string name="traveller_sort_price_low">Price: Low to High</string>
+    <string name="traveller_sort_price_high">Price: High to Low</string>
+    <string name="traveller_filter_saved_only">Saved places only</string>
+    <string name="traveller_apply_filters">Apply</string>
     <string name="traveller_live_geo_discovery">Live Geo Discovery</string>
     <string name="traveller_explore_on_map">Explore on Map</string>
     <string name="traveller_explore_map_desc">Discover 34 temples, secret beaches &amp;\nviewpoints nearby.</string>
@@ -27,6 +41,7 @@
     <string name="cd_notifications">Notifications</string>
     <string name="cd_user_avatar">User profile avatar</string>
     <string name="cd_filter">Filter destinations</string>
+    <string name="cd_clear_search">Clear search</string>
     <string name="cd_grid_view">Grid view</string>
     <string name="cd_list_view">List view</string>
     <string name="cd_bookmark">Bookmark destination</string>

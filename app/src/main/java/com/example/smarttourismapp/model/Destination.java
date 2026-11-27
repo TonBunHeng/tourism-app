@@ -13,6 +13,8 @@ public class Destination {
     private final String reviewCount;
     private final String transportListLabel;
     private final String transportGridLabel;
+@DrawableRes
+    private final int overlayIconResId;
     private final List<String> tags;
     private final String highlightTag;
     private final int pricePerDay;
@@ -29,6 +31,7 @@ public class Destination {
             String reviewCount,
             String transportListLabel,
             String transportGridLabel,
+            @DrawableRes int overlayIconResId,
             List<String> tags,
             String highlightTag,
             int pricePerDay,
@@ -43,6 +46,7 @@ public class Destination {
         this.reviewCount = reviewCount;
         this.transportListLabel = transportListLabel;
         this.transportGridLabel = transportGridLabel;
+        this.overlayIconResId = overlayIconResId;
         this.tags = tags;
         this.highlightTag = highlightTag;
         this.pricePerDay = pricePerDay;
@@ -81,6 +85,9 @@ public class Destination {
     public String getTransportGridLabel() {
         return transportGridLabel;
     }
+
+    public int getOverlayIconResId() {
+        return overlayIconResId;    }
 
     public List<String> getTags() {
         return tags;

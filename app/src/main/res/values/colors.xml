@@ -77,6 +77,8 @@
     <color name="traveller_tag_text">#475569</color>
     <color name="traveller_tag_highlight_bg">#E0F2FE</color>
     <color name="traveller_tag_highlight_text">#0284C7</color>
+    <color name="traveller_tag_green_bg">#DCFCE7</color>
+    <color name="traveller_tag_green_text">#15803D</color>
     <color name="traveller_rating_bg">#FEF3C7</color>
     <color name="traveller_rating_text">#B45309</color>
     <color name="traveller_star">#F59E0B</color>

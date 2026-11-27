@@ -1,0 +1,392 @@
+package com.example.smarttourismapp.ui.traveller;
+
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.RadioGroup;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.repository.DestinationRepository;
+import com.example.smarttourismapp.model.Destination;
+import com.example.smarttourismapp.ui.adapters.CategoryAdapter;
+import com.example.smarttourismapp.ui.adapters.DestinationAdapter;
+import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.materialswitch.MaterialSwitch;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+
+public class TravellerExploreFragment extends Fragment {
+
+    private static final String STATE_CATEGORY = "state_category";
+    private static final String STATE_QUERY = "state_query";
+    private static final String STATE_GRID_MODE = "state_grid_mode";
+    private static final String STATE_SORT_OPTION = "state_sort_option";
+    private static final String STATE_SAVED_ONLY = "state_saved_only";
+    private static final String STATE_LOCATION = "state_location";
+
+    private static final int SORT_RECOMMENDED = 0;
+    private static final int SORT_RATING = 1;
+    private static final int SORT_PRICE_LOW = 2;
+    private static final int SORT_PRICE_HIGH = 3;
+
+    private final List<Destination> filteredDestinations = new ArrayList<>();
+
+    private DestinationAdapter destinationAdapter;
+    private CategoryAdapter categoryAdapter;
+    private TextView tvLocation;
+    private TextView tvPlacesCount;
+    private EditText etSearch;
+    private ImageButton btnClearSearch;
+    private ImageButton btnGridView;
+    private ImageButton btnListView;
+    private RecyclerView rvDestinations;
+    private View layoutEmptyState;
+
+    private String selectedCategoryKey = "All";
+    private String searchQuery = "";
+    private boolean isGridMode = true;
+    private int sortOption = SORT_RECOMMENDED;
+    private boolean savedOnly = false;
+    private String selectedLocation;
+
+    public TravellerExploreFragment() {
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState
+    ) {
+        return inflater.inflate(R.layout.fragment_traveller_explore, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        selectedLocation = getString(R.string.traveller_location);
+        if (savedInstanceState != null) {
+            selectedCategoryKey = savedInstanceState.getString(STATE_CATEGORY, "All");
+            searchQuery = savedInstanceState.getString(STATE_QUERY, "");
+            isGridMode = savedInstanceState.getBoolean(STATE_GRID_MODE, true);
+            sortOption = savedInstanceState.getInt(STATE_SORT_OPTION, SORT_RECOMMENDED);
+            savedOnly = savedInstanceState.getBoolean(STATE_SAVED_ONLY, false);
+            selectedLocation = savedInstanceState.getString(STATE_LOCATION, selectedLocation);
+        }
+
+        tvLocation = view.findViewById(R.id.tvLocation);
+        tvPlacesCount = view.findViewById(R.id.tvPlacesCount);
+        etSearch = view.findViewById(R.id.etSearch);
+        btnClearSearch = view.findViewById(R.id.btnClearSearch);
+        btnGridView = view.findViewById(R.id.btnGridView);
+        btnListView = view.findViewById(R.id.btnListView);
+        rvDestinations = view.findViewById(R.id.rvDestinations);
+        layoutEmptyState = view.findViewById(R.id.layoutEmptyState);
+
+        ImageButton btnFilter = view.findViewById(R.id.btnFilter);
+        ImageButton btnNotification = view.findViewById(R.id.btnNotification);
+        View locationRow = view.findViewById(R.id.locationRow);
+        View cardAvatar = view.findViewById(R.id.cardAvatar);
+        View btnResetEmpty = view.findViewById(R.id.btnResetEmpty);
+        RecyclerView rvCategories = view.findViewById(R.id.rvCategories);
+
+        tvLocation.setText(selectedLocation);
+
+        // Category chips
+        rvCategories.setLayoutManager(
+                new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+        );
+        categoryAdapter = new CategoryAdapter(
+                DestinationRepository.getInstance().getCategoryChips(),
+                selectedCategoryKey,
+                category -> {
+                    selectedCategoryKey = category.getKey();
+                    applyFilters();
+                }
+        );
+        rvCategories.setAdapter(categoryAdapter);
+
+        // Destinations list / large-card view
+        rvDestinations.setLayoutManager(new LinearLayoutManager(requireContext()));
+        destinationAdapter = new DestinationAdapter(
+                filteredDestinations,
+                new DestinationAdapter.OnDestinationActionListener() {
+                    @Override
+                    public void onDestinationClicked(Destination destination) {
+                        showToast("Opening " + destination.getTitle());
+                    }
+
+                    @Override
+                    public void onBookmarkToggled(Destination destination, int position) {
+                        String msg = destination.isBookmarked()
+                                ? "Saved " + destination.getTitle()
+                                : "Removed " + destination.getTitle() + " from saved";
+                        showToast(msg);
+                        if (savedOnly && !destination.isBookmarked()) {
+                            applyFilters();
+                        }
+                    }
+                }
+        );
+        rvDestinations.setAdapter(destinationAdapter);
+
+        // View mode toggle (defaults to large card / grid mode as in first screenshot)
+        updateViewModeToggle(isGridMode);
+        btnGridView.setOnClickListener(v -> updateViewModeToggle(true));
+        btnListView.setOnClickListener(v -> updateViewModeToggle(false));
+
+        // Search input + clear button
+        if (!searchQuery.isEmpty()) {
+            etSearch.setText(searchQuery);
+            etSearch.setSelection(searchQuery.length());
+            btnClearSearch.setVisibility(View.VISIBLE);
+        }
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                searchQuery = s == null ? "" : s.toString().trim();
+                btnClearSearch.setVisibility(searchQuery.isEmpty() ? View.GONE : View.VISIBLE);
+                applyFilters();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+        btnClearSearch.setOnClickListener(v -> etSearch.setText(""));
+
+        // Header & filter interactions
+        locationRow.setOnClickListener(v -> showLocationPicker());
+        btnNotification.setOnClickListener(v -> openNotifications());
+        cardAvatar.setOnClickListener(v -> showToast("Profile: linart"));
+        btnFilter.setOnClickListener(v -> showFilterBottomSheet());
+        btnResetEmpty.setOnClickListener(v -> resetAllFilters());
+
+        applyFilters();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (destinationAdapter != null) {
+            applyFilters();
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_CATEGORY, selectedCategoryKey);
+        outState.putString(STATE_QUERY, searchQuery);
+        outState.putBoolean(STATE_GRID_MODE, isGridMode);
+        outState.putInt(STATE_SORT_OPTION, sortOption);
+        outState.putBoolean(STATE_SAVED_ONLY, savedOnly);
+        outState.putString(STATE_LOCATION, selectedLocation);
+    }
+
+    private void updateViewModeToggle(boolean gridMode) {
+        isGridMode = gridMode;
+        destinationAdapter.setGridMode(gridMode);
+        if (gridMode) {
+            btnGridView.setBackgroundResource(R.drawable.bg_view_toggle_active);
+            btnListView.setBackground(null);
+            btnGridView.setColorFilter(ContextCompat.getColor(requireContext(), R.color.traveller_text_dark));
+            btnListView.setColorFilter(ContextCompat.getColor(requireContext(), R.color.traveller_text_hint));
+        } else {
+            btnListView.setBackgroundResource(R.drawable.bg_view_toggle_active);
+            btnGridView.setBackground(null);
+            btnListView.setColorFilter(ContextCompat.getColor(requireContext(), R.color.traveller_text_dark));
+            btnGridView.setColorFilter(ContextCompat.getColor(requireContext(), R.color.traveller_text_hint));
+        }
+    }
+
+    private void applyFilters() {
+        filteredDestinations.clear();
+        String queryLower = searchQuery.toLowerCase(Locale.US);
+        List<Destination> source = DestinationRepository.getInstance().getDestinations();
+
+        for (Destination destination : source) {
+            boolean matchesCategory = "All".equals(selectedCategoryKey)
+                    || destination.getCategory().equalsIgnoreCase(selectedCategoryKey);
+            boolean matchesSaved = !savedOnly || destination.isBookmarked();
+            boolean matchesQuery = queryLower.isEmpty() || matchesSearchQuery(destination, queryLower);
+
+            if (matchesCategory && matchesSaved && matchesQuery) {
+                filteredDestinations.add(destination);
+            }
+        }
+
+        sortFilteredDestinations();
+        destinationAdapter.notifyDataSetChanged();
+
+        int count = filteredDestinations.size();
+        tvPlacesCount.setText(count == 1
+                ? getString(R.string.traveller_place_count_single)
+                : getString(R.string.traveller_places_count_format, count));
+
+        boolean isEmpty = filteredDestinations.isEmpty();
+        rvDestinations.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        layoutEmptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+    }
+
+    private boolean matchesSearchQuery(Destination destination, String queryLower) {
+        if (destination.getTitle().toLowerCase(Locale.US).contains(queryLower)
+                || destination.getProvince().toLowerCase(Locale.US).contains(queryLower)
+                || destination.getCategory().toLowerCase(Locale.US).contains(queryLower)
+                || destination.getTransportGridLabel().toLowerCase(Locale.US).contains(queryLower)) {
+            return true;
+        }
+        if (destination.getHighlightTag() != null
+                && destination.getHighlightTag().toLowerCase(Locale.US).contains(queryLower)) {
+            return true;
+        }
+        if (destination.getTags() != null) {
+            for (String tag : destination.getTags()) {
+                if (tag.toLowerCase(Locale.US).contains(queryLower)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void sortFilteredDestinations() {
+        switch (sortOption) {
+            case SORT_RATING:
+                filteredDestinations.sort((a, b) -> Double.compare(b.getRating(), a.getRating()));
+                break;
+            case SORT_PRICE_LOW:
+                filteredDestinations.sort(Comparator.comparingInt(Destination::getPricePerDay));
+                break;
+            case SORT_PRICE_HIGH:
+                filteredDestinations.sort((a, b) -> Integer.compare(b.getPricePerDay(), a.getPricePerDay()));
+                break;
+            case SORT_RECOMMENDED:
+            default:
+                break;
+        }
+    }
+
+    private void showFilterBottomSheet() {
+        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
+        View sheetView = getLayoutInflater().inflate(
+                R.layout.dialog_explore_filter,
+                (ViewGroup) getView(),
+                false
+        );
+        dialog.setContentView(sheetView);
+
+        RadioGroup rgSortBy = sheetView.findViewById(R.id.rgSortBy);
+        MaterialSwitch switchSavedOnly = sheetView.findViewById(R.id.switchSavedOnly);
+        View btnFilterReset = sheetView.findViewById(R.id.btnFilterReset);
+        View btnApplyFilter = sheetView.findViewById(R.id.btnApplyFilter);
+
+        switch (sortOption) {
+            case SORT_RATING:
+                rgSortBy.check(R.id.rbSortRating);
+                break;
+            case SORT_PRICE_LOW:
+                rgSortBy.check(R.id.rbSortPriceLow);
+                break;
+            case SORT_PRICE_HIGH:
+                rgSortBy.check(R.id.rbSortPriceHigh);
+                break;
+            case SORT_RECOMMENDED:
+            default:
+                rgSortBy.check(R.id.rbSortRecommended);
+                break;
+        }
+        switchSavedOnly.setChecked(savedOnly);
+
+        btnFilterReset.setOnClickListener(v -> {
+            rgSortBy.check(R.id.rbSortRecommended);
+            switchSavedOnly.setChecked(false);
+        });
+
+        btnApplyFilter.setOnClickListener(v -> {
+            int checkedId = rgSortBy.getCheckedRadioButtonId();
+            if (checkedId == R.id.rbSortRating) {
+                sortOption = SORT_RATING;
+            } else if (checkedId == R.id.rbSortPriceLow) {
+                sortOption = SORT_PRICE_LOW;
+            } else if (checkedId == R.id.rbSortPriceHigh) {
+                sortOption = SORT_PRICE_HIGH;
+            } else {
+                sortOption = SORT_RECOMMENDED;
+            }
+            savedOnly = switchSavedOnly.isChecked();
+            applyFilters();
+            dialog.dismiss();
+        });
+
+        dialog.show();
+    }
+
+    private void showLocationPicker() {
+        final String[] locations = new String[]{
+                "Siem Reap, Cambodia",
+                "Phnom Penh, Cambodia",
+                "Preah Sihanouk, Cambodia",
+                "Kampot, Cambodia"
+        };
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Select Location")
+                .setItems(locations, (dialog, which) -> {
+                    selectedLocation = locations[which];
+                    tvLocation.setText(selectedLocation);
+                })
+                .show();
+    }
+
+    private void resetAllFilters() {
+        selectedCategoryKey = "All";
+        sortOption = SORT_RECOMMENDED;
+        savedOnly = false;
+        categoryAdapter.setSelectedKey("All");
+        if (etSearch.getText() != null && etSearch.getText().length() > 0) {
+            etSearch.setText("");
+        } else {
+            searchQuery = "";
+            applyFilters();
+        }
+    }
+
+    private void openNotifications() {
+        requireActivity().getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.navHostFragment, NotificationsFragment.newInstance(), "NOTIFICATIONS")
+                .addToBackStack("NOTIFICATIONS")
+                .commit();
+    }
+
+    private void showToast(String message) {
+        if (getContext() != null) {
+            Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
+        }
+    }
+}

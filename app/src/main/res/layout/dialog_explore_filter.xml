@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/traveller_card_bg"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="24dp">
+
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@color/divider_color" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/traveller_filter_title"
+            android:textColor="@color/traveller_text_dark"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnFilterReset"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:text="@string/traveller_reset_filters"
+            android:textColor="@color/traveller_badge_blue_text"
+            android:textSize="13sp" />
+
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:fontFamily="sans-serif-medium"
+        android:text="@string/traveller_sort_by"
+        android:textColor="@color/traveller_text_muted"
+        android:textSize="13sp" />
+
+    <RadioGroup
+        android:id="@+id/rgSortBy"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp">
+
+        <RadioButton
+            android:id="@+id/rbSortRecommended"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:text="@string/traveller_sort_recommended"
+            android:textColor="@color/traveller_text_dark"
+            android:textSize="14sp"
+            app:buttonTint="@color/traveller_navy" />
+
+        <RadioButton
+            android:id="@+id/rbSortRating"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:text="@string/traveller_sort_rating"
+            android:textColor="@color/traveller_text_dark"
+            android:textSize="14sp"
+            app:buttonTint="@color/traveller_navy" />
+
+        <RadioButton
+            android:id="@+id/rbSortPriceLow"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:text="@string/traveller_sort_price_low"
+            android:textColor="@color/traveller_text_dark"
+            android:textSize="14sp"
+            app:buttonTint="@color/traveller_navy" />
+
+        <RadioButton
+            android:id="@+id/rbSortPriceHigh"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:text="@string/traveller_sort_price_high"
+            android:textColor="@color/traveller_text_dark"
+            android:textSize="14sp"
+            app:buttonTint="@color/traveller_navy" />
+
+    </RadioGroup>
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switchSavedOnly"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="@string/traveller_filter_saved_only"
+        android:textColor="@color/traveller_text_dark"
+        android:textSize="14sp"
+        app:trackTint="@color/traveller_search_bg" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnApplyFilter"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="18dp"
+        android:text="@string/traveller_apply_filters"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        app:backgroundTint="@color/traveller_navy"
+        app:cornerRadius="14dp" />
+
+</LinearLayout>
