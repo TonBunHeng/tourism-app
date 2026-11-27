@@ -79,6 +79,10 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
         holder.tvPrice.setText(String.format(Locale.US, "$%d", item.getPricePerDay()));
         holder.tvTransport.setText(isGridMode ? item.getTransportGridLabel() : item.getTransportListLabel());
 
+        if (item.getOverlayIconResId() != 0 && holder.ivTransportIcon != null) {
+            holder.ivTransportIcon.setImageResource(item.getOverlayIconResId());
+        }
+
         holder.btnBookmark.setImageResource(
                 item.isBookmarked() ? R.drawable.ic_bookmark_filled : R.drawable.ic_bookmark_outline
         );
