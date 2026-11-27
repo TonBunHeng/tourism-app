@@ -1,10 +1,13 @@
 package com.example.smarttourismapp.ui.traveller;
 
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -14,6 +17,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.PagerSnapHelper;
@@ -28,6 +32,7 @@ import com.example.smarttourismapp.ui.adapters.SavedCollectionAdapter;
 import com.example.smarttourismapp.ui.adapters.SavedFilterChipAdapter;
 import com.example.smarttourismapp.ui.adapters.SavedPlaceAdapter;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
+import com.example.smarttourismapp.utils.KeyboardUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,6 +42,7 @@ public class TravellerSavedFragment extends Fragment {
 
     private static final String STATE_CATEGORY = "state_saved_category";
     private static final String STATE_LOCATION = "state_saved_location";
+    private static final String STATE_QUERY = "state_saved_query";
 
     private final List<SavedCollection> collections = new ArrayList<>();
     private final List<CategoryChip> categoryChips = new ArrayList<>();
@@ -48,11 +54,16 @@ public class TravellerSavedFragment extends Fragment {
 
     private TextView tvLocation;
     private TextView tvSeeAllCollections;
+    private EditText etSearch;
+    private ImageButton btnClearSearch;
     private RecyclerView rvSavedPlaces;
     private View layoutEmptyState;
+    private TextView tvEmptyTitle;
+    private TextView tvEmptySubtitle;
 
     private String selectedCategoryKey = SavedRepository.CATEGORY_ALL;
     private String selectedLocation;
+    private String searchQuery = "";
 
     public TravellerSavedFragment() {
     }
@@ -75,12 +86,20 @@ public class TravellerSavedFragment extends Fragment {
         if (savedInstanceState != null) {
             selectedCategoryKey = savedInstanceState.getString(STATE_CATEGORY, SavedRepository.CATEGORY_ALL);
             selectedLocation = savedInstanceState.getString(STATE_LOCATION, selectedLocation);
+            searchQuery = savedInstanceState.getString(STATE_QUERY, "");
         }
 
         tvLocation = view.findViewById(R.id.tvLocation);
         tvSeeAllCollections = view.findViewById(R.id.tvSeeAllCollections);
+        etSearch = view.findViewById(R.id.etSearch);
+        btnClearSearch = view.findViewById(R.id.btnClearSearch);
         rvSavedPlaces = view.findViewById(R.id.rvSavedPlaces);
         layoutEmptyState = view.findViewById(R.id.layoutEmptyState);
+        tvEmptyTitle = view.findViewById(R.id.tvEmptyTitle);
+        tvEmptySubtitle = view.findViewById(R.id.tvEmptySubtitle);
+
+        NestedScrollView nestedScrollView = view.findViewById(R.id.nestedScrollView);
+        KeyboardUtils.setupFormKeyboardAvoidance(nestedScrollView);
 
         View locationRow = view.findViewById(R.id.locationRow);
         ImageButton btnNotification = view.findViewById(R.id.btnNotification);
@@ -91,6 +110,37 @@ public class TravellerSavedFragment extends Fragment {
         RecyclerView rvSavedCategories = view.findViewById(R.id.rvSavedCategories);
 
         tvLocation.setText(selectedLocation);
+
+        if (!searchQuery.isEmpty()) {
+            etSearch.setText(searchQuery);
+            etSearch.setSelection(searchQuery.length());
+            btnClearSearch.setVisibility(View.VISIBLE);
+        }
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                searchQuery = s == null ? "" : s.toString().trim();
+                btnClearSearch.setVisibility(searchQuery.isEmpty() ? View.GONE : View.VISIBLE);
+                applyCategoryFilter();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+        etSearch.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                etSearch.clearFocus();
+                KeyboardUtils.hideKeyboard(etSearch);
+                return true;
+            }
+            return false;
+        });
+        btnClearSearch.setOnClickListener(v -> etSearch.setText(""));
 
         // Listen for bookmark updates from Destination Detail
         getParentFragmentManager().setFragmentResultListener(
@@ -168,6 +218,7 @@ public class TravellerSavedFragment extends Fragment {
         super.onSaveInstanceState(outState);
         outState.putString(STATE_CATEGORY, selectedCategoryKey);
         outState.putString(STATE_LOCATION, selectedLocation);
+        outState.putString(STATE_QUERY, searchQuery);
     }
 
     private void refreshSavedData() {
@@ -227,10 +278,17 @@ public class TravellerSavedFragment extends Fragment {
 
     private void applyCategoryFilter() {
         filteredPlaces.clear();
+        String queryLower = searchQuery.toLowerCase(Locale.US);
         for (SavedPlace place : SavedRepository.getInstance().getSavedPlaces()) {
-            boolean matches = SavedRepository.CATEGORY_ALL.equals(selectedCategoryKey)
+            boolean matchesCategory = SavedRepository.CATEGORY_ALL.equals(selectedCategoryKey)
                     || place.getFilterCategory().equalsIgnoreCase(selectedCategoryKey);
-            if (matches) {
+            boolean matchesQuery = queryLower.isEmpty()
+                    || place.getTitle().toLowerCase(Locale.US).contains(queryLower)
+                    || place.getLocation().toLowerCase(Locale.US).contains(queryLower)
+                    || place.getBadgeLabel().toLowerCase(Locale.US).contains(queryLower)
+                    || place.getTagLabel().toLowerCase(Locale.US).contains(queryLower)
+                    || place.getFilterCategory().toLowerCase(Locale.US).contains(queryLower);
+            if (matchesCategory && matchesQuery) {
                 filteredPlaces.add(place);
             }
         }
@@ -239,6 +297,11 @@ public class TravellerSavedFragment extends Fragment {
         boolean isEmpty = filteredPlaces.isEmpty();
         rvSavedPlaces.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
         layoutEmptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+        if (isEmpty) {
+            boolean hasQuery = !queryLower.isEmpty();
+            tvEmptyTitle.setText(hasQuery ? R.string.saved_search_empty_title : R.string.saved_empty_title);
+            tvEmptySubtitle.setText(hasQuery ? R.string.saved_search_empty_subtitle : R.string.saved_empty_subtitle);
+        }
     }
 
     private void showCreateCollectionDialog() {

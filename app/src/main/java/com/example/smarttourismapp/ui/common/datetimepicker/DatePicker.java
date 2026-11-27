@@ -5,6 +5,7 @@ import android.view.View;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -33,7 +34,10 @@ public class DatePicker {
 
     private void setup() {
 
-        View.OnClickListener openDatePicker = v -> showDatePicker();
+        View.OnClickListener openDatePicker = v -> {
+            KeyboardUtils.hideKeyboard(etDatePicker);
+            showDatePicker();
+        };
 
         etDatePicker.setOnClickListener(openDatePicker);
 

@@ -14,6 +14,9 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsAnimationCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -21,6 +24,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.model.ChatMessage;
 import com.example.smarttourismapp.ui.adapters.ChatMessageAdapter;
+import com.example.smarttourismapp.utils.KeyboardUtils;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -72,13 +76,39 @@ public class TravellerChatFragment extends Fragment {
             loadInitialConversation();
         }
 
-        btnBack.setOnClickListener(v ->
-                requireActivity().getOnBackPressedDispatcher().onBackPressed()
+        ViewCompat.setWindowInsetsAnimationCallback(
+                rvChatMessages,
+                new WindowInsetsAnimationCompat.Callback(
+                        WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE
+                ) {
+                    @NonNull
+                    @Override
+                    public WindowInsetsCompat onProgress(
+                            @NonNull WindowInsetsCompat insets,
+                            @NonNull List<WindowInsetsAnimationCompat> runningAnimations
+                    ) {
+                        return insets;
+                    }
+
+                    @Override
+                    public void onEnd(@NonNull WindowInsetsAnimationCompat animation) {
+                        super.onEnd(animation);
+                        if (!messages.isEmpty()) {
+                            rvChatMessages.scrollToPosition(messages.size() - 1);
+                        }
+                    }
+                }
         );
+
+        btnBack.setOnClickListener(v -> {
+            KeyboardUtils.hideKeyboard(etMessage);
+            requireActivity().getOnBackPressedDispatcher().onBackPressed();
+        });
 
         btnMore.setOnClickListener(this::showMoreMenu);
 
         btnProfile.setOnClickListener(v -> {
+            KeyboardUtils.hideKeyboard(etMessage);
             if (getActivity() instanceof TravellerMainActivity) {
                 ((TravellerMainActivity) getActivity()).openProfileTab();
             } else {
@@ -86,9 +116,15 @@ public class TravellerChatFragment extends Fragment {
             }
         });
 
-        btnReset.setOnClickListener(v -> resetConversation());
+        btnReset.setOnClickListener(v -> {
+            KeyboardUtils.hideKeyboard(etMessage);
+            resetConversation();
+        });
 
-        btnAttach.setOnClickListener(this::showQuickPromptsMenu);
+        btnAttach.setOnClickListener(v -> {
+            KeyboardUtils.hideKeyboard(etMessage);
+            showQuickPromptsMenu(v);
+        });
 
         btnSend.setOnClickListener(v -> submitTypedMessage());
 

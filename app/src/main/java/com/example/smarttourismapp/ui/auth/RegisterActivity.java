@@ -15,10 +15,12 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.widget.NestedScrollView;
 
 import com.example.smarttourismapp.MainActivity;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.ui.common.datetimepicker.DatePicker;
+import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -50,9 +52,14 @@ public class RegisterActivity extends AppCompatActivity {
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+            int bottomInset = Math.max(systemBars.bottom, ime.bottom);
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, bottomInset);
             return insets;
         });
+
+        NestedScrollView scrollRegister = findViewById(R.id.scrollRegister);
+        KeyboardUtils.setupFormKeyboardAvoidance(scrollRegister);
 
         initViews();
         setupToggle();
@@ -83,6 +90,7 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void selectTab(boolean tourism) {
+        KeyboardUtils.hideKeyboard(getCurrentFocus());
         isTourismSelected = tourism;
 
         if (tourism) {
