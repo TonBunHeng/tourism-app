@@ -35,6 +35,7 @@ public class TravellerMainActivity extends AppCompatActivity {
     private static final int TAB_PROFILE = 4;
 
     private View rootMain;
+    private View navHostFragment;
     private LinearLayout bottomNavBar;
     private ImageView ivNavHome, ivNavExplore, ivNavChat, ivNavSaved, ivNavProfile;
     private TextView tvNavHome, tvNavExplore, tvNavChat, tvNavSaved, tvNavProfile;
@@ -59,6 +60,7 @@ public class TravellerMainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_traveller_main);
 
         rootMain = findViewById(R.id.main);
+        navHostFragment = findViewById(R.id.navHostFragment);
         bottomNavBar = findViewById(R.id.bottomNavBar);
         ViewCompat.setOnApplyWindowInsetsListener(rootMain, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -69,14 +71,28 @@ public class TravellerMainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right,
                     isChatFullscreen ? bottomInset : 0);
 
+            int navBottomPadding = 0;
             if (bottomNavBar != null) {
                 int baseBottom = Math.round(10 * getResources().getDisplayMetrics().density);
+                navBottomPadding = baseBottom + systemBars.bottom;
                 bottomNavBar.setPadding(
                         bottomNavBar.getPaddingLeft(),
                         bottomNavBar.getPaddingTop(),
                         bottomNavBar.getPaddingRight(),
-                        baseBottom + systemBars.bottom
+                        navBottomPadding
                 );
+            }
+
+            if (navHostFragment != null) {
+                if (isChatFullscreen) {
+                    navHostFragment.setPadding(0, 0, 0, 0);
+                } else {
+                    int navHeight = (bottomNavBar != null && bottomNavBar.getHeight() > 0)
+                            ? bottomNavBar.getHeight()
+                            : Math.round(56 * getResources().getDisplayMetrics().density) + navBottomPadding;
+                    int hostImePadding = Math.max(0, ime.bottom - navHeight);
+                    navHostFragment.setPadding(0, 0, 0, hostImePadding);
+                }
             }
             return insets;
         });
@@ -127,11 +143,7 @@ public class TravellerMainActivity extends AppCompatActivity {
             exploreFragment = new TravellerExploreFragment();
             chatFragment = new TravellerChatFragment();
             savedFragment = new TravellerSavedFragment();
-            profileFragment = TravellerPlaceholderFragment.newInstance(
-                    "Profile",
-                    "linart • Siem Reap, Cambodia",
-                    R.drawable.ic_nav_profile
-            );
+            profileFragment = new TravellerProfileFragment();
 
             fm.beginTransaction()
                     .replace(R.id.navHostFragment, homeFragment, "HOME")
@@ -157,11 +169,7 @@ public class TravellerMainActivity extends AppCompatActivity {
             }
             profileFragment = fm.findFragmentByTag("PROFILE");
             if (profileFragment == null) {
-                profileFragment = TravellerPlaceholderFragment.newInstance(
-                        "Profile",
-                        "linart • Siem Reap, Cambodia",
-                        R.drawable.ic_nav_profile
-                );
+                profileFragment = new TravellerProfileFragment();
             }
         }
     }

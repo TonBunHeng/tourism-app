@@ -79,6 +79,9 @@
 
     <!-- Save Explore Screen -->
     <string name="saved_header_title">Save Explore</string>
+    <string name="saved_search_hint">Search saved places…</string>
+    <string name="saved_search_empty_title">No matching saved places</string>
+    <string name="saved_search_empty_subtitle">Try a different keyword or clear your search filter.</string>
     <string name="saved_new_collection">+ New</string>
     <string name="saved_my_collections">MY COLLECTIONS</string>
     <string name="saved_see_all_format">See all (%d)</string>
@@ -94,4 +97,66 @@
     <string name="saved_create_action">Create</string>
     <string name="saved_cancel_action">Cancel</string>
     <string name="cd_toggle_saved">Toggle saved status</string>
+
+    <!-- Profile & Settings Screens -->
+    <string name="profile_header_title">Profile</string>
+    <string name="profile_status_available">Available</string>
+    <string name="profile_menu_account_title">Account Information</string>
+    <string name="profile_menu_account_subtitle">Update your profile and personal info</string>
+    <string name="profile_menu_settings_title">Settings</string>
+    <string name="profile_menu_settings_subtitle">Manage app preferences and controls</string>
+    <string name="profile_menu_privacy_title">Privacy &amp; Security</string>
+    <string name="profile_menu_privacy_subtitle">Manage your password and security settings</string>
+    <string name="profile_menu_notifications_title">Notifications</string>
+    <string name="profile_menu_notifications_subtitle">Control your notification preferences</string>
+    <string name="profile_menu_language_title">Language</string>
+    <string name="profile_menu_language_subtitle">Choose your preferred language</string>
+    <string name="profile_menu_appearance_title">Appearance</string>
+    <string name="profile_menu_appearance_subtitle">Light or dark mode</string>
+    <string name="profile_menu_help_title">Help &amp; Support</string>
+    <string name="profile_menu_help_subtitle">Get help or contact us</string>
+    <string name="profile_menu_about_title">About</string>
+    <string name="profile_menu_about_subtitle">App version and information</string>
+    <string name="profile_cache_title">Offline Map Cache</string>
+    <string name="profile_cache_subtitle">Download maps for remote islands</string>
+    <string name="profile_cache_clear">Clear</string>
+
+    <!-- Edit Profile Screen -->
+    <string name="edit_profile_title">Edit Profile</string>
+    <string name="edit_profile_subtitle">Personal Details &amp; Preferences</string>
+    <string name="edit_profile_save">Save</string>
+    <string name="edit_profile_change_photo">Change Photo</string>
+    <string name="edit_profile_remove_photo">Remove</string>
+    <string name="edit_profile_photo_caption">JPG, PNG max 5MB • Publicly visible</string>
+    <string name="edit_profile_personal_info">Personal Information</string>
+    <string name="edit_profile_public_badge">PUBLIC PROFILE</string>
+    <string name="edit_profile_full_name">Full Name</string>
+    <string name="edit_profile_full_name_hint">Enter full name</string>
+    <string name="edit_profile_username">Username</string>
+    <string name="edit_profile_username_hint">Enter username</string>
+    <string name="edit_profile_username_available">Available</string>
+    <string name="edit_profile_dob">Date of Birth</string>
+    <string name="edit_profile_gender">Gender</string>
+    <string name="edit_profile_contact_details">Contact Details</string>
+    <string name="edit_profile_private_badge">PRIVATE &amp; SECURED</string>
+    <string name="edit_profile_email_address">Email Address</string>
+    <string name="edit_profile_verified">Verified</string>
+    <string name="edit_profile_phone_number">Phone Number</string>
+
+    <!-- Settings Sub-screen -->
+    <string name="settings_header_title">Settings</string>
+    <string name="settings_header_subtitle">Preferences, Security &amp; App Controls</string>
+    <string name="settings_section_preferences">APP PREFERENCES</string>
+    <string name="settings_push_notif_title">Push Notifications</string>
+    <string name="settings_push_notif_subtitle">Trip reminders, ferry updates &amp; alerts</string>
+    <string name="settings_location_title">Location Services</string>
+    <string name="settings_location_subtitle">Discover nearby temples &amp; hidden spots</string>
+    <string name="settings_auto_maps_title">Auto-Download Offline Maps</string>
+    <string name="settings_auto_maps_subtitle">Save island &amp; temple maps on Wi-Fi</string>
+    <string name="settings_section_security">SECURITY &amp; ACCOUNT</string>
+    <string name="settings_biometric_title">App Lock &amp; Biometrics</string>
+    <string name="settings_biometric_subtitle">Require fingerprint or PIN on launch</string>
+    <string name="settings_change_password_title">Change Password</string>
+    <string name="settings_change_password_subtitle">Update your account password</string>
+    <string name="settings_sign_out">Sign Out</string>
 </resources>

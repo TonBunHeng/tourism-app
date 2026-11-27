@@ -6,6 +6,7 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.RadioGroup;
@@ -16,6 +17,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -26,6 +28,7 @@ import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.ui.adapters.CategoryAdapter;
 import com.example.smarttourismapp.ui.adapters.DestinationAdapter;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
+import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
@@ -103,6 +106,9 @@ public class TravellerExploreFragment extends Fragment {
         btnListView = view.findViewById(R.id.btnListView);
         rvDestinations = view.findViewById(R.id.rvDestinations);
         layoutEmptyState = view.findViewById(R.id.layoutEmptyState);
+
+        NestedScrollView nestedScrollView = view.findViewById(R.id.nestedScrollView);
+        KeyboardUtils.setupFormKeyboardAvoidance(nestedScrollView);
 
         ImageButton btnFilter = view.findViewById(R.id.btnFilter);
         ImageButton btnNotification = view.findViewById(R.id.btnNotification);
@@ -189,12 +195,24 @@ public class TravellerExploreFragment extends Fragment {
             public void afterTextChanged(Editable s) {
             }
         });
+        etSearch.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                etSearch.clearFocus();
+                KeyboardUtils.hideKeyboard(etSearch);
+                return true;
+            }
+            return false;
+        });
         btnClearSearch.setOnClickListener(v -> etSearch.setText(""));
 
         // Header & filter interactions
         locationRow.setOnClickListener(v -> showLocationPicker());
         btnNotification.setOnClickListener(v -> openNotifications());
-        cardAvatar.setOnClickListener(v -> showToast("Profile: linart"));
+        cardAvatar.setOnClickListener(v -> {
+            if (getActivity() instanceof TravellerMainActivity) {
+                ((TravellerMainActivity) getActivity()).openProfileTab();
+            }
+        });
         btnFilter.setOnClickListener(v -> showFilterBottomSheet());
         btnResetEmpty.setOnClickListener(v -> resetAllFilters());
 

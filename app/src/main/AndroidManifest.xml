@@ -38,18 +38,20 @@
         <!-- Business Screen -->
         <activity
             android:name=".ui.business.BusinessMainActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- Register Screen -->
         <activity
             android:name=".ui.auth.RegisterActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- Sign In Screen -->
         <activity
             android:name=".ui.auth.SignInActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustPan"/>
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- Main Screen -->
         <activity

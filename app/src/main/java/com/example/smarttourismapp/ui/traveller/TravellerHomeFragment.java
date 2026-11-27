@@ -6,6 +6,7 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -14,6 +15,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -24,6 +26,7 @@ import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.ui.adapters.CategoryAdapter;
 import com.example.smarttourismapp.ui.adapters.DestinationAdapter;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
+import com.example.smarttourismapp.utils.KeyboardUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -64,6 +67,7 @@ public class TravellerHomeFragment extends Fragment {
         EditText etSearch = view.findViewById(R.id.etSearch);
         ImageButton btnFilter = view.findViewById(R.id.btnFilter);
         ImageButton btnNotification = view.findViewById(R.id.btnNotification);
+        View cardAvatar = view.findViewById(R.id.cardAvatar);
         View locationRow = view.findViewById(R.id.locationRow);
         View btnViewMapSpots = view.findViewById(R.id.btnViewMapSpots);
         View cardExploreMap = view.findViewById(R.id.cardExploreMap);
@@ -116,6 +120,9 @@ public class TravellerHomeFragment extends Fragment {
         btnGridView.setOnClickListener(v -> updateViewModeToggle(true));
         btnListView.setOnClickListener(v -> updateViewModeToggle(false));
 
+        NestedScrollView nestedScrollView = view.findViewById(R.id.nestedScrollView);
+        KeyboardUtils.setupFormKeyboardAvoidance(nestedScrollView);
+
         // Search input filtering
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override
@@ -132,10 +139,25 @@ public class TravellerHomeFragment extends Fragment {
             public void afterTextChanged(Editable s) {
             }
         });
+        etSearch.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                etSearch.clearFocus();
+                KeyboardUtils.hideKeyboard(etSearch);
+                return true;
+            }
+            return false;
+        });
 
         // Header & Map interactions
         locationRow.setOnClickListener(v -> showToast("Current location: Siem Reap, Cambodia"));
         btnNotification.setOnClickListener(v -> openNotifications());
+        if (cardAvatar != null) {
+            cardAvatar.setOnClickListener(v -> {
+                if (getActivity() instanceof TravellerMainActivity) {
+                    ((TravellerMainActivity) getActivity()).openProfileTab();
+                }
+            });
+        }
         btnFilter.setOnClickListener(v -> showToast("Filter options"));
         View.OnClickListener mapClick = v -> showToast("Opening 34 spots on interactive map");
         btnViewMapSpots.setOnClickListener(mapClick);
