@@ -55,4 +55,43 @@
     <string name="cd_grid_view">Grid view</string>
     <string name="cd_list_view">List view</string>
     <string name="cd_bookmark">Bookmark destination</string>
+
+    <!-- AI Travel Guide Chat -->
+    <string name="chat_title">Ai Travel Guide</string>
+    <string name="chat_subtitle">Always active • Powered by AI</string>
+    <string name="chat_status_online">Online • Instant Travel Helper</string>
+    <string name="chat_badge_expert">UNESCO Expert</string>
+    <string name="chat_reset">Reset</string>
+    <string name="chat_date_today">Today, 9:41 AM</string>
+    <string name="chat_just_now">Just now</string>
+    <string name="chat_suggested_queries_label">SUGGESTED QUERIES</string>
+    <string name="chat_input_hint">Ask anything about Cambodia…</string>
+    <string name="chat_welcome_message">Choum Reap Sour, linart! 🙏 I\'m your Cambodia AI Travel Guide. Whether you need secret temple sunrise reflections, fast Koh Rong speedboats, or curated itineraries across Siem Reap &amp; Phnom Penh, I\'m ready to assist!</string>
+    <string name="chat_sample_user_query">Can you recommend the best 1-day itinerary for Angkor temples starting with sunrise?</string>
+    <string name="chat_sample_itinerary_badge">Heritage Route</string>
+    <string name="chat_sample_itinerary_title">Curated 1-Day Angkor Wonder</string>
+    <string name="chat_sample_itinerary_duration">Full Day • ~8\nhrs</string>
+    <string name="chat_sample_itinerary_body">Here is your optimal sequence to avoid peak crowds, capture magnificent temple reflections, and explore the core UNESCO wonders:\n\n• 5:00 AM — Angkor Wat Sunrise at the northern reflection pond\n• 7:30 AM — Angkor Thom South Gate &amp; Bayon smiling faces\n• 10:00 AM — Ta Prohm (Jungle Temple) before midday heat\n• 4:30 PM — Phnom Bakheng panoramic sunset</string>
+    <string name="cd_chat_menu">More options</string>
+    <string name="cd_chat_attach">Quick prompts</string>
+    <string name="cd_chat_send">Send message</string>
+    <string name="cd_chat_ai_avatar">AI Travel Guide avatar</string>
+
+    <!-- Save Explore Screen -->
+    <string name="saved_header_title">Save Explore</string>
+    <string name="saved_new_collection">+ New</string>
+    <string name="saved_my_collections">MY COLLECTIONS</string>
+    <string name="saved_see_all_format">See all (%d)</string>
+    <string name="saved_spots_format">%d spots</string>
+    <string name="saved_spot_single">1 spot</string>
+    <string name="saved_details_btn">Details</string>
+    <string name="saved_empty_title">No saved places yet</string>
+    <string name="saved_empty_subtitle">Tap the heart on destinations you love to organize them here.</string>
+    <string name="saved_browse_explore">Explore Places</string>
+    <string name="saved_new_dialog_title">New Collection</string>
+    <string name="saved_new_name_hint">Collection name (e.g. Weekend Getaways)</string>
+    <string name="saved_new_subtitle_hint">Places or region (e.g. Kampot &amp; Kep)</string>
+    <string name="saved_create_action">Create</string>
+    <string name="saved_cancel_action">Cancel</string>
+    <string name="cd_toggle_saved">Toggle saved status</string>
 </resources>

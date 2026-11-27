@@ -23,6 +23,7 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.repository.DestinationRepository;
+import com.example.smarttourismapp.data.repository.SavedRepository;
 import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.model.DestinationDetailData;
 import com.example.smarttourismapp.ui.adapters.DetailGalleryAdapter;
@@ -299,6 +300,7 @@ public class TravellerDestinationDetailFragment extends Fragment {
                 break;
             }
         }
+        SavedRepository.getInstance().setSavedByDestinationId(destinationId, isBookmarked);
         updateFavoriteIcon();
 
         Bundle result = new Bundle();

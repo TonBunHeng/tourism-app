@@ -32,7 +32,8 @@
         <!-- Traveller Screen -->
         <activity
             android:name=".ui.traveller.TravellerMainActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- Business Screen -->
         <activity

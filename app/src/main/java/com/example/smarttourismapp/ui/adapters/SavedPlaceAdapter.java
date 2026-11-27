@@ -1,0 +1,113 @@
+package com.example.smarttourismapp.ui.adapters;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.model.SavedPlace;
+
+import java.util.List;
+import java.util.Locale;
+
+public class SavedPlaceAdapter extends RecyclerView.Adapter<SavedPlaceAdapter.ViewHolder> {
+
+    public interface OnSavedPlaceListener {
+        void onPlaceClicked(SavedPlace place);
+        void onHeartToggled(SavedPlace place, int position);
+    }
+
+    private final List<SavedPlace> places;
+    private final OnSavedPlaceListener listener;
+
+    public SavedPlaceAdapter(List<SavedPlace> places, OnSavedPlaceListener listener) {
+        this.places = places;
+        this.listener = listener;
+    }
+
+    @NonNull
+    @Override
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_saved_place, parent, false);
+        return new ViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        SavedPlace item = places.get(position);
+
+        holder.ivPlaceImage.setImageResource(item.getImageResId());
+        holder.tvBadgeLabel.setText(item.getBadgeLabel());
+        holder.tvPlaceTitle.setText(item.getTitle());
+        holder.tvPlaceLocation.setText(item.getLocation());
+        holder.tvRating.setText(String.format(Locale.US, "%.1f", item.getRating()));
+        holder.tvReviewCount.setText(String.format(Locale.US, "(%s)", item.getReviewCount()));
+        holder.tvCategoryTag.setText(item.getTagLabel());
+        holder.tvPrice.setText(String.format(Locale.US, "$%d", item.getPrice()));
+        holder.tvPriceUnit.setText(item.getPriceUnit());
+
+        holder.btnHeart.setImageResource(
+                item.isSaved() ? R.drawable.ic_saved_heart_filled : R.drawable.ic_saved_heart_outline
+        );
+
+        holder.btnHeart.setOnClickListener(v -> {
+            int pos = holder.getBindingAdapterPosition();
+            if (pos == RecyclerView.NO_POSITION) {
+                return;
+            }
+            if (listener != null) {
+                listener.onHeartToggled(item, pos);
+            }
+        });
+
+        View.OnClickListener openDetail = v -> {
+            if (listener != null) {
+                listener.onPlaceClicked(item);
+            }
+        };
+        holder.itemView.setOnClickListener(openDetail);
+        holder.btnDetails.setOnClickListener(openDetail);
+    }
+
+    @Override
+    public int getItemCount() {
+        return places.size();
+    }
+
+    static class ViewHolder extends RecyclerView.ViewHolder {
+        final ImageView ivPlaceImage;
+        final TextView tvBadgeLabel;
+        final TextView tvPlaceTitle;
+        final ImageButton btnHeart;
+        final TextView tvPlaceLocation;
+        final TextView tvRating;
+        final TextView tvReviewCount;
+        final TextView tvCategoryTag;
+        final TextView tvPrice;
+        final TextView tvPriceUnit;
+        final LinearLayout btnDetails;
+
+        ViewHolder(@NonNull View itemView) {
+            super(itemView);
+            ivPlaceImage = itemView.findViewById(R.id.ivPlaceImage);
+            tvBadgeLabel = itemView.findViewById(R.id.tvBadgeLabel);
+            tvPlaceTitle = itemView.findViewById(R.id.tvPlaceTitle);
+            btnHeart = itemView.findViewById(R.id.btnHeart);
+            tvPlaceLocation = itemView.findViewById(R.id.tvPlaceLocation);
+            tvRating = itemView.findViewById(R.id.tvRating);
+            tvReviewCount = itemView.findViewById(R.id.tvReviewCount);
+            tvCategoryTag = itemView.findViewById(R.id.tvCategoryTag);
+            tvPrice = itemView.findViewById(R.id.tvPrice);
+            tvPriceUnit = itemView.findViewById(R.id.tvPriceUnit);
+            btnDetails = itemView.findViewById(R.id.btnDetails);
+        }
+    }
+}
