@@ -67,6 +67,14 @@ public class SignInActivity extends AppCompatActivity {
             }
         });
 
+        // Click on Forgot password button
+        btnForgotPassword.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(SignInActivity.this, ForgotPasswordActivity.class));
+            }
+        });
+
         // Click on Sign up button
         btnSignUp.setOnClickListener(new View.OnClickListener() {
             @Override
