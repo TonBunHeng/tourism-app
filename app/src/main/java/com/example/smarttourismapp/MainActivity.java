@@ -1,7 +1,6 @@
 package com.example.smarttourismapp;
 
 import android.os.Bundle;
-import android.window.SplashScreen;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
