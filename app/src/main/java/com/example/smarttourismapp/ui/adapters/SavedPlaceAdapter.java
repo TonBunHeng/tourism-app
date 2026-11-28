@@ -11,6 +11,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.model.SavedPlace;
 
@@ -45,10 +47,11 @@ public class SavedPlaceAdapter extends RecyclerView.Adapter<SavedPlaceAdapter.Vi
         SavedPlace item = places.get(position);
 
         if (item.getImageUrl() != null && !item.getImageUrl().isEmpty()) {
-            com.bumptech.glide.Glide.with(holder.itemView.getContext())
+            Glide.with(holder.itemView.getContext())
                     .load(item.getImageUrl())
-                    .placeholder(item.getImageResId())
+                    .placeholder(R.drawable.bg_shimmer_image_placeholder)
                     .error(item.getImageResId())
+                    .transition(DrawableTransitionOptions.withCrossFade(250))
                     .centerCrop()
                     .into(holder.ivPlaceImage);
         } else {

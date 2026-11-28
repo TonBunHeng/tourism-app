@@ -59,4 +59,7 @@ dependencies {
 
     // Image Loading (Glide)
     implementation libs.glide
+
+    // Pull to Refresh
+    implementation libs.swiperefreshlayout
 }

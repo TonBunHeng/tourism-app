@@ -20,8 +20,10 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.response.ProvinceDto;
 import com.example.smarttourismapp.data.repository.DestinationRepository;
 import com.example.smarttourismapp.data.repository.SavedRepository;
@@ -32,6 +34,7 @@ import com.example.smarttourismapp.ui.adapters.SavedCollectionAdapter;
 import com.example.smarttourismapp.ui.adapters.SavedFilterChipAdapter;
 import com.example.smarttourismapp.ui.adapters.SavedPlaceAdapter;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
+import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.example.smarttourismapp.utils.UserUiHelper;
@@ -64,6 +67,9 @@ public class TravellerSavedFragment extends Fragment {
     private View layoutEmptyState;
     private TextView tvEmptyTitle;
     private TextView tvEmptySubtitle;
+    private View skeletonSaved;
+    private View contentSaved;
+    private SwipeRefreshLayout swipeRefresh;
 
     private String selectedCategoryKey = SavedRepository.CATEGORY_ALL;
     private String selectedLocation = ALL_CAMBODIA;
@@ -101,6 +107,28 @@ public class TravellerSavedFragment extends Fragment {
         layoutEmptyState = view.findViewById(R.id.layoutEmptyState);
         tvEmptyTitle = view.findViewById(R.id.tvEmptyTitle);
         tvEmptySubtitle = view.findViewById(R.id.tvEmptySubtitle);
+        skeletonSaved = view.findViewById(R.id.skeletonSaved);
+        contentSaved = view.findViewById(R.id.contentSaved);
+        swipeRefresh = view.findViewById(R.id.swipeRefresh);
+        SkeletonHelper.styleSwipeRefresh(swipeRefresh);
+        if (swipeRefresh != null) {
+            swipeRefresh.setOnRefreshListener(() -> {
+                swipeRefresh.setRefreshing(false);
+                if (SessionManager.getInstance(requireContext()).isLoggedIn()) {
+                    SkeletonHelper.showSkeleton(skeletonSaved, contentSaved);
+                    fetchFavoritesFromServer(true);
+                    DestinationRepository.getInstance().fetchProvinces(true, null);
+                } else {
+                    SkeletonHelper.showSkeleton(skeletonSaved, contentSaved);
+                    view.postDelayed(() -> {
+                        if (isAdded()) {
+                            refreshSavedData();
+                            SkeletonHelper.hideSkeleton(skeletonSaved, contentSaved, true);
+                        }
+                    }, 350);
+                }
+            });
+        }
 
         NestedScrollView nestedScrollView = view.findViewById(R.id.nestedScrollView);
         KeyboardUtils.setupFormKeyboardAvoidance(nestedScrollView);
@@ -202,8 +230,14 @@ public class TravellerSavedFragment extends Fragment {
             }
         });
 
-        refreshSavedData();
-        fetchFavoritesFromServer();
+        boolean shouldShowSkeleton = SessionManager.getInstance(requireContext()).isLoggedIn()
+                && !SavedRepository.getInstance().hasLoadedFavoritesFromNetwork();
+        if (shouldShowSkeleton) {
+            SkeletonHelper.showSkeleton(skeletonSaved, contentSaved);
+        } else {
+            refreshSavedData();
+        }
+        fetchFavoritesFromServer(shouldShowSkeleton);
         DestinationRepository.getInstance().fetchProvinces(false, null);
     }
 
@@ -213,7 +247,7 @@ public class TravellerSavedFragment extends Fragment {
         UserUiHelper.bindAvatar(requireContext(), ivAvatar);
         if (placeAdapter != null) {
             refreshSavedData();
-            fetchFavoritesFromServer();
+            fetchFavoritesFromServer(false);
         }
     }
 
@@ -225,10 +259,16 @@ public class TravellerSavedFragment extends Fragment {
         outState.putString(STATE_QUERY, searchQuery);
     }
 
-    private void fetchFavoritesFromServer() {
+    private void fetchFavoritesFromServer(boolean wasShowingSkeleton) {
         SavedRepository.getInstance().fetchFavorites(requireContext(), (savedPlaces, fromNetwork) -> {
-            if (isAdded() && fromNetwork) {
+            if (!isAdded()) {
+                return;
+            }
+            if (fromNetwork || wasShowingSkeleton) {
                 refreshSavedData();
+            }
+            if (wasShowingSkeleton) {
+                SkeletonHelper.hideSkeleton(skeletonSaved, contentSaved, true);
             }
         });
     }

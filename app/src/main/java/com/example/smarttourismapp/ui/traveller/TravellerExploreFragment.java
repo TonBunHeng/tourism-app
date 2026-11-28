@@ -22,6 +22,7 @@ import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
@@ -32,6 +33,7 @@ import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.ui.adapters.CategoryAdapter;
 import com.example.smarttourismapp.ui.adapters.DestinationAdapter;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
+import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.example.smarttourismapp.utils.UserUiHelper;
@@ -72,6 +74,9 @@ public class TravellerExploreFragment extends Fragment {
     private ImageButton btnListView;
     private RecyclerView rvDestinations;
     private View layoutEmptyState;
+    private View skeletonExplore;
+    private View contentExplore;
+    private SwipeRefreshLayout swipeRefresh;
 
     private String selectedCategoryKey = "All";
     private String searchQuery = "";
@@ -115,6 +120,16 @@ public class TravellerExploreFragment extends Fragment {
         btnListView = view.findViewById(R.id.btnListView);
         rvDestinations = view.findViewById(R.id.rvDestinations);
         layoutEmptyState = view.findViewById(R.id.layoutEmptyState);
+        skeletonExplore = view.findViewById(R.id.skeletonExplore);
+        contentExplore = view.findViewById(R.id.contentExplore);
+        swipeRefresh = view.findViewById(R.id.swipeRefresh);
+        SkeletonHelper.styleSwipeRefresh(swipeRefresh);
+        if (swipeRefresh != null) {
+            swipeRefresh.setOnRefreshListener(() -> {
+                swipeRefresh.setRefreshing(false);
+                loadRemoteData(true);
+            });
+        }
 
         NestedScrollView nestedScrollView = view.findViewById(R.id.nestedScrollView);
         KeyboardUtils.setupFormKeyboardAvoidance(nestedScrollView);
@@ -223,8 +238,10 @@ public class TravellerExploreFragment extends Fragment {
         btnResetEmpty.setOnClickListener(v -> resetAllFilters());
 
         updateFilterButtonTint();
-        applyFilters();
-        loadRemoteData();
+        if (DestinationRepository.getInstance().hasLoadedPlacesFromNetwork()) {
+            applyFilters();
+        }
+        loadRemoteData(false);
     }
 
     @Override
@@ -247,19 +264,28 @@ public class TravellerExploreFragment extends Fragment {
         outState.putString(STATE_LOCATION, selectedLocation);
     }
 
-    private void loadRemoteData() {
+    private void loadRemoteData(boolean forceRefresh) {
         DestinationRepository repo = DestinationRepository.getInstance();
-        repo.fetchCategories(false, (categories, fromNetwork) -> {
+        boolean showSkeleton = forceRefresh || !repo.hasLoadedPlacesFromNetwork();
+        if (showSkeleton) {
+            SkeletonHelper.showSkeleton(skeletonExplore, contentExplore);
+        }
+        repo.fetchCategories(forceRefresh, (categories, fromNetwork) -> {
             if (isAdded() && fromNetwork && categoryAdapter != null) {
                 categoryAdapter.updateCategories(categories, selectedCategoryKey);
             }
         });
-        repo.fetchPlaces(false, (destinations, fromNetwork) -> {
-            if (isAdded() && fromNetwork) {
-                applyFilters();
+        repo.fetchPlaces(forceRefresh, (destinations, fromNetwork) -> {
+            if (!isAdded()) {
+                return;
             }
+            if (swipeRefresh != null && swipeRefresh.isRefreshing()) {
+                swipeRefresh.setRefreshing(false);
+            }
+            applyFilters();
+            SkeletonHelper.hideSkeleton(skeletonExplore, contentExplore, showSkeleton);
         });
-        repo.fetchProvinces(false, null);
+        repo.fetchProvinces(forceRefresh, null);
         if (SessionManager.getInstance(requireContext()).isLoggedIn()) {
             SavedRepository.getInstance().fetchFavorites(requireContext(), (saved, fromNetwork) -> {
                 if (isAdded() && fromNetwork) {
