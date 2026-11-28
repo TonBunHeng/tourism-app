@@ -43,4 +43,16 @@
 
     <!-- Check Box -->
     <string name="common_check_box_remember">Remember Me</string>
+
+    <!-- Common Dialog Actions -->
+    <string name="common_ok">OK</string>
+    <string name="common_done">Done</string>
+    <string name="common_close">Close</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_dismiss">Dismiss</string>
+    <string name="common_open_settings">Open Settings</string>
+    <string name="common_open_dashboard">Open Dashboard</string>
+    <string name="common_open_reviews">Open Reviews</string>
+    <string name="common_send_link">Send Link</string>
+    <string name="common_got_it">Got it</string>
 </resources>

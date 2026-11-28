@@ -79,11 +79,11 @@ public class BusinessTeamFragment extends Fragment {
         BusinessModernDialog.showInfoDialog(
                 requireContext(),
                 R.drawable.ic_biz_group,
-                "STAFF MEMBER",
+                getString(R.string.biz_dialog_staff_eyebrow),
                 name,
                 role,
                 details,
-                "Close",
+                getString(R.string.common_close),
                 null,
                 null,
                 false

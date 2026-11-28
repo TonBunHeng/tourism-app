@@ -30,6 +30,18 @@
     <string name="traveller_per_day">/ ថ្ងៃ</string>
     <string name="traveller_explore_btn">មើលព័ត៌មានលម្អិត</string>
 
+    <!-- Category Chips -->
+    <string name="category_all">ទាំងអស់</string>
+    <string name="category_historical">ប្រាសាទបុរាណ</string>
+    <string name="category_nature">ធម្មជាតិ</string>
+    <string name="category_culture">វប្បធម៌</string>
+    <string name="category_beaches">ឆ្នេរសមុទ្រ</string>
+    <string name="category_activities">សកម្មភាព</string>
+    <string name="category_all_count">ទាំងអស់ (%d)</string>
+    <string name="category_temples_count">&#127963; ប្រាសាទ (%d)</string>
+    <string name="category_beaches_count">&#127958; ឆ្នេរសមុទ្រ (%d)</string>
+    <string name="category_activities_count">&#128675; សកម្មភាព (%d)</string>
+
     <!-- Bottom Navigation -->
     <string name="nav_home">ទំព័រដើម</string>
     <string name="nav_explore">រុករក</string>
@@ -159,4 +171,63 @@
     <string name="settings_change_password_title">ប្តូរពាក្យសម្ងាត់</string>
     <string name="settings_change_password_subtitle">ធ្វើបច្ចុប្បន្នភាពពាក្យសម្ងាត់គណនីរបស់អ្នក</string>
     <string name="settings_sign_out">ចាកចេញពីគណនី</string>
+
+    <!-- Common Dialog Actions -->
+    <string name="common_ok">យល់ព្រម</string>
+    <string name="common_done">រួចរាល់</string>
+    <string name="common_close">បិទ</string>
+    <string name="common_cancel">បោះបង់</string>
+    <string name="common_dismiss">បដិសេធ</string>
+    <string name="common_open_settings">បើកការកំណត់</string>
+    <string name="common_open_dashboard">បើកផ្ទាំងគ្រប់គ្រង</string>
+    <string name="common_open_reviews">បើកការវាយតម្លៃ</string>
+    <string name="common_send_link">ផ្ញើតំណ</string>
+    <string name="common_got_it">យល់ហើយ</string>
+
+    <!-- Dialogs & Toasts -->
+    <string name="dialog_account_security_title">សុវត្ថិភាពគណនី</string>
+    <string name="dialog_account_security_msg">យើងនឹងផ្ញើតំណកំណត់ពាក្យសម្ងាត់ឡើងវិញដែលមានសុវត្ថិភាពទៅកាន់អ៊ីមែលដែលបានចុះឈ្មោះរបស់អ្នក។</string>
+    <string name="dialog_sign_out_title">ចាកចេញពីគណនី</string>
+    <string name="dialog_sign_out_msg">តើអ្នកប្រាកដជាចង់ចាកចេញពីគណនីអ្នកទេសចររបស់អ្នកមែនទេ?</string>
+    <string name="dialog_privacy_security_title">ភាពឯកជន &amp; សុវត្ថិភាព</string>
+    <string name="dialog_privacy_security_msg">ព័ត៌មានផ្ទាល់ខ្លួន និងទំនាក់ទំនងរបស់អ្នកត្រូវបានអ៊ិនគ្រីប និងការពារ។</string>
+    <string name="dialog_support_title">ការគាំទ្រអ្នកទេសចរ</string>
+    <string name="dialog_support_msg">ត្រូវការជំនួយក្នុងការកក់ ផែនទីក្រៅបណ្តាញ ឬគម្រោងដំណើរកម្សាន្តនៅកម្ពុជា?</string>
+    <string name="dialog_about_title">អំពីកម្មវិធី</string>
+    <string name="dialog_about_msg">ស្វែងរកប្រាសាទ កោះ និងបទពិសោធន៍ទេសចរណ៍ដែលបានជ្រើសរើសនៅទូទាំងប្រទេសកម្ពុជា។</string>
+    <string name="dialog_offline_storage_title">ការរក្សាទុកក្រៅបណ្តាញ</string>
+    <string name="dialog_offline_storage_msg">សម្អាត ១.២ GB នៃទិន្នន័យផែនទីកោះ និងប្រាសាទក្រៅបណ្តាញពីឧបករណ៍របស់អ្នក?</string>
+    <string name="dialog_offline_storage_detail">អ្នកអាចទាញយកផែនទីឡើងវិញបានគ្រប់ពេលតាមរយៈ Wi-Fi។</string>
+
+    <string name="toast_push_notif_enabled">បានបើកការជូនដំណឹងជំរុញ</string>
+    <string name="toast_push_notif_paused">បានផ្អាកការជូនដំណឹងជំរុញ</string>
+    <string name="toast_location_enabled">បានបើកសេវាកម្មទីតាំង</string>
+    <string name="toast_location_disabled">បានបិទសេវាកម្មទីតាំង</string>
+    <string name="toast_auto_maps_on">បានបើកការទាញយកផែនទីស្វ័យប្រវត្តិ</string>
+    <string name="toast_auto_maps_off">បានបិទការទាញយកផែនទីស្វ័យប្រវត្តិ</string>
+    <string name="toast_app_lock_enabled">បានបើកការចាក់សោកម្មវិធី</string>
+    <string name="toast_app_lock_disabled">បានបិទការចាក់សោកម្មវិធី</string>
+    <string name="toast_appearance_set">ទម្រង់បង្ហាញត្រូវបានកំណត់ទៅ %s</string>
+    <string name="toast_language_set">ភាសាត្រូវបានកំណត់ទៅ %s</string>
+    <string name="toast_reset_link_sent">តំណកំណត់ឡើងវិញត្រូវបានផ្ញើទៅ %s</string>
+    <string name="toast_cache_cleared">បានសម្អាតទិន្នន័យផែនទីក្រៅបណ្តាញ</string>
+
+    <!-- Notifications Screen -->
+    <string name="notif_header_title">ការជូនដំណឹង</string>
+    <string name="notif_tab_all">ទាំងអស់</string>
+    <string name="notif_tab_trips">ដំណើរកម្សាន្ត</string>
+    <string name="notif_tab_ai">មគ្គុទ្ទេសក៍ AI</string>
+    <string name="notif_unread_single">ការដាស់តឿនមិនទាន់អាន ១</string>
+    <string name="notif_unread_plural">ការដាស់តឿនមិនទាន់អាន %d</string>
+    <string name="notif_new_badge">ថ្មី %d</string>
+    <string name="notif_empty_caught_up_title">បានអានទាំងអស់ហើយ</string>
+    <string name="notif_empty_caught_up_sub">អ្នកមិនទាន់មានការជូនដំណឹងក្នុងប្រភេទទិន្នន័យនេះនៅឡើយទេ។</string>
+    <string name="notif_empty_signin_title">ចូលគណនីដើម្បីមើលការជូនដំណឹង</string>
+    <string name="notif_empty_signin_sub">ការដាស់តឿនដំណើរកម្សាន្ត ការកក់ និងសមិទ្ធផលនឹងបង្ហាញនៅទីនេះនៅពេលចូលគណនី។</string>
+    <string name="notif_empty_error_title">មិនអាចទាញយកការជូនដំណឹងបានទេ</string>
+    <string name="notif_empty_error_sub">សូមពិនិត្យមើលការតភ្ជាប់របស់អ្នក ហើយសាកល្បងម្តងទៀត។</string>
+    <string name="toast_notif_showing_unread">បង្ហាញតែការជូនដំណឹងមិនទាន់អាន</string>
+    <string name="toast_notif_showing_all">បង្ហាញការជូនដំណឹងទាំងអស់</string>
+    <string name="toast_notif_marked_all_read">បានសម្អាតការជូនដំណឹងទាំងអស់ថាបានអាន</string>
+    <string name="toast_notif_no_to_mark">មិនមានការជូនដំណឹងសម្រាប់សម្គាល់ទេ</string>
 </resources>

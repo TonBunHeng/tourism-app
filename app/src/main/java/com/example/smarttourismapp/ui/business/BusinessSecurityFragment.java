@@ -50,7 +50,7 @@ public class BusinessSecurityFragment extends Fragment {
             repo.setTwoFactorEnabled(requireContext(), isChecked);
             Toast.makeText(
                     requireContext(),
-                    isChecked ? "Two-factor authentication enabled" : "Two-factor authentication disabled",
+                    getString(isChecked ? R.string.biz_toast_2fa_enabled : R.string.biz_toast_2fa_disabled),
                     Toast.LENGTH_SHORT
             ).show();
         });
@@ -59,7 +59,7 @@ public class BusinessSecurityFragment extends Fragment {
             repo.setBiometricLockEnabled(requireContext(), isChecked);
             Toast.makeText(
                     requireContext(),
-                    isChecked ? "Biometric lock enabled" : "Biometric lock disabled",
+                    getString(isChecked ? R.string.biz_toast_biometric_enabled : R.string.biz_toast_biometric_disabled),
                     Toast.LENGTH_SHORT
             ).show();
         });
@@ -68,13 +68,13 @@ public class BusinessSecurityFragment extends Fragment {
                 BusinessModernDialog.showInfoDialog(
                         requireContext(),
                         R.drawable.ic_biz_lock,
-                        "PASSWORD RESET",
-                        "Change Owner Password",
-                        "We will send a secure verification link to Alex Morgan's registered owner email.",
+                        getString(R.string.biz_dialog_pwd_reset_title),
+                        getString(R.string.biz_dialog_pwd_reset_subtitle),
+                        getString(R.string.biz_dialog_pwd_reset_msg, "Alex Morgan"),
                         new String[]{"Email: alex.morgan@smarttourism.kh"},
-                        "Send Reset Link",
-                        () -> Toast.makeText(requireContext(), "Password reset link sent", Toast.LENGTH_SHORT).show(),
-                        "Cancel",
+                        getString(R.string.common_send_link),
+                        () -> Toast.makeText(requireContext(), R.string.biz_toast_pwd_link_sent, Toast.LENGTH_SHORT).show(),
+                        getString(R.string.common_cancel),
                         false
                 )
         );

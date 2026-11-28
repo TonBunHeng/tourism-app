@@ -30,6 +30,18 @@
     <string name="traveller_per_day">/ day</string>
     <string name="traveller_explore_btn">View Detail</string>
 
+    <!-- Category Chips -->
+    <string name="category_all">All</string>
+    <string name="category_historical">Historical</string>
+    <string name="category_nature">Nature</string>
+    <string name="category_culture">Culture</string>
+    <string name="category_beaches">Beaches</string>
+    <string name="category_activities">Activities</string>
+    <string name="category_all_count">All (%d)</string>
+    <string name="category_temples_count">&#127963; Temples (%d)</string>
+    <string name="category_beaches_count">&#127958; Beaches (%d)</string>
+    <string name="category_activities_count">&#128675; Activities (%d)</string>
+
     <!-- Bottom Navigation -->
     <string name="nav_home">Home</string>
     <string name="nav_explore">Explore</string>
@@ -159,4 +171,51 @@
     <string name="settings_change_password_title">Change Password</string>
     <string name="settings_change_password_subtitle">Update your account password</string>
     <string name="settings_sign_out">Sign Out</string>
+
+    <!-- Dialogs & Toasts -->
+    <string name="dialog_account_security_title">ACCOUNT SECURITY</string>
+    <string name="dialog_account_security_msg">We will send a secure password reset link to your registered email.</string>
+    <string name="dialog_sign_out_title">SIGN OUT</string>
+    <string name="dialog_sign_out_msg">Are you sure you want to sign out of your traveller account?</string>
+    <string name="dialog_privacy_security_title">PRIVACY &amp; SECURITY</string>
+    <string name="dialog_privacy_security_msg">Your personal and contact details are encrypted and protected.</string>
+    <string name="dialog_support_title">TRAVELLER SUPPORT</string>
+    <string name="dialog_support_msg">Need help with bookings, offline maps, or your Cambodia itinerary?</string>
+    <string name="dialog_about_title">ABOUT APP</string>
+    <string name="dialog_about_msg">Discover temples, islands, and curated travel experiences across Cambodia.</string>
+    <string name="dialog_offline_storage_title">OFFLINE STORAGE</string>
+    <string name="dialog_offline_storage_msg">Clear 1.2 GB of cached offline island and temple maps from your device?</string>
+    <string name="dialog_offline_storage_detail">You can re-download maps anytime over Wi-Fi.</string>
+
+    <string name="toast_push_notif_enabled">Push notifications enabled</string>
+    <string name="toast_push_notif_paused">Push notifications paused</string>
+    <string name="toast_location_enabled">Location services enabled</string>
+    <string name="toast_location_disabled">Location services disabled</string>
+    <string name="toast_auto_maps_on">Auto-download offline maps on</string>
+    <string name="toast_auto_maps_off">Auto-download offline maps off</string>
+    <string name="toast_app_lock_enabled">App lock enabled</string>
+    <string name="toast_app_lock_disabled">App lock disabled</string>
+    <string name="toast_appearance_set">Appearance set to %s</string>
+    <string name="toast_language_set">Language set to %s</string>
+    <string name="toast_reset_link_sent">Reset link sent to %s</string>
+    <string name="toast_cache_cleared">Offline map cache cleared</string>
+
+    <!-- Notifications Screen -->
+    <string name="notif_header_title">Notifications</string>
+    <string name="notif_tab_all">All</string>
+    <string name="notif_tab_trips">Trips</string>
+    <string name="notif_tab_ai">AI Guide</string>
+    <string name="notif_unread_single">1 Unread alert</string>
+    <string name="notif_unread_plural">%d Unread alerts</string>
+    <string name="notif_new_badge">%d New</string>
+    <string name="notif_empty_caught_up_title">All caught up</string>
+    <string name="notif_empty_caught_up_sub">You have no notifications in this category yet.</string>
+    <string name="notif_empty_signin_title">Sign in to view notifications</string>
+    <string name="notif_empty_signin_sub">Travel alerts, bookings, and achievements appear here once signed in.</string>
+    <string name="notif_empty_error_title">Unable to load notifications</string>
+    <string name="notif_empty_error_sub">Check your connection and try again.</string>
+    <string name="toast_notif_showing_unread">Showing unread notifications</string>
+    <string name="toast_notif_showing_all">Showing all notifications</string>
+    <string name="toast_notif_marked_all_read">All notifications marked as read</string>
+    <string name="toast_notif_no_to_mark">No notifications to mark</string>
 </resources>

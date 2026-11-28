@@ -44,15 +44,30 @@ public class SavedPlaceAdapter extends RecyclerView.Adapter<SavedPlaceAdapter.Vi
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         SavedPlace item = places.get(position);
 
-        holder.ivPlaceImage.setImageResource(item.getImageResId());
+        if (item.getImageUrl() != null && !item.getImageUrl().isEmpty()) {
+            com.bumptech.glide.Glide.with(holder.itemView.getContext())
+                    .load(item.getImageUrl())
+                    .placeholder(item.getImageResId())
+                    .error(item.getImageResId())
+                    .centerCrop()
+                    .into(holder.ivPlaceImage);
+        } else {
+            holder.ivPlaceImage.setImageResource(item.getImageResId());
+        }
         holder.tvBadgeLabel.setText(item.getBadgeLabel());
         holder.tvPlaceTitle.setText(item.getTitle());
         holder.tvPlaceLocation.setText(item.getLocation());
         holder.tvRating.setText(String.format(Locale.US, "%.1f", item.getRating()));
         holder.tvReviewCount.setText(String.format(Locale.US, "(%s)", item.getReviewCount()));
         holder.tvCategoryTag.setText(item.getTagLabel());
-        holder.tvPrice.setText(String.format(Locale.US, "$%d", item.getPrice()));
-        holder.tvPriceUnit.setText(item.getPriceUnit());
+        if (item.getPrice() > 0) {
+            holder.tvPrice.setText(String.format(Locale.US, "$%d", item.getPrice()));
+            holder.tvPriceUnit.setText(item.getPriceUnit());
+            holder.tvPriceUnit.setVisibility(View.VISIBLE);
+        } else {
+            holder.tvPrice.setText("Free");
+            holder.tvPriceUnit.setVisibility(View.GONE);
+        }
 
         holder.btnHeart.setImageResource(
                 item.isSaved() ? R.drawable.ic_saved_heart_filled : R.drawable.ic_saved_heart_outline

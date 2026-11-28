@@ -273,10 +273,11 @@
                     android:textSize="@dimen/label_large" />
 
                 <TextView
+                    android:id="@+id/tvTabTripsCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
-                    android:text="(4)"
+                    android:text="(0)"
                     android:textColor="@color/notif_tab_inactive_text"
                     android:textSize="@dimen/label_large" />
             </LinearLayout>
@@ -315,154 +316,99 @@
     </HorizontalScrollView>
 
     <!-- ═══════════════════════════════════════
-         SCROLLABLE CONTENT
+         SECTION SUBHEADER
     ════════════════════════════════════════ -->
-    <ScrollView
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:id="@+id/tvSectionHeading"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.08"
+            android:text="RECENT ALERTS"
+            android:textColor="@color/notif_section_label"
+            android:textSize="@dimen/label_small"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvUnreadAlerts"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0 Unread alerts"
+            android:textColor="@color/notif_unread_alert_text"
+            android:textSize="@dimen/label_medium"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- ═══════════════════════════════════════
+         DYNAMIC NOTIFICATIONS LIST
+    ════════════════════════════════════════ -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvNotifications"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:overScrollMode="never"
-        android:scrollbars="none">
+        android:clipToPadding="false"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="24dp"
+        tools:listitem="@layout/item_business_notification" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
+    <!-- Empty State -->
+    <LinearLayout
+        android:id="@+id/layoutEmptyNotifications"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="32dp"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_profile_icon_circle">
+
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_bell"
+                app:tint="@color/app_dialog_accent" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvEmptyNotifTitle"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingBottom="24dp">
+            android:layout_marginTop="14dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="All caught up"
+            android:textColor="@color/text_primary"
+            android:textSize="17sp"
+            android:textStyle="bold" />
 
-            <!-- ─────────────── TODAY ─────────────── -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingTop="20dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="8dp">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:fontFamily="sans-serif-medium"
-                    android:letterSpacing="0.08"
-                    android:text="TODAY"
-                    android:textColor="@color/notif_section_label"
-                    android:textSize="@dimen/label_small"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvUnreadAlerts"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="2 Unread alerts"
-                    android:textColor="@color/notif_unread_alert_text"
-                    android:textSize="@dimen/label_medium"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- CARD 1 — AI Concierge (Unread) -->
-            <include layout="@layout/item_notification_unread"
-                android:id="@+id/cardAngkorWat"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
-                android:layout_marginBottom="10dp" />
-
-            <!-- CARD 2 — Verified Booking (Unread) -->
-            <include layout="@layout/item_notification_booking_unread"
-                android:id="@+id/cardKohRong"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
-                android:layout_marginBottom="10dp" />
-
-            <!-- ─────────────── YESTERDAY ─────────────── -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingTop="12dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="8dp">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:fontFamily="sans-serif-medium"
-                    android:letterSpacing="0.08"
-                    android:text="YESTERDAY"
-                    android:textColor="@color/notif_section_label"
-                    android:textSize="@dimen/label_small"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="All caught up"
-                    android:textColor="@color/notif_section_label"
-                    android:textSize="@dimen/label_medium" />
-            </LinearLayout>
-
-            <!-- CARD 3 — Limited Perk (Read) -->
-            <include layout="@layout/item_notification_perk"
-                android:id="@+id/cardPerk"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
-                android:layout_marginBottom="10dp" />
-
-            <!-- CARD 4 — Smart Guide (Read) -->
-            <include layout="@layout/item_notification_guide"
-                android:id="@+id/cardGuide"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
-                android:layout_marginBottom="10dp" />
-
-            <!-- ─────────────── EARLIER THIS WEEK ─────────────── -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingTop="12dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="8dp">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:fontFamily="sans-serif-medium"
-                    android:letterSpacing="0.08"
-                    android:text="EARLIER THIS WEEK"
-                    android:textColor="@color/notif_section_label"
-                    android:textSize="@dimen/label_small"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvArchive"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:text="Archive"
-                    android:textColor="@color/notif_section_label"
-                    android:textSize="@dimen/label_medium" />
-            </LinearLayout>
-
-        </LinearLayout>
-    </ScrollView>
+        <TextView
+            android:id="@+id/tvEmptyNotifSub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="You have no notifications in this category yet."
+            android:textColor="@color/notif_section_label"
+            android:textSize="13.5sp" />
+    </LinearLayout>
 
 </LinearLayout>

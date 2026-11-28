@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -23,13 +24,17 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.local.preferences.SessionManager;
+import com.example.smarttourismapp.data.remote.response.ProvinceDto;
 import com.example.smarttourismapp.data.repository.DestinationRepository;
+import com.example.smarttourismapp.data.repository.SavedRepository;
 import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.ui.adapters.CategoryAdapter;
 import com.example.smarttourismapp.ui.adapters.DestinationAdapter;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.KeyboardUtils;
+import com.example.smarttourismapp.utils.UserUiHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
@@ -46,6 +51,7 @@ public class TravellerHomeFragment extends Fragment {
     private static final String STATE_SORT_OPTION = "state_home_sort_option";
     private static final String STATE_SAVED_ONLY = "state_home_saved_only";
     private static final String STATE_LOCATION = "state_home_location";
+    private static final String ALL_CAMBODIA = "All Cambodia";
 
     private static final int SORT_RECOMMENDED = 0;
     private static final int SORT_RATING = 1;
@@ -56,8 +62,10 @@ public class TravellerHomeFragment extends Fragment {
 
     private DestinationAdapter destinationAdapter;
     private CategoryAdapter categoryAdapter;
+    private TextView tvGreeting;
     private TextView tvLocation;
     private TextView tvPlacesCount;
+    private ImageView ivAvatar;
     private EditText etSearch;
     private ImageButton btnClearSearch;
     private ImageButton btnFilter;
@@ -71,7 +79,7 @@ public class TravellerHomeFragment extends Fragment {
     private boolean isGridMode = false;
     private int sortOption = SORT_RECOMMENDED;
     private boolean savedOnly = false;
-    private String selectedLocation;
+    private String selectedLocation = ALL_CAMBODIA;
 
     public TravellerHomeFragment() {
     }
@@ -90,18 +98,19 @@ public class TravellerHomeFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        selectedLocation = getString(R.string.traveller_location);
         if (savedInstanceState != null) {
             selectedCategoryKey = savedInstanceState.getString(STATE_CATEGORY, "All");
             searchQuery = savedInstanceState.getString(STATE_QUERY, "");
             isGridMode = savedInstanceState.getBoolean(STATE_GRID_MODE, false);
             sortOption = savedInstanceState.getInt(STATE_SORT_OPTION, SORT_RECOMMENDED);
             savedOnly = savedInstanceState.getBoolean(STATE_SAVED_ONLY, false);
-            selectedLocation = savedInstanceState.getString(STATE_LOCATION, selectedLocation);
+            selectedLocation = savedInstanceState.getString(STATE_LOCATION, ALL_CAMBODIA);
         }
 
+        tvGreeting = view.findViewById(R.id.tvGreeting);
         tvLocation = view.findViewById(R.id.tvLocation);
         tvPlacesCount = view.findViewById(R.id.tvPlacesCount);
+        ivAvatar = view.findViewById(R.id.ivAvatar);
         etSearch = view.findViewById(R.id.etSearch);
         btnClearSearch = view.findViewById(R.id.btnClearSearch);
         btnFilter = view.findViewById(R.id.btnFilter);
@@ -118,6 +127,7 @@ public class TravellerHomeFragment extends Fragment {
         View btnResetEmpty = view.findViewById(R.id.btnResetEmpty);
         RecyclerView rvCategories = view.findViewById(R.id.rvCategories);
 
+        bindUserHeader();
         tvLocation.setText(selectedLocation);
 
         // Setup Category Chips
@@ -125,7 +135,7 @@ public class TravellerHomeFragment extends Fragment {
                 new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         );
         categoryAdapter = new CategoryAdapter(
-                DestinationRepository.getInstance().getCategoryChips(),
+                new ArrayList<>(DestinationRepository.getInstance().getCategoryChips()),
                 selectedCategoryKey,
                 category -> {
                     selectedCategoryKey = category.getKey();
@@ -155,6 +165,7 @@ public class TravellerHomeFragment extends Fragment {
 
             @Override
             public void onBookmarkToggled(Destination destination, int position) {
+                DestinationRepository.getInstance().toggleFavoriteRemote(requireContext(), destination);
                 String msg = destination.isBookmarked()
                         ? "Saved " + destination.getTitle()
                         : "Removed " + destination.getTitle() + " from saved";
@@ -166,7 +177,6 @@ public class TravellerHomeFragment extends Fragment {
         });
         rvDestinations.setAdapter(destinationAdapter);
 
-        // Default to List mode and allow toggling to Grid mode
         updateViewModeToggle(isGridMode);
         btnGridView.setOnClickListener(v -> updateViewModeToggle(true));
         btnListView.setOnClickListener(v -> updateViewModeToggle(false));
@@ -174,7 +184,6 @@ public class TravellerHomeFragment extends Fragment {
         NestedScrollView nestedScrollView = view.findViewById(R.id.nestedScrollView);
         KeyboardUtils.setupFormKeyboardAvoidance(nestedScrollView);
 
-        // Search input + clear button
         if (!searchQuery.isEmpty()) {
             etSearch.setText(searchQuery);
             etSearch.setSelection(searchQuery.length());
@@ -206,7 +215,6 @@ public class TravellerHomeFragment extends Fragment {
         });
         btnClearSearch.setOnClickListener(v -> etSearch.setText(""));
 
-        // Header & Map interactions
         locationRow.setOnClickListener(v -> showLocationPicker());
         btnNotification.setOnClickListener(v -> openNotifications());
         if (cardAvatar != null) {
@@ -229,11 +237,13 @@ public class TravellerHomeFragment extends Fragment {
 
         updateFilterButtonTint();
         applyFilters();
+        loadRemoteData();
     }
 
     @Override
     public void onResume() {
         super.onResume();
+        bindUserHeader();
         if (destinationAdapter != null) {
             applyFilters();
         }
@@ -248,6 +258,43 @@ public class TravellerHomeFragment extends Fragment {
         outState.putInt(STATE_SORT_OPTION, sortOption);
         outState.putBoolean(STATE_SAVED_ONLY, savedOnly);
         outState.putString(STATE_LOCATION, selectedLocation);
+    }
+
+    private void bindUserHeader() {
+        if (getContext() == null) {
+            return;
+        }
+        if (tvGreeting != null) {
+            String displayName = UserUiHelper.getDisplayName(requireContext());
+            tvGreeting.setText(
+                    getString(R.string.traveller_greeting)
+                            .replace("linart", displayName)
+                            .replace("Traveller", displayName)
+            );
+        }
+        UserUiHelper.bindAvatar(requireContext(), ivAvatar);
+    }
+
+    private void loadRemoteData() {
+        DestinationRepository repo = DestinationRepository.getInstance();
+        repo.fetchCategories(false, (categories, fromNetwork) -> {
+            if (isAdded() && fromNetwork && categoryAdapter != null) {
+                categoryAdapter.updateCategories(categories, selectedCategoryKey);
+            }
+        });
+        repo.fetchPlaces(false, (destinations, fromNetwork) -> {
+            if (isAdded() && fromNetwork) {
+                applyFilters();
+            }
+        });
+        repo.fetchProvinces(false, null);
+        if (SessionManager.getInstance(requireContext()).isLoggedIn()) {
+            SavedRepository.getInstance().fetchFavorites(requireContext(), (saved, fromNetwork) -> {
+                if (isAdded() && fromNetwork) {
+                    applyFilters();
+                }
+            });
+        }
     }
 
     private void updateViewModeToggle(boolean gridMode) {
@@ -272,11 +319,15 @@ public class TravellerHomeFragment extends Fragment {
 
         for (Destination destination : DestinationRepository.getInstance().getDestinations()) {
             boolean matchesCategory = "All".equals(selectedCategoryKey)
-                    || destination.getCategory().equalsIgnoreCase(selectedCategoryKey);
+                    || destination.getCategory().equalsIgnoreCase(selectedCategoryKey)
+                    || (destination.getRawCategoryName() != null
+                    && destination.getRawCategoryName().equalsIgnoreCase(selectedCategoryKey));
+            boolean matchesProvince = ALL_CAMBODIA.equals(selectedLocation)
+                    || matchesSelectedProvince(destination, selectedLocation);
             boolean matchesSaved = !savedOnly || destination.isBookmarked();
             boolean matchesQuery = queryLower.isEmpty() || matchesSearchQuery(destination, queryLower);
 
-            if (matchesCategory && matchesSaved && matchesQuery) {
+            if (matchesCategory && matchesProvince && matchesSaved && matchesQuery) {
                 filteredDestinations.add(destination);
             }
         }
@@ -294,10 +345,20 @@ public class TravellerHomeFragment extends Fragment {
         layoutEmptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
     }
 
+    private boolean matchesSelectedProvince(Destination destination, String locationLabel) {
+        if (destination.getProvince() == null) {
+            return false;
+        }
+        String cleanProvince = locationLabel.replace(", Cambodia", "").trim().toLowerCase(Locale.US);
+        return destination.getProvince().toLowerCase(Locale.US).contains(cleanProvince);
+    }
+
     private boolean matchesSearchQuery(Destination destination, String queryLower) {
         if (destination.getTitle().toLowerCase(Locale.US).contains(queryLower)
                 || destination.getProvince().toLowerCase(Locale.US).contains(queryLower)
                 || destination.getCategory().toLowerCase(Locale.US).contains(queryLower)
+                || (destination.getRawCategoryName() != null
+                && destination.getRawCategoryName().toLowerCase(Locale.US).contains(queryLower))
                 || destination.getTransportGridLabel().toLowerCase(Locale.US).contains(queryLower)) {
             return true;
         }
@@ -398,18 +459,37 @@ public class TravellerHomeFragment extends Fragment {
     }
 
     private void showLocationPicker() {
-        final String[] locations = new String[]{
-                "Siem Reap, Cambodia",
-                "Phnom Penh, Cambodia",
-                "Preah Sihanouk, Cambodia",
-                "Kampot, Cambodia"
-        };
-        final String[] subtitles = new String[]{
-                "Angkor Wat, Pub Street & Bayon",
-                "Royal Palace, Riverside & Museums",
-                "Koh Rong, Islands & Coastal Beaches",
-                "Bokor Mountain, River & Pepper Farms"
-        };
+        List<ProvinceDto> provinces = DestinationRepository.getInstance().getProvinces();
+        List<String> titlesList = new ArrayList<>();
+        List<String> subtitlesList = new ArrayList<>();
+        titlesList.add(ALL_CAMBODIA);
+        subtitlesList.add("Show all destinations across Cambodia");
+
+        if (!provinces.isEmpty()) {
+            for (ProvinceDto province : provinces) {
+                if (province.getPlacesCount() > 0 && province.getName() != null) {
+                    titlesList.add(province.getName() + ", Cambodia");
+                    subtitlesList.add(String.format(
+                            Locale.US,
+                            "%d places • %.1f★",
+                            province.getPlacesCount(),
+                            province.getRating() > 0 ? province.getRating() : 4.6
+                    ));
+                }
+            }
+        } else {
+            titlesList.add("Siem Reap, Cambodia");
+            subtitlesList.add("Angkor Wat, Pub Street & Bayon");
+            titlesList.add("Phnom Penh, Cambodia");
+            subtitlesList.add("Royal Palace, Riverside & Museums");
+            titlesList.add("Preah Sihanouk, Cambodia");
+            subtitlesList.add("Koh Rong, Islands & Coastal Beaches");
+            titlesList.add("Kampot, Cambodia");
+            subtitlesList.add("Bokor Mountain, River & Pepper Farms");
+        }
+
+        String[] locations = titlesList.toArray(new String[0]);
+        String[] subtitles = subtitlesList.toArray(new String[0]);
         int selectedIndex = 0;
         for (int i = 0; i < locations.length; i++) {
             if (locations[i].equals(selectedLocation)) {
@@ -420,19 +500,22 @@ public class TravellerHomeFragment extends Fragment {
         ModernDialog.showSingleChoiceSheet(
                 requireContext(),
                 "Select Location",
-                "Choose your Cambodia travel base",
+                "Filter Cambodia destinations by province",
                 locations,
                 subtitles,
                 selectedIndex,
                 index -> {
                     selectedLocation = locations[index];
                     tvLocation.setText(selectedLocation);
+                    applyFilters();
                 }
         );
     }
 
     private void resetAllFilters() {
         selectedCategoryKey = "All";
+        selectedLocation = ALL_CAMBODIA;
+        tvLocation.setText(selectedLocation);
         sortOption = SORT_RECOMMENDED;
         savedOnly = false;
         updateFilterButtonTint();

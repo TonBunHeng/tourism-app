@@ -4,20 +4,62 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.local.preferences.SessionManager;
+import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.response.ApiResponse;
+import com.example.smarttourismapp.data.remote.response.NotificationDto;
+import com.example.smarttourismapp.ui.adapters.TravellerNotificationAdapter;
+import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
+import com.example.smarttourismapp.utils.UserUiHelper;
 
-/**
- * Notifications screen — shows today's unread alerts and yesterday's
- * read notifications grouped by time-period.
- */
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 public class NotificationsFragment extends Fragment {
+
+    private static final int TAB_ALL = 0;
+    private static final int TAB_TRIPS = 1;
+    private static final int TAB_AI = 2;
+
+    private final List<NotificationDto> allNotifications = new ArrayList<>();
+
+    private TravellerNotificationAdapter adapter;
+    private RecyclerView rvNotifications;
+    private View layoutEmptyNotifications;
+    private TextView tvEmptyNotifTitle;
+    private TextView tvEmptyNotifSub;
+    private TextView tvNewBadge;
+    private TextView tvTabAllCount;
+    private TextView tvTabTripsCount;
+    private TextView tvUnreadAlerts;
+    private TextView tvTabAll;
+    private TextView tvTabTrips;
+    private TextView tvTabAi;
+    private View tabAll;
+    private View tabTrips;
+    private View tabAi;
+
+    private int activeTab = TAB_ALL;
+    private boolean unreadOnly = false;
+    private int backendUnreadCount = 0;
 
     public static NotificationsFragment newInstance() {
         return new NotificationsFragment();
@@ -37,62 +79,237 @@ public class NotificationsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // ── Back button ──────────────────────────────────────────────
-        view.findViewById(R.id.ivBack).setOnClickListener(v -> {
-            requireActivity().onBackPressed();
+        ImageView ivAvatar = view.findViewById(R.id.ivAvatar);
+        UserUiHelper.bindAvatar(requireContext(), ivAvatar);
+
+        rvNotifications = view.findViewById(R.id.rvNotifications);
+        layoutEmptyNotifications = view.findViewById(R.id.layoutEmptyNotifications);
+        tvEmptyNotifTitle = view.findViewById(R.id.tvEmptyNotifTitle);
+        tvEmptyNotifSub = view.findViewById(R.id.tvEmptyNotifSub);
+        tvNewBadge = view.findViewById(R.id.tvNewBadge);
+        tvTabAllCount = view.findViewById(R.id.tvTabAllCount);
+        tvTabTripsCount = view.findViewById(R.id.tvTabTripsCount);
+        tvUnreadAlerts = view.findViewById(R.id.tvUnreadAlerts);
+        tvTabAll = view.findViewById(R.id.tvTabAll);
+        tvTabTrips = view.findViewById(R.id.tvTabTrips);
+        tvTabAi = view.findViewById(R.id.tvTabAi);
+        tabAll = view.findViewById(R.id.tabAll);
+        tabTrips = view.findViewById(R.id.tabTrips);
+        tabAi = view.findViewById(R.id.tabAi);
+
+        adapter = new TravellerNotificationAdapter((notification, position) -> {
+            if (!notification.isRead()) {
+                markSingleRead(notification);
+            }
+            ModernDialog.showInfoDialog(
+                    requireContext(),
+                    R.drawable.ic_bell,
+                    (notification.getCategory() != null ? notification.getCategory() : "Notification").toUpperCase(Locale.US),
+                    notification.getTitle() != null ? notification.getTitle() : "Update",
+                    notification.getDescription() != null ? notification.getDescription() : "",
+                    null,
+                    "OK",
+                    null,
+                    null,
+                    false
+            );
+        });
+        rvNotifications.setLayoutManager(new LinearLayoutManager(requireContext()));
+        rvNotifications.setAdapter(adapter);
+
+        view.findViewById(R.id.ivBack).setOnClickListener(v ->
+                requireActivity().getOnBackPressedDispatcher().onBackPressed()
+        );
+
+        LinearLayout btnMarkAllRead = view.findViewById(R.id.btnMarkAllRead);
+        View ivDoubleCheck = view.findViewById(R.id.ivDoubleCheck);
+        View.OnClickListener markAllListener = v -> markAllRead();
+        btnMarkAllRead.setOnClickListener(markAllListener);
+        ivDoubleCheck.setOnClickListener(markAllListener);
+
+        view.findViewById(R.id.ivFilter).setOnClickListener(v -> {
+            unreadOnly = !unreadOnly;
+            Toast.makeText(
+                    requireContext(),
+                    getString(unreadOnly ? R.string.toast_notif_showing_unread : R.string.toast_notif_showing_all),
+                    Toast.LENGTH_SHORT
+            ).show();
+            applyFilter();
         });
 
-        // ── Mark all read ────────────────────────────────────────────
-        LinearLayout btnMarkAllRead = view.findViewById(R.id.btnMarkAllRead);
-        btnMarkAllRead.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "All notifications marked as read",
-                        Toast.LENGTH_SHORT).show()
-        );
+        tabAll.setOnClickListener(v -> selectTab(TAB_ALL));
+        tabTrips.setOnClickListener(v -> selectTab(TAB_TRIPS));
+        tabAi.setOnClickListener(v -> selectTab(TAB_AI));
 
-        // ── Filter icon ──────────────────────────────────────────────
-        view.findViewById(R.id.ivFilter).setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Filter", Toast.LENGTH_SHORT).show()
-        );
+        fetchNotifications();
+    }
 
-        // ── Tab – All (already selected by default) ──────────────────
-        view.findViewById(R.id.tabAll).setOnClickListener(v ->
-                Toast.makeText(requireContext(), "All", Toast.LENGTH_SHORT).show()
-        );
+    private void fetchNotifications() {
+        if (getContext() == null) {
+            return;
+        }
+        if (!SessionManager.getInstance(requireContext()).isLoggedIn()) {
+            allNotifications.clear();
+            backendUnreadCount = 0;
+            tvEmptyNotifTitle.setText(R.string.notif_empty_signin_title);
+            tvEmptyNotifSub.setText(R.string.notif_empty_signin_sub);
+            applyFilter();
+            return;
+        }
 
-        // ── Tab – Trips & Bookings ───────────────────────────────────
-        view.findViewById(R.id.tabTrips).setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Trips & Bookings", Toast.LENGTH_SHORT).show()
-        );
+        ApiClient.getApiService().getNotifications().enqueue(new Callback<>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<List<NotificationDto>>> call,
+                    @NonNull Response<ApiResponse<List<NotificationDto>>> response
+            ) {
+                if (!isAdded()) {
+                    return;
+                }
+                allNotifications.clear();
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    List<NotificationDto> data = response.body().getData();
+                    if (data != null) {
+                        allNotifications.addAll(data);
+                    }
+                    if (response.body().getMeta() != null) {
+                        backendUnreadCount = response.body().getMeta().getUnreadCount();
+                    } else {
+                        backendUnreadCount = countUnreadLocally();
+                    }
+                    tvEmptyNotifTitle.setText(R.string.notif_empty_caught_up_title);
+                    tvEmptyNotifSub.setText(R.string.notif_empty_caught_up_sub);
+                }
+                applyFilter();
+            }
 
-        // ── Tab – AI Insights ────────────────────────────────────────
-        view.findViewById(R.id.tabAi).setOnClickListener(v ->
-                Toast.makeText(requireContext(), "AI Insights", Toast.LENGTH_SHORT).show()
-        );
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<List<NotificationDto>>> call, @NonNull Throwable t) {
+                if (!isAdded()) {
+                    return;
+                }
+                tvEmptyNotifTitle.setText(R.string.notif_empty_error_title);
+                tvEmptyNotifSub.setText(R.string.notif_empty_error_sub);
+                applyFilter();
+            }
+        });
+    }
 
-        // ── Notification cards ───────────────────────────────────────
-        view.findViewById(R.id.cardAngkorWat).setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Angkor Wat Sunrise Reminder",
-                        Toast.LENGTH_SHORT).show()
-        );
+    private void markSingleRead(NotificationDto notification) {
+        notification.setRead(true);
+        backendUnreadCount = Math.max(0, countUnreadLocally());
+        applyFilter();
 
-        view.findViewById(R.id.cardKohRong).setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Koh Rong Speed Ferry Confirmed",
-                        Toast.LENGTH_SHORT).show()
-        );
+        ApiClient.getApiService().markNotificationRead(notification.getId()).enqueue(new Callback<>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<Object>> call,
+                    @NonNull Response<ApiResponse<Object>> response
+            ) {
+                // Updated optimistically
+            }
 
-        view.findViewById(R.id.cardPerk).setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Special Offer: 20% Off Heritage Pass",
-                        Toast.LENGTH_SHORT).show()
-        );
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {
+            }
+        });
+    }
 
-        view.findViewById(R.id.cardGuide).setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Crowd Alert: Bayon Temple",
-                        Toast.LENGTH_SHORT).show()
-        );
+    private void markAllRead() {
+        if (allNotifications.isEmpty()) {
+            Toast.makeText(requireContext(), R.string.toast_notif_no_to_mark, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        for (NotificationDto dto : allNotifications) {
+            dto.setRead(true);
+        }
+        backendUnreadCount = 0;
+        applyFilter();
 
-        // ── Archive link ─────────────────────────────────────────────
-        view.findViewById(R.id.tvArchive).setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Archive", Toast.LENGTH_SHORT).show()
-        );
+        if (SessionManager.getInstance(requireContext()).isLoggedIn()) {
+            ApiClient.getApiService().markAllNotificationsRead().enqueue(new Callback<>() {
+                @Override
+                public void onResponse(
+                        @NonNull Call<ApiResponse<Object>> call,
+                        @NonNull Response<ApiResponse<Object>> response
+                ) {
+                    if (isAdded()) {
+                        Toast.makeText(requireContext(), R.string.toast_notif_marked_all_read, Toast.LENGTH_SHORT).show();
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {
+                }
+            });
+        }
+    }
+
+    private void selectTab(int tab) {
+        activeTab = tab;
+        int activeText = ContextCompat.getColor(requireContext(), R.color.notif_tab_active_text);
+        int inactiveText = ContextCompat.getColor(requireContext(), R.color.notif_tab_inactive_text);
+
+        tabAll.setBackgroundResource(tab == TAB_ALL ? R.drawable.bg_notif_tab_active : R.drawable.bg_notif_tab_inactive);
+        tvTabAll.setTextColor(tab == TAB_ALL ? activeText : inactiveText);
+
+        tabTrips.setBackgroundResource(tab == TAB_TRIPS ? R.drawable.bg_notif_tab_active : R.drawable.bg_notif_tab_inactive);
+        tvTabTrips.setTextColor(tab == TAB_TRIPS ? activeText : inactiveText);
+
+        tabAi.setBackgroundResource(tab == TAB_AI ? R.drawable.bg_notif_tab_active : R.drawable.bg_notif_tab_inactive);
+        tvTabAi.setTextColor(tab == TAB_AI ? activeText : inactiveText);
+
+        applyFilter();
+    }
+
+    private int countUnreadLocally() {
+        int unread = 0;
+        for (NotificationDto dto : allNotifications) {
+            if (!dto.isRead()) {
+                unread++;
+            }
+        }
+        return unread;
+    }
+
+    private void applyFilter() {
+        int unread = Math.max(backendUnreadCount, countUnreadLocally());
+        if (allNotifications.isEmpty()) {
+            unread = 0;
+        }
+        tvNewBadge.setText(getString(R.string.notif_new_badge, unread));
+        tvNewBadge.setVisibility(unread > 0 ? View.VISIBLE : View.GONE);
+        tvUnreadAlerts.setText(unread == 1
+                ? getString(R.string.notif_unread_single)
+                : getString(R.string.notif_unread_plural, unread));
+        tvTabAllCount.setText(String.valueOf(allNotifications.size()));
+
+        int tripsCount = 0;
+        List<NotificationDto> filtered = new ArrayList<>();
+        for (NotificationDto dto : allNotifications) {
+            String key = ((dto.getCategory() != null ? dto.getCategory() : "") + " "
+                    + (dto.getType() != null ? dto.getType() : "")).toLowerCase(Locale.US);
+            boolean isTrip = key.contains("booking") || key.contains("trip");
+            boolean isAi = key.contains("ai") || key.contains("insight");
+            if (isTrip) {
+                tripsCount++;
+            }
+            if (unreadOnly && dto.isRead()) {
+                continue;
+            }
+            if (activeTab == TAB_TRIPS && !isTrip) {
+                continue;
+            }
+            if (activeTab == TAB_AI && !isAi) {
+                continue;
+            }
+            filtered.add(dto);
+        }
+        tvTabTripsCount.setText("(" + tripsCount + ")");
+
+        adapter.submitList(filtered);
+        boolean isEmpty = filtered.isEmpty();
+        rvNotifications.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        layoutEmptyNotifications.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
     }
 }

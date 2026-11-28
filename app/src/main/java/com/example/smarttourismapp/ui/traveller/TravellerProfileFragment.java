@@ -1,6 +1,5 @@
 package com.example.smarttourismapp.ui.traveller;
 
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,20 +14,24 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.local.preferences.SessionManager;
+import com.example.smarttourismapp.data.repository.AuthRepository;
+import com.example.smarttourismapp.model.User;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.LocaleHelper;
 import com.example.smarttourismapp.utils.ProfilePreferences;
 import com.example.smarttourismapp.utils.ThemeManager;
-
-import java.io.File;
+import com.example.smarttourismapp.utils.UserUiHelper;
 
 public class TravellerProfileFragment extends Fragment {
 
     private ProfilePreferences profilePrefs;
 
     private ImageView ivProfileAvatar;
+    private TextView tvProfileName;
     private TextView tvProfileEmail;
+    private TextView tvProfileStatus;
     private TextView tvLanguageValue;
     private TextView tvAppearanceValue;
     private TextView tvCacheSize;
@@ -53,7 +56,9 @@ public class TravellerProfileFragment extends Fragment {
         profilePrefs = new ProfilePreferences(requireContext());
 
         ivProfileAvatar = view.findViewById(R.id.ivProfileAvatar);
+        tvProfileName = view.findViewById(R.id.tvProfileName);
         tvProfileEmail = view.findViewById(R.id.tvProfileEmail);
+        tvProfileStatus = view.findViewById(R.id.tvProfileStatus);
         tvLanguageValue = view.findViewById(R.id.tvLanguageValue);
         tvAppearanceValue = view.findViewById(R.id.tvAppearanceValue);
         tvCacheSize = view.findViewById(R.id.tvCacheSize);
@@ -87,6 +92,7 @@ public class TravellerProfileFragment extends Fragment {
         btnClearCache.setOnClickListener(v -> handleClearCache());
 
         bindProfileData();
+        refreshRemoteProfile();
     }
 
     @Override
@@ -97,25 +103,48 @@ public class TravellerProfileFragment extends Fragment {
         }
     }
 
+    private void refreshRemoteProfile() {
+        if (getContext() == null || !SessionManager.getInstance(requireContext()).isLoggedIn()) {
+            return;
+        }
+        new AuthRepository(requireContext()).fetchMe(new AuthRepository.AuthCallback<>() {
+            @Override
+            public void onSuccess(User data) {
+                if (isAdded()) {
+                    bindProfileData();
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+                // Keep cached SessionManager / ProfilePreferences values
+            }
+        });
+    }
+
     private void bindProfileData() {
-        tvProfileEmail.setText(profilePrefs.getEmail());
+        if (getContext() == null) {
+            return;
+        }
+        User user = SessionManager.getInstance(requireContext()).getUser();
+        if (tvProfileName != null) {
+            tvProfileName.setText(UserUiHelper.getDisplayName(requireContext()));
+        }
+        String email = (user != null && user.getEmail() != null && !user.getEmail().isEmpty())
+                ? user.getEmail()
+                : profilePrefs.getEmail();
+        tvProfileEmail.setText(email);
+        if (tvProfileStatus != null) {
+            if (user != null && user.getOnlineStatus() != null && !user.getOnlineStatus().isEmpty()) {
+                tvProfileStatus.setText(user.getOnlineStatus());
+            } else {
+                tvProfileStatus.setText(R.string.profile_status_available);
+            }
+        }
         tvLanguageValue.setText(profilePrefs.getLanguage());
         tvAppearanceValue.setText(profilePrefs.getAppearance());
 
-        String photoUri = profilePrefs.getPhotoUri();
-        if (ProfilePreferences.PHOTO_REMOVED.equals(photoUri)) {
-            ivProfileAvatar.setImageResource(R.drawable.ic_user_avatar);
-        } else if (!photoUri.isEmpty()) {
-            File file = new File(photoUri);
-            if (file.exists()) {
-                ivProfileAvatar.setImageURI(null);
-                ivProfileAvatar.setImageURI(Uri.fromFile(file));
-            } else {
-                ivProfileAvatar.setImageResource(R.drawable.img_avatar_cat);
-            }
-        } else {
-            ivProfileAvatar.setImageResource(R.drawable.img_avatar_cat);
-        }
+        UserUiHelper.bindAvatar(requireContext(), ivProfileAvatar);
 
         boolean cleared = profilePrefs.isCacheCleared();
         tvCacheSize.setText(cleared ? "0 MB" : "1.2 GB");
@@ -211,7 +240,7 @@ public class TravellerProfileFragment extends Fragment {
                     String chosen = modes[index];
                     tvAppearanceValue.setText(chosen);
                     ThemeManager.setThemeMode(requireContext(), chosen);
-                    showToast("Appearance set to " + chosen);
+                    showToast(getString(R.string.toast_appearance_set, chosen));
                 }
         );
     }
@@ -221,16 +250,16 @@ public class TravellerProfileFragment extends Fragment {
         ModernDialog.showInfoDialog(
                 requireContext(),
                 R.drawable.ic_profile_shield,
-                "PRIVACY & SECURITY",
+                getString(R.string.dialog_privacy_security_title),
                 getString(R.string.profile_menu_privacy_title),
-                "Your personal and contact details are encrypted and protected.",
+                getString(R.string.dialog_privacy_security_msg),
                 new String[]{
                         "App Lock & Biometrics: " + appLockStatus,
                         "Account Email: " + profilePrefs.getEmail()
                 },
-                "Open Settings",
+                getString(R.string.common_open_settings),
                 this::openSettings,
-                "Close",
+                getString(R.string.common_close),
                 false
         );
     }
@@ -239,14 +268,14 @@ public class TravellerProfileFragment extends Fragment {
         ModernDialog.showInfoDialog(
                 requireContext(),
                 R.drawable.ic_profile_support,
-                "TRAVELLER SUPPORT",
+                getString(R.string.dialog_support_title),
                 getString(R.string.profile_menu_help_title),
-                "Need help with bookings, offline maps, or your Cambodia itinerary?",
+                getString(R.string.dialog_support_msg),
                 new String[]{
                         "Email: support@smarttourism.kh",
                         "Hours: Daily 8:00 AM – 8:00 PM ICT"
                 },
-                "Got it",
+                getString(R.string.common_got_it),
                 null,
                 null,
                 false
@@ -257,14 +286,14 @@ public class TravellerProfileFragment extends Fragment {
         ModernDialog.showInfoDialog(
                 requireContext(),
                 R.drawable.ic_profile_info,
-                "ABOUT APP",
+                getString(R.string.dialog_about_title),
                 getString(R.string.profile_menu_about_title),
-                "Discover temples, islands, and curated travel experiences across Cambodia.",
+                getString(R.string.dialog_about_msg),
                 new String[]{
                         "Smart Tourism Cambodia",
                         "Version 1.0.0"
                 },
-                "OK",
+                getString(R.string.common_ok),
                 null,
                 null,
                 false
@@ -275,19 +304,19 @@ public class TravellerProfileFragment extends Fragment {
         ModernDialog.showInfoDialog(
                 requireContext(),
                 R.drawable.ic_profile_map,
-                "OFFLINE STORAGE",
+                getString(R.string.dialog_offline_storage_title),
                 getString(R.string.profile_cache_title),
-                "Clear 1.2 GB of cached offline island and temple maps from your device?",
+                getString(R.string.dialog_offline_storage_msg),
                 new String[]{
-                        "You can re-download maps anytime over Wi-Fi."
+                        getString(R.string.dialog_offline_storage_detail)
                 },
                 getString(R.string.profile_cache_clear),
                 () -> {
                     profilePrefs.setCacheCleared(true);
                     bindProfileData();
-                    showToast("Offline map cache cleared");
+                    showToast(getString(R.string.toast_cache_cleared));
                 },
-                getString(R.string.saved_cancel_action),
+                getString(R.string.common_cancel),
                 true
         );
     }

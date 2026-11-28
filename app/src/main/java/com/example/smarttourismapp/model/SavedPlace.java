@@ -20,6 +20,7 @@ public class SavedPlace {
     private final String priceUnit;
     @DrawableRes
     private final int imageResId;
+    private final String imageUrl;
     private boolean saved;
 
     public SavedPlace(
@@ -37,6 +38,26 @@ public class SavedPlace {
             @DrawableRes int imageResId,
             boolean saved
     ) {
+        this(id, destinationId, title, location, badgeLabel, filterCategory, tagLabel,
+                rating, reviewCount, price, priceUnit, imageResId, null, saved);
+    }
+
+    public SavedPlace(
+            String id,
+            String destinationId,
+            String title,
+            String location,
+            String badgeLabel,
+            String filterCategory,
+            String tagLabel,
+            double rating,
+            String reviewCount,
+            int price,
+            String priceUnit,
+            @DrawableRes int imageResId,
+            String imageUrl,
+            boolean saved
+    ) {
         this.id = id;
         this.destinationId = destinationId;
         this.title = title;
@@ -49,6 +70,7 @@ public class SavedPlace {
         this.price = price;
         this.priceUnit = priceUnit;
         this.imageResId = imageResId;
+        this.imageUrl = imageUrl;
         this.saved = saved;
     }
 
@@ -100,6 +122,10 @@ public class SavedPlace {
         return imageResId;
     }
 
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
     public boolean isSaved() {
         return saved;
     }
@@ -117,8 +143,14 @@ public class SavedPlace {
         } else {
             mappedCategory = "Nature";
         }
+        long remoteId = 0L;
+        try {
+            remoteId = Long.parseLong(destinationId);
+        } catch (NumberFormatException ignored) {
+        }
         return new Destination(
                 destinationId,
+                remoteId,
                 title,
                 location,
                 mappedCategory,
@@ -131,6 +163,11 @@ public class SavedPlace {
                 tagLabel,
                 price,
                 imageResId,
+                imageUrl,
+                null,
+                null,
+                null,
+                null,
                 saved
         );
     }

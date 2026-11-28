@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -13,16 +14,39 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.local.preferences.SessionManager;
+import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.response.ApiResponse;
+import com.example.smarttourismapp.data.remote.response.BusinessBookingStatsDto;
+import com.example.smarttourismapp.data.remote.response.BusinessProfileData;
+import com.example.smarttourismapp.data.repository.AuthRepository;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
+import com.example.smarttourismapp.model.User;
 import com.example.smarttourismapp.ui.auth.SignInActivity;
 import com.example.smarttourismapp.utils.ProfilePreferences;
 import com.example.smarttourismapp.utils.ThemeManager;
+import com.example.smarttourismapp.utils.UserUiHelper;
 import com.google.android.material.materialswitch.MaterialSwitch;
+
+import java.util.List;
+import java.util.Locale;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class BusinessProfileFragment extends Fragment {
 
+    private ImageView ivOwnerAvatar;
+    private TextView tvOwnerName;
     private TextView tvSummaryBusinessName;
+    private TextView tvOwnerRole;
     private TextView tvSummaryLocation;
+    private TextView tvOwnerBio;
+    private TextView tvStatStaffVal;
+    private TextView tvStatStaffLbl;
+    private TextView tvStatLocationsVal;
+    private TextView tvStatRevenueVal;
     private TextView tvSettingHoursValue;
     private TextView tvSettingCurrencyValue;
     private TextView tvProfileNotifBadge;
@@ -32,6 +56,8 @@ public class BusinessProfileFragment extends Fragment {
     private MaterialSwitch switchAutoFlagReviews;
 
     private boolean bindingSwitches = false;
+    private BusinessProfileData remoteProfile;
+    private BusinessBookingStatsDto remoteStats;
 
     public BusinessProfileFragment() {
     }
@@ -50,8 +76,16 @@ public class BusinessProfileFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        ivOwnerAvatar = view.findViewById(R.id.ivOwnerAvatar);
+        tvOwnerName = view.findViewById(R.id.tvOwnerName);
         tvSummaryBusinessName = view.findViewById(R.id.tvSummaryBusinessName);
+        tvOwnerRole = view.findViewById(R.id.tvOwnerRole);
         tvSummaryLocation = view.findViewById(R.id.tvSummaryLocation);
+        tvOwnerBio = view.findViewById(R.id.tvOwnerBio);
+        tvStatStaffVal = view.findViewById(R.id.tvStatStaffVal);
+        tvStatStaffLbl = view.findViewById(R.id.tvStatStaffLbl);
+        tvStatLocationsVal = view.findViewById(R.id.tvStatLocationsVal);
+        tvStatRevenueVal = view.findViewById(R.id.tvStatRevenueVal);
         tvSettingHoursValue = view.findViewById(R.id.tvSettingHoursValue);
         tvSettingCurrencyValue = view.findViewById(R.id.tvSettingCurrencyValue);
         tvProfileNotifBadge = view.findViewById(R.id.tvProfileNotifBadge);
@@ -101,7 +135,6 @@ public class BusinessProfileFragment extends Fragment {
             ).show();
         });
 
-        // Navigate to dedicated screens on profile actions
         btnProfileQuickSettings.setOnClickListener(v -> openSubScreen(new BusinessSettingsFragment(), "BIZ_SETTINGS"));
         btnManageBusinessSettings.setOnClickListener(v -> openSubScreen(new BusinessSettingsFragment(), "BIZ_SETTINGS"));
         rowBusinessProfileHours.setOnClickListener(v -> openSubScreen(new BusinessSettingsFragment(), "BIZ_SETTINGS"));
@@ -120,7 +153,7 @@ public class BusinessProfileFragment extends Fragment {
             bindDynamicValues();
             Toast.makeText(
                     requireContext(),
-                    next ? "Business notifications enabled" : "Business notifications muted",
+                    getString(next ? R.string.biz_toast_notif_enabled : R.string.biz_toast_notif_muted),
                     Toast.LENGTH_SHORT
             ).show();
         });
@@ -129,32 +162,85 @@ public class BusinessProfileFragment extends Fragment {
             rowBizAppearance.setOnClickListener(v -> showAppearancePicker());
         }
 
-        tvSignOut.setOnClickListener(v ->
-                BusinessModernDialog.showInfoDialog(
-                        requireContext(),
-                        R.drawable.ic_biz_lock,
-                        "SIGN OUT",
-                        "Sign out of Business Account?",
-                        "You will return to the sign-in screen for Alex Morgan's business workspace.",
-                        null,
-                        "Sign out",
-                        () -> {
-                            Intent intent = new Intent(requireContext(), SignInActivity.class);
-                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                            startActivity(intent);
-                        },
-                        "Cancel",
-                        true
-                )
-        );
+        tvSignOut.setOnClickListener(v -> {
+            String ownerDisplay = UserUiHelper.getDisplayName(requireContext());
+            BusinessModernDialog.showInfoDialog(
+                    requireContext(),
+                    R.drawable.ic_biz_lock,
+                    getString(R.string.dialog_sign_out_title),
+                    getString(R.string.biz_sign_out),
+                    getString(R.string.biz_dialog_sign_out_msg, ownerDisplay),
+                    null,
+                    getString(R.string.biz_sign_out),
+                    () -> new AuthRepository(requireContext()).logout(() -> {
+                        if (!isAdded()) {
+                            return;
+                        }
+                        Intent intent = new Intent(requireContext(), SignInActivity.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
+                    }),
+                    getString(R.string.common_cancel),
+                    true
+            );
+        });
 
         bindDynamicValues();
+        fetchBusinessProfileData();
     }
 
     @Override
     public void onResume() {
         super.onResume();
         bindDynamicValues();
+    }
+
+    private void fetchBusinessProfileData() {
+        if (getContext() == null || !SessionManager.getInstance(requireContext()).isLoggedIn()) {
+            return;
+        }
+        ApiClient.getApiService().getBusinessProfile().enqueue(new Callback<>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<BusinessProfileData>> call,
+                    @NonNull Response<ApiResponse<BusinessProfileData>> response
+            ) {
+                if (!isAdded()) {
+                    return;
+                }
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    remoteProfile = response.body().getData();
+                    if (remoteProfile != null && remoteProfile.getUser() != null) {
+                        SessionManager.getInstance(requireContext()).saveUser(remoteProfile.getUser());
+                    }
+                    bindDynamicValues();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<BusinessProfileData>> call, @NonNull Throwable t) {
+            }
+        });
+
+        ApiClient.getApiService().getBusinessBookingStats().enqueue(new Callback<>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<BusinessBookingStatsDto>> call,
+                    @NonNull Response<ApiResponse<BusinessBookingStatsDto>> response
+            ) {
+                if (!isAdded()) {
+                    return;
+                }
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    remoteStats = response.body().getData();
+                    bindDynamicValues();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<BusinessBookingStatsDto>> call, @NonNull Throwable t) {
+            }
+        });
     }
 
     private void showAppearancePicker() {
@@ -205,10 +291,52 @@ public class BusinessProfileFragment extends Fragment {
             return;
         }
         BusinessRepository repo = BusinessRepository.getInstance();
-        tvSummaryBusinessName.setText(repo.getBusinessName(requireContext()));
-        tvSummaryLocation.setText(repo.getLocation(requireContext()));
+        User user = SessionManager.getInstance(requireContext()).getUser();
+        UserUiHelper.bindBusinessAvatar(requireContext(), ivOwnerAvatar);
+
+        if (user != null) {
+            tvOwnerName.setText(user.getName() != null && !user.getName().isEmpty()
+                    ? user.getName()
+                    : getString(R.string.biz_owner_name));
+            tvOwnerRole.setText(user.getEmail() != null && !user.getEmail().isEmpty()
+                    ? user.getEmail()
+                    : getString(R.string.biz_owner_role));
+            if (user.getBio() != null && !user.getBio().trim().isEmpty()) {
+                tvOwnerBio.setText(user.getBio().trim());
+            }
+        }
+
+        String businessName = repo.getBusinessName(requireContext());
+        String location = (user != null && user.getLocation() != null && !user.getLocation().trim().isEmpty())
+                ? user.getLocation().trim()
+                : repo.getLocation(requireContext());
+
+        if (remoteProfile != null) {
+            tvStatLocationsVal.setText(String.valueOf(remoteProfile.getBusinessesCount()));
+            List<BusinessProfileData.BusinessItemDto> businesses = remoteProfile.getBusinesses();
+            if (businesses != null && !businesses.isEmpty()) {
+                BusinessProfileData.BusinessItemDto first = businesses.get(0);
+                if (first.getName() != null && !first.getName().isEmpty()) {
+                    businessName = first.getName();
+                }
+                if (first.getAddress() != null && !first.getAddress().isEmpty()) {
+                    location = first.getAddress();
+                }
+            } else if (user != null && user.getName() != null && !user.getName().isEmpty()) {
+                businessName = user.getName() + " Workspace";
+            }
+        }
+
+        if (remoteStats != null) {
+            tvStatStaffVal.setText(String.valueOf(remoteStats.getTotalBookings()));
+            tvStatStaffLbl.setText("Total Bookings");
+            tvStatRevenueVal.setText(formatRevenueShort(remoteStats.getTotalRevenue()));
+        }
+
+        tvSummaryBusinessName.setText(businessName);
+        tvSummaryLocation.setText(location);
         tvSettingHoursValue.setText(
-                repo.getBusinessName(requireContext()) + " · " + repo.getOperatingHours(requireContext())
+                businessName + " · " + repo.getOperatingHours(requireContext())
         );
         tvSettingCurrencyValue.setText(repo.getCurrency(requireContext()) + " • KHQR & Card");
 
@@ -231,5 +359,12 @@ public class BusinessProfileFragment extends Fragment {
         } else {
             tvProfileNotifBadge.setVisibility(View.GONE);
         }
+    }
+
+    private String formatRevenueShort(double revenue) {
+        if (revenue >= 1000.0) {
+            return String.format(Locale.US, "$%.1fk", revenue / 1000.0);
+        }
+        return String.format(Locale.US, "$%.0f", revenue);
     }
 }

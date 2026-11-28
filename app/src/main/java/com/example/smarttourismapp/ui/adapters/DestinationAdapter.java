@@ -15,6 +15,7 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.model.Destination;
 import com.google.android.material.chip.ChipGroup;
@@ -72,14 +73,25 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
         Destination item = destinations.get(position);
         Context context = holder.itemView.getContext();
 
-        holder.ivDestination.setImageResource(item.getImageResId());
+        if (item.getImageUrl() != null && !item.getImageUrl().isEmpty()) {
+            Glide.with(context)
+                    .load(item.getImageUrl())
+                    .placeholder(item.getImageResId())
+                    .error(item.getImageResId())
+                    .centerCrop()
+                    .into(holder.ivDestination);
+        } else {
+            holder.ivDestination.setImageResource(item.getImageResId());
+        }
         if (holder.ivTransportIcon != null && item.getOverlayIconResId() != 0) {
             holder.ivTransportIcon.setImageResource(item.getOverlayIconResId());
         }
         holder.tvProvince.setText(item.getProvince());
         holder.tvTitle.setText(item.getTitle());
         holder.tvRating.setText(String.format(Locale.US, "%.1f (%s)", item.getRating(), item.getReviewCount()));
-        holder.tvPrice.setText(String.format(Locale.US, "$%d", item.getPricePerDay()));
+        holder.tvPrice.setText(item.getPricePerDay() > 0
+                ? String.format(Locale.US, "$%d", item.getPricePerDay())
+                : "Free");
         holder.tvTransport.setText(isGridMode ? item.getTransportGridLabel() : item.getTransportListLabel());
 
         holder.btnBookmark.setImageResource(

@@ -1,4 +1,181 @@
 package com.example.smarttourismapp.data.repository;
 
+import android.content.Context;
+
+import androidx.annotation.NonNull;
+
+import com.example.smarttourismapp.data.local.preferences.SessionManager;
+import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.ApiService;
+import com.example.smarttourismapp.data.remote.requests.LoginRequest;
+import com.example.smarttourismapp.data.remote.requests.RegisterRequest;
+import com.example.smarttourismapp.data.remote.requests.UpdateProfileRequest;
+import com.example.smarttourismapp.data.remote.response.ApiResponse;
+import com.example.smarttourismapp.data.remote.response.AuthData;
+import com.example.smarttourismapp.model.User;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 public class AuthRepository {
+
+    public interface AuthCallback<T> {
+        void onSuccess(T data);
+        void onError(String message);
+    }
+
+    private final ApiService apiService;
+    private final SessionManager sessionManager;
+
+    public AuthRepository(Context context) {
+        ApiClient.init(context);
+        this.apiService = ApiClient.getApiService();
+        this.sessionManager = SessionManager.getInstance(context);
+    }
+
+    public void login(String email, String password, @NonNull AuthCallback<User> callback) {
+        apiService.login(new LoginRequest(email, password)).enqueue(new Callback<ApiResponse<AuthData>>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<AuthData>> call,
+                    @NonNull Response<ApiResponse<AuthData>> response
+            ) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    AuthData data = response.body().getData();
+                    if (data != null && data.getUser() != null && data.getToken() != null) {
+                        sessionManager.saveAuthSession(data.getToken(), data.getUser());
+                        callback.onSuccess(data.getUser());
+                        return;
+                    }
+                }
+                callback.onError(ApiClient.parseErrorMessage(response, "Invalid email or password."));
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<AuthData>> call, @NonNull Throwable t) {
+                callback.onError("Network error: " + (t.getMessage() != null ? t.getMessage() : "Unable to connect to server."));
+            }
+        });
+    }
+
+    public void register(
+            String name,
+            String email,
+            String password,
+            String confirmPassword,
+            String phone,
+            String location,
+            String role,
+            @NonNull AuthCallback<User> callback
+    ) {
+        RegisterRequest request = new RegisterRequest(
+                name,
+                email,
+                password,
+                confirmPassword,
+                phone,
+                location,
+                role
+        );
+        apiService.register(request).enqueue(new Callback<ApiResponse<AuthData>>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<AuthData>> call,
+                    @NonNull Response<ApiResponse<AuthData>> response
+            ) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    AuthData data = response.body().getData();
+                    if (data != null && data.getUser() != null && data.getToken() != null) {
+                        sessionManager.saveAuthSession(data.getToken(), data.getUser());
+                        callback.onSuccess(data.getUser());
+                        return;
+                    }
+                }
+                callback.onError(ApiClient.parseErrorMessage(response, "Registration failed. Please check your details."));
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<AuthData>> call, @NonNull Throwable t) {
+                callback.onError("Network error: " + (t.getMessage() != null ? t.getMessage() : "Unable to connect to server."));
+            }
+        });
+    }
+
+    public void fetchMe(@NonNull AuthCallback<User> callback) {
+        apiService.getCurrentUser().enqueue(new Callback<ApiResponse<User>>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<User>> call,
+                    @NonNull Response<ApiResponse<User>> response
+            ) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    User user = response.body().getData();
+                    if (user != null) {
+                        sessionManager.saveUser(user);
+                        callback.onSuccess(user);
+                        return;
+                    }
+                }
+                callback.onError(ApiClient.parseErrorMessage(response, "Unable to refresh user session."));
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<User>> call, @NonNull Throwable t) {
+                callback.onError("Network error: " + (t.getMessage() != null ? t.getMessage() : "Unable to connect to server."));
+            }
+        });
+    }
+
+    public void updateProfile(
+            String name,
+            String email,
+            String phone,
+            String location,
+            String bio,
+            @NonNull AuthCallback<User> callback
+    ) {
+        apiService.updateProfile(new UpdateProfileRequest(name, email, phone, location, bio))
+                .enqueue(new Callback<ApiResponse<User>>() {
+                    @Override
+                    public void onResponse(
+                            @NonNull Call<ApiResponse<User>> call,
+                            @NonNull Response<ApiResponse<User>> response
+                    ) {
+                        if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                            User user = response.body().getData();
+                            if (user != null) {
+                                sessionManager.saveUser(user);
+                                callback.onSuccess(user);
+                                return;
+                            }
+                        }
+                        callback.onError(ApiClient.parseErrorMessage(response, "Failed to update profile."));
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<User>> call, @NonNull Throwable t) {
+                        callback.onError("Network error: " + (t.getMessage() != null ? t.getMessage() : "Unable to connect to server."));
+                    }
+                });
+    }
+
+    public void logout(@NonNull Runnable onComplete) {
+        apiService.logout().enqueue(new Callback<ApiResponse<Object>>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<Object>> call,
+                    @NonNull Response<ApiResponse<Object>> response
+            ) {
+                sessionManager.clearSession();
+                onComplete.run();
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {
+                sessionManager.clearSession();
+                onComplete.run();
+            }
+        });
+    }
 }

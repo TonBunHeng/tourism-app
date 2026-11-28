@@ -39,6 +39,13 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         notifyDataSetChanged();
     }
 
+    public void updateCategories(List<CategoryChip> newCategories, String selectedKey) {
+        this.categories.clear();
+        this.categories.addAll(newCategories);
+        this.selectedKey = selectedKey;
+        notifyDataSetChanged();
+    }
+
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -53,7 +60,7 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         Context context = holder.itemView.getContext();
         boolean isSelected = chip.getKey().equals(selectedKey);
 
-        holder.tvChipLabel.setText(chip.getLabel());
+        holder.tvChipLabel.setText(getLocalizedCategoryLabel(context, chip.getKey(), chip.getLabel()));
 
         if (isSelected) {
             holder.chipContainer.setBackgroundResource(R.drawable.bg_chip_selected);
@@ -90,6 +97,28 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
     @Override
     public int getItemCount() {
         return categories.size();
+    }
+
+    public static String getLocalizedCategoryLabel(@NonNull Context context, String key, String defaultLabel) {
+        if (key == null) {
+            return defaultLabel != null ? defaultLabel : "";
+        }
+        switch (key) {
+            case "All":
+                return context.getString(R.string.category_all);
+            case "Historical":
+                return context.getString(R.string.category_historical);
+            case "Nature":
+                return context.getString(R.string.category_nature);
+            case "Culture":
+                return context.getString(R.string.category_culture);
+            case "Beaches":
+                return context.getString(R.string.category_beaches);
+            case "Activities":
+                return context.getString(R.string.category_activities);
+            default:
+                return defaultLabel != null ? defaultLabel : key;
+        }
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {

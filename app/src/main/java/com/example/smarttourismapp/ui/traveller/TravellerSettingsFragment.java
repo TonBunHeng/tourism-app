@@ -69,22 +69,22 @@ public class TravellerSettingsFragment extends Fragment {
 
         switchPushNotif.setOnCheckedChangeListener((buttonView, isChecked) -> {
             profilePrefs.setPushNotifEnabled(isChecked);
-            showToast(isChecked ? "Push notifications enabled" : "Push notifications paused");
+            showToast(getString(isChecked ? R.string.toast_push_notif_enabled : R.string.toast_push_notif_paused));
         });
 
         switchLocation.setOnCheckedChangeListener((buttonView, isChecked) -> {
             profilePrefs.setLocationServicesEnabled(isChecked);
-            showToast(isChecked ? "Location services enabled" : "Location services disabled");
+            showToast(getString(isChecked ? R.string.toast_location_enabled : R.string.toast_location_disabled));
         });
 
         switchAutoMaps.setOnCheckedChangeListener((buttonView, isChecked) -> {
             profilePrefs.setAutoOfflineMapsEnabled(isChecked);
-            showToast(isChecked ? "Auto-download offline maps on" : "Auto-download offline maps off");
+            showToast(getString(isChecked ? R.string.toast_auto_maps_on : R.string.toast_auto_maps_off));
         });
 
         switchAppLock.setOnCheckedChangeListener((buttonView, isChecked) -> {
             profilePrefs.setAppLockEnabled(isChecked);
-            showToast(isChecked ? "App lock enabled" : "App lock disabled");
+            showToast(getString(isChecked ? R.string.toast_app_lock_enabled : R.string.toast_app_lock_disabled));
         });
 
         if (rowAppearance != null) {
@@ -95,13 +95,13 @@ public class TravellerSettingsFragment extends Fragment {
                 ModernDialog.showInfoDialog(
                         requireContext(),
                         R.drawable.ic_profile_settings,
-                        "ACCOUNT SECURITY",
+                        getString(R.string.dialog_account_security_title),
                         getString(R.string.settings_change_password_title),
-                        "We will send a secure password reset link to your registered email.",
+                        getString(R.string.dialog_account_security_msg),
                         new String[]{"Email: " + profilePrefs.getEmail()},
-                        "Send Link",
-                        () -> showToast("Reset link sent to " + profilePrefs.getEmail()),
-                        getString(R.string.saved_cancel_action),
+                        getString(R.string.common_send_link),
+                        () -> showToast(getString(R.string.toast_reset_link_sent, profilePrefs.getEmail())),
+                        getString(R.string.common_cancel),
                         false
                 )
         );
@@ -110,17 +110,20 @@ public class TravellerSettingsFragment extends Fragment {
                 ModernDialog.showInfoDialog(
                         requireContext(),
                         R.drawable.ic_profile_logout,
-                        "SIGN OUT",
+                        getString(R.string.dialog_sign_out_title),
                         getString(R.string.settings_sign_out),
-                        "Are you sure you want to sign out of your traveller account?",
+                        getString(R.string.dialog_sign_out_msg),
                         null,
                         getString(R.string.settings_sign_out),
-                        () -> {
+                        () -> new com.example.smarttourismapp.data.repository.AuthRepository(requireContext()).logout(() -> {
+                            if (!isAdded()) {
+                                return;
+                            }
                             Intent intent = new Intent(requireContext(), SignInActivity.class);
                             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                             startActivity(intent);
-                        },
-                        getString(R.string.saved_cancel_action),
+                        }),
+                        getString(R.string.common_cancel),
                         true
                 )
         );

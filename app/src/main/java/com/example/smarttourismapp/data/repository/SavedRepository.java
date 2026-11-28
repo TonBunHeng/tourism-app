@@ -1,15 +1,40 @@
 package com.example.smarttourismapp.data.repository;
 
+import android.content.Context;
+
+import androidx.annotation.DrawableRes;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.local.preferences.SessionManager;
+import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.response.ApiResponse;
+import com.example.smarttourismapp.data.remote.response.FavoriteDto;
+import com.example.smarttourismapp.data.remote.response.FavoriteToggleData;
+import com.example.smarttourismapp.data.remote.response.PlaceDto;
 import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.model.SavedCollection;
 import com.example.smarttourismapp.model.SavedPlace;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public final class SavedRepository {
+
+    public interface OnFavoritesLoadedListener {
+        void onFavoritesLoaded(List<SavedPlace> savedPlaces, boolean fromNetwork);
+    }
 
     public static final String CATEGORY_ALL = "All";
     public static final String CATEGORY_TEMPLES = "Temples";
@@ -20,6 +45,7 @@ public final class SavedRepository {
 
     private final List<SavedCollection> collections = new ArrayList<>();
     private final List<SavedPlace> savedPlaces = new ArrayList<>();
+    private boolean usingRemoteFavorites = false;
 
     private SavedRepository() {
         seedCollections();
@@ -53,6 +79,59 @@ public final class SavedRepository {
         ));
     }
 
+    public void fetchFavorites(@NonNull Context context, @Nullable OnFavoritesLoadedListener listener) {
+        if (!SessionManager.getInstance(context).isLoggedIn()) {
+            if (listener != null) {
+                listener.onFavoritesLoaded(getSavedPlaces(), false);
+            }
+            return;
+        }
+
+        ApiClient.getApiService().getFavorites().enqueue(new Callback<ApiResponse<List<FavoriteDto>>>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<List<FavoriteDto>>> call,
+                    @NonNull Response<ApiResponse<List<FavoriteDto>>> response
+            ) {
+                if (response.isSuccessful()
+                        && response.body() != null
+                        && response.body().isSuccess()
+                        && response.body().getData() != null) {
+
+                    List<SavedPlace> remoteSaved = new ArrayList<>();
+                    Set<Long> remoteIds = new HashSet<>();
+
+                    for (FavoriteDto fav : response.body().getData()) {
+                        PlaceDto place = fav.getPlace();
+                        if (place == null) {
+                            continue;
+                        }
+                        remoteIds.add(place.getId());
+                        remoteSaved.add(mapFavoriteDto(fav, place));
+                    }
+
+                    savedPlaces.clear();
+                    savedPlaces.addAll(remoteSaved);
+                    usingRemoteFavorites = true;
+                    DestinationRepository.getInstance().markBookmarkedRemoteIds(remoteIds);
+
+                    if (listener != null) {
+                        listener.onFavoritesLoaded(getSavedPlaces(), true);
+                    }
+                } else if (listener != null) {
+                    listener.onFavoritesLoaded(getSavedPlaces(), false);
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<List<FavoriteDto>>> call, @NonNull Throwable t) {
+                if (listener != null) {
+                    listener.onFavoritesLoaded(getSavedPlaces(), false);
+                }
+            }
+        });
+    }
+
     public List<SavedPlace> getSavedPlaces() {
         syncFromDestinationRepository();
         List<SavedPlace> active = new ArrayList<>();
@@ -64,7 +143,7 @@ public final class SavedRepository {
         return active;
     }
 
-    public void toggleSaved(SavedPlace place) {
+    public void toggleSaved(@NonNull Context context, @NonNull SavedPlace place) {
         boolean nextState = !place.isSaved();
         place.setSaved(nextState);
         for (Destination dest : DestinationRepository.getInstance().getDestinations()) {
@@ -73,12 +152,46 @@ public final class SavedRepository {
                 break;
             }
         }
+
+        long remoteId = parseRemoteId(place.getDestinationId());
+        if (remoteId > 0 && SessionManager.getInstance(context).isLoggedIn()) {
+            ApiClient.getApiService().toggleFavorite(remoteId)
+                    .enqueue(new Callback<ApiResponse<FavoriteToggleData>>() {
+                        @Override
+                        public void onResponse(
+                                @NonNull Call<ApiResponse<FavoriteToggleData>> call,
+                                @NonNull Response<ApiResponse<FavoriteToggleData>> response
+                        ) {
+                            if (response.isSuccessful()
+                                    && response.body() != null
+                                    && response.body().isSuccess()
+                                    && response.body().getData() != null) {
+                                boolean serverState = response.body().getData().isFavorite();
+                                place.setSaved(serverState);
+                                Destination dest = DestinationRepository.getInstance()
+                                        .getDestinationById(place.getDestinationId());
+                                if (dest != null) {
+                                    dest.setBookmarked(serverState);
+                                }
+                            }
+                        }
+
+                        @Override
+                        public void onFailure(@NonNull Call<ApiResponse<FavoriteToggleData>> call, @NonNull Throwable t) {
+                            // Keep optimistic state
+                        }
+                    });
+        }
     }
 
     public void setSavedByDestinationId(String destinationId, boolean saved) {
-        for (SavedPlace place : savedPlaces) {
-            if (place.getDestinationId().equals(destinationId)) {
-                place.setSaved(saved);
+        SavedPlace existing = findByDestinationId(destinationId);
+        if (existing != null) {
+            existing.setSaved(saved);
+        } else if (saved) {
+            Destination dest = DestinationRepository.getInstance().getDestinationById(destinationId);
+            if (dest != null) {
+                savedPlaces.add(0, toSavedPlace(dest));
             }
         }
     }
@@ -87,33 +200,70 @@ public final class SavedRepository {
         for (Destination dest : DestinationRepository.getInstance().getDestinations()) {
             SavedPlace existing = findByDestinationId(dest.getId());
             if (existing != null) {
-                // Only override if destination was explicitly bookmarked from another screen
-                if (dest.isBookmarked() && !existing.isSaved()) {
+                if (usingRemoteFavorites) {
+                    existing.setSaved(dest.isBookmarked());
+                } else if (dest.isBookmarked() && !existing.isSaved()) {
                     existing.setSaved(true);
                 }
             } else if (dest.isBookmarked()) {
-                String filterCategory = mapDestinationCategory(dest.getCategory());
-                String badge = dest.getCategory().toUpperCase(java.util.Locale.US);
-                String tag = (dest.getHighlightTag() != null && !dest.getHighlightTag().isEmpty())
-                        ? dest.getHighlightTag()
-                        : dest.getCategory();
-                savedPlaces.add(0, new SavedPlace(
-                        "saved_" + dest.getId(),
-                        dest.getId(),
-                        dest.getTitle(),
-                        dest.getProvince(),
-                        badge,
-                        filterCategory,
-                        tag,
-                        dest.getRating(),
-                        dest.getReviewCount(),
-                        dest.getPricePerDay(),
-                        "/ day",
-                        dest.getImageResId(),
-                        true
-                ));
+                savedPlaces.add(0, toSavedPlace(dest));
             }
         }
+    }
+
+    private SavedPlace toSavedPlace(Destination dest) {
+        String rawCat = dest.getRawCategoryName() != null ? dest.getRawCategoryName() : dest.getCategory();
+        String filterCategory = mapDestinationCategory(rawCat);
+        String badge = rawCat.toUpperCase(Locale.US);
+        String tag = (dest.getHighlightTag() != null && !dest.getHighlightTag().isEmpty())
+                ? dest.getHighlightTag()
+                : rawCat;
+        return new SavedPlace(
+                "saved_" + dest.getId(),
+                dest.getId(),
+                dest.getTitle(),
+                dest.getProvince(),
+                badge,
+                filterCategory,
+                tag,
+                dest.getRating(),
+                dest.getReviewCount(),
+                dest.getPricePerDay(),
+                dest.getPricePerDay() > 0 ? "/ day" : "Free Entry",
+                dest.getImageResId(),
+                dest.getImageUrl(),
+                true
+        );
+    }
+
+    private SavedPlace mapFavoriteDto(FavoriteDto fav, PlaceDto place) {
+        String rawCategory = place.getCategoryName() != null && !place.getCategoryName().isEmpty()
+                ? place.getCategoryName()
+                : "Place";
+        String province = place.getProvinceName() != null && !place.getProvinceName().isEmpty()
+                ? place.getProvinceName()
+                : "Cambodia";
+        String filterCategory = mapDestinationCategory(rawCategory);
+        int price = parsePrice(place.getPrice());
+        String priceUnit = price > 0 ? "/ day" : "Free Entry";
+        String reviews = formatReviewCount(place.getReviewsCount());
+
+        return new SavedPlace(
+                "fav_" + fav.getId(),
+                String.valueOf(place.getId()),
+                place.getName(),
+                province,
+                rawCategory.toUpperCase(Locale.US),
+                filterCategory,
+                rawCategory,
+                place.getRating() > 0 ? place.getRating() : 4.7,
+                reviews,
+                price,
+                priceUnit,
+                resolveFallbackImage(filterCategory, province),
+                place.getImageUrl(),
+                true
+        );
     }
 
     private SavedPlace findByDestinationId(String destinationId) {
@@ -126,13 +276,60 @@ public final class SavedRepository {
     }
 
     private String mapDestinationCategory(String category) {
-        if ("Beaches".equalsIgnoreCase(category)) {
+        String lower = category != null ? category.toLowerCase(Locale.US) : "";
+        if (lower.contains("beach") || lower.contains("island")) {
             return CATEGORY_BEACHES;
         }
-        if ("Historical".equalsIgnoreCase(category) || "Culture".equalsIgnoreCase(category)) {
+        if (lower.contains("temple") || lower.contains("historical")
+                || lower.contains("palace") || lower.contains("culture")
+                || lower.contains("cultural") || lower.contains("museum")) {
             return CATEGORY_TEMPLES;
         }
         return CATEGORY_ACTIVITIES;
+    }
+
+    @DrawableRes
+    private int resolveFallbackImage(String filterCategory, String province) {
+        String provLower = province != null ? province.toLowerCase(Locale.US) : "";
+        if (CATEGORY_BEACHES.equals(filterCategory) || provLower.contains("sihanouk")) {
+            return R.drawable.img_koh_rong;
+        }
+        if (CATEGORY_ACTIVITIES.equals(filterCategory) || provLower.contains("kampot")) {
+            return R.drawable.img_kampot;
+        }
+        if (provLower.contains("phnom penh")) {
+            return R.drawable.img_phnom_penh;
+        }
+        return R.drawable.img_angkor_wat;
+    }
+
+    private int parsePrice(String rawPrice) {
+        if (rawPrice == null || rawPrice.isEmpty() || rawPrice.toLowerCase(Locale.US).contains("free")) {
+            return 0;
+        }
+        Matcher matcher = Pattern.compile("\\d+").matcher(rawPrice);
+        if (matcher.find()) {
+            try {
+                return Integer.parseInt(matcher.group());
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return 15;
+    }
+
+    private String formatReviewCount(int count) {
+        if (count >= 1000) {
+            return String.format(Locale.US, "%.1fk", count / 1000.0);
+        }
+        return String.valueOf(Math.max(count, 0));
+    }
+
+    private long parseRemoteId(String destinationId) {
+        try {
+            return Long.parseLong(destinationId);
+        } catch (NumberFormatException ignored) {
+            return 0L;
+        }
     }
 
     private void seedCollections() {
@@ -155,7 +352,6 @@ public final class SavedRepository {
 
     private void seedSavedPlaces() {
         savedPlaces.clear();
-        // Top 2 cards match the Save Explore screen design
         savedPlaces.add(new SavedPlace(
                 "saved_koh_rong_sanloem",
                 "koh_rong",
@@ -199,141 +395,6 @@ public final class SavedRepository {
                 37,
                 "/ entry",
                 R.drawable.img_angkor_wat,
-                true
-        ));
-        savedPlaces.add(new SavedPlace(
-                "saved_bayon",
-                "bayon_temple",
-                "Bayon Temple Faces",
-                "Angkor Thom, Siem Reap",
-                "TEMPLE",
-                CATEGORY_TEMPLES,
-                "Heritage",
-                4.8,
-                "4.2k",
-                37,
-                "/ entry",
-                R.drawable.img_angkor_wat,
-                true
-        ));
-        savedPlaces.add(new SavedPlace(
-                "saved_ta_prohm",
-                "ta_prohm",
-                "Ta Prohm Jungle Temple",
-                "Angkor Park, Siem Reap",
-                "TEMPLE",
-                CATEGORY_TEMPLES,
-                "Historical",
-                4.8,
-                "3.7k",
-                37,
-                "/ entry",
-                R.drawable.img_angkor_wat,
-                true
-        ));
-        savedPlaces.add(new SavedPlace(
-                "saved_banteay_srei",
-                "banteay_srei",
-                "Banteay Srei Citadel",
-                "Siem Reap Province",
-                "TEMPLE",
-                CATEGORY_TEMPLES,
-                "Cultural",
-                4.7,
-                "2.1k",
-                25,
-                "/ tour",
-                R.drawable.img_angkor_wat,
-                true
-        ));
-        savedPlaces.add(new SavedPlace(
-                "saved_koh_rong_long",
-                "koh_rong_long",
-                "Koh Rong Long Beach",
-                "Preah Sihanouk Province",
-                "BEACHFRONT",
-                CATEGORY_BEACHES,
-                "Beach",
-                4.8,
-                "2.5k",
-                45,
-                "/ night",
-                R.drawable.img_koh_rong,
-                true
-        ));
-        savedPlaces.add(new SavedPlace(
-                "saved_otres_beach",
-                "otres_beach",
-                "Otres Beach Retreat",
-                "Sihanoukville Coast",
-                "COASTAL",
-                CATEGORY_BEACHES,
-                "Beach",
-                4.6,
-                "1.4k",
-                38,
-                "/ night",
-                R.drawable.img_koh_rong,
-                true
-        ));
-        savedPlaces.add(new SavedPlace(
-                "saved_kep_beach",
-                "kep_beach",
-                "Kep Seaside & Crab Market",
-                "Kep Province",
-                "BEACHFRONT",
-                CATEGORY_BEACHES,
-                "Seaside",
-                4.5,
-                "1.1k",
-                30,
-                "/ day",
-                R.drawable.img_koh_rong,
-                true
-        ));
-        savedPlaces.add(new SavedPlace(
-                "saved_kampot_kayak",
-                "bokor_park",
-                "Kampot River Kayaking",
-                "Kampot Province",
-                "KAYAKING",
-                CATEGORY_ACTIVITIES,
-                "Adventure",
-                4.7,
-                "1.2k",
-                28,
-                "/ tour",
-                R.drawable.img_kampot,
-                true
-        ));
-        savedPlaces.add(new SavedPlace(
-                "saved_kulen_trek",
-                "phnom_kulen",
-                "Phnom Kulen Waterfall Trek",
-                "Siem Reap Province",
-                "TREKKING",
-                CATEGORY_ACTIVITIES,
-                "Nature",
-                4.8,
-                "1.8k",
-                39,
-                "/ tour",
-                R.drawable.img_cardamom,
-                true
-        ));
-        savedPlaces.add(new SavedPlace(
-                "saved_cardamom_safari",
-                "cardamom_eco",
-                "Cardamom Eco Safari",
-                "Koh Kong Province",
-                "ECO TOUR",
-                CATEGORY_ACTIVITIES,
-                "Wildlife",
-                4.7,
-                "940",
-                55,
-                "/ day",
-                R.drawable.img_cardamom,
                 true
         ));
     }
