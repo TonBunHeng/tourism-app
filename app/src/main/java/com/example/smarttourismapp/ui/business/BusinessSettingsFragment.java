@@ -96,7 +96,7 @@ public class BusinessSettingsFragment extends Fragment {
             repo.setNotificationsEnabled(requireContext(), switchNotifications.isChecked());
 
             KeyboardUtils.hideKeyboard(etBizName);
-            Toast.makeText(requireContext(), "Business settings saved", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.biz_toast_settings_saved, Toast.LENGTH_SHORT).show();
             requireActivity().getSupportFragmentManager().popBackStack();
         });
     }

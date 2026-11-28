@@ -1,0 +1,156 @@
+package com.example.smarttourismapp.data.remote;
+
+import android.content.Context;
+import android.os.Build;
+
+import com.example.smarttourismapp.data.local.preferences.SessionManager;
+import com.example.smarttourismapp.data.remote.response.ApiResponse;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.ResponseBody;
+import okhttp3.logging.HttpLoggingInterceptor;
+import retrofit2.Response;
+import retrofit2.Retrofit;
+import retrofit2.converter.gson.GsonConverterFactory;
+
+public final class ApiClient {
+
+    /**
+     * Set to your PC's LAN IP (e.g. "http://192.168.1.50:8000/api/") when testing
+     * wirelessly on a physical device. Leave null to auto-select:
+     * - Emulator: http://10.0.2.2:8000/api/
+     * - Physical device via USB (`adb reverse tcp:8000 tcp:8000`): http://127.0.0.1:8000/api/
+     */
+    private static final String CUSTOM_BASE_URL = null;
+    private static final String EMULATOR_BASE_URL = "http://10.0.2.2:8000/api/";
+    private static final String LOCAL_LOOPBACK_URL = "http://127.0.0.1:8000/api/";
+
+    private static volatile Retrofit retrofit;
+    private static volatile ApiService apiService;
+    private static Context appContext;
+    private static final Gson gson = new GsonBuilder().create();
+
+    private ApiClient() {
+    }
+
+    public static void init(Context context) {
+        if (context != null) {
+            appContext = context.getApplicationContext();
+        }
+    }
+
+    public static String getBaseUrl() {
+        if (CUSTOM_BASE_URL != null && !CUSTOM_BASE_URL.isEmpty()) {
+            return CUSTOM_BASE_URL;
+        }
+        return isEmulator() ? EMULATOR_BASE_URL : LOCAL_LOOPBACK_URL;
+    }
+
+    private static boolean isEmulator() {
+        return (Build.BRAND.startsWith("generic") && Build.DEVICE.startsWith("generic"))
+                || Build.FINGERPRINT.startsWith("generic")
+                || Build.FINGERPRINT.startsWith("unknown")
+                || Build.HARDWARE.contains("goldfish")
+                || Build.HARDWARE.contains("ranchu")
+                || Build.MODEL.contains("google_sdk")
+                || Build.MODEL.contains("Emulator")
+                || Build.MODEL.contains("Android SDK built for x86")
+                || Build.MANUFACTURER.contains("Genymotion")
+                || Build.PRODUCT.contains("sdk_google")
+                || Build.PRODUCT.contains("google_sdk")
+                || Build.PRODUCT.contains("sdk")
+                || Build.PRODUCT.contains("sdk_x86")
+                || Build.PRODUCT.contains("vbox86p")
+                || Build.PRODUCT.contains("emulator")
+                || Build.PRODUCT.contains("simulator");
+    }
+
+    public static Retrofit getRetrofit() {
+        if (retrofit == null) {
+            synchronized (ApiClient.class) {
+                if (retrofit == null) {
+                    HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
+                    logging.setLevel(HttpLoggingInterceptor.Level.BODY);
+
+                    OkHttpClient.Builder httpClient = new OkHttpClient.Builder()
+                            .connectTimeout(30, TimeUnit.SECONDS)
+                            .readTimeout(30, TimeUnit.SECONDS)
+                            .writeTimeout(30, TimeUnit.SECONDS)
+                            .addInterceptor(chain -> {
+                                Request original = chain.request();
+                                Request.Builder builder = original.newBuilder()
+                                        .header("Accept", "application/json")
+                                        .header("Content-Type", "application/json");
+
+                                if (appContext != null) {
+                                    String token = SessionManager.getInstance(appContext).getToken();
+                                    if (token != null && !token.isEmpty()) {
+                                        builder.header("Authorization", "Bearer " + token);
+                                    }
+                                }
+
+                                return chain.proceed(builder.build());
+                            })
+                            .addInterceptor(logging);
+
+                    retrofit = new Retrofit.Builder()
+                            .baseUrl(getBaseUrl())
+                            .client(httpClient.build())
+                            .addConverterFactory(GsonConverterFactory.create(gson))
+                            .build();
+                }
+            }
+        }
+        return retrofit;
+    }
+
+    public static ApiService getApiService() {
+        if (apiService == null) {
+            synchronized (ApiClient.class) {
+                if (apiService == null) {
+                    apiService = getRetrofit().create(ApiService.class);
+                }
+            }
+        }
+        return apiService;
+    }
+
+    public static String parseErrorMessage(Response<?> response, String fallback) {
+        if (response == null) {
+            return fallback;
+        }
+        ResponseBody errorBody = response.errorBody();
+        if (errorBody == null) {
+            return fallback;
+        }
+        try {
+            String raw = errorBody.string();
+            if (raw.isEmpty()) {
+                return fallback;
+            }
+            ApiResponse<?> parsed = gson.fromJson(raw, ApiResponse.class);
+            if (parsed != null) {
+                if (parsed.getErrors() != null && !parsed.getErrors().isEmpty()) {
+                    for (Map.Entry<String, List<String>> entry : parsed.getErrors().entrySet()) {
+                        if (entry.getValue() != null && !entry.getValue().isEmpty()) {
+                            return entry.getValue().get(0);
+                        }
+                    }
+                }
+                if (parsed.getMessage() != null && !parsed.getMessage().isEmpty()) {
+                    return parsed.getMessage();
+                }
+            }
+        } catch (IOException | RuntimeException ignored) {
+        }
+        return fallback;
+    }
+}

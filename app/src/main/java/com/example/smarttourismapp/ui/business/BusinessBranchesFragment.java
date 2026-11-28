@@ -83,11 +83,11 @@ public class BusinessBranchesFragment extends Fragment {
         BusinessModernDialog.showInfoDialog(
                 requireContext(),
                 R.drawable.ic_biz_store,
-                "SIEM REAP BRANCH",
+                getString(R.string.biz_dialog_branch_eyebrow),
                 name,
                 summary,
                 details,
-                openReviews ? "View Branch Reviews" : "Open Dashboard",
+                openReviews ? getString(R.string.common_open_reviews) : getString(R.string.common_open_dashboard),
                 () -> {
                     if (getActivity() instanceof BusinessMainActivity) {
                         if (openReviews) {
@@ -97,7 +97,7 @@ public class BusinessBranchesFragment extends Fragment {
                         }
                     }
                 },
-                "Close",
+                getString(R.string.common_close),
                 false
         );
     }

@@ -51,4 +51,12 @@ dependencies {
 
     // Facebook Login SDK
     implementation 'com.facebook.android:facebook-login:17.0.0'
+
+    // Networking (Retrofit + Gson + OkHttp Logging)
+    implementation libs.retrofit
+    implementation libs.retrofit.converter.gson
+    implementation libs.okhttp.logging
+
+    // Image Loading (Glide)
+    implementation libs.glide
 }

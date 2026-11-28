@@ -9,16 +9,29 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.example.smarttourismapp.R;
 
+import java.util.Collections;
 import java.util.List;
 
 public class DetailGalleryAdapter extends RecyclerView.Adapter<DetailGalleryAdapter.ViewHolder> {
 
     private final List<Integer> imageResIds;
+    private final List<String> imageUrls;
+    @DrawableRes
+    private final int fallbackResId;
 
     public DetailGalleryAdapter(@NonNull List<Integer> imageResIds) {
         this.imageResIds = imageResIds;
+        this.imageUrls = Collections.emptyList();
+        this.fallbackResId = imageResIds.isEmpty() ? R.drawable.img_angkor_wat : imageResIds.get(0);
+    }
+
+    public DetailGalleryAdapter(@NonNull List<String> imageUrls, @DrawableRes int fallbackResId) {
+        this.imageUrls = imageUrls;
+        this.imageResIds = Collections.emptyList();
+        this.fallbackResId = fallbackResId;
     }
 
     @NonNull
@@ -31,13 +44,22 @@ public class DetailGalleryAdapter extends RecyclerView.Adapter<DetailGalleryAdap
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        @DrawableRes int resId = imageResIds.get(position);
-        holder.ivGallerySlide.setImageResource(resId);
+        if (!imageUrls.isEmpty()) {
+            Glide.with(holder.itemView.getContext())
+                    .load(imageUrls.get(position))
+                    .placeholder(fallbackResId)
+                    .error(fallbackResId)
+                    .centerCrop()
+                    .into(holder.ivGallerySlide);
+        } else {
+            @DrawableRes int resId = imageResIds.get(position);
+            holder.ivGallerySlide.setImageResource(resId);
+        }
     }
 
     @Override
     public int getItemCount() {
-        return imageResIds.size();
+        return !imageUrls.isEmpty() ? imageUrls.size() : imageResIds.size();
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {

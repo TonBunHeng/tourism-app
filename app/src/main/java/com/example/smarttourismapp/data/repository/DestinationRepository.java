@@ -1,25 +1,70 @@
 package com.example.smarttourismapp.data.repository;
 
+import android.content.Context;
+
+import androidx.annotation.DrawableRes;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.local.preferences.SessionManager;
+import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.response.ApiResponse;
+import com.example.smarttourismapp.data.remote.response.CategoryDto;
+import com.example.smarttourismapp.data.remote.response.FavoriteToggleData;
+import com.example.smarttourismapp.data.remote.response.PlaceDto;
+import com.example.smarttourismapp.data.remote.response.ProvinceDto;
 import com.example.smarttourismapp.model.CategoryChip;
 import com.example.smarttourismapp.model.Destination;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /**
- * Shared in-memory repository for Cambodia destinations so bookmark state and
- * destination catalog remain consistent across Home and Explore screens.
+ * Shared repository for Cambodia destinations backed by Laravel API
+ * (/travel/places, /travel/categories, /travel/provinces)
+ * with seeded local fallback data.
  */
 public final class DestinationRepository {
 
+    public interface OnPlacesLoadedListener {
+        void onPlacesLoaded(List<Destination> destinations, boolean fromNetwork);
+    }
+
+    public interface OnCategoriesLoadedListener {
+        void onCategoriesLoaded(List<CategoryChip> categories, boolean fromNetwork);
+    }
+
+    public interface OnProvincesLoadedListener {
+        void onProvincesLoaded(List<ProvinceDto> provinces, boolean fromNetwork);
+    }
+
     private static volatile DestinationRepository instance;
     private final List<Destination> destinations = new ArrayList<>();
+    private final List<CategoryChip> cachedCategories = new ArrayList<>();
+    private final List<ProvinceDto> cachedProvinces = new ArrayList<>();
+    private final Set<Long> bookmarkedRemoteIds = new HashSet<>();
+
+    private boolean hasLoadedPlacesFromNetwork = false;
+    private boolean hasLoadedCategoriesFromNetwork = false;
+    private boolean hasLoadedProvincesFromNetwork = false;
 
     private DestinationRepository() {
         seedDestinations();
+        seedDefaultCategories();
     }
 
     public static DestinationRepository getInstance() {
@@ -38,13 +83,391 @@ public final class DestinationRepository {
     }
 
     public List<CategoryChip> getCategoryChips() {
-        return Arrays.asList(
-                new CategoryChip("All", "All (5)", 0, false),
+        return Collections.unmodifiableList(cachedCategories);
+    }
+
+    public List<ProvinceDto> getProvinces() {
+        return Collections.unmodifiableList(cachedProvinces);
+    }
+
+    @Nullable
+    public Destination getDestinationById(String id) {
+        if (id == null) {
+            return null;
+        }
+        for (Destination dest : destinations) {
+            if (id.equals(dest.getId())) {
+                return dest;
+            }
+        }
+        return null;
+    }
+
+    public void markBookmarkedRemoteIds(@NonNull Set<Long> remoteIds) {
+        bookmarkedRemoteIds.clear();
+        bookmarkedRemoteIds.addAll(remoteIds);
+        for (Destination dest : destinations) {
+            if (dest.getRemoteId() > 0) {
+                dest.setBookmarked(bookmarkedRemoteIds.contains(dest.getRemoteId()));
+            }
+        }
+    }
+
+    public void fetchPlaces(boolean forceRefresh, @Nullable OnPlacesLoadedListener listener) {
+        if (hasLoadedPlacesFromNetwork && !forceRefresh) {
+            if (listener != null) {
+                listener.onPlacesLoaded(getDestinations(), true);
+            }
+            return;
+        }
+
+        ApiClient.getApiService().getPlaces(100, null, null).enqueue(new Callback<ApiResponse<List<PlaceDto>>>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<List<PlaceDto>>> call,
+                    @NonNull Response<ApiResponse<List<PlaceDto>>> response
+            ) {
+                if (response.isSuccessful()
+                        && response.body() != null
+                        && response.body().isSuccess()
+                        && response.body().getData() != null
+                        && !response.body().getData().isEmpty()) {
+
+                    Map<String, Boolean> previousBookmarks = new HashMap<>();
+                    for (Destination existing : destinations) {
+                        previousBookmarks.put(existing.getId(), existing.isBookmarked());
+                    }
+
+                    List<Destination> remoteList = new ArrayList<>();
+                    for (PlaceDto dto : response.body().getData()) {
+                        String id = String.valueOf(dto.getId());
+                        boolean bookmarked = bookmarkedRemoteIds.contains(dto.getId())
+                                || Boolean.TRUE.equals(previousBookmarks.get(id));
+                        remoteList.add(mapPlaceDto(dto, bookmarked));
+                    }
+
+                    destinations.clear();
+                    destinations.addAll(remoteList);
+                    hasLoadedPlacesFromNetwork = true;
+
+                    if (listener != null) {
+                        listener.onPlacesLoaded(getDestinations(), true);
+                    }
+                } else if (listener != null) {
+                    listener.onPlacesLoaded(getDestinations(), false);
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<List<PlaceDto>>> call, @NonNull Throwable t) {
+                if (listener != null) {
+                    listener.onPlacesLoaded(getDestinations(), false);
+                }
+            }
+        });
+    }
+
+    public void fetchCategories(boolean forceRefresh, @Nullable OnCategoriesLoadedListener listener) {
+        if (hasLoadedCategoriesFromNetwork && !forceRefresh) {
+            if (listener != null) {
+                listener.onCategoriesLoaded(getCategoryChips(), true);
+            }
+            return;
+        }
+
+        ApiClient.getApiService().getCategories().enqueue(new Callback<ApiResponse<List<CategoryDto>>>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<List<CategoryDto>>> call,
+                    @NonNull Response<ApiResponse<List<CategoryDto>>> response
+            ) {
+                if (response.isSuccessful()
+                        && response.body() != null
+                        && response.body().isSuccess()
+                        && response.body().getData() != null
+                        && !response.body().getData().isEmpty()) {
+
+                    List<CategoryDto> active = new ArrayList<>();
+                    for (CategoryDto dto : response.body().getData()) {
+                        if (dto.getName() != null && dto.getPlacesCount() > 0) {
+                            active.add(dto);
+                        }
+                    }
+                    active.sort((a, b) -> Integer.compare(b.getPlacesCount(), a.getPlacesCount()));
+
+                    List<CategoryChip> chips = new ArrayList<>();
+                    chips.add(new CategoryChip("All", "All", 0, false));
+                    for (CategoryDto dto : active) {
+                        chips.add(new CategoryChip(
+                                dto.getName(),
+                                dto.getName(),
+                                resolveDotColor(dto.getName()),
+                                true
+                        ));
+                    }
+
+                    cachedCategories.clear();
+                    cachedCategories.addAll(chips);
+                    hasLoadedCategoriesFromNetwork = true;
+
+                    if (listener != null) {
+                        listener.onCategoriesLoaded(getCategoryChips(), true);
+                    }
+                } else if (listener != null) {
+                    listener.onCategoriesLoaded(getCategoryChips(), false);
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<List<CategoryDto>>> call, @NonNull Throwable t) {
+                if (listener != null) {
+                    listener.onCategoriesLoaded(getCategoryChips(), false);
+                }
+            }
+        });
+    }
+
+    public void fetchProvinces(boolean forceRefresh, @Nullable OnProvincesLoadedListener listener) {
+        if (hasLoadedProvincesFromNetwork && !forceRefresh) {
+            if (listener != null) {
+                listener.onProvincesLoaded(getProvinces(), true);
+            }
+            return;
+        }
+
+        ApiClient.getApiService().getProvinces().enqueue(new Callback<ApiResponse<List<ProvinceDto>>>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<List<ProvinceDto>>> call,
+                    @NonNull Response<ApiResponse<List<ProvinceDto>>> response
+            ) {
+                if (response.isSuccessful()
+                        && response.body() != null
+                        && response.body().isSuccess()
+                        && response.body().getData() != null
+                        && !response.body().getData().isEmpty()) {
+
+                    List<ProvinceDto> sorted = new ArrayList<>(response.body().getData());
+                    sorted.sort((a, b) -> {
+                        int byPlaces = Integer.compare(b.getPlacesCount(), a.getPlacesCount());
+                        if (byPlaces != 0) {
+                            return byPlaces;
+                        }
+                        String nameA = a.getName() != null ? a.getName() : "";
+                        String nameB = b.getName() != null ? b.getName() : "";
+                        return nameA.compareToIgnoreCase(nameB);
+                    });
+
+                    cachedProvinces.clear();
+                    cachedProvinces.addAll(sorted);
+                    hasLoadedProvincesFromNetwork = true;
+
+                    if (listener != null) {
+                        listener.onProvincesLoaded(getProvinces(), true);
+                    }
+                } else if (listener != null) {
+                    listener.onProvincesLoaded(getProvinces(), false);
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<List<ProvinceDto>>> call, @NonNull Throwable t) {
+                if (listener != null) {
+                    listener.onProvincesLoaded(getProvinces(), false);
+                }
+            }
+        });
+    }
+
+    public void toggleFavoriteRemote(Context context, Destination destination) {
+        if (context == null || destination == null || destination.getRemoteId() <= 0) {
+            return;
+        }
+        if (destination.isBookmarked()) {
+            bookmarkedRemoteIds.add(destination.getRemoteId());
+        } else {
+            bookmarkedRemoteIds.remove(destination.getRemoteId());
+        }
+        if (!SessionManager.getInstance(context).isLoggedIn()) {
+            return;
+        }
+        ApiClient.getApiService().toggleFavorite(destination.getRemoteId())
+                .enqueue(new Callback<ApiResponse<FavoriteToggleData>>() {
+                    @Override
+                    public void onResponse(
+                            @NonNull Call<ApiResponse<FavoriteToggleData>> call,
+                            @NonNull Response<ApiResponse<FavoriteToggleData>> response
+                    ) {
+                        if (response.isSuccessful()
+                                && response.body() != null
+                                && response.body().isSuccess()
+                                && response.body().getData() != null) {
+                            boolean fav = response.body().getData().isFavorite();
+                            destination.setBookmarked(fav);
+                            if (fav) {
+                                bookmarkedRemoteIds.add(destination.getRemoteId());
+                            } else {
+                                bookmarkedRemoteIds.remove(destination.getRemoteId());
+                            }
+                            SavedRepository.getInstance().setSavedByDestinationId(destination.getId(), fav);
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<FavoriteToggleData>> call, @NonNull Throwable t) {
+                        // Keep optimistic local toggle state
+                    }
+                });
+    }
+
+    private Destination mapPlaceDto(PlaceDto dto, boolean bookmarked) {
+        String rawCategory = dto.getCategoryName() != null && !dto.getCategoryName().isEmpty()
+                ? dto.getCategoryName()
+                : "Historical";
+        String mappedCategory = mapCategory(rawCategory, dto.getName());
+        String province = dto.getProvinceName() != null && !dto.getProvinceName().isEmpty()
+                ? dto.getProvinceName()
+                : "Cambodia";
+
+        String duration = dto.getDuration() != null && !dto.getDuration().isEmpty()
+                ? dto.getDuration()
+                : "2 - 3 Hours";
+        String bestTime = dto.getBestTime() != null && !dto.getBestTime().isEmpty()
+                ? dto.getBestTime()
+                : "Morning";
+
+        List<String> tags = new ArrayList<>();
+        tags.add(rawCategory);
+        if (dto.isFeatured()) {
+            tags.add("Featured");
+        }
+
+        int price = parsePrice(dto.getPrice());
+        String priceLabel = dto.getPrice() != null && !dto.getPrice().isEmpty()
+                ? dto.getPrice()
+                : (price > 0 ? "$" + price : "Free Entry");
+        String reviewFormatted = formatReviewCount(dto.getReviewsCount());
+
+        return new Destination(
+                String.valueOf(dto.getId()),
+                dto.getId(),
+                dto.getName(),
+                province,
+                mappedCategory,
+                dto.getCategoryId(),
+                rawCategory,
+                dto.getRating() > 0 ? dto.getRating() : 4.7,
+                reviewFormatted,
+                duration,
+                bestTime,
+                resolveOverlayIcon(mappedCategory),
+                tags,
+                mappedCategory,
+                price,
+                priceLabel,
+                resolveFallbackImage(mappedCategory, province),
+                dto.getImageUrl(),
+                dto.getDescription(),
+                dto.getAddress(),
+                bestTime,
+                duration,
+                dto.getCoordinates(),
+                dto.getLatitude(),
+                dto.getLongitude(),
+                bookmarked
+        );
+    }
+
+    private int resolveDotColor(String categoryName) {
+        String lower = categoryName.toLowerCase(Locale.US);
+        if (lower.contains("beach") || lower.contains("island")) {
+            return R.color.traveller_dot_beaches;
+        }
+        if (lower.contains("nature") || lower.contains("eco") || lower.contains("adventure") || lower.contains("wildlife")) {
+            return R.color.traveller_dot_nature;
+        }
+        if (lower.contains("temple") || lower.contains("historical") || lower.contains("palace")) {
+            return R.color.traveller_dot_historical;
+        }
+        return R.color.traveller_dot_culture;
+    }
+
+    private String mapCategory(String rawCategory, String name) {
+        String catLower = rawCategory != null ? rawCategory.toLowerCase(Locale.US) : "";
+        String nameLower = name != null ? name.toLowerCase(Locale.US) : "";
+
+        if (catLower.contains("beach") || catLower.contains("island")
+                || nameLower.contains("koh ") || nameLower.contains("beach") || nameLower.contains("island")) {
+            return "Beaches";
+        }
+        if (catLower.contains("temple") || catLower.contains("historical")) {
+            return "Historical";
+        }
+        if (catLower.contains("nature") || catLower.contains("eco") || catLower.contains("adventure") || catLower.contains("wildlife")) {
+            return "Nature";
+        }
+        return "Culture";
+    }
+
+    @DrawableRes
+    private int resolveOverlayIcon(String mappedCategory) {
+        if ("Beaches".equals(mappedCategory)) {
+            return R.drawable.ic_boat;
+        }
+        if ("Nature".equals(mappedCategory)) {
+            return R.drawable.ic_badge_forest;
+        }
+        if ("Culture".equals(mappedCategory)) {
+            return R.drawable.ic_badge_culture;
+        }
+        return R.drawable.ic_badge_sunrise;
+    }
+
+    @DrawableRes
+    private int resolveFallbackImage(String mappedCategory, String province) {
+        String provLower = province != null ? province.toLowerCase(Locale.US) : "";
+        if ("Beaches".equals(mappedCategory) || provLower.contains("sihanouk")) {
+            return R.drawable.img_koh_rong;
+        }
+        if ("Nature".equals(mappedCategory) || provLower.contains("kampot")) {
+            return R.drawable.img_kampot;
+        }
+        if ("Culture".equals(mappedCategory) || provLower.contains("phnom penh")) {
+            return R.drawable.img_phnom_penh;
+        }
+        return R.drawable.img_angkor_wat;
+    }
+
+    private int parsePrice(String rawPrice) {
+        if (rawPrice == null || rawPrice.isEmpty() || rawPrice.toLowerCase(Locale.US).contains("free")) {
+            return 0;
+        }
+        Matcher matcher = Pattern.compile("\\d+").matcher(rawPrice);
+        if (matcher.find()) {
+            try {
+                return Integer.parseInt(matcher.group());
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return 15;
+    }
+
+    private String formatReviewCount(int count) {
+        if (count >= 1000) {
+            return String.format(Locale.US, "%.1fk", count / 1000.0);
+        }
+        return String.valueOf(Math.max(count, 0));
+    }
+
+    private void seedDefaultCategories() {
+        cachedCategories.clear();
+        cachedCategories.addAll(Arrays.asList(
+                new CategoryChip("All", "All", 0, false),
                 new CategoryChip("Historical", "Historical", R.color.traveller_dot_historical, true),
                 new CategoryChip("Nature", "Nature", R.color.traveller_dot_nature, true),
                 new CategoryChip("Culture", "Culture", R.color.traveller_dot_culture, true),
                 new CategoryChip("Beaches", "Beaches", R.color.traveller_dot_beaches, true)
-        );
+        ));
     }
 
     private void seedDestinations() {

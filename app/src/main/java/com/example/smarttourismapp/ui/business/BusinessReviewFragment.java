@@ -83,6 +83,7 @@ public class BusinessReviewFragment extends Fragment {
         });
 
         applyFilters();
+        fetchReportMetrics();
     }
 
     @Override
@@ -91,6 +92,39 @@ public class BusinessReviewFragment extends Fragment {
         if (adapter != null) {
             applyFilters();
         }
+    }
+
+    private void fetchReportMetrics() {
+        if (getContext() == null
+                || !com.example.smarttourismapp.data.local.preferences.SessionManager.getInstance(requireContext()).isLoggedIn()) {
+            return;
+        }
+        com.example.smarttourismapp.data.remote.ApiClient.getApiService().getBusinessReports()
+                .enqueue(new retrofit2.Callback<>() {
+                    @Override
+                    public void onResponse(
+                            @NonNull retrofit2.Call<com.example.smarttourismapp.data.remote.response.ApiResponse<com.example.smarttourismapp.data.remote.response.BusinessReportDto>> call,
+                            @NonNull retrofit2.Response<com.example.smarttourismapp.data.remote.response.ApiResponse<com.example.smarttourismapp.data.remote.response.BusinessReportDto>> response
+                    ) {
+                        if (!isAdded() || !response.isSuccessful() || response.body() == null
+                                || !response.body().isSuccess() || response.body().getData() == null) {
+                            return;
+                        }
+                        com.example.smarttourismapp.data.remote.response.BusinessReportDto.RatingsBreakdown ratings =
+                                response.body().getData().getRatingsBreakdown();
+                        if (ratings != null && ratings.getTotalReviews() > 0 && tvPendingReplyVal != null) {
+                            int pending = Math.max(0, ratings.getTotalReviews() - ratings.getRepliedReviews());
+                            tvPendingReplyVal.setText(String.valueOf(pending));
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(
+                            @NonNull retrofit2.Call<com.example.smarttourismapp.data.remote.response.ApiResponse<com.example.smarttourismapp.data.remote.response.BusinessReportDto>> call,
+                            @NonNull Throwable t
+                    ) {
+                    }
+                });
     }
 
     private void selectTab(int tab) {

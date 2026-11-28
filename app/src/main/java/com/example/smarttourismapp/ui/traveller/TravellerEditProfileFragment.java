@@ -193,10 +193,10 @@ public class TravellerEditProfileFragment extends Fragment {
                 ivEditAvatar.setImageURI(null);
                 ivEditAvatar.setImageURI(Uri.fromFile(file));
             } else {
-                ivEditAvatar.setImageResource(R.drawable.img_avatar_cat);
+                com.example.smarttourismapp.utils.UserUiHelper.bindAvatar(requireContext(), ivEditAvatar);
             }
         } else {
-            ivEditAvatar.setImageResource(R.drawable.img_avatar_cat);
+            com.example.smarttourismapp.utils.UserUiHelper.bindAvatar(requireContext(), ivEditAvatar);
         }
     }
 
@@ -343,9 +343,32 @@ public class TravellerEditProfileFragment extends Fragment {
                 pendingPhotoUri
         );
 
-        getParentFragmentManager().setFragmentResult(RESULT_PROFILE_UPDATED, new Bundle());
-        showToast("Profile saved");
-        navigateBack();
+        if (com.example.smarttourismapp.data.local.preferences.SessionManager.getInstance(requireContext()).isLoggedIn()) {
+            String fullPhone = countryCode + " " + phone;
+            new com.example.smarttourismapp.data.repository.AuthRepository(requireContext())
+                    .updateProfile(fullName, email, fullPhone, null, null,
+                            new com.example.smarttourismapp.data.repository.AuthRepository.AuthCallback<com.example.smarttourismapp.model.User>() {
+                                @Override
+                                public void onSuccess(com.example.smarttourismapp.model.User data) {
+                                    if (!isAdded()) return;
+                                    getParentFragmentManager().setFragmentResult(RESULT_PROFILE_UPDATED, new Bundle());
+                                    showToast("Profile updated");
+                                    navigateBack();
+                                }
+
+                                @Override
+                                public void onError(String message) {
+                                    if (!isAdded()) return;
+                                    getParentFragmentManager().setFragmentResult(RESULT_PROFILE_UPDATED, new Bundle());
+                                    showToast("Saved locally (" + message + ")");
+                                    navigateBack();
+                                }
+                            });
+        } else {
+            getParentFragmentManager().setFragmentResult(RESULT_PROFILE_UPDATED, new Bundle());
+            showToast("Profile saved");
+            navigateBack();
+        }
     }
 
     private String textOf(EditText editText) {

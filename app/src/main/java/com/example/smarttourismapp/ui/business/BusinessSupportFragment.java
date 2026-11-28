@@ -59,11 +59,11 @@ public class BusinessSupportFragment extends Fragment {
             BusinessModernDialog.showInfoDialog(
                     requireContext(),
                     R.drawable.ic_biz_check_circle,
-                    "TICKET SUBMITTED",
-                    "Support Request Received",
-                    "Our Siem Reap Partner Desk received your message and will reply shortly.",
+                    getString(R.string.biz_dialog_ticket_title),
+                    getString(R.string.biz_dialog_ticket_subtitle),
+                    getString(R.string.biz_dialog_ticket_msg),
                     new String[]{"Topic: " + subject, "Response SLA: Within 30 minutes"},
-                    "Done",
+                    getString(R.string.common_done),
                     null,
                     null,
                     false

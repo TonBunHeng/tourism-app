@@ -160,6 +160,7 @@
                 android:orientation="horizontal">
 
                 <TextView
+                    android:id="@+id/tvHeroSubtitle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -273,6 +274,7 @@
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tvPriorityTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
@@ -296,6 +298,7 @@
                             android:src="@drawable/ic_biz_location_pin_outline" />
 
                         <TextView
+                            android:id="@+id/tvPriorityMeta"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"

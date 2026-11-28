@@ -242,4 +242,31 @@
     <string name="biz_review_search_empty_title">Aucun retour correspondant</string>
     <string name="biz_review_search_empty_sub">Essayez un autre mot-clé, nom de client ou réinitialisez le filtre d\'agence.</string>
     <string name="biz_review_search_reset">Réinitialiser la recherche</string>
+
+    <!-- Business Toasts & Dialogs -->
+    <string name="biz_dialog_sign_out_msg">Vous reviendrez à l\'écran de connexion de l\'espace professionnel de %s.</string>
+    <string name="biz_toast_auto_accept_on">Acceptation automatique des commandes activée</string>
+    <string name="biz_toast_auto_accept_off">Confirmation manuelle des commandes activée</string>
+    <string name="biz_toast_auto_flag_on">Notes faibles (&lt;3.0★) signalées automatiquement</string>
+    <string name="biz_toast_auto_flag_off">Signalement automatique désactivé</string>
+    <string name="biz_toast_notif_enabled">Notifications professionnelles activées</string>
+    <string name="biz_toast_notif_muted">Notifications professionnelles coupées</string>
+    <string name="biz_toast_settings_saved">Paramètres d\'entreprise enregistrés</string>
+    <string name="biz_toast_2fa_enabled">Authentification à deux facteurs activée</string>
+    <string name="biz_toast_2fa_disabled">Authentification à deux facteurs désactivée</string>
+    <string name="biz_toast_biometric_enabled">Verrouillage biométrique activé</string>
+    <string name="biz_toast_biometric_disabled">Verrouillage biométrique désactivé</string>
+    <string name="biz_dialog_pwd_reset_title">RÉINITIALISATION DU MOT DE PASSE</string>
+    <string name="biz_dialog_pwd_reset_subtitle">Changer le mot de passe propriétaire</string>
+    <string name="biz_dialog_pwd_reset_msg">Nous enverrons un lien de vérification sécurisé à l\'e-mail enregistré de %s.</string>
+    <string name="biz_toast_pwd_link_sent">Lien de réinitialisation envoyé</string>
+    <string name="biz_dialog_ticket_title">DEMANDE ENVOYÉE</string>
+    <string name="biz_dialog_ticket_subtitle">Demande de support reçue</string>
+    <string name="biz_dialog_ticket_msg">Notre bureau partenaire de Siem Reap a bien reçu votre message et vous répondra sous peu.</string>
+    <string name="biz_dialog_branch_eyebrow">AGENCE DE SIEM REAP</string>
+    <string name="biz_dialog_staff_eyebrow">MEMBRE DU PERSONNEL</string>
+    <string name="biz_dialog_ledger_title">REGISTRE FINANCIER</string>
+    <string name="biz_dialog_ledger_subtitle">Transactions récentes</string>
+    <string name="biz_dialog_ledger_msg">Dernières dépenses et règlements dans vos agences :</string>
+    <string name="biz_dialog_search_eyebrow">RECHERCHE RAPIDE</string>
 </resources>

@@ -30,6 +30,18 @@
     <string name="traveller_per_day">/ jour</string>
     <string name="traveller_explore_btn">Voir les détails</string>
 
+    <!-- Category Chips -->
+    <string name="category_all">Tous</string>
+    <string name="category_historical">Historique</string>
+    <string name="category_nature">Nature</string>
+    <string name="category_culture">Culture</string>
+    <string name="category_beaches">Plages</string>
+    <string name="category_activities">Activités</string>
+    <string name="category_all_count">Tous (%d)</string>
+    <string name="category_temples_count">&#127963; Temples (%d)</string>
+    <string name="category_beaches_count">&#127958; Plages (%d)</string>
+    <string name="category_activities_count">&#128675; Activités (%d)</string>
+
     <!-- Bottom Navigation -->
     <string name="nav_home">Accueil</string>
     <string name="nav_explore">Explorer</string>
@@ -159,4 +171,63 @@
     <string name="settings_change_password_title">Changer le mot de passe</string>
     <string name="settings_change_password_subtitle">Mettre à jour le mot de passe de votre compte</string>
     <string name="settings_sign_out">Déconnexion</string>
+
+    <!-- Common Dialog Actions -->
+    <string name="common_ok">OK</string>
+    <string name="common_done">Terminé</string>
+    <string name="common_close">Fermer</string>
+    <string name="common_cancel">Annuler</string>
+    <string name="common_dismiss">Ignorer</string>
+    <string name="common_open_settings">Ouvrir les paramètres</string>
+    <string name="common_open_dashboard">Ouvrir le tableau de bord</string>
+    <string name="common_open_reviews">Ouvrir les avis</string>
+    <string name="common_send_link">Envoyer le lien</string>
+    <string name="common_got_it">Compris</string>
+
+    <!-- Dialogs & Toasts -->
+    <string name="dialog_account_security_title">SÉCURITÉ DU COMPTE</string>
+    <string name="dialog_account_security_msg">Nous enverrons un lien de réinitialisation sécurisé à votre e-mail enregistré.</string>
+    <string name="dialog_sign_out_title">SE DÉCONNECTER</string>
+    <string name="dialog_sign_out_msg">Êtes-vous sûr de vouloir vous déconnecter de votre compte voyageur ?</string>
+    <string name="dialog_privacy_security_title">CONFIDENTIALITÉ &amp; SÉCURITÉ</string>
+    <string name="dialog_privacy_security_msg">Vos informations personnelles et coordonnées sont cryptées et protégées.</string>
+    <string name="dialog_support_title">SUPPORT VOYAGEUR</string>
+    <string name="dialog_support_msg">Besoin d\'aide pour les réservations, cartes hors-ligne ou votre itinéraire au Cambodge ?</string>
+    <string name="dialog_about_title">À PROPOS DE L\'APPLICATION</string>
+    <string name="dialog_about_msg">Découvrez les temples, îles et itinéraires préparés à travers le Cambodge.</string>
+    <string name="dialog_offline_storage_title">STOCKAGE HORS-LIGNE</string>
+    <string name="dialog_offline_storage_msg">Effacer 1,2 Go de cartes hors-ligne des îles et temples de votre appareil ?</string>
+    <string name="dialog_offline_storage_detail">Vous pouvez télécharger à nouveau les cartes à tout moment en Wi-Fi.</string>
+
+    <string name="toast_push_notif_enabled">Notifications push activées</string>
+    <string name="toast_push_notif_paused">Notifications push en pause</string>
+    <string name="toast_location_enabled">Services de localisation activés</string>
+    <string name="toast_location_disabled">Services de localisation désactivés</string>
+    <string name="toast_auto_maps_on">Téléchargement auto des cartes activé</string>
+    <string name="toast_auto_maps_off">Téléchargement auto des cartes désactivé</string>
+    <string name="toast_app_lock_enabled">Verrouillage de l\'application activé</string>
+    <string name="toast_app_lock_disabled">Verrouillage de l\'application désactivé</string>
+    <string name="toast_appearance_set">Apparence définie sur %s</string>
+    <string name="toast_language_set">Langue définie sur %s</string>
+    <string name="toast_reset_link_sent">Lien de réinitialisation envoyé à %s</string>
+    <string name="toast_cache_cleared">Cache des cartes hors-ligne effacé</string>
+
+    <!-- Notifications Screen -->
+    <string name="notif_header_title">Notifications</string>
+    <string name="notif_tab_all">Tous</string>
+    <string name="notif_tab_trips">Voyages</string>
+    <string name="notif_tab_ai">Guide IA</string>
+    <string name="notif_unread_single">1 alerte non lue</string>
+    <string name="notif_unread_plural">%d alertes non lues</string>
+    <string name="notif_new_badge">%d Nouveaux</string>
+    <string name="notif_empty_caught_up_title">Vous êtes à jour</string>
+    <string name="notif_empty_caught_up_sub">Vous n\'avez aucune notification dans cette catégorie pour l\'instant.</string>
+    <string name="notif_empty_signin_title">Connectez-vous pour voir les notifications</string>
+    <string name="notif_empty_signin_sub">Les alertes de voyage, réservations et succès apparaîtront ici après connexion.</string>
+    <string name="notif_empty_error_title">Impossible de charger les notifications</string>
+    <string name="notif_empty_error_sub">Vérifiez votre connexion et réessayez.</string>
+    <string name="toast_notif_showing_unread">Affichage des notifications non lues</string>
+    <string name="toast_notif_showing_all">Affichage de toutes les notifications</string>
+    <string name="toast_notif_marked_all_read">Toutes les notifications sont marquées comme lues</string>
+    <string name="toast_notif_no_to_mark">Aucune notification à marquer</string>
 </resources>

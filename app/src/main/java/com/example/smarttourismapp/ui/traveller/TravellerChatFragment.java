@@ -22,9 +22,15 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.requests.AiChatRequest;
+import com.example.smarttourismapp.data.remote.response.AiChatResponseData;
+import com.example.smarttourismapp.data.remote.response.AiSuggestionsResponse;
+import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.model.ChatMessage;
 import com.example.smarttourismapp.ui.adapters.ChatMessageAdapter;
 import com.example.smarttourismapp.utils.KeyboardUtils;
+import com.example.smarttourismapp.utils.UserUiHelper;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -33,14 +39,24 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 public class TravellerChatFragment extends Fragment {
 
     private final List<ChatMessage> messages = new ArrayList<>();
+    private final List<String> quickSuggestions = new ArrayList<>(Arrays.asList(
+            "\uD83C\uDF05 Best sunrise at Angkor Wat",
+            "\uD83D\uDEA4 Koh Rong boat schedule",
+            "\uD83C\uDFDB\uFE0F Siem Reap food & night market"
+    ));
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private ChatMessageAdapter adapter;
     private RecyclerView rvChatMessages;
     private EditText etMessage;
+    private String aiSessionId = null;
 
     public TravellerChatFragment() {
     }
@@ -75,6 +91,7 @@ public class TravellerChatFragment extends Fragment {
         if (messages.isEmpty()) {
             loadInitialConversation();
         }
+        fetchAiSuggestions();
 
         ViewCompat.setWindowInsetsAnimationCallback(
                 rvChatMessages,
@@ -112,7 +129,7 @@ public class TravellerChatFragment extends Fragment {
             if (getActivity() instanceof TravellerMainActivity) {
                 ((TravellerMainActivity) getActivity()).openProfileTab();
             } else {
-                showToast("linart • Siem Reap, Cambodia");
+                showToast(UserUiHelper.getDisplayName(requireContext()));
             }
         });
 
@@ -143,48 +160,84 @@ public class TravellerChatFragment extends Fragment {
         mainHandler.removeCallbacksAndMessages(null);
     }
 
+    private String personalizedWelcome() {
+        String name = UserUiHelper.getDisplayName(requireContext());
+        return getString(R.string.chat_welcome_message)
+                .replace("linart", name)
+                .replace("Traveller", name);
+    }
+
     private void loadInitialConversation() {
+        messages.clear();
+        messages.add(ChatMessage.dateDivider("Today, " + getCurrentTime()));
+        messages.add(ChatMessage.aiText(
+                personalizedWelcome(),
+                getString(R.string.chat_just_now)
+        ));
+        messages.add(ChatMessage.suggestedQueries(new ArrayList<>(quickSuggestions)));
+        adapter.notifyDataSetChanged();
+    }
+
+    private void loadSampleItinerary() {
         messages.clear();
         messages.add(ChatMessage.dateDivider(getString(R.string.chat_date_today)));
         messages.add(ChatMessage.aiText(
-                getString(R.string.chat_welcome_message),
+                personalizedWelcome(),
                 getString(R.string.chat_just_now)
         ));
-        messages.add(ChatMessage.suggestedQueries(Arrays.asList(
-                "\uD83C\uDF05 Best sunrise at Angkor Wat",
-                "\uD83D\uDEA4 Koh Rong boat schedule",
-                "\uD83C\uDFDB\uFE0F Siem Reap food & night market"
-        )));
+        messages.add(ChatMessage.suggestedQueries(new ArrayList<>(quickSuggestions)));
         messages.add(ChatMessage.userText(
                 getString(R.string.chat_sample_user_query),
-                "9:42 AM"
+                getCurrentTime()
         ));
         messages.add(ChatMessage.aiItinerary(
                 getString(R.string.chat_sample_itinerary_badge),
                 getString(R.string.chat_sample_itinerary_title),
                 getString(R.string.chat_sample_itinerary_duration),
                 getString(R.string.chat_sample_itinerary_body),
-                "9:42 AM"
+                getCurrentTime()
         ));
         adapter.notifyDataSetChanged();
     }
 
     private void resetConversation() {
         mainHandler.removeCallbacksAndMessages(null);
-        messages.clear();
-        messages.add(ChatMessage.dateDivider("Today, " + getCurrentTime()));
-        messages.add(ChatMessage.aiText(
-                getString(R.string.chat_welcome_message),
-                getString(R.string.chat_just_now)
-        ));
-        messages.add(ChatMessage.suggestedQueries(Arrays.asList(
-                "\uD83C\uDF05 Best sunrise at Angkor Wat",
-                "\uD83D\uDEA4 Koh Rong boat schedule",
-                "\uD83C\uDFDB\uFE0F Siem Reap food & night market"
-        )));
-        adapter.notifyDataSetChanged();
+        aiSessionId = null;
+        loadInitialConversation();
         rvChatMessages.scrollToPosition(0);
+        fetchAiSuggestions();
         showToast("Conversation reset");
+    }
+
+    private void fetchAiSuggestions() {
+        ApiClient.getApiService().getAiSuggestions().enqueue(new Callback<AiSuggestionsResponse>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<AiSuggestionsResponse> call,
+                    @NonNull Response<AiSuggestionsResponse> response
+            ) {
+                if (!isAdded() || !response.isSuccessful() || response.body() == null) {
+                    return;
+                }
+                List<String> apiSuggestions = response.body().getSuggestions();
+                if (apiSuggestions != null && !apiSuggestions.isEmpty()) {
+                    quickSuggestions.clear();
+                    quickSuggestions.addAll(apiSuggestions);
+                    for (int i = 0; i < messages.size(); i++) {
+                        if (messages.get(i).getType() == ChatMessage.TYPE_SUGGESTED_QUERIES) {
+                            messages.set(i, ChatMessage.suggestedQueries(new ArrayList<>(quickSuggestions)));
+                            adapter.notifyItemChanged(i);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<AiSuggestionsResponse> call, @NonNull Throwable t) {
+                // Keep default fallback suggestions when offline
+            }
+        });
     }
 
     private void handleSuggestedQueryClick(String query) {
@@ -206,18 +259,66 @@ public class TravellerChatFragment extends Fragment {
         messages.add(ChatMessage.userText(userText, now));
         int userPos = messages.size() - 1;
         adapter.notifyItemInserted(userPos);
-        rvChatMessages.smoothScrollToPosition(userPos);
 
-        mainHandler.postDelayed(() -> {
-            if (!isAdded()) {
-                return;
-            }
-            ChatMessage reply = buildSmartReply(userText, getCurrentTime());
-            messages.add(reply);
-            int replyPos = messages.size() - 1;
-            adapter.notifyItemInserted(replyPos);
-            rvChatMessages.smoothScrollToPosition(replyPos);
-        }, 420);
+        ChatMessage typingMsg = ChatMessage.aiText("Thinking...", getString(R.string.chat_just_now));
+        messages.add(typingMsg);
+        int typingPos = messages.size() - 1;
+        adapter.notifyItemInserted(typingPos);
+        rvChatMessages.smoothScrollToPosition(typingPos);
+
+        ApiClient.getApiService()
+                .sendAiChat(new AiChatRequest(userText, aiSessionId))
+                .enqueue(new Callback<ApiResponse<AiChatResponseData>>() {
+                    @Override
+                    public void onResponse(
+                            @NonNull Call<ApiResponse<AiChatResponseData>> call,
+                            @NonNull Response<ApiResponse<AiChatResponseData>> response
+                    ) {
+                        if (!isAdded()) {
+                            return;
+                        }
+                        if (response.isSuccessful()
+                                && response.body() != null
+                                && response.body().isSuccess()
+                                && response.body().getData() != null) {
+                            AiChatResponseData data = response.body().getData();
+                            if (data.getSessionId() != null) {
+                                aiSessionId = data.getSessionId();
+                            }
+                            String replyText = data.getBestReplyText();
+                            if (!replyText.isEmpty()) {
+                                replaceTypingMessage(typingMsg, ChatMessage.aiText(replyText, getCurrentTime()));
+                                return;
+                            }
+                        }
+                        replaceTypingMessage(typingMsg, buildSmartReply(userText, getCurrentTime()));
+                    }
+
+                    @Override
+                    public void onFailure(
+                            @NonNull Call<ApiResponse<AiChatResponseData>> call,
+                            @NonNull Throwable t
+                    ) {
+                        if (!isAdded()) {
+                            return;
+                        }
+                        replaceTypingMessage(typingMsg, buildSmartReply(userText, getCurrentTime()));
+                    }
+                });
+    }
+
+    private void replaceTypingMessage(ChatMessage typingMsg, ChatMessage replacement) {
+        int idx = messages.indexOf(typingMsg);
+        if (idx >= 0) {
+            messages.set(idx, replacement);
+            adapter.notifyItemChanged(idx);
+            rvChatMessages.smoothScrollToPosition(idx);
+        } else {
+            messages.add(replacement);
+            int pos = messages.size() - 1;
+            adapter.notifyItemInserted(pos);
+            rvChatMessages.smoothScrollToPosition(pos);
+        }
     }
 
     private ChatMessage buildSmartReply(String query, String time) {
@@ -254,7 +355,7 @@ public class TravellerChatFragment extends Fragment {
         }
 
         return ChatMessage.aiText(
-                "Great question! Across Cambodia, I recommend pairing early-morning temple visits in Siem Reap with coastal downtime in Koh Rong or Kampot. Ask me for ferry times, restaurant picks, or a custom multi-day route!",
+                "Across Cambodia, I recommend pairing early-morning temple visits in Siem Reap with coastal downtime in Koh Rong or Kampot. Ask me for ferry times, restaurant picks, or a custom multi-day route!",
                 time
         );
     }
@@ -268,7 +369,7 @@ public class TravellerChatFragment extends Fragment {
                 resetConversation();
                 return true;
             } else if (item.getItemId() == 2) {
-                loadInitialConversation();
+                loadSampleItinerary();
                 rvChatMessages.smoothScrollToPosition(messages.size() - 1);
                 return true;
             }
@@ -279,9 +380,10 @@ public class TravellerChatFragment extends Fragment {
 
     private void showQuickPromptsMenu(View anchor) {
         PopupMenu menu = new PopupMenu(requireContext(), anchor);
-        menu.getMenu().add(0, 1, 0, "Best sunrise at Angkor Wat");
-        menu.getMenu().add(0, 2, 1, "Koh Rong boat schedule");
-        menu.getMenu().add(0, 3, 2, "Phnom Penh food walk");
+        for (int i = 0; i < quickSuggestions.size(); i++) {
+            String clean = quickSuggestions.get(i).replaceFirst("^[^\\p{L}\\p{N}]+", "").trim();
+            menu.getMenu().add(0, i + 1, i, clean.isEmpty() ? quickSuggestions.get(i) : clean);
+        }
         menu.setOnMenuItemClickListener(item -> {
             if (item.getTitle() != null) {
                 sendUserMessage(item.getTitle().toString());

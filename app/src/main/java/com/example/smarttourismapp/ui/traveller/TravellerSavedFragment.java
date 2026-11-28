@@ -9,6 +9,7 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -21,6 +22,8 @@ import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.remote.response.ProvinceDto;
+import com.example.smarttourismapp.data.repository.DestinationRepository;
 import com.example.smarttourismapp.data.repository.SavedRepository;
 import com.example.smarttourismapp.model.CategoryChip;
 import com.example.smarttourismapp.model.SavedCollection;
@@ -31,6 +34,7 @@ import com.example.smarttourismapp.ui.adapters.SavedPlaceAdapter;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.KeyboardUtils;
+import com.example.smarttourismapp.utils.UserUiHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,6 +45,7 @@ public class TravellerSavedFragment extends Fragment {
     private static final String STATE_CATEGORY = "state_saved_category";
     private static final String STATE_LOCATION = "state_saved_location";
     private static final String STATE_QUERY = "state_saved_query";
+    private static final String ALL_CAMBODIA = "All Cambodia";
 
     private final List<SavedCollection> collections = new ArrayList<>();
     private final List<CategoryChip> categoryChips = new ArrayList<>();
@@ -52,6 +57,7 @@ public class TravellerSavedFragment extends Fragment {
 
     private TextView tvLocation;
     private TextView tvSeeAllCollections;
+    private ImageView ivAvatar;
     private EditText etSearch;
     private ImageButton btnClearSearch;
     private RecyclerView rvSavedPlaces;
@@ -60,7 +66,7 @@ public class TravellerSavedFragment extends Fragment {
     private TextView tvEmptySubtitle;
 
     private String selectedCategoryKey = SavedRepository.CATEGORY_ALL;
-    private String selectedLocation;
+    private String selectedLocation = ALL_CAMBODIA;
     private String searchQuery = "";
 
     public TravellerSavedFragment() {
@@ -80,15 +86,15 @@ public class TravellerSavedFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        selectedLocation = getString(R.string.traveller_location);
         if (savedInstanceState != null) {
             selectedCategoryKey = savedInstanceState.getString(STATE_CATEGORY, SavedRepository.CATEGORY_ALL);
-            selectedLocation = savedInstanceState.getString(STATE_LOCATION, selectedLocation);
+            selectedLocation = savedInstanceState.getString(STATE_LOCATION, ALL_CAMBODIA);
             searchQuery = savedInstanceState.getString(STATE_QUERY, "");
         }
 
         tvLocation = view.findViewById(R.id.tvLocation);
         tvSeeAllCollections = view.findViewById(R.id.tvSeeAllCollections);
+        ivAvatar = view.findViewById(R.id.ivAvatar);
         etSearch = view.findViewById(R.id.etSearch);
         btnClearSearch = view.findViewById(R.id.btnClearSearch);
         rvSavedPlaces = view.findViewById(R.id.rvSavedPlaces);
@@ -107,6 +113,7 @@ public class TravellerSavedFragment extends Fragment {
         RecyclerView rvCollections = view.findViewById(R.id.rvCollections);
         RecyclerView rvSavedCategories = view.findViewById(R.id.rvSavedCategories);
 
+        UserUiHelper.bindAvatar(requireContext(), ivAvatar);
         tvLocation.setText(selectedLocation);
 
         if (!searchQuery.isEmpty()) {
@@ -140,14 +147,12 @@ public class TravellerSavedFragment extends Fragment {
         });
         btnClearSearch.setOnClickListener(v -> etSearch.setText(""));
 
-        // Listen for bookmark updates from Destination Detail
         getParentFragmentManager().setFragmentResultListener(
                 TravellerDestinationDetailFragment.RESULT_BOOKMARK_KEY,
                 getViewLifecycleOwner(),
                 (requestKey, bundle) -> refreshSavedData()
         );
 
-        // Collections carousel
         rvCollections.setLayoutManager(
                 new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         );
@@ -157,7 +162,6 @@ public class TravellerSavedFragment extends Fragment {
         );
         rvCollections.setAdapter(collectionAdapter);
 
-        // Category filter chips
         rvSavedCategories.setLayoutManager(
                 new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         );
@@ -167,7 +171,6 @@ public class TravellerSavedFragment extends Fragment {
         });
         rvSavedCategories.setAdapter(chipAdapter);
 
-        // Saved places list
         rvSavedPlaces.setLayoutManager(new LinearLayoutManager(requireContext()));
         placeAdapter = new SavedPlaceAdapter(filteredPlaces, new SavedPlaceAdapter.OnSavedPlaceListener() {
             @Override
@@ -177,14 +180,13 @@ public class TravellerSavedFragment extends Fragment {
 
             @Override
             public void onHeartToggled(SavedPlace place, int position) {
-                SavedRepository.getInstance().toggleSaved(place);
+                SavedRepository.getInstance().toggleSaved(requireContext(), place);
                 showToast("Removed " + place.getTitle() + " from saved");
                 refreshSavedData();
             }
         });
         rvSavedPlaces.setAdapter(placeAdapter);
 
-        // Header & action clicks
         locationRow.setOnClickListener(v -> showLocationPicker());
         btnNotification.setOnClickListener(v -> openNotifications());
         cardAvatar.setOnClickListener(v -> {
@@ -201,13 +203,17 @@ public class TravellerSavedFragment extends Fragment {
         });
 
         refreshSavedData();
+        fetchFavoritesFromServer();
+        DestinationRepository.getInstance().fetchProvinces(false, null);
     }
 
     @Override
     public void onResume() {
         super.onResume();
+        UserUiHelper.bindAvatar(requireContext(), ivAvatar);
         if (placeAdapter != null) {
             refreshSavedData();
+            fetchFavoritesFromServer();
         }
     }
 
@@ -217,6 +223,14 @@ public class TravellerSavedFragment extends Fragment {
         outState.putString(STATE_CATEGORY, selectedCategoryKey);
         outState.putString(STATE_LOCATION, selectedLocation);
         outState.putString(STATE_QUERY, searchQuery);
+    }
+
+    private void fetchFavoritesFromServer() {
+        SavedRepository.getInstance().fetchFavorites(requireContext(), (savedPlaces, fromNetwork) -> {
+            if (isAdded() && fromNetwork) {
+                refreshSavedData();
+            }
+        });
     }
 
     private void refreshSavedData() {
@@ -247,25 +261,25 @@ public class TravellerSavedFragment extends Fragment {
         List<CategoryChip> updatedChips = new ArrayList<>();
         updatedChips.add(new CategoryChip(
                 SavedRepository.CATEGORY_ALL,
-                String.format(Locale.US, "All (%d)", totalCount),
+                String.format(Locale.US, getString(R.string.category_all_count), totalCount),
                 0,
                 false
         ));
         updatedChips.add(new CategoryChip(
                 SavedRepository.CATEGORY_TEMPLES,
-                String.format(Locale.US, "\uD83C\uDFDB\uFE0F Temples (%d)", templesCount),
+                String.format(Locale.US, getString(R.string.category_temples_count), templesCount),
                 0,
                 false
         ));
         updatedChips.add(new CategoryChip(
                 SavedRepository.CATEGORY_BEACHES,
-                String.format(Locale.US, "\uD83C\uDFDD\uFE0F Beaches (%d)", beachesCount),
+                String.format(Locale.US, getString(R.string.category_beaches_count), beachesCount),
                 0,
                 false
         ));
         updatedChips.add(new CategoryChip(
                 SavedRepository.CATEGORY_ACTIVITIES,
-                String.format(Locale.US, "\uD83D\uDEF6 Activities (%d)", activitiesCount),
+                String.format(Locale.US, getString(R.string.category_activities_count), activitiesCount),
                 0,
                 false
         ));
@@ -277,16 +291,20 @@ public class TravellerSavedFragment extends Fragment {
     private void applyCategoryFilter() {
         filteredPlaces.clear();
         String queryLower = searchQuery.toLowerCase(Locale.US);
+        String cleanProvince = selectedLocation.replace(", Cambodia", "").trim().toLowerCase(Locale.US);
+
         for (SavedPlace place : SavedRepository.getInstance().getSavedPlaces()) {
             boolean matchesCategory = SavedRepository.CATEGORY_ALL.equals(selectedCategoryKey)
                     || place.getFilterCategory().equalsIgnoreCase(selectedCategoryKey);
+            boolean matchesProvince = ALL_CAMBODIA.equals(selectedLocation)
+                    || (place.getLocation() != null && place.getLocation().toLowerCase(Locale.US).contains(cleanProvince));
             boolean matchesQuery = queryLower.isEmpty()
                     || place.getTitle().toLowerCase(Locale.US).contains(queryLower)
                     || place.getLocation().toLowerCase(Locale.US).contains(queryLower)
                     || place.getBadgeLabel().toLowerCase(Locale.US).contains(queryLower)
                     || place.getTagLabel().toLowerCase(Locale.US).contains(queryLower)
                     || place.getFilterCategory().toLowerCase(Locale.US).contains(queryLower);
-            if (matchesCategory && matchesQuery) {
+            if (matchesCategory && matchesProvince && matchesQuery) {
                 filteredPlaces.add(place);
             }
         }
@@ -335,18 +353,37 @@ public class TravellerSavedFragment extends Fragment {
     }
 
     private void showLocationPicker() {
-        final String[] locations = new String[]{
-                "Siem Reap, Cambodia",
-                "Phnom Penh, Cambodia",
-                "Preah Sihanouk, Cambodia",
-                "Kampot, Cambodia"
-        };
-        final String[] subtitles = new String[]{
-                "Angkor Wat, Pub Street & Bayon",
-                "Royal Palace, Riverside & Museums",
-                "Koh Rong, Islands & Coastal Beaches",
-                "Bokor Mountain, River & Pepper Farms"
-        };
+        List<ProvinceDto> provinces = DestinationRepository.getInstance().getProvinces();
+        List<String> titlesList = new ArrayList<>();
+        List<String> subtitlesList = new ArrayList<>();
+        titlesList.add(ALL_CAMBODIA);
+        subtitlesList.add("Show all saved places across Cambodia");
+
+        if (!provinces.isEmpty()) {
+            for (ProvinceDto province : provinces) {
+                if (province.getPlacesCount() > 0 && province.getName() != null) {
+                    titlesList.add(province.getName() + ", Cambodia");
+                    subtitlesList.add(String.format(
+                            Locale.US,
+                            "%d places • %.1f★",
+                            province.getPlacesCount(),
+                            province.getRating() > 0 ? province.getRating() : 4.6
+                    ));
+                }
+            }
+        } else {
+            titlesList.add("Siem Reap, Cambodia");
+            subtitlesList.add("Angkor Wat, Pub Street & Bayon");
+            titlesList.add("Phnom Penh, Cambodia");
+            subtitlesList.add("Royal Palace, Riverside & Museums");
+            titlesList.add("Preah Sihanouk, Cambodia");
+            subtitlesList.add("Koh Rong, Islands & Coastal Beaches");
+            titlesList.add("Kampot, Cambodia");
+            subtitlesList.add("Bokor Mountain, River & Pepper Farms");
+        }
+
+        String[] locations = titlesList.toArray(new String[0]);
+        String[] subtitles = subtitlesList.toArray(new String[0]);
         int selectedIndex = 0;
         for (int i = 0; i < locations.length; i++) {
             if (locations[i].equals(selectedLocation)) {
@@ -357,13 +394,14 @@ public class TravellerSavedFragment extends Fragment {
         ModernDialog.showSingleChoiceSheet(
                 requireContext(),
                 "Select Location",
-                "Choose your Cambodia travel base",
+                "Filter saved places by province",
                 locations,
                 subtitles,
                 selectedIndex,
                 index -> {
                     selectedLocation = locations[index];
                     tvLocation.setText(selectedLocation);
+                    applyCategoryFilter();
                 }
         );
     }

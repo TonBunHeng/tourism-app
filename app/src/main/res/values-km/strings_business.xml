@@ -242,4 +242,31 @@
     <string name="biz_review_search_empty_title">រកមិនឃើញមតិកែលម្អដែលត្រូវគ្នាទេ</string>
     <string name="biz_review_search_empty_sub">សូមសាកល្បងពាក្យគន្លឹះផ្សេង ឈ្មោះអតិថិជន ឬកំណត់តម្រងសាខាឡើងវិញ។</string>
     <string name="biz_review_search_reset">កំណត់ការស្វែងរកឡើងវិញ</string>
+
+    <!-- Business Toasts & Dialogs -->
+    <string name="biz_dialog_sign_out_msg">អ្នកនឹងត្រឡប់ទៅអេក្រង់ចូលគណនីសម្រាប់កន្លែងធ្វើការអាជីវកម្មរបស់ %s។</string>
+    <string name="biz_toast_auto_accept_on">បានបើកការទទួលការបញ្ជាទិញស្វ័យប្រវត្តិ</string>
+    <string name="biz_toast_auto_accept_off">បានបើកការបញ្ជាក់ការបញ្ជាទិញដោយដៃ</string>
+    <string name="biz_toast_auto_flag_on">ពិន្ទុទាប (&lt;៣.០★) ត្រូវបានរំលេចស្វ័យប្រវត្តិ</string>
+    <string name="biz_toast_auto_flag_off">បានបិទការរំលេចស្វ័យប្រវត្តិ</string>
+    <string name="biz_toast_notif_enabled">បានបើកការជូនដំណឹងអាជីវកម្ម</string>
+    <string name="biz_toast_notif_muted">បានបិទការជូនដំណឹងអាជីវកម្ម</string>
+    <string name="biz_toast_settings_saved">បានរក្សាទុកការកំណត់អាជីវកម្ម</string>
+    <string name="biz_toast_2fa_enabled">បានបើកការផ្ទៀងផ្ទាត់ពីរជំហាន</string>
+    <string name="biz_toast_2fa_disabled">បានបិទការផ្ទៀងផ្ទាត់ពីរជំហាន</string>
+    <string name="biz_toast_biometric_enabled">បានបើកការចាក់សោជីវមាត្រ</string>
+    <string name="biz_toast_biometric_disabled">បានបិទការចាក់សោជីវមាត្រ</string>
+    <string name="biz_dialog_pwd_reset_title">កំណត់ពាក្យសម្ងាត់ឡើងវិញ</string>
+    <string name="biz_dialog_pwd_reset_subtitle">ប្តូរពាក្យសម្ងាត់ម្ចាស់អាជីវកម្ម</string>
+    <string name="biz_dialog_pwd_reset_msg">យើងនឹងផ្ញើតំណផ្ទៀងផ្ទាត់ដែលមានសុវត្ថិភាពទៅកាន់អ៊ីមែលម្ចាស់អាជីវកម្មដែលបានចុះឈ្មោះរបស់ %s។</string>
+    <string name="biz_toast_pwd_link_sent">បានផ្ញើតំណកំណត់ពាក្យសម្ងាត់ឡើងវិញ</string>
+    <string name="biz_dialog_ticket_title">បានផ្ញើសំណើ</string>
+    <string name="biz_dialog_ticket_subtitle">ទទួលបានសំណើជំនួយ</string>
+    <string name="biz_dialog_ticket_msg">ផ្នែកជំនួយដៃគូនៅសៀមរាបរបស់យើងបានទទួលសាររបស់អ្នកហើយ នឹងឆ្លើយតបក្នុងពេលឆាប់ៗ។</string>
+    <string name="biz_dialog_branch_eyebrow">សាខាសៀមរាប</string>
+    <string name="biz_dialog_staff_eyebrow">សមាជិកបុគ្គលិក</string>
+    <string name="biz_dialog_ledger_title">សៀវភៅកត់ត្រាហិរញ្ញវត្ថុ</string>
+    <string name="biz_dialog_ledger_subtitle">ប្រតិបត្តិការថ្មីៗ</string>
+    <string name="biz_dialog_ledger_msg">ចំណាយ និងការទូទាត់ចុងក្រោយនៅទូទាំងសាខារបស់អ្នក៖</string>
+    <string name="biz_dialog_search_eyebrow">ការស្វែងរករហ័ស</string>
 </resources>
