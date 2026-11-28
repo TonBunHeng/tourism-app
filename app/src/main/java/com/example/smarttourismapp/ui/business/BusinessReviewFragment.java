@@ -4,23 +4,21 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.repository.BusinessRepository;
 import com.example.smarttourismapp.model.BusinessReview;
 import com.example.smarttourismapp.ui.adapters.BusinessReviewAdapter;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class BusinessReviewFragment extends Fragment {
 
@@ -28,7 +26,6 @@ public class BusinessReviewFragment extends Fragment {
     private static final int TAB_RECOMMENDATIONS = 1;
     private static final int TAB_COMPLAINTS = 2;
 
-    private final List<BusinessReview> allReviews = new ArrayList<>();
     private BusinessReviewAdapter adapter;
 
     private TextView tabAllReviews;
@@ -36,10 +33,10 @@ public class BusinessReviewFragment extends Fragment {
     private View tabComplaints;
     private TextView tvTabComplaintsLabel;
     private TextView tvFilterByBranch;
+    private TextView tvPendingReplyVal;
 
     private int activeTab = TAB_ALL;
     private String selectedBranch = "All Branches";
-    private String searchKeyword = "";
 
     public BusinessReviewFragment() {
     }
@@ -64,11 +61,12 @@ public class BusinessReviewFragment extends Fragment {
         tabComplaints = view.findViewById(R.id.tabComplaints);
         tvTabComplaintsLabel = view.findViewById(R.id.tvTabComplaintsLabel);
         tvFilterByBranch = view.findViewById(R.id.tvFilterByBranch);
+        tvPendingReplyVal = view.findViewById(R.id.tvPendingReplyVal);
         RecyclerView rvReviews = view.findViewById(R.id.rvReviews);
 
-        seedReviews();
-
-        adapter = new BusinessReviewAdapter();
+        adapter = new BusinessReviewAdapter(review ->
+                BusinessModernDialog.showReviewDetailSheet(requireContext(), review, this::applyFilters)
+        );
         rvReviews.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvReviews.setAdapter(adapter);
 
@@ -76,47 +74,22 @@ public class BusinessReviewFragment extends Fragment {
         tabRecommendations.setOnClickListener(v -> selectTab(TAB_RECOMMENDATIONS));
         tabComplaints.setOnClickListener(v -> selectTab(TAB_COMPLAINTS));
 
-        tvFilterByBranch.setOnClickListener(v -> showBranchFilterDialog());
-        btnReviewSearch.setOnClickListener(v -> showSearchDialog());
+        tvFilterByBranch.setOnClickListener(v -> showBranchFilterSheet());
+        btnReviewSearch.setOnClickListener(v -> {
+            if (getActivity() instanceof BusinessMainActivity) {
+                ((BusinessMainActivity) getActivity()).openReviewSearchScreen();
+            }
+        });
 
         applyFilters();
     }
 
-    private void seedReviews() {
-        allReviews.clear();
-        allReviews.add(new BusinessReview(
-                "1",
-                "SK",
-                "Sophea Kim",
-                "25m ago",
-                "2.0",
-                "Pub Street Branch",
-                true,
-                "ISSUE: FOOD DELIVERY & PACKAGING",
-                "The tuk-tuk delivery took over 45 minutes to arrive near Wat Bo. The soup packaging was slightly leaking. Please fix the tamper seals."
-        ));
-        allReviews.add(new BusinessReview(
-                "2",
-                "DS",
-                "Dara Sok",
-                "1h ago",
-                "5.0",
-                "Old Market Branch",
-                false,
-                "HIGHLIGHT: SERVICE & HOSPITALITY",
-                "Amazing Khmer breakfast set and super friendly staff. Our tour group loved the iced coffee and quick table service."
-        ));
-        allReviews.add(new BusinessReview(
-                "3",
-                "VM",
-                "Vanna Meas",
-                "3h ago",
-                "4.9",
-                "Wat Bo Branch",
-                false,
-                "HIGHLIGHT: TOUR COORDINATION",
-                "Smooth sunrise Angkor tuk-tuk pickup arranged right on time. Clean vehicle and very helpful local guide."
-        ));
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (adapter != null) {
+            applyFilters();
+        }
     }
 
     private void selectTab(int tab) {
@@ -140,12 +113,18 @@ public class BusinessReviewFragment extends Fragment {
         applyFilters();
     }
 
-    private void showBranchFilterDialog() {
+    private void showBranchFilterSheet() {
         String[] branches = new String[]{
                 "All Branches",
                 "Pub Street Branch",
                 "Old Market Branch",
                 "Wat Bo Branch"
+        };
+        String[] branchSubs = new String[]{
+                "Show feedback across all Siem Reap locations",
+                "Dining, tuk-tuk delivery & evening orders",
+                "Morning sets, coffee & market bookings",
+                "Sunrise Angkor tours & hotel transfers"
         };
         int checked = 0;
         for (int i = 0; i < branches.length; i++) {
@@ -154,9 +133,14 @@ public class BusinessReviewFragment extends Fragment {
                 break;
             }
         }
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Filter by Branch")
-                .setSingleChoiceItems(branches, checked, (dialog, which) -> {
+        BusinessModernDialog.showSingleChoiceSheet(
+                requireContext(),
+                "Filter by Branch",
+                "Choose a Siem Reap branch to narrow customer feedback.",
+                branches,
+                branchSubs,
+                checked,
+                which -> {
                     selectedBranch = branches[which];
                     tvFilterByBranch.setText(
                             "All Branches".equals(selectedBranch)
@@ -164,36 +148,18 @@ public class BusinessReviewFragment extends Fragment {
                                     : selectedBranch
                     );
                     applyFilters();
-                    dialog.dismiss();
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
-    }
-
-    private void showSearchDialog() {
-        EditText input = new EditText(requireContext());
-        input.setHint("Search reviews, branch, or customer…");
-        input.setText(searchKeyword);
-        int pad = Math.round(18 * getResources().getDisplayMetrics().density);
-        input.setPadding(pad, pad, pad, pad);
-
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Search Customer Feedback")
-                .setView(input)
-                .setPositiveButton("Search", (d, w) -> {
-                    searchKeyword = input.getText().toString().trim().toLowerCase(Locale.ROOT);
-                    applyFilters();
-                })
-                .setNeutralButton("Clear", (d, w) -> {
-                    searchKeyword = "";
-                    applyFilters();
-                })
-                .show();
+                }
+        );
     }
 
     private void applyFilters() {
+        BusinessRepository repo = BusinessRepository.getInstance();
+        if (tvPendingReplyVal != null) {
+            tvPendingReplyVal.setText(String.valueOf(repo.getPendingReplyCount()));
+        }
+
         List<BusinessReview> filtered = new ArrayList<>();
-        for (BusinessReview r : allReviews) {
+        for (BusinessReview r : repo.getReviews()) {
             if (activeTab == TAB_RECOMMENDATIONS && r.isComplaint()) {
                 continue;
             }
@@ -202,14 +168,6 @@ public class BusinessReviewFragment extends Fragment {
             }
             if (!"All Branches".equals(selectedBranch) && !selectedBranch.equals(r.getBranchName())) {
                 continue;
-            }
-            if (!searchKeyword.isEmpty()) {
-                boolean matchAuthor = r.getAuthorName().toLowerCase(Locale.ROOT).contains(searchKeyword);
-                boolean matchQuote = r.getQuote().toLowerCase(Locale.ROOT).contains(searchKeyword);
-                boolean matchBranch = r.getBranchName().toLowerCase(Locale.ROOT).contains(searchKeyword);
-                if (!matchAuthor && !matchQuote && !matchBranch) {
-                    continue;
-                }
             }
             filtered.add(r);
         }

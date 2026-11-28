@@ -1,25 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="14dp"
     android:background="@drawable/bg_biz_card"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
     android:orientation="vertical"
     android:padding="16dp">
 
-    <!-- Header Row: Avatar + Name/Rating + Branch Pill -->
+    <!-- Responsive Header Row: Avatar + Name/Time/Rating -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="top"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <TextView
             android:id="@+id/tvReviewerInitials"
             android:layout_width="42dp"
             android:layout_height="42dp"
-            android:layout_marginTop="4dp"
             android:background="@drawable/bg_biz_avatar_soft_red"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
@@ -32,24 +35,30 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:layout_marginEnd="8dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
                 <TextView
                     android:id="@+id/tvReviewerName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
                     android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
                     android:textColor="#0F172A"
-                    android:textSize="14.5sp"
+                    android:textSize="15sp"
                     android:textStyle="bold"
+                    app:layout_constrainedWidth="true"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/tvReviewTime"
+                    app:layout_constraintHorizontal_bias="0"
+                    app:layout_constraintHorizontal_chainStyle="packed"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
                     tools:text="Sophea Kim" />
 
                 <TextView
@@ -57,16 +66,21 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
+                    android:maxLines="1"
                     android:textColor="#94A3B8"
                     android:textSize="12sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/tvReviewerName"
+                    app:layout_constraintTop_toTopOf="parent"
                     tools:text="• 25m ago" />
 
-            </LinearLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="4dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -89,9 +103,12 @@
 
                 <TextView
                     android:id="@+id/tvVerifiedOrder"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:textColor="#94A3B8"
                     android:textSize="12sp"
                     tools:text="• Verified Order" />
@@ -100,28 +117,65 @@
 
         </LinearLayout>
 
+    </LinearLayout>
+
+    <!-- Responsive Badge Row (Never squeezes reviewer name on narrow screens) -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp">
+
         <TextView
             android:id="@+id/tvBranchBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_biz_complaint_tag"
+            android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
             android:includeFontPadding="false"
+            android:maxLines="1"
             android:paddingHorizontal="10dp"
             android:paddingVertical="5dp"
             android:textColor="#B45309"
             android:textSize="11.5sp"
             android:textStyle="bold"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/tvReplyBadge"
+            app:layout_constraintHorizontal_bias="0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
             tools:text="Complaint • Pub Street Branch" />
 
-    </LinearLayout>
+        <TextView
+            android:id="@+id/tvReplyBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_biz_badge_success"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:paddingHorizontal="9dp"
+            android:paddingVertical="5dp"
+            android:text="Replied"
+            android:textColor="#15803D"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:visibility="visible" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- Issue / Highlight Label -->
     <TextView
         android:id="@+id/tvIssueCategory"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="12dp"
         android:fontFamily="sans-serif-medium"
         android:letterSpacing="0.03"
         android:textColor="#475569"
@@ -142,5 +196,18 @@
         android:textColor="#334155"
         android:textSize="13.5sp"
         tools:text="&quot;The tuk-tuk delivery took over 45 minutes to arrive near Wat Bo. The soup packaging was slightly leaking. Please fix the tamper seals.&quot;" />
+
+    <!-- Owner Reply Preview / Action Hint -->
+    <TextView
+        android:id="@+id/tvOwnerReplyPreview"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
+        android:maxLines="2"
+        android:textColor="#003E83"
+        android:textSize="12.5sp"
+        tools:text="Tap to view details &amp; reply" />
 
 </LinearLayout>

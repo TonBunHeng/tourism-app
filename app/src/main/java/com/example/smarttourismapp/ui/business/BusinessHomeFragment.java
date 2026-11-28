@@ -11,16 +11,16 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
-import com.example.smarttourismapp.model.BusinessConversation;
+import com.example.smarttourismapp.data.repository.BusinessRepository;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 
 public class BusinessHomeFragment extends Fragment {
 
     private boolean isPrioritySaved = false;
+    private View viewNotifDot;
 
     public BusinessHomeFragment() {
     }
@@ -40,27 +40,19 @@ public class BusinessHomeFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         View btnNotification = view.findViewById(R.id.btnNotification);
-        View viewNotifDot = view.findViewById(R.id.viewNotifDot);
+        viewNotifDot = view.findViewById(R.id.viewNotifDot);
         EditText etHomeSearch = view.findViewById(R.id.etHomeSearch);
         View cardHeroOperations = view.findViewById(R.id.cardHeroOperations);
         View tvViewAllPriorities = view.findViewById(R.id.tvViewAllPriorities);
         View cardDailyPriority = view.findViewById(R.id.cardDailyPriority);
         ImageButton btnPriorityFavorite = view.findViewById(R.id.btnPriorityFavorite);
-        View tvSeeFeed = view.findViewById(R.id.tvSeeFeed);
-        View cardRecentActivity = view.findViewById(R.id.cardRecentActivity);
+
+        updateNotifDot();
 
         btnNotification.setOnClickListener(v -> {
-            viewNotifDot.setVisibility(View.GONE);
-            new AlertDialog.Builder(requireContext())
-                    .setTitle("Operations Notifications")
-                    .setMessage("• 12 orders are queued for Warehouse A\n• Sophea Kim left feedback (Pub Street Branch)\n• Jamie Lee synced stock levels 2h ago")
-                    .setPositiveButton("View Reviews", (d, w) -> {
-                        if (getActivity() instanceof BusinessMainActivity) {
-                            ((BusinessMainActivity) getActivity()).openReviewTab();
-                        }
-                    })
-                    .setNegativeButton("Close", null)
-                    .show();
+            if (getActivity() instanceof BusinessMainActivity) {
+                ((BusinessMainActivity) getActivity()).openNotificationsScreen();
+            }
         });
 
         etHomeSearch.setOnEditorActionListener((v, actionId, event) -> {
@@ -68,11 +60,26 @@ public class BusinessHomeFragment extends Fragment {
                 String query = etHomeSearch.getText().toString().trim();
                 KeyboardUtils.hideKeyboard(etHomeSearch);
                 if (!query.isEmpty()) {
-                    Toast.makeText(
+                    BusinessModernDialog.showInfoDialog(
                             requireContext(),
-                            "Searching operations for \"" + query + "\"",
-                            Toast.LENGTH_SHORT
-                    ).show();
+                            R.drawable.ic_search,
+                            "QUICK SEARCH",
+                            "Search: \"" + query + "\"",
+                            "Matched items across your Siem Reap operations:",
+                            new String[]{
+                                    "• Warehouse A: 12 orders queued for 5:00 PM dispatch",
+                                    "• Pub Street Branch: 1 new review needing reply",
+                                    "• Staff Roster: Maya Chen & Sam Wilson on duty"
+                            },
+                            "Open Dashboard",
+                            () -> {
+                                if (getActivity() instanceof BusinessMainActivity) {
+                                    ((BusinessMainActivity) getActivity()).openDashboardTab();
+                                }
+                            },
+                            "Close",
+                            false
+                    );
                 }
                 return true;
             }
@@ -92,11 +99,26 @@ public class BusinessHomeFragment extends Fragment {
         });
 
         cardDailyPriority.setOnClickListener(v ->
-                new AlertDialog.Builder(requireContext())
-                        .setTitle("Warehouse A · Daily Priority")
-                        .setMessage("12 customer orders are packed and scheduled for 5:00 PM dispatch. 3 staff members are assigned.")
-                        .setPositiveButton("OK", null)
-                        .show()
+                BusinessModernDialog.showInfoDialog(
+                        requireContext(),
+                        R.drawable.ic_biz_layers,
+                        "OPERATIONS • TODAY",
+                        "Warehouse A · Daily Priority",
+                        "12 customer orders are packed and scheduled for 5:00 PM dispatch.",
+                        new String[]{
+                                "• Assigned Staff: 3 team members on packing line",
+                                "• Pickup Window: 4:45 PM – 5:15 PM",
+                                "• Route Coverage: Wat Bo, Old Market & Pub Street"
+                        },
+                        "View Dashboard",
+                        () -> {
+                            if (getActivity() instanceof BusinessMainActivity) {
+                                ((BusinessMainActivity) getActivity()).openDashboardTab();
+                            }
+                        },
+                        "Close",
+                        false
+                )
         );
 
         btnPriorityFavorite.setOnClickListener(v -> {
@@ -112,29 +134,18 @@ public class BusinessHomeFragment extends Fragment {
                     Toast.LENGTH_SHORT
             ).show();
         });
+    }
 
-        tvSeeFeed.setOnClickListener(v -> {
-            if (getActivity() instanceof BusinessMainActivity) {
-                ((BusinessMainActivity) getActivity()).openMessageTab();
-            }
-        });
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateNotifDot();
+    }
 
-        cardRecentActivity.setOnClickListener(v -> {
-            if (getActivity() instanceof BusinessMainActivity) {
-                ((BusinessMainActivity) getActivity()).openChatDetail(
-                        new BusinessConversation(
-                                "1",
-                                "JL",
-                                "Jamie Lee (Customer)",
-                                "Order #1024: Delivery delayed?",
-                                "9:32 AM",
-                                2,
-                                true,
-                                false,
-                                false
-                        )
-                );
-            }
-        });
+    private void updateNotifDot() {
+        if (viewNotifDot != null) {
+            int unread = BusinessRepository.getInstance().getUnreadNotificationCount();
+            viewNotifDot.setVisibility(unread > 0 ? View.VISIBLE : View.GONE);
+        }
     }
 }

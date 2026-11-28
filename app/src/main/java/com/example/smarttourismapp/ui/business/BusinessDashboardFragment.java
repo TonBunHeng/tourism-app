@@ -8,7 +8,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
@@ -89,30 +88,63 @@ public class BusinessDashboardFragment extends Fragment {
             barCols[i].setOnClickListener(v -> selectChartDay(index));
         }
 
-        btnDashboardFilter.setOnClickListener(v -> showPeriodFilterDialog());
+        btnDashboardFilter.setOnClickListener(v -> showPeriodFilterSheet());
 
         tvViewAllTransactions.setOnClickListener(v ->
-                new AlertDialog.Builder(requireContext())
-                        .setTitle("Recent Transactions")
-                        .setMessage("• Office Supplies (Staples · Oct 14): -$450\n• Marketing Services (Ad Agency · Oct 13): -$1,200\n• Tour Package Payouts (Oct 12): +$3,850")
-                        .setPositiveButton("Close", null)
-                        .show()
+                BusinessModernDialog.showInfoDialog(
+                        requireContext(),
+                        R.drawable.ic_biz_receipt,
+                        "FINANCIAL LEDGER",
+                        "Recent Transactions",
+                        "Latest expenses and incoming settlements across your Siem Reap branches:",
+                        new String[]{
+                                "• Office Supplies (Staples · Oct 14): -$450",
+                                "• Marketing Services (Ad Agency · Oct 13): -$1,200",
+                                "• Tour Package Payouts (Oct 12): +$3,850"
+                        },
+                        "Done",
+                        null,
+                        null,
+                        false
+                )
         );
 
         cardTx1.setOnClickListener(v ->
-                new AlertDialog.Builder(requireContext())
-                        .setTitle("Office Supplies")
-                        .setMessage("Vendor: Staples\nDate: Oct 14\nAmount: -$450\nCategory: Warehouse Operations")
-                        .setPositiveButton("OK", null)
-                        .show()
+                BusinessModernDialog.showInfoDialog(
+                        requireContext(),
+                        R.drawable.ic_biz_receipt,
+                        "EXPENSE • OCT 14",
+                        "Office Supplies",
+                        "Packaging materials, tamper seals, and printer labels for Warehouse A.",
+                        new String[]{
+                                "Vendor: Staples",
+                                "Amount: -$450.00",
+                                "Category: Warehouse Operations"
+                        },
+                        "OK",
+                        null,
+                        null,
+                        false
+                )
         );
 
         cardTx2.setOnClickListener(v ->
-                new AlertDialog.Builder(requireContext())
-                        .setTitle("Marketing Services")
-                        .setMessage("Vendor: Ad Agency\nDate: Oct 13\nAmount: -$1,200\nCategory: Weekend Siem Reap Campaign")
-                        .setPositiveButton("OK", null)
-                        .show()
+                BusinessModernDialog.showInfoDialog(
+                        requireContext(),
+                        R.drawable.ic_biz_receipt,
+                        "EXPENSE • OCT 13",
+                        "Marketing Services",
+                        "Promoted weekend dining & Angkor tour bundle campaign.",
+                        new String[]{
+                                "Vendor: Ad Agency",
+                                "Amount: -$1,200.00",
+                                "Category: Weekend Siem Reap Campaign"
+                        },
+                        "OK",
+                        null,
+                        null,
+                        false
+                )
         );
     }
 
@@ -125,11 +157,21 @@ public class BusinessDashboardFragment extends Fragment {
         tvChartInsight.setText(dayInsights[selectedIndex]);
     }
 
-    private void showPeriodFilterDialog() {
+    private void showPeriodFilterSheet() {
         String[] periods = new String[]{"This Month", "This Week", "All Branches (YTD)"};
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Filter Performance Period")
-                .setSingleChoiceItems(periods, selectedPeriodIndex, (dialog, which) -> {
+        String[] periodSubs = new String[]{
+                "October operational revenue & customer volume",
+                "Last 7 days performance snapshot",
+                "Year-to-date totals across 4 locations"
+        };
+        BusinessModernDialog.showSingleChoiceSheet(
+                requireContext(),
+                "Performance Period",
+                "Select a reporting window for KPIs and revenue growth.",
+                periods,
+                periodSubs,
+                selectedPeriodIndex,
+                which -> {
                     selectedPeriodIndex = which;
                     if (which == 0) {
                         tvRevenueValue.setText(R.string.biz_kpi_revenue_value);
@@ -150,9 +192,7 @@ public class BusinessDashboardFragment extends Fragment {
                         tvCustomersLabel.setText("Customers across branches");
                         tvChartGrowth.setText("↑ 19% this quarter");
                     }
-                    dialog.dismiss();
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+                }
+        );
     }
 }

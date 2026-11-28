@@ -22,7 +22,6 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.example.smarttourismapp.R;
-import com.example.smarttourismapp.model.BusinessConversation;
 
 public class BusinessMainActivity extends AppCompatActivity {
 
@@ -30,19 +29,19 @@ public class BusinessMainActivity extends AppCompatActivity {
 
     public static final int TAB_HOME = 0;
     public static final int TAB_DASHBOARD = 1;
-    public static final int TAB_MESSAGE = 2;
+//    public static final int TAB_MESSAGE = 2;
     public static final int TAB_REVIEW = 3;
     public static final int TAB_PROFILE = 4;
 
     private View rootMain;
     private View navHostFragment;
     private LinearLayout bottomNavBar;
-    private ImageView ivNavHome, ivNavDashboard, ivNavMessage, ivNavReview, ivNavProfile;
-    private TextView tvNavHome, tvNavDashboard, tvNavMessage, tvNavReview, tvNavProfile;
+    private ImageView ivNavHome, ivNavDashboard, ivNavReview, ivNavProfile;
+    private TextView tvNavHome, tvNavDashboard, tvNavReview, tvNavProfile;
 
     private Fragment homeFragment;
     private Fragment dashboardFragment;
-    private Fragment messageFragment;
+//    private Fragment messageFragment;
     private Fragment reviewFragment;
     private Fragment profileFragment;
 
@@ -92,14 +91,14 @@ public class BusinessMainActivity extends AppCompatActivity {
         setupBackNavigation();
         updateNavSelection(activeTab);
 
-        getSupportFragmentManager().addOnBackStackChangedListener(() -> {
-            Fragment current = getSupportFragmentManager().findFragmentById(R.id.navHostFragment);
-            if (current instanceof BusinessChatDetailFragment) {
-                applyNavyTopBarStyle();
-            } else {
-                applyLightTopBarStyle();
-            }
-        });
+//        getSupportFragmentManager().addOnBackStackChangedListener(() -> {
+//            Fragment current = getSupportFragmentManager().findFragmentById(R.id.navHostFragment);
+//            if (current instanceof BusinessChatDetailFragment) {
+//                applyNavyTopBarStyle();
+//            } else {
+//                applyLightTopBarStyle();
+//            }
+//        });
     }
 
     @Override
@@ -112,26 +111,47 @@ public class BusinessMainActivity extends AppCompatActivity {
         switchTab(TAB_DASHBOARD, dashboardFragment, "BIZ_DASHBOARD");
     }
 
-    public void openMessageTab() {
-        switchTab(TAB_MESSAGE, messageFragment, "BIZ_MESSAGE");
-    }
+//    public void openMessageTab() {
+//        switchTab(TAB_MESSAGE, messageFragment, "BIZ_MESSAGE");
+//    }
 
     public void openReviewTab() {
         switchTab(TAB_REVIEW, reviewFragment, "BIZ_REVIEW");
     }
 
-    public void openChatDetail(@NonNull BusinessConversation conversation) {
-        BusinessChatDetailFragment detailFragment = BusinessChatDetailFragment.newInstance(
-                conversation.getInitials(),
-                conversation.getSenderName(),
-                conversation.isOnline()
-        );
-        applyNavyTopBarStyle();
+    public void openNotificationsScreen() {
         getSupportFragmentManager().beginTransaction()
-                .replace(R.id.navHostFragment, detailFragment, "BIZ_CHAT_DETAIL")
-                .addToBackStack("BIZ_CHAT_DETAIL")
+                .replace(R.id.navHostFragment, new BusinessNotificationFragment(), "BIZ_NOTIFICATIONS")
+                .addToBackStack("BIZ_NOTIFICATIONS")
                 .commit();
     }
+
+    public void openReviewSearchScreen() {
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.navHostFragment, new BusinessReviewSearchFragment(), "BIZ_REVIEW_SEARCH")
+                .addToBackStack("BIZ_REVIEW_SEARCH")
+                .commit();
+    }
+
+    public void openSubScreen(@NonNull Fragment fragment, @NonNull String tag) {
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.navHostFragment, fragment, tag)
+                .addToBackStack(tag)
+                .commit();
+    }
+
+//    public void openChatDetail(@NonNull BusinessConversation conversation) {
+//        BusinessChatDetailFragment detailFragment = BusinessChatDetailFragment.newInstance(
+//                conversation.getInitials(),
+//                conversation.getSenderName(),
+//                conversation.isOnline()
+//        );
+//        applyNavyTopBarStyle();
+//        getSupportFragmentManager().beginTransaction()
+//                .replace(R.id.navHostFragment, detailFragment, "BIZ_CHAT_DETAIL")
+//                .addToBackStack("BIZ_CHAT_DETAIL")
+//                .commit();
+//    }
 
     private void applyLightTopBarStyle() {
         int lightBg = ContextCompat.getColor(this, R.color.traveller_screen_bg);
@@ -146,28 +166,28 @@ public class BusinessMainActivity extends AppCompatActivity {
         }
     }
 
-    private void applyNavyTopBarStyle() {
-        int navyColor = ContextCompat.getColor(this, R.color.traveller_navy);
-        EdgeToEdge.enable(
-                this,
-                SystemBarStyle.dark(navyColor),
-                SystemBarStyle.dark(navyColor)
-        );
-        if (rootMain != null) {
-            rootMain.setBackgroundColor(navyColor);
-        }
-    }
+//    private void applyNavyTopBarStyle() {
+//        int navyColor = ContextCompat.getColor(this, R.color.traveller_navy);
+//        EdgeToEdge.enable(
+//                this,
+//                SystemBarStyle.dark(navyColor),
+//                SystemBarStyle.dark(navyColor)
+//        );
+//        if (rootMain != null) {
+//            rootMain.setBackgroundColor(navyColor);
+//        }
+//    }
 
     private void bindViews() {
         ivNavHome = findViewById(R.id.ivNavHome);
         ivNavDashboard = findViewById(R.id.ivNavDashboard);
-        ivNavMessage = findViewById(R.id.ivNavMessage);
+//        ivNavMessage = findViewById(R.id.ivNavMessage);
         ivNavReview = findViewById(R.id.ivNavReview);
         ivNavProfile = findViewById(R.id.ivNavProfile);
 
         tvNavHome = findViewById(R.id.tvNavHome);
         tvNavDashboard = findViewById(R.id.tvNavDashboard);
-        tvNavMessage = findViewById(R.id.tvNavMessage);
+//        tvNavMessage = findViewById(R.id.tvNavMessage);
         tvNavReview = findViewById(R.id.tvNavReview);
         tvNavProfile = findViewById(R.id.tvNavProfile);
     }
@@ -178,7 +198,7 @@ public class BusinessMainActivity extends AppCompatActivity {
             activeTab = TAB_HOME;
             homeFragment = new BusinessHomeFragment();
             dashboardFragment = new BusinessDashboardFragment();
-            messageFragment = new BusinessMessageFragment();
+//            messageFragment = new BusinessMessageFragment();
             reviewFragment = new BusinessReviewFragment();
             profileFragment = new BusinessProfileFragment();
 
@@ -195,10 +215,10 @@ public class BusinessMainActivity extends AppCompatActivity {
             if (dashboardFragment == null) {
                 dashboardFragment = new BusinessDashboardFragment();
             }
-            messageFragment = fm.findFragmentByTag("BIZ_MESSAGE");
-            if (messageFragment == null) {
-                messageFragment = new BusinessMessageFragment();
-            }
+//            messageFragment = fm.findFragmentByTag("BIZ_MESSAGE");
+//            if (messageFragment == null) {
+//                messageFragment = new BusinessMessageFragment();
+//            }
             reviewFragment = fm.findFragmentByTag("BIZ_REVIEW");
             if (reviewFragment == null) {
                 reviewFragment = new BusinessReviewFragment();
@@ -213,13 +233,13 @@ public class BusinessMainActivity extends AppCompatActivity {
     private void setupBottomNavigation() {
         LinearLayout navHome = findViewById(R.id.navHome);
         LinearLayout navDashboard = findViewById(R.id.navDashboard);
-        LinearLayout navMessage = findViewById(R.id.navMessage);
+//        LinearLayout navMessage = findViewById(R.id.navMessage);
         LinearLayout navReview = findViewById(R.id.navReview);
         LinearLayout navProfile = findViewById(R.id.navProfile);
 
         navHome.setOnClickListener(v -> switchTab(TAB_HOME, homeFragment, "BIZ_HOME"));
         navDashboard.setOnClickListener(v -> switchTab(TAB_DASHBOARD, dashboardFragment, "BIZ_DASHBOARD"));
-        navMessage.setOnClickListener(v -> switchTab(TAB_MESSAGE, messageFragment, "BIZ_MESSAGE"));
+//        navMessage.setOnClickListener(v -> switchTab(TAB_MESSAGE, messageFragment, "BIZ_MESSAGE"));
         navReview.setOnClickListener(v -> switchTab(TAB_REVIEW, reviewFragment, "BIZ_REVIEW"));
         navProfile.setOnClickListener(v -> switchTab(TAB_PROFILE, profileFragment, "BIZ_PROFILE"));
     }
@@ -269,7 +289,7 @@ public class BusinessMainActivity extends AppCompatActivity {
 
         setTabState(ivNavHome, tvNavHome, selectedTab == TAB_HOME, activeColor, inactiveColor);
         setTabState(ivNavDashboard, tvNavDashboard, selectedTab == TAB_DASHBOARD, activeColor, inactiveColor);
-        setTabState(ivNavMessage, tvNavMessage, selectedTab == TAB_MESSAGE, activeColor, inactiveColor);
+//        setTabState(ivNavMessage, tvNavMessage, selectedTab == TAB_MESSAGE, activeColor, inactiveColor);
         setTabState(ivNavReview, tvNavReview, selectedTab == TAB_REVIEW, activeColor, inactiveColor);
         setTabState(ivNavProfile, tvNavProfile, selectedTab == TAB_PROFILE, activeColor, inactiveColor);
     }

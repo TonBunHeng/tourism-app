@@ -1,0 +1,333 @@
+package com.example.smarttourismapp.ui.business;
+
+import android.app.Dialog;
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.DrawableRes;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.repository.BusinessRepository;
+import com.example.smarttourismapp.model.BusinessReview;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.button.MaterialButton;
+
+public final class BusinessModernDialog {
+
+    public interface OnChoiceSelectedListener {
+        void onSelected(int index);
+    }
+
+    public interface OnReplySavedListener {
+        void onReplySaved();
+    }
+
+    public interface OnSettingsSavedListener {
+        void onSaved();
+    }
+
+    private BusinessModernDialog() {
+    }
+
+    public static void showInfoDialog(
+            @NonNull Context context,
+            @DrawableRes int iconRes,
+            @NonNull String eyebrow,
+            @NonNull String title,
+            @NonNull String message,
+            @Nullable String[] detailLines,
+            @NonNull String primaryText,
+            @Nullable Runnable onPrimary,
+            @Nullable String secondaryText,
+            boolean dangerPrimary
+    ) {
+        Dialog dialog = new Dialog(context);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        View view = LayoutInflater.from(context).inflate(R.layout.dialog_biz_modern_info, null);
+        dialog.setContentView(view);
+
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+
+        FrameLayout flIconBg = view.findViewById(R.id.flDialogIconBg);
+        ImageView ivIcon = view.findViewById(R.id.ivDialogIcon);
+        TextView tvEyebrow = view.findViewById(R.id.tvDialogEyebrow);
+        TextView tvTitle = view.findViewById(R.id.tvDialogTitle);
+        TextView tvMessage = view.findViewById(R.id.tvDialogMessage);
+        LinearLayout llDetails = view.findViewById(R.id.llDialogDetails);
+        MaterialButton btnSecondary = view.findViewById(R.id.btnDialogSecondary);
+        MaterialButton btnPrimary = view.findViewById(R.id.btnDialogPrimary);
+
+        ivIcon.setImageResource(iconRes);
+        tvEyebrow.setText(eyebrow);
+        tvTitle.setText(title);
+        tvMessage.setText(message);
+        btnPrimary.setText(primaryText);
+
+        if (dangerPrimary) {
+            flIconBg.setBackgroundResource(R.drawable.bg_biz_avatar_soft_red);
+            ivIcon.setImageTintList(ColorStateList.valueOf(0xFFEF4444));
+            tvEyebrow.setBackgroundResource(R.drawable.bg_biz_complaint_count_pill);
+            tvEyebrow.setTextColor(0xFFEF4444);
+            btnPrimary.setBackgroundTintList(ColorStateList.valueOf(0xFFEF4444));
+        } else {
+            ivIcon.setImageTintList(ColorStateList.valueOf(0xFF003E83));
+        }
+
+        if (detailLines != null && detailLines.length > 0) {
+            llDetails.setVisibility(View.VISIBLE);
+            float density = context.getResources().getDisplayMetrics().density;
+            for (int i = 0; i < detailLines.length; i++) {
+                TextView row = new TextView(context);
+                row.setText(detailLines[i]);
+                row.setTextColor(0xFF334155);
+                row.setTextSize(13f);
+                row.setLineSpacing(Math.round(3 * density), 1f);
+                if (i > 0) {
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT
+                    );
+                    lp.topMargin = Math.round(8 * density);
+                    row.setLayoutParams(lp);
+                }
+                llDetails.addView(row);
+            }
+        } else {
+            llDetails.setVisibility(View.GONE);
+        }
+
+        if (secondaryText != null && !secondaryText.isEmpty()) {
+            btnSecondary.setVisibility(View.VISIBLE);
+            btnSecondary.setText(secondaryText);
+            btnSecondary.setOnClickListener(v -> dialog.dismiss());
+        } else {
+            btnSecondary.setVisibility(View.GONE);
+        }
+
+        btnPrimary.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (onPrimary != null) {
+                onPrimary.run();
+            }
+        });
+
+        dialog.show();
+    }
+
+    public static void showSingleChoiceSheet(
+            @NonNull Context context,
+            @NonNull String title,
+            @NonNull String subtitle,
+            @NonNull String[] options,
+            @Nullable String[] optionSubtitles,
+            int selectedIndex,
+            @NonNull OnChoiceSelectedListener listener
+    ) {
+        BottomSheetDialog sheet = createRoundedBottomSheet(context);
+        View view = LayoutInflater.from(context).inflate(R.layout.dialog_biz_single_choice, null);
+        sheet.setContentView(view);
+
+        TextView tvTitle = view.findViewById(R.id.tvSheetTitle);
+        TextView tvSubtitle = view.findViewById(R.id.tvSheetSubtitle);
+        LinearLayout llContainer = view.findViewById(R.id.llChoiceContainer);
+        MaterialButton btnClose = view.findViewById(R.id.btnSheetClose);
+
+        tvTitle.setText(title);
+        tvSubtitle.setText(subtitle);
+
+        LayoutInflater inflater = LayoutInflater.from(context);
+        for (int i = 0; i < options.length; i++) {
+            final int index = i;
+            View item = inflater.inflate(R.layout.item_biz_choice_option, llContainer, false);
+            TextView tvOptionTitle = item.findViewById(R.id.tvOptionTitle);
+            TextView tvOptionSubtitle = item.findViewById(R.id.tvOptionSubtitle);
+            ImageView ivCheck = item.findViewById(R.id.ivOptionCheck);
+
+            tvOptionTitle.setText(options[i]);
+            if (optionSubtitles != null && i < optionSubtitles.length && optionSubtitles[i] != null) {
+                tvOptionSubtitle.setVisibility(View.VISIBLE);
+                tvOptionSubtitle.setText(optionSubtitles[i]);
+            }
+
+            boolean selected = (i == selectedIndex);
+            item.setBackgroundResource(
+                    selected
+                            ? R.drawable.bg_biz_dialog_option_selected
+                            : R.drawable.bg_biz_dialog_option_unselected
+            );
+            tvOptionTitle.setTextColor(selected ? 0xFF003E83 : 0xFF0F172A);
+            ivCheck.setVisibility(selected ? View.VISIBLE : View.INVISIBLE);
+
+            item.setOnClickListener(v -> {
+                sheet.dismiss();
+                listener.onSelected(index);
+            });
+
+            llContainer.addView(item);
+        }
+
+        btnClose.setOnClickListener(v -> sheet.dismiss());
+        sheet.show();
+    }
+
+    public static void showReviewDetailSheet(
+            @NonNull Context context,
+            @NonNull BusinessReview review,
+            @Nullable OnReplySavedListener listener
+    ) {
+        BottomSheetDialog sheet = createRoundedBottomSheet(context);
+        View view = LayoutInflater.from(context).inflate(R.layout.dialog_biz_review_detail, null);
+        sheet.setContentView(view);
+
+        TextView tvInitials = view.findViewById(R.id.tvDetailInitials);
+        TextView tvAuthor = view.findViewById(R.id.tvDetailAuthor);
+        TextView tvMeta = view.findViewById(R.id.tvDetailMeta);
+        TextView tvBranchBadge = view.findViewById(R.id.tvDetailBranchBadge);
+        TextView tvCategory = view.findViewById(R.id.tvDetailCategory);
+        TextView tvQuote = view.findViewById(R.id.tvDetailQuote);
+        EditText etReply = view.findViewById(R.id.etOwnerReply);
+        MaterialButton btnCancel = view.findViewById(R.id.btnReplyCancel);
+        MaterialButton btnSend = view.findViewById(R.id.btnReplySend);
+
+        tvInitials.setText(review.getInitials());
+        tvAuthor.setText(review.getAuthorName());
+        tvMeta.setText("★ " + review.getRating() + " • " + review.getTimeAgo() + " • Verified Order");
+        tvCategory.setText(review.getIssueCategory());
+        tvQuote.setText("\"" + review.getQuote() + "\"");
+
+        if (review.isComplaint()) {
+            tvInitials.setBackgroundResource(R.drawable.bg_biz_avatar_soft_red);
+            tvInitials.setTextColor(0xFFEF4444);
+            tvBranchBadge.setBackgroundResource(R.drawable.bg_biz_complaint_tag);
+            tvBranchBadge.setTextColor(0xFFB45309);
+            tvBranchBadge.setText("Complaint • " + review.getBranchName());
+        } else {
+            tvInitials.setBackgroundResource(R.drawable.bg_biz_avatar_soft_blue);
+            tvInitials.setTextColor(0xFF003E83);
+            tvBranchBadge.setBackgroundResource(R.drawable.bg_biz_recommendation_tag);
+            tvBranchBadge.setTextColor(0xFF15803D);
+            tvBranchBadge.setText("Recommended • " + review.getBranchName());
+        }
+
+        if (review.hasOwnerReply()) {
+            etReply.setText(review.getOwnerReply());
+            etReply.setSelection(review.getOwnerReply().length());
+            btnSend.setText("Update Reply");
+        }
+
+        btnCancel.setOnClickListener(v -> sheet.dismiss());
+        btnSend.setOnClickListener(v -> {
+            String replyText = etReply.getText().toString().trim();
+            if (replyText.isEmpty()) {
+                Toast.makeText(context, "Please enter a reply message", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            review.setOwnerReply(replyText);
+            sheet.dismiss();
+            Toast.makeText(context, "Reply sent to " + review.getAuthorName(), Toast.LENGTH_SHORT).show();
+            if (listener != null) {
+                listener.onReplySaved();
+            }
+        });
+
+        sheet.show();
+    }
+
+    public static void showEditBusinessSettingsSheet(
+            @NonNull Context context,
+            @Nullable OnSettingsSavedListener listener
+    ) {
+        BottomSheetDialog sheet = createRoundedBottomSheet(context);
+        View view = LayoutInflater.from(context).inflate(R.layout.dialog_biz_settings_edit, null);
+        sheet.setContentView(view);
+
+        BusinessRepository repo = BusinessRepository.getInstance();
+        EditText etName = view.findViewById(R.id.etBizName);
+        EditText etHours = view.findViewById(R.id.etBizHours);
+        EditText etLocation = view.findViewById(R.id.etBizLocation);
+        TextView chipUsd = view.findViewById(R.id.chipCurrencyUsd);
+        TextView chipKhr = view.findViewById(R.id.chipCurrencyKhr);
+        MaterialButton btnCancel = view.findViewById(R.id.btnSettingsCancel);
+        MaterialButton btnSave = view.findViewById(R.id.btnSettingsSave);
+
+        etName.setText(repo.getBusinessName(context));
+        etHours.setText(repo.getOperatingHours(context));
+        etLocation.setText(repo.getLocation(context));
+
+        final String[] selectedCurrency = new String[]{repo.getCurrency(context)};
+        updateCurrencyChips(chipUsd, chipKhr, selectedCurrency[0]);
+
+        chipUsd.setOnClickListener(v -> {
+            selectedCurrency[0] = "USD ($)";
+            updateCurrencyChips(chipUsd, chipKhr, selectedCurrency[0]);
+        });
+        chipKhr.setOnClickListener(v -> {
+            selectedCurrency[0] = "KHR (៛)";
+            updateCurrencyChips(chipUsd, chipKhr, selectedCurrency[0]);
+        });
+
+        btnCancel.setOnClickListener(v -> sheet.dismiss());
+        btnSave.setOnClickListener(v -> {
+            String name = etName.getText().toString().trim();
+            String hours = etHours.getText().toString().trim();
+            String location = etLocation.getText().toString().trim();
+
+            if (name.isEmpty() || hours.isEmpty() || location.isEmpty()) {
+                Toast.makeText(context, "Please complete all business fields", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            repo.saveBusinessSettings(context, name, hours, location, selectedCurrency[0]);
+            sheet.dismiss();
+            Toast.makeText(context, "Business settings saved", Toast.LENGTH_SHORT).show();
+            if (listener != null) {
+                listener.onSaved();
+            }
+        });
+
+        sheet.show();
+    }
+
+    private static void updateCurrencyChips(TextView chipUsd, TextView chipKhr, String currency) {
+        boolean isUsd = currency.startsWith("USD");
+        chipUsd.setBackgroundResource(
+                isUsd ? R.drawable.bg_biz_dialog_option_selected : R.drawable.bg_biz_dialog_option_unselected
+        );
+        chipUsd.setTextColor(isUsd ? 0xFF003E83 : 0xFF475569);
+
+        chipKhr.setBackgroundResource(
+                !isUsd ? R.drawable.bg_biz_dialog_option_selected : R.drawable.bg_biz_dialog_option_unselected
+        );
+        chipKhr.setTextColor(!isUsd ? 0xFF003E83 : 0xFF475569);
+    }
+
+    @NonNull
+    private static BottomSheetDialog createRoundedBottomSheet(@NonNull Context context) {
+        BottomSheetDialog sheet = new BottomSheetDialog(context);
+        sheet.setOnShowListener(dialogInterface -> {
+            View bottomSheet = sheet.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            if (bottomSheet != null) {
+                bottomSheet.setBackgroundColor(Color.TRANSPARENT);
+            }
+        });
+        return sheet;
+    }
+}

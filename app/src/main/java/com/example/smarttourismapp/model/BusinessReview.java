@@ -10,6 +10,7 @@ public class BusinessReview {
     private final boolean complaint;
     private final String issueCategory;
     private final String quote;
+    private String ownerReply;
 
     public BusinessReview(
             String id,
@@ -22,6 +23,21 @@ public class BusinessReview {
             String issueCategory,
             String quote
     ) {
+        this(id, initials, authorName, timeAgo, rating, branchName, complaint, issueCategory, quote, "");
+    }
+
+    public BusinessReview(
+            String id,
+            String initials,
+            String authorName,
+            String timeAgo,
+            String rating,
+            String branchName,
+            boolean complaint,
+            String issueCategory,
+            String quote,
+            String ownerReply
+    ) {
         this.id = id;
         this.initials = initials;
         this.authorName = authorName;
@@ -31,6 +47,7 @@ public class BusinessReview {
         this.complaint = complaint;
         this.issueCategory = issueCategory;
         this.quote = quote;
+        this.ownerReply = ownerReply == null ? "" : ownerReply;
     }
 
     public String getId() {
@@ -67,5 +84,17 @@ public class BusinessReview {
 
     public String getQuote() {
         return quote;
+    }
+
+    public String getOwnerReply() {
+        return ownerReply;
+    }
+
+    public void setOwnerReply(String ownerReply) {
+        this.ownerReply = ownerReply == null ? "" : ownerReply;
+    }
+
+    public boolean hasOwnerReply() {
+        return ownerReply != null && !ownerReply.trim().isEmpty();
     }
 }

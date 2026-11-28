@@ -86,7 +86,10 @@
     <string name="biz_account_title">Business Account</string>
     <string name="biz_owner_name">Alex Morgan</string>
     <string name="biz_owner_role">Owner &amp; Founder</string>
-    <string name="biz_owner_location">SiemReap • Cambodia</string>
+    <string name="biz_owner_business_name">KH Tourism &amp; Dining Group</string>
+    <string name="biz_owner_verified_badge">Verified Partner • Open Now</string>
+    <string name="biz_owner_location">Siem Reap, Cambodia</string>
+    <string name="biz_owner_hours">07:00 AM – 10:00 PM</string>
     <string name="biz_owner_bio">Managing daily operations, team performance, and financial health across all locations.</string>
     <string name="biz_stat_staff_val">12</string>
     <string name="biz_stat_staff_lbl">Active Staff</string>
@@ -95,11 +98,54 @@
     <string name="biz_stat_revenue_val">$12.4k</string>
     <string name="biz_stat_revenue_lbl">Monthly Revenue</string>
     <string name="biz_btn_manage_settings">Manage Business Settings</string>
-    <string name="biz_menu_team">Team Management</string>
+
+    <!-- Business Settings Section -->
+    <string name="biz_section_settings">BUSINESS SETTINGS</string>
+    <string name="biz_setting_profile_title">Business Profile &amp; Hours</string>
+    <string name="biz_setting_branches_title">Active Branches &amp; Warehouses</string>
+    <string name="biz_setting_branches_sub">Pub Street, Old Market, Wat Bo, Warehouse A</string>
+    <string name="biz_setting_auto_accept_title">Auto-Accept Incoming Orders</string>
+    <string name="biz_setting_auto_accept_sub">Confirm standard tour &amp; dining orders automatically</string>
+    <string name="biz_setting_currency_title">Settlement &amp; Currency</string>
+    <string name="biz_setting_auto_flag_title">Auto-Flag Low Ratings</string>
+    <string name="biz_setting_auto_flag_sub">Highlight reviews under 3.0★ for immediate reply</string>
+
+    <!-- Business Management & Menu Section -->
+    <string name="biz_section_menu">MANAGEMENT &amp; MENU</string>
+    <string name="biz_menu_notification_center">Notification Center</string>
+    <string name="biz_menu_notification_center_sub">Order alerts, low stock &amp; review updates</string>
+    <string name="biz_menu_team">Team &amp; Staff Management</string>
+    <string name="biz_menu_team_sub">12 active staff members across 4 branches</string>
+    <string name="biz_menu_branch_directory">Branch Directory</string>
+    <string name="biz_menu_branch_directory_sub">Operating status, capacity &amp; managers</string>
+    <string name="biz_menu_payouts">Payouts &amp; Billing</string>
+    <string name="biz_menu_payouts_sub">Next settlement: $3,850 on Friday</string>
     <string name="biz_menu_notifications">Business Notifications</string>
+    <string name="biz_menu_notifications_sub">Push alerts for operations and reviews</string>
     <string name="biz_menu_notifications_on">On</string>
     <string name="biz_menu_security">Security &amp; Access</string>
-    <string name="biz_menu_support">Owner Support</string>
+    <string name="biz_menu_security_sub">2FA enabled • Owner full permissions</string>
+    <string name="biz_menu_support">Owner Support &amp; Help</string>
+    <string name="biz_menu_support_sub">Priority desk • +855 63 960 400</string>
     <string name="biz_version_label">Business Operations v2.0</string>
     <string name="biz_sign_out">Sign out</string>
+
+    <!-- Business Notifications Screen -->
+    <string name="biz_notif_eyebrow">BUSINESS / ALERTS</string>
+    <string name="biz_notif_title">Notifications</string>
+    <string name="biz_notif_mark_read">Mark all read</string>
+    <string name="biz_notif_tab_all">All</string>
+    <string name="biz_notif_tab_orders">Orders</string>
+    <string name="biz_notif_tab_reviews">Reviews</string>
+    <string name="biz_notif_tab_system">System</string>
+    <string name="biz_notif_empty_title">All caught up</string>
+    <string name="biz_notif_empty_sub">No notifications match this filter right now.</string>
+
+    <!-- Business Review Search Screen -->
+    <string name="biz_review_search_eyebrow">CUSTOMER EXPERIENCE / SEARCH</string>
+    <string name="biz_review_search_title">Search Reviews</string>
+    <string name="biz_review_search_hint">Search customer, branch, or keyword&#8230;</string>
+    <string name="biz_review_search_empty_title">No matching feedback</string>
+    <string name="biz_review_search_empty_sub">Try another keyword, customer name, or reset your branch filter.</string>
+    <string name="biz_review_search_reset">Reset Search</string>
 </resources>

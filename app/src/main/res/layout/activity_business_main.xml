@@ -98,38 +98,38 @@
 
         </LinearLayout>
 
-        <!-- 3. Message -->
-        <LinearLayout
-            android:id="@+id/navMessage"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
+<!--        &lt;!&ndash; 3. Message &ndash;&gt;-->
+<!--        <LinearLayout-->
+<!--            android:id="@+id/navMessage"-->
+<!--            android:layout_width="0dp"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_weight="1"-->
+<!--            android:background="?attr/selectableItemBackgroundBorderless"-->
+<!--            android:clickable="true"-->
+<!--            android:focusable="true"-->
+<!--            android:gravity="center"-->
+<!--            android:orientation="vertical">-->
 
-            <ImageView
-                android:id="@+id/ivNavMessage"
-                android:layout_width="@dimen/nav_icon_size"
-                android:layout_height="@dimen/nav_icon_size"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_nav_chat"
-                app:tint="@color/traveller_nav_inactive" />
+<!--            <ImageView-->
+<!--                android:id="@+id/ivNavMessage"-->
+<!--                android:layout_width="@dimen/nav_icon_size"-->
+<!--                android:layout_height="@dimen/nav_icon_size"-->
+<!--                android:contentDescription="@null"-->
+<!--                android:src="@drawable/ic_nav_chat"-->
+<!--                app:tint="@color/traveller_nav_inactive" />-->
 
-            <TextView
-                android:id="@+id/tvNavMessage"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_xs"
-                android:fontFamily="sans-serif-medium"
-                android:includeFontPadding="false"
-                android:text="@string/biz_nav_message"
-                android:textColor="@color/traveller_nav_inactive"
-                android:textSize="@dimen/nav_label_size" />
+<!--            <TextView-->
+<!--                android:id="@+id/tvNavMessage"-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:layout_marginTop="@dimen/spacing_xs"-->
+<!--                android:fontFamily="sans-serif-medium"-->
+<!--                android:includeFontPadding="false"-->
+<!--                android:text="@string/biz_nav_message"-->
+<!--                android:textColor="@color/traveller_nav_inactive"-->
+<!--                android:textSize="@dimen/nav_label_size" />-->
 
-        </LinearLayout>
+<!--        </LinearLayout>-->
 
         <!-- 4. Review -->
         <LinearLayout

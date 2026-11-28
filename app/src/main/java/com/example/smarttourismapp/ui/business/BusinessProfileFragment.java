@@ -10,15 +10,25 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.repository.BusinessRepository;
 import com.example.smarttourismapp.ui.auth.SignInActivity;
+import com.google.android.material.materialswitch.MaterialSwitch;
 
 public class BusinessProfileFragment extends Fragment {
 
-    private boolean notificationsEnabled = true;
+    private TextView tvSummaryBusinessName;
+    private TextView tvSummaryLocation;
+    private TextView tvSettingHoursValue;
+    private TextView tvSettingCurrencyValue;
+    private TextView tvProfileNotifBadge;
+    private TextView tvNotificationStatus;
+    private MaterialSwitch switchAutoAcceptOrders;
+    private MaterialSwitch switchAutoFlagReviews;
+
+    private boolean bindingSwitches = false;
 
     public BusinessProfileFragment() {
     }
@@ -37,74 +47,139 @@ public class BusinessProfileFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        tvSummaryBusinessName = view.findViewById(R.id.tvSummaryBusinessName);
+        tvSummaryLocation = view.findViewById(R.id.tvSummaryLocation);
+        tvSettingHoursValue = view.findViewById(R.id.tvSettingHoursValue);
+        tvSettingCurrencyValue = view.findViewById(R.id.tvSettingCurrencyValue);
+        tvProfileNotifBadge = view.findViewById(R.id.tvProfileNotifBadge);
+        tvNotificationStatus = view.findViewById(R.id.tvNotificationStatus);
+
         View btnProfileQuickSettings = view.findViewById(R.id.btnProfileQuickSettings);
         View btnManageBusinessSettings = view.findViewById(R.id.btnManageBusinessSettings);
+        View rowBusinessProfileHours = view.findViewById(R.id.rowBusinessProfileHours);
+        View rowSettlementCurrency = view.findViewById(R.id.rowSettlementCurrency);
+        switchAutoAcceptOrders = view.findViewById(R.id.switchAutoAcceptOrders);
+        switchAutoFlagReviews = view.findViewById(R.id.switchAutoFlagReviews);
+
+        View rowNotificationCenter = view.findViewById(R.id.rowNotificationCenter);
         View rowTeamManagement = view.findViewById(R.id.rowTeamManagement);
+        View rowBranchDirectory = view.findViewById(R.id.rowBranchDirectory);
+        View rowPayoutsBilling = view.findViewById(R.id.rowPayoutsBilling);
         View rowBusinessNotifications = view.findViewById(R.id.rowBusinessNotifications);
-        TextView tvNotificationStatus = view.findViewById(R.id.tvNotificationStatus);
         View rowSecurityAccess = view.findViewById(R.id.rowSecurityAccess);
         View rowOwnerSupport = view.findViewById(R.id.rowOwnerSupport);
         View tvSignOut = view.findViewById(R.id.tvSignOut);
 
-        btnProfileQuickSettings.setOnClickListener(v -> showBusinessSettingsDialog());
-        btnManageBusinessSettings.setOnClickListener(v -> showBusinessSettingsDialog());
+        BusinessRepository repo = BusinessRepository.getInstance();
 
-        rowTeamManagement.setOnClickListener(v ->
-                new AlertDialog.Builder(requireContext())
-                        .setTitle("Team Management (12 Active Staff)")
-                        .setMessage("• Maya Chen — Shift Supervisor (Pub Street)\n• Sam Wilson — Logistics Lead (Warehouse A)\n• Dara Sok — Front Desk (Old Market)\n• +9 additional branch staff")
-                        .setPositiveButton("Done", null)
-                        .show()
-        );
-
-        rowBusinessNotifications.setOnClickListener(v -> {
-            notificationsEnabled = !notificationsEnabled;
-            tvNotificationStatus.setText(notificationsEnabled ? "On" : "Off");
+        switchAutoAcceptOrders.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (bindingSwitches) {
+                return;
+            }
+            repo.setAutoAcceptOrders(requireContext(), isChecked);
             Toast.makeText(
                     requireContext(),
-                    notificationsEnabled ? "Business notifications enabled" : "Business notifications muted",
+                    isChecked ? "Auto-accept orders enabled" : "Manual order confirmation enabled",
                     Toast.LENGTH_SHORT
             ).show();
         });
 
-        rowSecurityAccess.setOnClickListener(v ->
-                new AlertDialog.Builder(requireContext())
-                        .setTitle("Security & Access")
-                        .setMessage("Role: Owner & Founder (Full Access)\nTwo-Factor Auth: Enabled\nActive Locations: 4 Siem Reap Branches")
-                        .setPositiveButton("OK", null)
-                        .show()
-        );
+        switchAutoFlagReviews.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (bindingSwitches) {
+                return;
+            }
+            repo.setAutoFlagReviews(requireContext(), isChecked);
+            Toast.makeText(
+                    requireContext(),
+                    isChecked ? "Low ratings (<3.0★) auto-flagged" : "Auto-flagging disabled",
+                    Toast.LENGTH_SHORT
+            ).show();
+        });
 
-        rowOwnerSupport.setOnClickListener(v ->
-                new AlertDialog.Builder(requireContext())
-                        .setTitle("Owner Support")
-                        .setMessage("Need help with branch payouts, staff permissions, or order disputes?\n\nPriority Owner Desk: +855 63 960 400\nEmail: owners@smarttourism.kh")
-                        .setPositiveButton("OK", null)
-                        .show()
-        );
+        // Navigate to dedicated screens on profile actions
+        btnProfileQuickSettings.setOnClickListener(v -> openSubScreen(new BusinessSettingsFragment(), "BIZ_SETTINGS"));
+        btnManageBusinessSettings.setOnClickListener(v -> openSubScreen(new BusinessSettingsFragment(), "BIZ_SETTINGS"));
+        rowBusinessProfileHours.setOnClickListener(v -> openSubScreen(new BusinessSettingsFragment(), "BIZ_SETTINGS"));
+
+        rowSettlementCurrency.setOnClickListener(v -> openSubScreen(new BusinessPayoutsFragment(), "BIZ_PAYOUTS"));
+        rowNotificationCenter.setOnClickListener(v -> openSubScreen(new BusinessNotificationFragment(), "BIZ_NOTIFICATIONS"));
+        rowTeamManagement.setOnClickListener(v -> openSubScreen(new BusinessTeamFragment(), "BIZ_TEAM"));
+        rowBranchDirectory.setOnClickListener(v -> openSubScreen(new BusinessBranchesFragment(), "BIZ_BRANCHES"));
+        rowPayoutsBilling.setOnClickListener(v -> openSubScreen(new BusinessPayoutsFragment(), "BIZ_PAYOUTS"));
+        rowSecurityAccess.setOnClickListener(v -> openSubScreen(new BusinessSecurityFragment(), "BIZ_SECURITY"));
+        rowOwnerSupport.setOnClickListener(v -> openSubScreen(new BusinessSupportFragment(), "BIZ_SUPPORT"));
+
+        rowBusinessNotifications.setOnClickListener(v -> {
+            boolean next = !repo.isNotificationsEnabled(requireContext());
+            repo.setNotificationsEnabled(requireContext(), next);
+            bindDynamicValues();
+            Toast.makeText(
+                    requireContext(),
+                    next ? "Business notifications enabled" : "Business notifications muted",
+                    Toast.LENGTH_SHORT
+            ).show();
+        });
 
         tvSignOut.setOnClickListener(v ->
-                new AlertDialog.Builder(requireContext())
-                        .setTitle("Sign out")
-                        .setMessage("Are you sure you want to sign out of Alex Morgan's Business Account?")
-                        .setPositiveButton("Sign out", (dialog, which) -> {
+                BusinessModernDialog.showInfoDialog(
+                        requireContext(),
+                        R.drawable.ic_biz_lock,
+                        "SIGN OUT",
+                        "Sign out of Business Account?",
+                        "You will return to the sign-in screen for Alex Morgan's business workspace.",
+                        null,
+                        "Sign out",
+                        () -> {
                             Intent intent = new Intent(requireContext(), SignInActivity.class);
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                             startActivity(intent);
-                        })
-                        .setNegativeButton("Cancel", null)
-                        .show()
+                        },
+                        "Cancel",
+                        true
+                )
         );
+
+        bindDynamicValues();
     }
 
-    private void showBusinessSettingsDialog() {
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Manage Business Settings")
-                .setMessage("Business Name: KH Tourism & Dining Group\nRegion: Siem Reap, Cambodia\nBranches: Pub Street, Old Market, Wat Bo, Warehouse A\nCurrency: USD ($)")
-                .setPositiveButton("Save", (d, w) ->
-                        Toast.makeText(requireContext(), "Business settings up to date", Toast.LENGTH_SHORT).show()
-                )
-                .setNegativeButton("Close", null)
-                .show();
+    @Override
+    public void onResume() {
+        super.onResume();
+        bindDynamicValues();
+    }
+
+    private void openSubScreen(@NonNull Fragment fragment, @NonNull String tag) {
+        if (getActivity() instanceof BusinessMainActivity) {
+            ((BusinessMainActivity) getActivity()).openSubScreen(fragment, tag);
+        }
+    }
+
+    private void bindDynamicValues() {
+        if (getContext() == null) {
+            return;
+        }
+        BusinessRepository repo = BusinessRepository.getInstance();
+        tvSummaryBusinessName.setText(repo.getBusinessName(requireContext()));
+        tvSummaryLocation.setText(repo.getLocation(requireContext()));
+        tvSettingHoursValue.setText(
+                repo.getBusinessName(requireContext()) + " · " + repo.getOperatingHours(requireContext())
+        );
+        tvSettingCurrencyValue.setText(repo.getCurrency(requireContext()) + " • KHQR & Card");
+
+        bindingSwitches = true;
+        switchAutoAcceptOrders.setChecked(repo.isAutoAcceptOrders(requireContext()));
+        switchAutoFlagReviews.setChecked(repo.isAutoFlagReviews(requireContext()));
+        bindingSwitches = false;
+
+        boolean notifEnabled = repo.isNotificationsEnabled(requireContext());
+        tvNotificationStatus.setText(notifEnabled ? "On" : "Off");
+
+        int unread = repo.getUnreadNotificationCount();
+        if (unread > 0) {
+            tvProfileNotifBadge.setVisibility(View.VISIBLE);
+            tvProfileNotifBadge.setText(unread + " New");
+        } else {
+            tvProfileNotifBadge.setVisibility(View.GONE);
+        }
     }
 }

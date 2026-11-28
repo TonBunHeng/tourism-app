@@ -67,9 +67,7 @@ public class BusinessMessageFragment extends Fragment {
         seedConversations();
 
         adapter = new BusinessInboxAdapter(conversation -> {
-            if (getActivity() instanceof BusinessMainActivity) {
-                ((BusinessMainActivity) getActivity()).openChatDetail(conversation);
-            }
+            // openChatDetail disabled
         });
 
         rvInbox.setLayoutManager(new LinearLayoutManager(requireContext()));

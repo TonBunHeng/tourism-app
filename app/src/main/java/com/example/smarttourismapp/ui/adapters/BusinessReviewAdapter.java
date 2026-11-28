@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.smarttourismapp.R;
@@ -16,7 +17,21 @@ import java.util.List;
 
 public class BusinessReviewAdapter extends RecyclerView.Adapter<BusinessReviewAdapter.ViewHolder> {
 
+    public interface OnReviewClickListener {
+        void onReviewClicked(BusinessReview review);
+    }
+
     private final List<BusinessReview> items = new ArrayList<>();
+    @Nullable
+    private final OnReviewClickListener listener;
+
+    public BusinessReviewAdapter() {
+        this(null);
+    }
+
+    public BusinessReviewAdapter(@Nullable OnReviewClickListener listener) {
+        this.listener = listener;
+    }
 
     public void submitList(List<BusinessReview> list) {
         items.clear();
@@ -60,6 +75,22 @@ public class BusinessReviewAdapter extends RecyclerView.Adapter<BusinessReviewAd
             holder.tvBranchBadge.setTextColor(0xFF15803D);
             holder.tvBranchBadge.setText("Recommended • " + item.getBranchName());
         }
+
+        if (item.hasOwnerReply()) {
+            holder.tvReplyBadge.setVisibility(View.VISIBLE);
+            holder.tvOwnerReplyPreview.setText("Your reply: \"" + item.getOwnerReply() + "\"");
+            holder.tvOwnerReplyPreview.setTextColor(0xFF15803D);
+        } else {
+            holder.tvReplyBadge.setVisibility(View.GONE);
+            holder.tvOwnerReplyPreview.setText("Tap to view details & reply →");
+            holder.tvOwnerReplyPreview.setTextColor(0xFF003E83);
+        }
+
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onReviewClicked(item);
+            }
+        });
     }
 
     @Override
@@ -74,8 +105,10 @@ public class BusinessReviewAdapter extends RecyclerView.Adapter<BusinessReviewAd
         final TextView tvReviewRating;
         final TextView tvVerifiedOrder;
         final TextView tvBranchBadge;
+        final TextView tvReplyBadge;
         final TextView tvIssueCategory;
         final TextView tvReviewQuote;
+        final TextView tvOwnerReplyPreview;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -85,8 +118,10 @@ public class BusinessReviewAdapter extends RecyclerView.Adapter<BusinessReviewAd
             tvReviewRating = itemView.findViewById(R.id.tvReviewRating);
             tvVerifiedOrder = itemView.findViewById(R.id.tvVerifiedOrder);
             tvBranchBadge = itemView.findViewById(R.id.tvBranchBadge);
+            tvReplyBadge = itemView.findViewById(R.id.tvReplyBadge);
             tvIssueCategory = itemView.findViewById(R.id.tvIssueCategory);
             tvReviewQuote = itemView.findViewById(R.id.tvReviewQuote);
+            tvOwnerReplyPreview = itemView.findViewById(R.id.tvOwnerReplyPreview);
         }
     }
 }
