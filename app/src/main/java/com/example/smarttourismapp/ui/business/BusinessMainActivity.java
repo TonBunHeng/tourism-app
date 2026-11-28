@@ -22,6 +22,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.utils.ThemeManager;
 
 public class BusinessMainActivity extends AppCompatActivity {
 
@@ -154,15 +155,18 @@ public class BusinessMainActivity extends AppCompatActivity {
 //    }
 
     private void applyLightTopBarStyle() {
-        int lightBg = ContextCompat.getColor(this, R.color.traveller_screen_bg);
+        int bgColor = ContextCompat.getColor(this, R.color.traveller_screen_bg);
         int navyColor = ContextCompat.getColor(this, R.color.traveller_navy);
+        SystemBarStyle statusBarStyle = ThemeManager.isNightMode(this)
+                ? SystemBarStyle.dark(bgColor)
+                : SystemBarStyle.light(bgColor, bgColor);
         EdgeToEdge.enable(
                 this,
-                SystemBarStyle.light(lightBg, lightBg),
+                statusBarStyle,
                 SystemBarStyle.dark(navyColor)
         );
         if (rootMain != null) {
-            rootMain.setBackgroundColor(lightBg);
+            rootMain.setBackgroundColor(bgColor);
         }
     }
 

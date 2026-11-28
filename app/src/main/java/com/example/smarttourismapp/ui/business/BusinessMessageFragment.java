@@ -12,6 +12,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -140,7 +141,9 @@ public class BusinessMessageFragment extends Fragment {
         chip.setBackgroundResource(
                 selected ? R.drawable.bg_biz_chip_selected : R.drawable.bg_biz_chip_unselected
         );
-        chip.setTextColor(selected ? 0xFFFFFFFF : 0xFF64748B);
+        chip.setTextColor(selected
+                ? 0xFFFFFFFF
+                : ContextCompat.getColor(requireContext(), R.color.traveller_text_muted));
     }
 
     private void applyFilters() {

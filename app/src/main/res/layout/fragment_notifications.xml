@@ -231,7 +231,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:background="@drawable/bg_notif_badge"
-                    android:backgroundTint="#3B5FD4"
+                    android:backgroundTint="@color/notif_badge_new_bg"
                     android:paddingStart="7dp"
                     android:paddingTop="1dp"
                     android:paddingEnd="7dp"

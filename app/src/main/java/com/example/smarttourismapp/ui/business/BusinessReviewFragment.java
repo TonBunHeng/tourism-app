@@ -8,6 +8,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -94,21 +95,22 @@ public class BusinessReviewFragment extends Fragment {
 
     private void selectTab(int tab) {
         activeTab = tab;
+        int unselectedColor = ContextCompat.getColor(requireContext(), R.color.app_text_secondary);
 
         tabAllReviews.setBackgroundResource(
                 tab == TAB_ALL ? R.drawable.bg_biz_chip_dark_selected : R.drawable.bg_biz_chip_unselected
         );
-        tabAllReviews.setTextColor(tab == TAB_ALL ? 0xFFFFFFFF : 0xFF334155);
+        tabAllReviews.setTextColor(tab == TAB_ALL ? 0xFFFFFFFF : unselectedColor);
 
         tabRecommendations.setBackgroundResource(
                 tab == TAB_RECOMMENDATIONS ? R.drawable.bg_biz_chip_dark_selected : R.drawable.bg_biz_chip_unselected
         );
-        tabRecommendations.setTextColor(tab == TAB_RECOMMENDATIONS ? 0xFFFFFFFF : 0xFF334155);
+        tabRecommendations.setTextColor(tab == TAB_RECOMMENDATIONS ? 0xFFFFFFFF : unselectedColor);
 
         tabComplaints.setBackgroundResource(
                 tab == TAB_COMPLAINTS ? R.drawable.bg_biz_chip_dark_selected : R.drawable.bg_biz_chip_unselected
         );
-        tvTabComplaintsLabel.setTextColor(tab == TAB_COMPLAINTS ? 0xFFFFFFFF : 0xFF334155);
+        tvTabComplaintsLabel.setTextColor(tab == TAB_COMPLAINTS ? 0xFFFFFFFF : unselectedColor);
 
         applyFilters();
     }

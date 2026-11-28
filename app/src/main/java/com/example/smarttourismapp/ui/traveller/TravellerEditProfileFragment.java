@@ -1,6 +1,5 @@
 package com.example.smarttourismapp.ui.traveller;
 
-import android.app.DatePickerDialog;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
@@ -20,20 +19,17 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.example.smarttourismapp.utils.ProfilePreferences;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Locale;
 
 public class TravellerEditProfileFragment extends Fragment {
 
@@ -206,18 +202,27 @@ public class TravellerEditProfileFragment extends Fragment {
 
     private void showPhotoOptionsDialog() {
         final String[] options = new String[]{"Choose from Gallery", "Use Default Cat Avatar"};
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.edit_profile_change_photo)
-                .setItems(options, (dialog, which) -> {
-                    if (which == 0) {
+        final String[] subtitles = new String[]{
+                "Select a photo from your device",
+                "Restore the default traveller avatar"
+        };
+        int selectedIndex = ProfilePreferences.PHOTO_DEFAULT.equals(pendingPhotoUri) ? 1 : 0;
+        ModernDialog.showSingleChoiceSheet(
+                requireContext(),
+                getString(R.string.edit_profile_change_photo),
+                "Update your public profile photo",
+                options,
+                subtitles,
+                selectedIndex,
+                index -> {
+                    if (index == 0) {
                         pickImageLauncher.launch("image/*");
                     } else {
                         pendingPhotoUri = ProfilePreferences.PHOTO_DEFAULT;
                         updateAvatarPreview();
                     }
-                })
-                .setNegativeButton(R.string.saved_cancel_action, null)
-                .show();
+                }
+        );
     }
 
     private void handlePickedImage(@Nullable Uri uri) {
@@ -245,37 +250,15 @@ public class TravellerEditProfileFragment extends Fragment {
     }
 
     private void showDobPicker() {
-        Calendar cal = Calendar.getInstance();
-        try {
-            SimpleDateFormat sdf = new SimpleDateFormat("d MMM yyyy", Locale.US);
-            String current = tvDobValue.getText().toString().trim();
-            if (!current.isEmpty()) {
-                java.util.Date parsed = sdf.parse(current);
-                if (parsed != null) {
-                    cal.setTime(parsed);
-                }
-            }
-        } catch (Exception ignored) {
-            cal.set(1998, Calendar.AUGUST, 14);
-        }
-
-        new DatePickerDialog(
-                requireContext(),
-                (view, year, month, dayOfMonth) -> {
-                    Calendar picked = Calendar.getInstance();
-                    picked.set(year, month, dayOfMonth);
-                    SimpleDateFormat sdf = new SimpleDateFormat("d MMM yyyy", Locale.US);
-                    tvDobValue.setText(sdf.format(picked.getTime()));
-                },
-                cal.get(Calendar.YEAR),
-                cal.get(Calendar.MONTH),
-                cal.get(Calendar.DAY_OF_MONTH)
-        ).show();
+        String current = tvDobValue.getText() == null ? "" : tvDobValue.getText().toString().trim();
+        ModernDialog.showDatePicker(getParentFragmentManager(), current, formattedDate ->
+                tvDobValue.setText(formattedDate)
+        );
     }
 
     private void showGenderPicker() {
         final String[] genders = new String[]{"Female", "Male", "Other", "Prefer not to say"};
-        String current = tvGenderValue.getText().toString().trim();
+        String current = tvGenderValue.getText() == null ? "" : tvGenderValue.getText().toString().trim();
         int checkedIndex = 0;
         for (int i = 0; i < genders.length; i++) {
             if (genders[i].equalsIgnoreCase(current)) {
@@ -284,22 +267,44 @@ public class TravellerEditProfileFragment extends Fragment {
             }
         }
 
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.edit_profile_gender)
-                .setSingleChoiceItems(genders, checkedIndex, (dialog, which) -> {
-                    tvGenderValue.setText(genders[which]);
-                    dialog.dismiss();
-                })
-                .setNegativeButton(R.string.saved_cancel_action, null)
-                .show();
+        ModernDialog.showSingleChoiceSheet(
+                requireContext(),
+                getString(R.string.edit_profile_gender),
+                "Select how you identify",
+                genders,
+                null,
+                checkedIndex,
+                index -> tvGenderValue.setText(genders[index])
+        );
     }
 
     private void showCountryCodePicker() {
         final String[] codes = new String[]{"+855", "+66", "+84", "+65", "+1"};
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Country Code")
-                .setItems(codes, (dialog, which) -> tvCountryCode.setText(codes[which]))
-                .show();
+        final String[] countries = new String[]{
+                "Cambodia",
+                "Thailand",
+                "Vietnam",
+                "Singapore",
+                "United States / Canada"
+        };
+        String current = tvCountryCode.getText() == null ? "+855" : tvCountryCode.getText().toString().trim();
+        int checkedIndex = 0;
+        for (int i = 0; i < codes.length; i++) {
+            if (codes[i].equals(current)) {
+                checkedIndex = i;
+                break;
+            }
+        }
+
+        ModernDialog.showSingleChoiceSheet(
+                requireContext(),
+                "Country Code",
+                "Select your mobile dialing prefix",
+                codes,
+                countries,
+                checkedIndex,
+                index -> tvCountryCode.setText(codes[index])
+        );
     }
 
     private void saveProfile() {

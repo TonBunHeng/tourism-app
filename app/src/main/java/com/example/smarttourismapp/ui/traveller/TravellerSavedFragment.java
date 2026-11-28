@@ -2,7 +2,6 @@ package com.example.smarttourismapp.ui.traveller;
 
 import android.os.Bundle;
 import android.text.Editable;
-import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,13 +9,11 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -31,6 +28,7 @@ import com.example.smarttourismapp.model.SavedPlace;
 import com.example.smarttourismapp.ui.adapters.SavedCollectionAdapter;
 import com.example.smarttourismapp.ui.adapters.SavedFilterChipAdapter;
 import com.example.smarttourismapp.ui.adapters.SavedPlaceAdapter;
+import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 
@@ -305,65 +303,35 @@ public class TravellerSavedFragment extends Fragment {
     }
 
     private void showCreateCollectionDialog() {
-        int pad = Math.round(20 * getResources().getDisplayMetrics().density);
-        int topGap = Math.round(12 * getResources().getDisplayMetrics().density);
-
-        LinearLayout container = new LinearLayout(requireContext());
-        container.setOrientation(LinearLayout.VERTICAL);
-        container.setPadding(pad, topGap, pad, 0);
-
-        EditText etName = new EditText(requireContext());
-        etName.setHint(R.string.saved_new_name_hint);
-        etName.setSingleLine(true);
-        container.addView(etName);
-
-        EditText etSubtitle = new EditText(requireContext());
-        etSubtitle.setHint(R.string.saved_new_subtitle_hint);
-        etSubtitle.setSingleLine(true);
-        LinearLayout.LayoutParams subParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        );
-        subParams.topMargin = topGap;
-        etSubtitle.setLayoutParams(subParams);
-        container.addView(etSubtitle);
-
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.saved_new_dialog_title)
-                .setView(container)
-                .setNegativeButton(R.string.saved_cancel_action, null)
-                .setPositiveButton(R.string.saved_create_action, (dialog, which) -> {
-                    String title = etName.getText() == null ? "" : etName.getText().toString().trim();
-                    String subtitle = etSubtitle.getText() == null ? "" : etSubtitle.getText().toString().trim();
-                    if (TextUtils.isEmpty(title)) {
-                        showToast("Please enter a collection name");
-                        return;
-                    }
-                    if (TextUtils.isEmpty(subtitle)) {
-                        subtitle = "Cambodia Favorites";
-                    }
-                    SavedRepository.getInstance().addCollection(title, subtitle);
-                    refreshSavedData();
-                    showToast("Created \"" + title + "\"");
-                })
-                .show();
+        ModernDialog.showCreateCollectionSheet(requireContext(), (title, subtitle) -> {
+            SavedRepository.getInstance().addCollection(title, subtitle);
+            refreshSavedData();
+            showToast("Created \"" + title + "\"");
+        });
     }
 
     private void showAllCollectionsDialog() {
         List<SavedCollection> all = SavedRepository.getInstance().getCollections();
-        String[] labels = new String[all.size()];
+        String[] titles = new String[all.size()];
+        String[] subtitles = new String[all.size()];
         for (int i = 0; i < all.size(); i++) {
             SavedCollection c = all.get(i);
-            labels[i] = c.getTitle() + " (" + c.getSpotCount() + " spots) — " + c.getSubtitle();
+            titles[i] = c.getTitle();
+            int spots = c.getSpotCount();
+            subtitles[i] = (spots == 1 ? "1 spot" : spots + " spots") + " • " + c.getSubtitle();
         }
-        new AlertDialog.Builder(requireContext())
-                .setTitle("My Collections (" + all.size() + ")")
-                .setItems(labels, (dialog, which) -> {
-                    SavedCollection chosen = all.get(which);
+        ModernDialog.showSingleChoiceSheet(
+                requireContext(),
+                "My Collections (" + all.size() + ")",
+                "Your curated Cambodia travel lists",
+                titles,
+                subtitles,
+                0,
+                index -> {
+                    SavedCollection chosen = all.get(index);
                     showToast(chosen.getTitle() + " • " + chosen.getSubtitle());
-                })
-                .setNegativeButton("Close", null)
-                .show();
+                }
+        );
     }
 
     private void showLocationPicker() {
@@ -373,13 +341,31 @@ public class TravellerSavedFragment extends Fragment {
                 "Preah Sihanouk, Cambodia",
                 "Kampot, Cambodia"
         };
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Select Location")
-                .setItems(locations, (dialog, which) -> {
-                    selectedLocation = locations[which];
+        final String[] subtitles = new String[]{
+                "Angkor Wat, Pub Street & Bayon",
+                "Royal Palace, Riverside & Museums",
+                "Koh Rong, Islands & Coastal Beaches",
+                "Bokor Mountain, River & Pepper Farms"
+        };
+        int selectedIndex = 0;
+        for (int i = 0; i < locations.length; i++) {
+            if (locations[i].equals(selectedLocation)) {
+                selectedIndex = i;
+                break;
+            }
+        }
+        ModernDialog.showSingleChoiceSheet(
+                requireContext(),
+                "Select Location",
+                "Choose your Cambodia travel base",
+                locations,
+                subtitles,
+                selectedIndex,
+                index -> {
+                    selectedLocation = locations[index];
                     tvLocation.setText(selectedLocation);
-                })
-                .show();
+                }
+        );
     }
 
     private void openNotifications() {

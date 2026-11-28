@@ -5,10 +5,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="18dp"
-    app:cardBackgroundColor="#FFFFFF"
+    app:cardBackgroundColor="@color/traveller_card_bg"
     app:cardCornerRadius="24dp"
     app:cardElevation="8dp"
-    app:strokeColor="#E6ECF3"
+    app:strokeColor="@color/traveller_card_stroke"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -36,7 +36,7 @@
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_biz_layers"
-                    app:tint="#003E83" />
+                    app:tint="@color/app_dialog_accent" />
 
             </FrameLayout>
 
@@ -51,7 +51,7 @@
                 android:letterSpacing="0.05"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="5dp"
-                android:textColor="#003E83"
+                android:textColor="@color/app_dialog_accent"
                 android:textSize="11sp"
                 android:textStyle="bold"
                 tools:text="BUSINESS DETAIL" />
@@ -64,7 +64,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:fontFamily="sans-serif-medium"
-            android:textColor="#0F172A"
+            android:textColor="@color/traveller_text_dark"
             android:textSize="19sp"
             android:textStyle="bold"
             tools:text="Warehouse A · Daily Priority" />
@@ -75,7 +75,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:lineSpacingExtra="4dp"
-            android:textColor="#475569"
+            android:textColor="@color/app_text_secondary"
             android:textSize="14sp"
             tools:text="12 customer orders are packed and scheduled for 5:00 PM dispatch." />
 
@@ -106,11 +106,11 @@
                 android:fontFamily="sans-serif-medium"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:textColor="#334155"
+                android:textColor="@color/app_btn_tonal_text"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:visibility="gone"
-                app:backgroundTint="#EFF3F8"
+                app:backgroundTint="@color/app_btn_tonal_bg"
                 app:cornerRadius="14dp"
                 tools:text="Cancel"
                 tools:visibility="visible" />
@@ -127,7 +127,7 @@
                 android:textColor="#FFFFFF"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                app:backgroundTint="#003E83"
+                app:backgroundTint="@color/primary"
                 app:cornerRadius="14dp"
                 tools:text="Got it" />
 

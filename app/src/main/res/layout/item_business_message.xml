@@ -27,7 +27,7 @@
                 android:background="@drawable/bg_biz_avatar_soft_lavender"
                 android:fontFamily="sans-serif-medium"
                 android:gravity="center"
-                android:textColor="#0F172A"
+                android:textColor="@color/traveller_text_dark"
                 android:textSize="15sp"
                 android:textStyle="bold"
                 tools:text="JL" />
@@ -60,7 +60,7 @@
                 android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
-                android:textColor="#0F172A"
+                android:textColor="@color/traveller_text_dark"
                 android:textSize="15sp"
                 android:textStyle="bold"
                 tools:text="Jamie Lee (Customer)" />
@@ -72,7 +72,7 @@
                 android:layout_marginTop="4dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#475569"
+                android:textColor="@color/app_text_secondary"
                 android:textSize="13.5sp"
                 tools:text="Order #1024: Delivery delayed?" />
 
@@ -90,7 +90,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
-                android:textColor="#003E83"
+                android:textColor="@color/app_dialog_accent"
                 android:textSize="12sp"
                 tools:text="9:32 AM" />
 
@@ -116,6 +116,6 @@
         android:id="@+id/dividerBottom"
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="#EAEFF5" />
+        android:background="@color/app_divider_biz" />
 
 </LinearLayout>

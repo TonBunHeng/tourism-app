@@ -26,7 +26,7 @@
             android:background="@drawable/bg_biz_avatar_soft_red"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
-            android:textColor="#EF4444"
+            android:textColor="@color/app_danger"
             android:textSize="14sp"
             android:textStyle="bold"
             tools:text="SK" />
@@ -49,7 +49,7 @@
                     android:ellipsize="end"
                     android:fontFamily="sans-serif-medium"
                     android:maxLines="1"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/traveller_text_dark"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     app:layout_constrainedWidth="true"
@@ -67,7 +67,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:maxLines="1"
-                    android:textColor="#94A3B8"
+                    android:textColor="@color/traveller_text_hint"
                     android:textSize="12sp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
@@ -96,7 +96,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:fontFamily="sans-serif-medium"
-                    android:textColor="#D97706"
+                    android:textColor="@color/biz_notif_amber"
                     android:textSize="12.5sp"
                     android:textStyle="bold"
                     tools:text="2.0" />
@@ -109,7 +109,7 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:textColor="#94A3B8"
+                    android:textColor="@color/traveller_text_hint"
                     android:textSize="12sp"
                     tools:text="• Verified Order" />
 
@@ -136,7 +136,7 @@
             android:maxLines="1"
             android:paddingHorizontal="10dp"
             android:paddingVertical="5dp"
-            android:textColor="#B45309"
+            android:textColor="@color/biz_complaint_text"
             android:textSize="11.5sp"
             android:textStyle="bold"
             app:layout_constrainedWidth="true"
@@ -159,7 +159,7 @@
             android:paddingHorizontal="9dp"
             android:paddingVertical="5dp"
             android:text="Replied"
-            android:textColor="#15803D"
+            android:textColor="@color/biz_growth_text"
             android:textSize="11sp"
             android:textStyle="bold"
             android:visibility="gone"
@@ -178,7 +178,7 @@
         android:layout_marginTop="12dp"
         android:fontFamily="sans-serif-medium"
         android:letterSpacing="0.03"
-        android:textColor="#475569"
+        android:textColor="@color/app_text_secondary"
         android:textSize="11.5sp"
         android:textStyle="bold"
         tools:text="ISSUE: FOOD DELIVERY &amp; PACKAGING" />
@@ -193,7 +193,7 @@
         android:lineSpacingExtra="4dp"
         android:paddingHorizontal="14dp"
         android:paddingVertical="12dp"
-        android:textColor="#334155"
+        android:textColor="@color/app_btn_tonal_text"
         android:textSize="13.5sp"
         tools:text="&quot;The tuk-tuk delivery took over 45 minutes to arrive near Wat Bo. The soup packaging was slightly leaking. Please fix the tamper seals.&quot;" />
 
@@ -206,7 +206,7 @@
         android:ellipsize="end"
         android:fontFamily="sans-serif-medium"
         android:maxLines="2"
-        android:textColor="#003E83"
+        android:textColor="@color/app_dialog_accent"
         android:textSize="12.5sp"
         tools:text="Tap to view details &amp; reply" />
 

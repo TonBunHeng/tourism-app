@@ -13,6 +13,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -160,7 +161,9 @@ public class BusinessReviewSearchFragment extends Fragment {
         chip.setBackgroundResource(
                 selected ? R.drawable.bg_biz_chip_dark_selected : R.drawable.bg_biz_chip_unselected
         );
-        chip.setTextColor(selected ? 0xFFFFFFFF : 0xFF334155);
+        chip.setTextColor(selected
+                ? 0xFFFFFFFF
+                : ContextCompat.getColor(requireContext(), R.color.app_text_secondary));
     }
 
     private void applyFilters() {

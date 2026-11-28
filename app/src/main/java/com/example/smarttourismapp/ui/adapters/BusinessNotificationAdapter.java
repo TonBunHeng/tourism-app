@@ -9,6 +9,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.smarttourismapp.R;
@@ -68,18 +69,22 @@ public class BusinessNotificationAdapter extends RecyclerView.Adapter<BusinessNo
         if (item.getType() == BusinessNotification.TYPE_REVIEW) {
             holder.flNotifIconBg.setBackgroundResource(R.drawable.bg_notif_icon_circle_perk);
             holder.ivNotifTypeIcon.setImageResource(R.drawable.ic_star);
-            holder.ivNotifTypeIcon.setImageTintList(ColorStateList.valueOf(0xFFD97706));
-            holder.tvNotifCategory.setTextColor(0xFFD97706);
+            int amber = ContextCompat.getColor(holder.itemView.getContext(), R.color.biz_notif_amber);
+            holder.ivNotifTypeIcon.setImageTintList(ColorStateList.valueOf(amber));
+            holder.tvNotifCategory.setTextColor(amber);
         } else if (item.getType() == BusinessNotification.TYPE_SYSTEM) {
             holder.flNotifIconBg.setBackgroundResource(R.drawable.bg_notif_icon_circle_guide);
             holder.ivNotifTypeIcon.setImageResource(R.drawable.ic_biz_toggles);
-            holder.ivNotifTypeIcon.setImageTintList(ColorStateList.valueOf(0xFF4F46E5));
-            holder.tvNotifCategory.setTextColor(0xFF4F46E5);
+            int indigo = ContextCompat.getColor(holder.itemView.getContext(), R.color.biz_notif_indigo);
+            holder.ivNotifTypeIcon.setImageTintList(ColorStateList.valueOf(indigo));
+            holder.tvNotifCategory.setTextColor(indigo);
         } else {
             holder.flNotifIconBg.setBackgroundResource(R.drawable.bg_notif_icon_circle);
             holder.ivNotifTypeIcon.setImageResource(R.drawable.ic_biz_layers);
-            holder.ivNotifTypeIcon.setImageTintList(ColorStateList.valueOf(0xFF003E83));
-            holder.tvNotifCategory.setTextColor(0xFF2563EB);
+            int accent = ContextCompat.getColor(holder.itemView.getContext(), R.color.app_dialog_accent);
+            int categoryBlue = ContextCompat.getColor(holder.itemView.getContext(), R.color.traveller_badge_blue_text);
+            holder.ivNotifTypeIcon.setImageTintList(ColorStateList.valueOf(accent));
+            holder.tvNotifCategory.setTextColor(categoryBlue);
         }
 
         holder.itemView.setOnClickListener(v -> {

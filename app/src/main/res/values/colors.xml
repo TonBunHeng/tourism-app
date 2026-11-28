@@ -105,4 +105,42 @@
     <color name="chat_duration_pill_text">#1E3A8A</color>
     <color name="chat_bubble_stroke">#EBF0F7</color>
     <color name="chat_input_stroke">#E2E8F0</color>
+
+    <!-- Shared Theme-Aware Semantic Tokens -->
+    <color name="app_divider">#F1F5F9</color>
+    <color name="app_divider_biz">#EAEFF5</color>
+    <color name="app_border">#E2E8F0</color>
+    <color name="app_icon_circle_bg">#EFF6FF</color>
+    <color name="app_surface_subtle">#F8FAFC</color>
+    <color name="app_btn_tonal_bg">#EFF3F8</color>
+    <color name="app_btn_tonal_text">#334155</color>
+    <color name="app_dialog_option_selected_bg">#EEF3FF</color>
+    <color name="app_dialog_option_selected_stroke">#003E83</color>
+    <color name="app_dialog_accent">#003E83</color>
+    <color name="app_text_secondary">#475569</color>
+    <color name="app_danger">#EF4444</color>
+    <color name="app_danger_bg">#FEE2E2</color>
+    <color name="app_soft_blue_bg">#E8F0FE</color>
+    <color name="app_detail_btn_secondary_bg">#E0F2FE</color>
+    <color name="app_overlay_pill_bg">#EBFFFFFF</color>
+    <color name="app_circle_btn_bg">#F2FFFFFF</color>
+    <color name="app_handle_color">#CBD5E1</color>
+    <color name="app_pill_tag_bg">#F1F5F9</color>
+
+    <!-- Business Semantic Tokens -->
+    <color name="biz_hero_bg">#EFF6FF</color>
+    <color name="biz_hero_stroke">#DCEAFE</color>
+    <color name="biz_stat_bg">#F8FAFC</color>
+    <color name="biz_stat_stroke">#EEF2F6</color>
+    <color name="biz_avatar_blue_bg">#D6E5F8</color>
+    <color name="biz_avatar_lavender_bg">#EFF3FA</color>
+    <color name="biz_chat_bubble_bg">#EAEAEA</color>
+    <color name="biz_chat_avatar_bg">#D9D9D9</color>
+    <color name="biz_bar_normal">#C2DCFA</color>
+    <color name="biz_growth_bg">#DCFCE7</color>
+    <color name="biz_growth_text">#15803D</color>
+    <color name="biz_complaint_bg">#FEF3C7</color>
+    <color name="biz_complaint_text">#B45309</color>
+    <color name="biz_notif_indigo">#4F46E5</color>
+    <color name="biz_notif_amber">#D97706</color>
 </resources>

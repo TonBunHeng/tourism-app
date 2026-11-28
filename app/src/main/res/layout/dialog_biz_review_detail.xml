@@ -14,7 +14,7 @@
         android:layout_width="40dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
-        android:background="#CBD5E1" />
+        android:background="@color/app_handle_color" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -30,7 +30,7 @@
             android:background="@drawable/bg_biz_avatar_soft_blue"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
-            android:textColor="#003E83"
+            android:textColor="@color/app_dialog_accent"
             android:textSize="14.5sp"
             android:textStyle="bold"
             tools:text="SK" />
@@ -47,7 +47,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
-                android:textColor="#0F172A"
+                android:textColor="@color/traveller_text_dark"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 tools:text="Sophea Kim" />
@@ -57,7 +57,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:textColor="#64748B"
+                android:textColor="@color/traveller_text_muted"
                 android:textSize="12.5sp"
                 tools:text="★ 2.0 • 25m ago • Verified Order" />
 
@@ -75,7 +75,7 @@
         android:includeFontPadding="false"
         android:paddingHorizontal="10dp"
         android:paddingVertical="5dp"
-        android:textColor="#B45309"
+        android:textColor="@color/biz_complaint_text"
         android:textSize="11.5sp"
         android:textStyle="bold"
         tools:text="Complaint • Pub Street Branch" />
@@ -87,7 +87,7 @@
         android:layout_marginTop="14dp"
         android:fontFamily="sans-serif-medium"
         android:letterSpacing="0.03"
-        android:textColor="#475569"
+        android:textColor="@color/app_text_secondary"
         android:textSize="11.5sp"
         android:textStyle="bold"
         tools:text="ISSUE: FOOD DELIVERY &amp; PACKAGING" />
@@ -100,7 +100,7 @@
         android:background="@drawable/bg_biz_quote_box"
         android:lineSpacingExtra="4dp"
         android:padding="14dp"
-        android:textColor="#1E293B"
+        android:textColor="@color/traveller_text_dark"
         android:textSize="14sp"
         tools:text="&quot;The tuk-tuk delivery took over 45 minutes...&quot;" />
 
@@ -110,7 +110,7 @@
         android:layout_marginTop="16dp"
         android:fontFamily="sans-serif-medium"
         android:text="Owner Response"
-        android:textColor="#0F172A"
+        android:textColor="@color/traveller_text_dark"
         android:textSize="13.5sp"
         android:textStyle="bold" />
 
@@ -126,8 +126,8 @@
         android:inputType="textMultiLine|textCapSentences"
         android:minLines="3"
         android:padding="14dp"
-        android:textColor="#0F172A"
-        android:textColorHint="#94A3B8"
+        android:textColor="@color/traveller_text_dark"
+        android:textColorHint="@color/traveller_text_hint"
         android:textSize="13.5sp" />
 
     <LinearLayout
@@ -148,10 +148,10 @@
             android:insetBottom="0dp"
             android:text="Close"
             android:textAllCaps="false"
-            android:textColor="#334155"
+            android:textColor="@color/app_btn_tonal_text"
             android:textSize="14sp"
             android:textStyle="bold"
-            app:backgroundTint="#EFF3F8"
+            app:backgroundTint="@color/app_btn_tonal_bg"
             app:cornerRadius="14dp" />
 
         <com.google.android.material.button.MaterialButton
@@ -167,7 +167,7 @@
             android:textColor="#FFFFFF"
             android:textSize="14sp"
             android:textStyle="bold"
-            app:backgroundTint="#003E83"
+            app:backgroundTint="@color/primary"
             app:cornerRadius="14dp" />
 
     </LinearLayout>

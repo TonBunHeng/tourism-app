@@ -56,7 +56,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="Smart Guide"
-                android:textColor="#5B5FA0"
+                android:textColor="@color/biz_notif_indigo"
                 android:textSize="@dimen/label_small"
                 android:textStyle="bold" />
 
