@@ -6,21 +6,24 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.ui.auth.SignInActivity;
+import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.utils.ProfilePreferences;
+import com.example.smarttourismapp.utils.ThemeManager;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 public class TravellerSettingsFragment extends Fragment {
 
     private ProfilePreferences profilePrefs;
+    private TextView tvAppearanceValue;
 
     public TravellerSettingsFragment() {
     }
@@ -45,6 +48,8 @@ public class TravellerSettingsFragment extends Fragment {
         MaterialSwitch switchLocation = view.findViewById(R.id.switchLocation);
         MaterialSwitch switchAutoMaps = view.findViewById(R.id.switchAutoMaps);
         MaterialSwitch switchAppLock = view.findViewById(R.id.switchAppLock);
+        View rowAppearance = view.findViewById(R.id.rowAppearance);
+        tvAppearanceValue = view.findViewById(R.id.tvAppearanceValue);
         View rowChangePassword = view.findViewById(R.id.rowChangePassword);
         View cardSignOut = view.findViewById(R.id.cardSignOut);
 
@@ -52,6 +57,9 @@ public class TravellerSettingsFragment extends Fragment {
         switchLocation.setChecked(profilePrefs.isLocationServicesEnabled());
         switchAutoMaps.setChecked(profilePrefs.isAutoOfflineMapsEnabled());
         switchAppLock.setChecked(profilePrefs.isAppLockEnabled());
+        if (tvAppearanceValue != null) {
+            tvAppearanceValue.setText(profilePrefs.getAppearance());
+        }
 
         btnBack.setOnClickListener(v -> {
             if (isAdded()) {
@@ -79,27 +87,79 @@ public class TravellerSettingsFragment extends Fragment {
             showToast(isChecked ? "App lock enabled" : "App lock disabled");
         });
 
+        if (rowAppearance != null) {
+            rowAppearance.setOnClickListener(v -> showAppearancePicker());
+        }
+
         rowChangePassword.setOnClickListener(v ->
-                new AlertDialog.Builder(requireContext())
-                        .setTitle(R.string.settings_change_password_title)
-                        .setMessage("A password reset link will be sent to " + profilePrefs.getEmail() + ".")
-                        .setNegativeButton(R.string.saved_cancel_action, null)
-                        .setPositiveButton("Send Link", (dialog, which) ->
-                                showToast("Reset link sent to " + profilePrefs.getEmail()))
-                        .show()
+                ModernDialog.showInfoDialog(
+                        requireContext(),
+                        R.drawable.ic_profile_settings,
+                        "ACCOUNT SECURITY",
+                        getString(R.string.settings_change_password_title),
+                        "We will send a secure password reset link to your registered email.",
+                        new String[]{"Email: " + profilePrefs.getEmail()},
+                        "Send Link",
+                        () -> showToast("Reset link sent to " + profilePrefs.getEmail()),
+                        getString(R.string.saved_cancel_action),
+                        false
+                )
         );
 
         cardSignOut.setOnClickListener(v ->
-                new AlertDialog.Builder(requireContext())
-                        .setTitle(R.string.settings_sign_out)
-                        .setMessage("Are you sure you want to sign out of your account?")
-                        .setNegativeButton(R.string.saved_cancel_action, null)
-                        .setPositiveButton(R.string.settings_sign_out, (dialog, which) -> {
+                ModernDialog.showInfoDialog(
+                        requireContext(),
+                        R.drawable.ic_profile_logout,
+                        "SIGN OUT",
+                        getString(R.string.settings_sign_out),
+                        "Are you sure you want to sign out of your traveller account?",
+                        null,
+                        getString(R.string.settings_sign_out),
+                        () -> {
                             Intent intent = new Intent(requireContext(), SignInActivity.class);
                             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                             startActivity(intent);
-                        })
-                        .show()
+                        },
+                        getString(R.string.saved_cancel_action),
+                        true
+                )
+        );
+    }
+
+    private void showAppearancePicker() {
+        final String[] modes = new String[]{
+                ThemeManager.MODE_LIGHT,
+                ThemeManager.MODE_DARK,
+                ThemeManager.MODE_SYSTEM
+        };
+        final String[] subtitles = new String[]{
+                "Crisp bright surfaces for daytime travel",
+                "Easy on eyes in low-light environments",
+                "Automatically match device theme"
+        };
+        String current = profilePrefs.getAppearance();
+        int checkedIndex = 0;
+        for (int i = 0; i < modes.length; i++) {
+            if (modes[i].equals(current)) {
+                checkedIndex = i;
+                break;
+            }
+        }
+        ModernDialog.showSingleChoiceSheet(
+                requireContext(),
+                getString(R.string.profile_menu_appearance_title),
+                getString(R.string.profile_menu_appearance_subtitle),
+                modes,
+                subtitles,
+                checkedIndex,
+                index -> {
+                    String chosen = modes[index];
+                    if (tvAppearanceValue != null) {
+                        tvAppearanceValue.setText(chosen);
+                    }
+                    ThemeManager.setThemeMode(requireContext(), chosen);
+                    showToast("Appearance set to " + chosen);
+                }
         );
     }
 

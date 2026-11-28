@@ -32,7 +32,7 @@
                 android:layout_gravity="center"
                 android:contentDescription="@string/cd_back"
                 android:src="@drawable/ic_detail_back"
-                app:tint="#0F172A" />
+                app:tint="@color/traveller_text_dark" />
 
         </FrameLayout>
 
@@ -49,7 +49,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.06"
                 android:text="BUSINESS / TEAM ROSTER"
-                android:textColor="#64748B"
+                android:textColor="@color/traveller_text_muted"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -59,7 +59,7 @@
                 android:layout_marginTop="2dp"
                 android:fontFamily="sans-serif-medium"
                 android:text="Team &amp; Staff"
-                android:textColor="#0F172A"
+                android:textColor="@color/traveller_text_dark"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -103,7 +103,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="12"
-                        android:textColor="#003E83"
+                        android:textColor="@color/app_dialog_accent"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 
@@ -112,7 +112,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Total Staff"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12sp" />
 
                 </LinearLayout>
@@ -129,7 +129,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="9"
-                        android:textColor="#15803D"
+                        android:textColor="@color/biz_growth_text"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 
@@ -138,7 +138,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="On Shift Now"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12sp" />
 
                 </LinearLayout>
@@ -155,7 +155,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="4"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="22sp"
                         android:textStyle="bold" />
 
@@ -164,7 +164,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Locations"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12sp" />
 
                 </LinearLayout>
@@ -179,7 +179,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.06"
                 android:text="LEADERSHIP &amp; ON-DUTY STAFF"
-                android:textColor="#64748B"
+                android:textColor="@color/traveller_text_muted"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
 
@@ -204,7 +204,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:gravity="center"
                     android:text="MC"
-                    android:textColor="#003E83"
+                    android:textColor="@color/app_dialog_accent"
                     android:textSize="14.5sp"
                     android:textStyle="bold" />
 
@@ -221,7 +221,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="Maya Chen"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -230,7 +230,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Shift Supervisor • Pub Street Branch"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12.5sp" />
 
                 </LinearLayout>
@@ -244,7 +244,7 @@
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="5dp"
                     android:text="On Shift"
-                    android:textColor="#15803D"
+                    android:textColor="@color/biz_growth_text"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -271,7 +271,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:gravity="center"
                     android:text="SW"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/traveller_text_dark"
                     android:textSize="14.5sp"
                     android:textStyle="bold" />
 
@@ -288,7 +288,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="Sam Wilson"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -297,7 +297,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Logistics Lead • Warehouse A"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12.5sp" />
 
                 </LinearLayout>
@@ -311,7 +311,7 @@
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="5dp"
                     android:text="On Shift"
-                    android:textColor="#15803D"
+                    android:textColor="@color/biz_growth_text"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -338,7 +338,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:gravity="center"
                     android:text="DS"
-                    android:textColor="#003E83"
+                    android:textColor="@color/app_dialog_accent"
                     android:textSize="14.5sp"
                     android:textStyle="bold" />
 
@@ -355,7 +355,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="Dara Sok"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -364,7 +364,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Front Desk Lead • Old Market Branch"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12.5sp" />
 
                 </LinearLayout>
@@ -378,7 +378,7 @@
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="5dp"
                     android:text="On Shift"
-                    android:textColor="#15803D"
+                    android:textColor="@color/biz_growth_text"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -405,7 +405,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:gravity="center"
                     android:text="NP"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/traveller_text_dark"
                     android:textSize="14.5sp"
                     android:textStyle="bold" />
 
@@ -422,7 +422,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="Nary Phan"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -431,7 +431,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Tour Coordinator • Wat Bo Branch"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12.5sp" />
 
                 </LinearLayout>
@@ -445,7 +445,7 @@
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="5dp"
                     android:text="Next: 5 PM"
-                    android:textColor="#003E83"
+                    android:textColor="@color/app_dialog_accent"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 

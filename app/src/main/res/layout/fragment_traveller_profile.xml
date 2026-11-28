@@ -174,7 +174,7 @@
                             android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_nav_profile"
-                            app:tint="@color/traveller_navy" />
+                            app:tint="@color/app_dialog_accent" />
 
                     </FrameLayout>
 
@@ -216,7 +216,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="#F1F5F9" />
+                    android:background="@color/app_divider" />
 
                 <!-- 2. Settings (Added to Profile Menu List per request) -->
                 <LinearLayout
@@ -283,7 +283,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="#F1F5F9" />
+                    android:background="@color/app_divider" />
 
                 <!-- 3. Privacy & Security -->
                 <LinearLayout
@@ -350,7 +350,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="#F1F5F9" />
+                    android:background="@color/app_divider" />
 
                 <!-- 4. Notifications -->
                 <LinearLayout
@@ -376,7 +376,7 @@
                             android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_bell"
-                            app:tint="@color/traveller_navy" />
+                            app:tint="@color/app_dialog_accent" />
 
                     </FrameLayout>
 
@@ -418,7 +418,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="#F1F5F9" />
+                    android:background="@color/app_divider" />
 
                 <!-- 5. Language -->
                 <LinearLayout
@@ -494,7 +494,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="#F1F5F9" />
+                    android:background="@color/app_divider" />
 
                 <!-- 6. Appearance -->
                 <LinearLayout
@@ -570,7 +570,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="#F1F5F9" />
+                    android:background="@color/app_divider" />
 
                 <!-- 7. Help & Support -->
                 <LinearLayout
@@ -637,7 +637,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="#F1F5F9" />
+                    android:background="@color/app_divider" />
 
                 <!-- 8. About -->
                 <LinearLayout

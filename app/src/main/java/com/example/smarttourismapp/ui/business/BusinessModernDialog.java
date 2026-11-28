@@ -19,10 +19,12 @@ import android.widget.Toast;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
 import com.example.smarttourismapp.model.BusinessReview;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 
@@ -81,23 +83,27 @@ public final class BusinessModernDialog {
         tvMessage.setText(message);
         btnPrimary.setText(primaryText);
 
+        int accentColor = ContextCompat.getColor(context, R.color.app_dialog_accent);
+        int dangerColor = ContextCompat.getColor(context, R.color.app_danger);
+
         if (dangerPrimary) {
             flIconBg.setBackgroundResource(R.drawable.bg_biz_avatar_soft_red);
-            ivIcon.setImageTintList(ColorStateList.valueOf(0xFFEF4444));
+            ivIcon.setImageTintList(ColorStateList.valueOf(dangerColor));
             tvEyebrow.setBackgroundResource(R.drawable.bg_biz_complaint_count_pill);
-            tvEyebrow.setTextColor(0xFFEF4444);
-            btnPrimary.setBackgroundTintList(ColorStateList.valueOf(0xFFEF4444));
+            tvEyebrow.setTextColor(dangerColor);
+            btnPrimary.setBackgroundTintList(ColorStateList.valueOf(dangerColor));
         } else {
-            ivIcon.setImageTintList(ColorStateList.valueOf(0xFF003E83));
+            ivIcon.setImageTintList(ColorStateList.valueOf(accentColor));
         }
 
         if (detailLines != null && detailLines.length > 0) {
             llDetails.setVisibility(View.VISIBLE);
+            int detailColor = ContextCompat.getColor(context, R.color.app_text_secondary);
             float density = context.getResources().getDisplayMetrics().density;
             for (int i = 0; i < detailLines.length; i++) {
                 TextView row = new TextView(context);
                 row.setText(detailLines[i]);
-                row.setTextColor(0xFF334155);
+                row.setTextColor(detailColor);
                 row.setTextSize(13f);
                 row.setLineSpacing(Math.round(3 * density), 1f);
                 if (i > 0) {
@@ -153,6 +159,9 @@ public final class BusinessModernDialog {
         tvTitle.setText(title);
         tvSubtitle.setText(subtitle);
 
+        int selectedColor = ContextCompat.getColor(context, R.color.app_dialog_accent);
+        int defaultColor = ContextCompat.getColor(context, R.color.traveller_text_dark);
+
         LayoutInflater inflater = LayoutInflater.from(context);
         for (int i = 0; i < options.length; i++) {
             final int index = i;
@@ -173,7 +182,8 @@ public final class BusinessModernDialog {
                             ? R.drawable.bg_biz_dialog_option_selected
                             : R.drawable.bg_biz_dialog_option_unselected
             );
-            tvOptionTitle.setTextColor(selected ? 0xFF003E83 : 0xFF0F172A);
+            tvOptionTitle.setTextColor(selected ? selectedColor : defaultColor);
+            ivCheck.setImageTintList(ColorStateList.valueOf(selectedColor));
             ivCheck.setVisibility(selected ? View.VISIBLE : View.INVISIBLE);
 
             item.setOnClickListener(v -> {
@@ -215,15 +225,15 @@ public final class BusinessModernDialog {
 
         if (review.isComplaint()) {
             tvInitials.setBackgroundResource(R.drawable.bg_biz_avatar_soft_red);
-            tvInitials.setTextColor(0xFFEF4444);
+            tvInitials.setTextColor(ContextCompat.getColor(context, R.color.app_danger));
             tvBranchBadge.setBackgroundResource(R.drawable.bg_biz_complaint_tag);
-            tvBranchBadge.setTextColor(0xFFB45309);
+            tvBranchBadge.setTextColor(ContextCompat.getColor(context, R.color.biz_complaint_text));
             tvBranchBadge.setText("Complaint • " + review.getBranchName());
         } else {
             tvInitials.setBackgroundResource(R.drawable.bg_biz_avatar_soft_blue);
-            tvInitials.setTextColor(0xFF003E83);
+            tvInitials.setTextColor(ContextCompat.getColor(context, R.color.app_dialog_accent));
             tvBranchBadge.setBackgroundResource(R.drawable.bg_biz_recommendation_tag);
-            tvBranchBadge.setTextColor(0xFF15803D);
+            tvBranchBadge.setTextColor(ContextCompat.getColor(context, R.color.biz_growth_text));
             tvBranchBadge.setText("Recommended • " + review.getBranchName());
         }
 
@@ -273,15 +283,15 @@ public final class BusinessModernDialog {
         etLocation.setText(repo.getLocation(context));
 
         final String[] selectedCurrency = new String[]{repo.getCurrency(context)};
-        updateCurrencyChips(chipUsd, chipKhr, selectedCurrency[0]);
+        updateCurrencyChips(context, chipUsd, chipKhr, selectedCurrency[0]);
 
         chipUsd.setOnClickListener(v -> {
             selectedCurrency[0] = "USD ($)";
-            updateCurrencyChips(chipUsd, chipKhr, selectedCurrency[0]);
+            updateCurrencyChips(context, chipUsd, chipKhr, selectedCurrency[0]);
         });
         chipKhr.setOnClickListener(v -> {
             selectedCurrency[0] = "KHR (៛)";
-            updateCurrencyChips(chipUsd, chipKhr, selectedCurrency[0]);
+            updateCurrencyChips(context, chipUsd, chipKhr, selectedCurrency[0]);
         });
 
         btnCancel.setOnClickListener(v -> sheet.dismiss());
@@ -306,17 +316,25 @@ public final class BusinessModernDialog {
         sheet.show();
     }
 
-    private static void updateCurrencyChips(TextView chipUsd, TextView chipKhr, String currency) {
+    private static void updateCurrencyChips(
+            @NonNull Context context,
+            TextView chipUsd,
+            TextView chipKhr,
+            String currency
+    ) {
         boolean isUsd = currency.startsWith("USD");
+        int selectedColor = ContextCompat.getColor(context, R.color.app_dialog_accent);
+        int unselectedColor = ContextCompat.getColor(context, R.color.app_text_secondary);
+
         chipUsd.setBackgroundResource(
                 isUsd ? R.drawable.bg_biz_dialog_option_selected : R.drawable.bg_biz_dialog_option_unselected
         );
-        chipUsd.setTextColor(isUsd ? 0xFF003E83 : 0xFF475569);
+        chipUsd.setTextColor(isUsd ? selectedColor : unselectedColor);
 
         chipKhr.setBackgroundResource(
                 !isUsd ? R.drawable.bg_biz_dialog_option_selected : R.drawable.bg_biz_dialog_option_unselected
         );
-        chipKhr.setTextColor(!isUsd ? 0xFF003E83 : 0xFF475569);
+        chipKhr.setTextColor(!isUsd ? selectedColor : unselectedColor);
     }
 
     @NonNull
@@ -326,6 +344,9 @@ public final class BusinessModernDialog {
             View bottomSheet = sheet.findViewById(com.google.android.material.R.id.design_bottom_sheet);
             if (bottomSheet != null) {
                 bottomSheet.setBackgroundColor(Color.TRANSPARENT);
+                BottomSheetBehavior<View> behavior = BottomSheetBehavior.from(bottomSheet);
+                behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                behavior.setSkipCollapsed(true);
             }
         });
         return sheet;

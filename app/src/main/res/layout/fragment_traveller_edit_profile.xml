@@ -177,7 +177,7 @@
                         android:paddingHorizontal="18dp"
                         android:paddingVertical="9dp"
                         android:text="@string/edit_profile_change_photo"
-                        android:textColor="@color/traveller_navy"
+                        android:textColor="@color/app_dialog_accent"
                         android:textSize="13.5sp"
                         android:textStyle="bold" />
 
@@ -235,7 +235,7 @@
                             android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_nav_profile"
-                            app:tint="@color/traveller_navy" />
+                            app:tint="@color/app_dialog_accent" />
 
                     </FrameLayout>
 

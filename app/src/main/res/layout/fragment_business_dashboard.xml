@@ -36,7 +36,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.06"
                     android:text="@string/biz_eyebrow_performance"
-                    android:textColor="#64748B"
+                    android:textColor="@color/traveller_text_muted"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
 
@@ -46,7 +46,7 @@
                     android:layout_marginTop="4dp"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/biz_dashboard_title"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/traveller_text_dark"
                     android:textSize="26sp"
                     android:textStyle="bold" />
 
@@ -103,7 +103,7 @@
                     android:layout_marginTop="14dp"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/biz_kpi_revenue_value"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/traveller_text_dark"
                     android:textSize="28sp"
                     android:textStyle="bold" />
 
@@ -113,7 +113,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="@string/biz_kpi_revenue_label"
-                    android:textColor="#64748B"
+                    android:textColor="@color/traveller_text_muted"
                     android:textSize="13sp" />
 
             </LinearLayout>
@@ -142,7 +142,7 @@
                     android:layout_marginTop="14dp"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/biz_kpi_customers_value"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/traveller_text_dark"
                     android:textSize="28sp"
                     android:textStyle="bold" />
 
@@ -152,7 +152,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="@string/biz_kpi_customers_label"
-                    android:textColor="#64748B"
+                    android:textColor="@color/traveller_text_muted"
                     android:textSize="13sp" />
 
             </LinearLayout>
@@ -180,7 +180,7 @@
                     android:layout_weight="1"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/biz_chart_title"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/traveller_text_dark"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -190,7 +190,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/biz_chart_growth"
-                    android:textColor="#15803D"
+                    android:textColor="@color/biz_growth_text"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -225,7 +225,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="M"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="11.5sp" />
                 </LinearLayout>
 
@@ -249,7 +249,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="T"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="11.5sp" />
                 </LinearLayout>
 
@@ -273,7 +273,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="W"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="11.5sp" />
                 </LinearLayout>
 
@@ -297,7 +297,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="T"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="11.5sp" />
                 </LinearLayout>
 
@@ -321,7 +321,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="F"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="11.5sp" />
                 </LinearLayout>
 
@@ -346,7 +346,7 @@
                         android:layout_marginTop="8dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="S"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -371,7 +371,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="S"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="11.5sp" />
                 </LinearLayout>
 
@@ -383,7 +383,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:text="@string/biz_chart_insight"
-                android:textColor="#64748B"
+                android:textColor="@color/traveller_text_muted"
                 android:textSize="13sp" />
 
         </LinearLayout>
@@ -402,7 +402,7 @@
                 android:layout_weight="1"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/biz_section_transactions"
-                android:textColor="#0F172A"
+                android:textColor="@color/traveller_text_dark"
                 android:textSize="18.5sp"
                 android:textStyle="bold" />
 
@@ -416,7 +416,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:paddingVertical="4dp"
                 android:text="@string/biz_action_view_all"
-                android:textColor="#003E83"
+                android:textColor="@color/app_dialog_accent"
                 android:textSize="13.5sp"
                 android:textStyle="bold" />
 
@@ -461,7 +461,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/biz_tx_1_title"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/traveller_text_dark"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -470,7 +470,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="@string/biz_tx_1_meta"
-                    android:textColor="#64748B"
+                    android:textColor="@color/traveller_text_muted"
                     android:textSize="12.5sp" />
 
             </LinearLayout>
@@ -480,7 +480,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/biz_tx_1_amount"
-                android:textColor="#003E83"
+                android:textColor="@color/app_dialog_accent"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -525,7 +525,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/biz_tx_2_title"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/traveller_text_dark"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -534,7 +534,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="@string/biz_tx_2_meta"
-                    android:textColor="#64748B"
+                    android:textColor="@color/traveller_text_muted"
                     android:textSize="12.5sp" />
 
             </LinearLayout>
@@ -544,7 +544,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/biz_tx_2_amount"
-                android:textColor="#003E83"
+                android:textColor="@color/app_dialog_accent"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 

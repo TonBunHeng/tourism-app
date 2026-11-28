@@ -205,7 +205,7 @@
                     android:focusable="true"
                     android:fontFamily="sans-serif-medium"
                     android:paddingVertical="2dp"
-                    android:textColor="@color/traveller_navy"
+                    android:textColor="@color/app_dialog_accent"
                     android:textSize="13sp"
                     tools:text="See all (2)" />
 

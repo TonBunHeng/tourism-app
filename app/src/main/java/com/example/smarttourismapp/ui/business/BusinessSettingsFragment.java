@@ -10,6 +10,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 
@@ -102,14 +103,17 @@ public class BusinessSettingsFragment extends Fragment {
 
     private void updateCurrencyChips(TextView chipUsd, TextView chipKhr, String currency) {
         boolean isUsd = currency.startsWith("USD");
+        int selectedColor = ContextCompat.getColor(requireContext(), R.color.app_dialog_accent);
+        int unselectedColor = ContextCompat.getColor(requireContext(), R.color.app_text_secondary);
+
         chipUsd.setBackgroundResource(
                 isUsd ? R.drawable.bg_biz_dialog_option_selected : R.drawable.bg_biz_dialog_option_unselected
         );
-        chipUsd.setTextColor(isUsd ? 0xFF003E83 : 0xFF475569);
+        chipUsd.setTextColor(isUsd ? selectedColor : unselectedColor);
 
         chipKhr.setBackgroundResource(
                 !isUsd ? R.drawable.bg_biz_dialog_option_selected : R.drawable.bg_biz_dialog_option_unselected
         );
-        chipKhr.setTextColor(!isUsd ? 0xFF003E83 : 0xFF475569);
+        chipKhr.setTextColor(!isUsd ? selectedColor : unselectedColor);
     }
 }

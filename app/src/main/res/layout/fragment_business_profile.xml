@@ -37,7 +37,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.06"
                     android:text="@string/biz_eyebrow_daily_ops"
-                    android:textColor="#64748B"
+                    android:textColor="@color/traveller_text_muted"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
 
@@ -47,7 +47,7 @@
                     android:layout_marginTop="4dp"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/biz_account_title"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/traveller_text_dark"
                     android:textSize="26sp"
                     android:textStyle="bold" />
 
@@ -104,7 +104,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
                     android:text="@string/biz_owner_verified_badge"
-                    android:textColor="#15803D"
+                    android:textColor="@color/biz_growth_text"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
 
@@ -123,7 +123,7 @@
                     android:layout_height="74dp"
                     app:cardCornerRadius="37dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="#E2E8F0"
+                    app:strokeColor="@color/app_border"
                     app:strokeWidth="1.5dp">
 
                     <ImageView
@@ -148,7 +148,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/biz_owner_name"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -159,7 +159,7 @@
                         android:layout_marginTop="2dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/biz_owner_business_name"
-                        android:textColor="#003E83"
+                        android:textColor="@color/app_dialog_accent"
                         android:textSize="13.5sp"
                         android:textStyle="bold" />
 
@@ -168,7 +168,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="@string/biz_owner_role"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12.5sp" />
 
                     <LinearLayout
@@ -190,7 +190,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="5dp"
                             android:text="@string/biz_owner_location"
-                            android:textColor="#64748B"
+                            android:textColor="@color/traveller_text_muted"
                             android:textSize="12.5sp" />
 
                     </LinearLayout>
@@ -206,7 +206,7 @@
                 android:layout_marginTop="14dp"
                 android:lineSpacingExtra="4dp"
                 android:text="@string/biz_owner_bio"
-                android:textColor="#64748B"
+                android:textColor="@color/traveller_text_muted"
                 android:textSize="13.5sp" />
 
             <!-- 3 Stats Row -->
@@ -231,7 +231,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/biz_stat_staff_val"
-                        android:textColor="#003E83"
+                        android:textColor="@color/app_dialog_accent"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -240,7 +240,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:text="@string/biz_stat_staff_lbl"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="11.5sp" />
 
                 </LinearLayout>
@@ -249,7 +249,7 @@
                     android:layout_width="1dp"
                     android:layout_height="34dp"
                     android:layout_gravity="center_vertical"
-                    android:background="#E2E8F0" />
+                    android:background="@color/app_border" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -263,7 +263,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/biz_stat_locations_val"
-                        android:textColor="#003E83"
+                        android:textColor="@color/app_dialog_accent"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -272,7 +272,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:text="@string/biz_stat_locations_lbl"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="11.5sp" />
 
                 </LinearLayout>
@@ -281,7 +281,7 @@
                     android:layout_width="1dp"
                     android:layout_height="34dp"
                     android:layout_gravity="center_vertical"
-                    android:background="#E2E8F0" />
+                    android:background="@color/app_border" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -295,7 +295,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/biz_stat_revenue_val"
-                        android:textColor="#003E83"
+                        android:textColor="@color/app_dialog_accent"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -304,7 +304,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:text="@string/biz_stat_revenue_lbl"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="11.5sp" />
 
                 </LinearLayout>
@@ -317,7 +317,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
                 android:layout_marginTop="16dp"
-                android:backgroundTint="#003E83"
+                android:backgroundTint="@color/primary"
                 android:fontFamily="sans-serif-medium"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
@@ -339,7 +339,7 @@
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.06"
             android:text="@string/biz_section_settings"
-            android:textColor="#64748B"
+            android:textColor="@color/traveller_text_muted"
             android:textSize="11.5sp"
             android:textStyle="bold" />
 
@@ -391,7 +391,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/biz_setting_profile_title"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
@@ -403,7 +403,7 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:text="@string/biz_owner_hours"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12sp" />
 
                 </LinearLayout>
@@ -413,7 +413,7 @@
                     android:layout_height="16dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right"
-                    app:tint="#94A3B8" />
+                    app:tint="@color/traveller_text_hint" />
 
             </LinearLayout>
 
@@ -421,7 +421,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginHorizontal="16dp"
-                android:background="#EAEFF5" />
+                android:background="@color/app_divider_biz" />
 
             <!-- 2. Settlement & Currency -->
             <LinearLayout
@@ -463,7 +463,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/biz_setting_currency_title"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
@@ -473,7 +473,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="USD ($) • KHQR &amp; Card"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12sp" />
 
                 </LinearLayout>
@@ -483,7 +483,7 @@
                     android:layout_height="16dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right"
-                    app:tint="#94A3B8" />
+                    app:tint="@color/traveller_text_hint" />
 
             </LinearLayout>
 
@@ -491,7 +491,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginHorizontal="16dp"
-                android:background="#EAEFF5" />
+                android:background="@color/app_divider_biz" />
 
             <!-- 3. Auto-Accept Incoming Orders -->
             <LinearLayout
@@ -529,7 +529,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/biz_setting_auto_accept_title"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
@@ -538,7 +538,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="@string/biz_setting_auto_accept_sub"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12sp" />
 
                 </LinearLayout>
@@ -554,7 +554,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginHorizontal="16dp"
-                android:background="#EAEFF5" />
+                android:background="@color/app_divider_biz" />
 
             <!-- 4. Auto-Flag Low Ratings -->
             <LinearLayout
@@ -592,7 +592,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/biz_setting_auto_flag_title"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
@@ -601,7 +601,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="@string/biz_setting_auto_flag_sub"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12sp" />
 
                 </LinearLayout>
@@ -624,7 +624,7 @@
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.06"
             android:text="@string/biz_section_menu"
-            android:textColor="#64748B"
+            android:textColor="@color/traveller_text_muted"
             android:textSize="11.5sp"
             android:textStyle="bold" />
 
@@ -660,7 +660,7 @@
                         android:layout_gravity="center"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_bell"
-                        app:tint="#003E83" />
+                        app:tint="@color/app_dialog_accent" />
 
                 </FrameLayout>
 
@@ -677,7 +677,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/biz_menu_notification_center"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
@@ -686,7 +686,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="@string/biz_menu_notification_center_sub"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12sp" />
 
                 </LinearLayout>
@@ -711,7 +711,7 @@
                     android:layout_height="16dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right"
-                    app:tint="#94A3B8" />
+                    app:tint="@color/traveller_text_hint" />
 
             </LinearLayout>
 
@@ -719,7 +719,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginHorizontal="16dp"
-                android:background="#EAEFF5" />
+                android:background="@color/app_divider_biz" />
 
             <!-- 2. Team & Staff Management -->
             <LinearLayout
@@ -761,7 +761,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/biz_menu_team"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
@@ -770,7 +770,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="@string/biz_menu_team_sub"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12sp" />
 
                 </LinearLayout>
@@ -780,7 +780,7 @@
                     android:layout_height="16dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right"
-                    app:tint="#94A3B8" />
+                    app:tint="@color/traveller_text_hint" />
 
             </LinearLayout>
 
@@ -788,7 +788,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginHorizontal="16dp"
-                android:background="#EAEFF5" />
+                android:background="@color/app_divider_biz" />
 
             <!-- 3. Branch Directory -->
             <LinearLayout
@@ -830,7 +830,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/biz_menu_branch_directory"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
@@ -839,7 +839,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="@string/biz_menu_branch_directory_sub"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12sp" />
 
                 </LinearLayout>
@@ -849,7 +849,7 @@
                     android:layout_height="16dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right"
-                    app:tint="#94A3B8" />
+                    app:tint="@color/traveller_text_hint" />
 
             </LinearLayout>
 
@@ -857,7 +857,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginHorizontal="16dp"
-                android:background="#EAEFF5" />
+                android:background="@color/app_divider_biz" />
 
             <!-- 4. Payouts & Billing -->
             <LinearLayout
@@ -899,7 +899,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/biz_menu_payouts"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
@@ -908,7 +908,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="@string/biz_menu_payouts_sub"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12sp" />
 
                 </LinearLayout>
@@ -918,7 +918,7 @@
                     android:layout_height="16dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right"
-                    app:tint="#94A3B8" />
+                    app:tint="@color/traveller_text_hint" />
 
             </LinearLayout>
 
@@ -926,7 +926,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginHorizontal="16dp"
-                android:background="#EAEFF5" />
+                android:background="@color/app_divider_biz" />
 
             <!-- 5. Business Notifications Toggle -->
             <LinearLayout
@@ -968,7 +968,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/biz_menu_notifications"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
@@ -977,7 +977,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="@string/biz_menu_notifications_sub"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12sp" />
 
                 </LinearLayout>
@@ -989,7 +989,7 @@
                     android:layout_marginEnd="8dp"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/biz_menu_notifications_on"
-                    android:textColor="#003E83"
+                    android:textColor="@color/app_dialog_accent"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -998,7 +998,7 @@
                     android:layout_height="16dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right"
-                    app:tint="#94A3B8" />
+                    app:tint="@color/traveller_text_hint" />
 
             </LinearLayout>
 
@@ -1006,7 +1006,87 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginHorizontal="16dp"
-                android:background="#EAEFF5" />
+                android:background="@color/app_divider_biz" />
+
+            <!-- 5b. Appearance (Light / Dark Mode) -->
+            <LinearLayout
+                android:id="@+id/rowBizAppearance"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
+
+                <FrameLayout
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_profile_icon_circle">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_profile_sun" />
+
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/profile_menu_appearance_title"
+                        android:textColor="@color/traveller_text_dark"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/profile_menu_appearance_subtitle"
+                        android:textColor="@color/traveller_text_muted"
+                        android:textSize="12sp" />
+
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvBizAppearanceValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/app_dialog_accent"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    tools:text="Light" />
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/traveller_text_hint" />
+
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginHorizontal="16dp"
+                android:background="@color/app_divider_biz" />
 
             <!-- 6. Security & Access -->
             <LinearLayout
@@ -1048,7 +1128,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/biz_menu_security"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
@@ -1057,7 +1137,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="@string/biz_menu_security_sub"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12sp" />
 
                 </LinearLayout>
@@ -1067,7 +1147,7 @@
                     android:layout_height="16dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right"
-                    app:tint="#94A3B8" />
+                    app:tint="@color/traveller_text_hint" />
 
             </LinearLayout>
 
@@ -1075,7 +1155,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginHorizontal="16dp"
-                android:background="#EAEFF5" />
+                android:background="@color/app_divider_biz" />
 
             <!-- 7. Owner Support -->
             <LinearLayout
@@ -1117,7 +1197,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="@string/biz_menu_support"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
@@ -1126,7 +1206,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="@string/biz_menu_support_sub"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12sp" />
 
                 </LinearLayout>
@@ -1136,7 +1216,7 @@
                     android:layout_height="16dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right"
-                    app:tint="#94A3B8" />
+                    app:tint="@color/traveller_text_hint" />
 
             </LinearLayout>
 
@@ -1156,7 +1236,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/biz_version_label"
-                android:textColor="#64748B"
+                android:textColor="@color/traveller_text_muted"
                 android:textSize="13sp" />
 
             <TextView

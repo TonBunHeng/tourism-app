@@ -12,12 +12,13 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.ProfilePreferences;
+import com.example.smarttourismapp.utils.ThemeManager;
 
 import java.io.File;
 
@@ -146,6 +147,11 @@ public class TravellerProfileFragment extends Fragment {
 
     private void showLanguagePicker() {
         final String[] languages = new String[]{"English", "ភាសាខ្មែរ", "Français"};
+        final String[] subtitles = new String[]{
+                "International English interface",
+                "Khmer script & Cambodia localization",
+                "French travel guide support"
+        };
         String current = profilePrefs.getLanguage();
         int checkedIndex = 0;
         for (int i = 0; i < languages.length; i++) {
@@ -155,21 +161,33 @@ public class TravellerProfileFragment extends Fragment {
             }
         }
 
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.profile_menu_language_title)
-                .setSingleChoiceItems(languages, checkedIndex, (dialog, which) -> {
-                    String chosen = languages[which];
+        ModernDialog.showSingleChoiceSheet(
+                requireContext(),
+                getString(R.string.profile_menu_language_title),
+                getString(R.string.profile_menu_language_subtitle),
+                languages,
+                subtitles,
+                checkedIndex,
+                index -> {
+                    String chosen = languages[index];
                     profilePrefs.setLanguage(chosen);
                     tvLanguageValue.setText(chosen);
                     showToast("Language set to " + chosen);
-                    dialog.dismiss();
-                })
-                .setNegativeButton(R.string.saved_cancel_action, null)
-                .show();
+                }
+        );
     }
 
     private void showAppearancePicker() {
-        final String[] modes = new String[]{"Light", "Dark", "System"};
+        final String[] modes = new String[]{
+                ThemeManager.MODE_LIGHT,
+                ThemeManager.MODE_DARK,
+                ThemeManager.MODE_SYSTEM
+        };
+        final String[] subtitles = new String[]{
+                "Crisp bright surfaces for daytime travel",
+                "Easy on eyes in low-light environments",
+                "Automatically match device theme"
+        };
         String current = profilePrefs.getAppearance();
         int checkedIndex = 0;
         for (int i = 0; i < modes.length; i++) {
@@ -179,56 +197,96 @@ public class TravellerProfileFragment extends Fragment {
             }
         }
 
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.profile_menu_appearance_title)
-                .setSingleChoiceItems(modes, checkedIndex, (dialog, which) -> {
-                    String chosen = modes[which];
-                    profilePrefs.setAppearance(chosen);
+        ModernDialog.showSingleChoiceSheet(
+                requireContext(),
+                getString(R.string.profile_menu_appearance_title),
+                getString(R.string.profile_menu_appearance_subtitle),
+                modes,
+                subtitles,
+                checkedIndex,
+                index -> {
+                    String chosen = modes[index];
                     tvAppearanceValue.setText(chosen);
+                    ThemeManager.setThemeMode(requireContext(), chosen);
                     showToast("Appearance set to " + chosen);
-                    dialog.dismiss();
-                })
-                .setNegativeButton(R.string.saved_cancel_action, null)
-                .show();
+                }
+        );
     }
 
     private void showPrivacySecurityDialog() {
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.profile_menu_privacy_title)
-                .setMessage("Your contact details are private and encrypted.\n\nApp Lock: "
-                        + (profilePrefs.isAppLockEnabled() ? "Enabled" : "Disabled"))
-                .setPositiveButton("Open Settings", (dialog, which) -> openSettings())
-                .setNegativeButton("Close", null)
-                .show();
+        String appLockStatus = profilePrefs.isAppLockEnabled() ? "Enabled" : "Disabled";
+        ModernDialog.showInfoDialog(
+                requireContext(),
+                R.drawable.ic_profile_shield,
+                "PRIVACY & SECURITY",
+                getString(R.string.profile_menu_privacy_title),
+                "Your personal and contact details are encrypted and protected.",
+                new String[]{
+                        "App Lock & Biometrics: " + appLockStatus,
+                        "Account Email: " + profilePrefs.getEmail()
+                },
+                "Open Settings",
+                this::openSettings,
+                "Close",
+                false
+        );
     }
 
     private void showHelpSupportDialog() {
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.profile_menu_help_title)
-                .setMessage("Need help with bookings, offline maps, or your Cambodia itinerary?\n\nEmail: support@smarttourism.kh\nHours: Daily 8:00 AM – 8:00 PM ICT")
-                .setPositiveButton("OK", null)
-                .show();
+        ModernDialog.showInfoDialog(
+                requireContext(),
+                R.drawable.ic_profile_support,
+                "TRAVELLER SUPPORT",
+                getString(R.string.profile_menu_help_title),
+                "Need help with bookings, offline maps, or your Cambodia itinerary?",
+                new String[]{
+                        "Email: support@smarttourism.kh",
+                        "Hours: Daily 8:00 AM – 8:00 PM ICT"
+                },
+                "Got it",
+                null,
+                null,
+                false
+        );
     }
 
     private void showAboutDialog() {
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.profile_menu_about_title)
-                .setMessage("Smart Tourism Cambodia\nVersion 1.0.0\n\nDiscover temples, islands, and curated travel experiences across Cambodia.")
-                .setPositiveButton("OK", null)
-                .show();
+        ModernDialog.showInfoDialog(
+                requireContext(),
+                R.drawable.ic_profile_info,
+                "ABOUT APP",
+                getString(R.string.profile_menu_about_title),
+                "Discover temples, islands, and curated travel experiences across Cambodia.",
+                new String[]{
+                        "Smart Tourism Cambodia",
+                        "Version 1.0.0"
+                },
+                "OK",
+                null,
+                null,
+                false
+        );
     }
 
     private void handleClearCache() {
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.profile_cache_title)
-                .setMessage("Clear 1.2 GB of offline island and temple maps?")
-                .setNegativeButton(R.string.saved_cancel_action, null)
-                .setPositiveButton(R.string.profile_cache_clear, (dialog, which) -> {
+        ModernDialog.showInfoDialog(
+                requireContext(),
+                R.drawable.ic_profile_map,
+                "OFFLINE STORAGE",
+                getString(R.string.profile_cache_title),
+                "Clear 1.2 GB of cached offline island and temple maps from your device?",
+                new String[]{
+                        "You can re-download maps anytime over Wi-Fi."
+                },
+                getString(R.string.profile_cache_clear),
+                () -> {
                     profilePrefs.setCacheCleared(true);
                     bindProfileData();
                     showToast("Offline map cache cleared");
-                })
-                .show();
+                },
+                getString(R.string.saved_cancel_action),
+                true
+        );
     }
 
     private void showToast(String message) {

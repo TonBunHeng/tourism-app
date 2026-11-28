@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/traveller_card_bg"
+    android:background="@drawable/bg_biz_bottom_sheet"
     android:orientation="vertical"
     android:paddingHorizontal="20dp"
     android:paddingTop="14dp"
@@ -13,7 +13,7 @@
         android:layout_width="40dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
-        android:background="@color/divider_color" />
+        android:background="@color/app_handle_color" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -42,7 +42,7 @@
             android:paddingHorizontal="8dp"
             android:paddingVertical="4dp"
             android:text="@string/traveller_reset_filters"
-            android:textColor="@color/traveller_badge_blue_text"
+            android:textColor="@color/app_dialog_accent"
             android:textSize="13sp" />
 
     </LinearLayout>
@@ -69,7 +69,7 @@
             android:text="@string/traveller_sort_recommended"
             android:textColor="@color/traveller_text_dark"
             android:textSize="14sp"
-            app:buttonTint="@color/traveller_navy" />
+            app:buttonTint="@color/app_dialog_accent" />
 
         <RadioButton
             android:id="@+id/rbSortRating"
@@ -78,7 +78,7 @@
             android:text="@string/traveller_sort_rating"
             android:textColor="@color/traveller_text_dark"
             android:textSize="14sp"
-            app:buttonTint="@color/traveller_navy" />
+            app:buttonTint="@color/app_dialog_accent" />
 
         <RadioButton
             android:id="@+id/rbSortPriceLow"
@@ -87,7 +87,7 @@
             android:text="@string/traveller_sort_price_low"
             android:textColor="@color/traveller_text_dark"
             android:textSize="14sp"
-            app:buttonTint="@color/traveller_navy" />
+            app:buttonTint="@color/app_dialog_accent" />
 
         <RadioButton
             android:id="@+id/rbSortPriceHigh"
@@ -96,7 +96,7 @@
             android:text="@string/traveller_sort_price_high"
             android:textColor="@color/traveller_text_dark"
             android:textSize="14sp"
-            app:buttonTint="@color/traveller_navy" />
+            app:buttonTint="@color/app_dialog_accent" />
 
     </RadioGroup>
 
@@ -107,8 +107,7 @@
         android:layout_marginTop="10dp"
         android:text="@string/traveller_filter_saved_only"
         android:textColor="@color/traveller_text_dark"
-        android:textSize="14sp"
-        app:trackTint="@color/traveller_search_bg" />
+        android:textSize="14sp" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnApplyFilter"
@@ -120,7 +119,7 @@
         android:textColor="#FFFFFF"
         android:textSize="15sp"
         android:textStyle="bold"
-        app:backgroundTint="@color/traveller_navy"
+        app:backgroundTint="@color/primary"
         app:cornerRadius="14dp" />
 
 </LinearLayout>

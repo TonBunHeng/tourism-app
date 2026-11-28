@@ -1,19 +1,14 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.SmartTourismApp" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- Primary Color -->
         <item name="colorPrimary">@color/primary</item>
-<!--        <item name="colorOnPrimary">@color/on_primary</item>-->
-
-        <!-- Secondary Color -->
-<!--        <item name="colorSecondary">@color/secondary</item>-->
-<!--        <item name="colorOnSecondary">@color/on_secondary</item>-->
-
-        <!-- UI Backgroun Primary and Surface-->
+        <item name="colorOnPrimary">@color/on_primary</item>
+        <item name="colorSurface">@color/traveller_card_bg</item>
+        <item name="colorOnSurface">@color/traveller_text_dark</item>
+        <item name="colorSurfaceContainerHigh">@color/traveller_card_bg</item>
+        <item name="colorOutline">@color/app_border</item>
         <item name="android:colorBackground">@color/background</item>
-<!--        <item name="colorSurface">@color/surface</item>-->
-<!--        <item name="colorError">@color/error</item>-->
+        <item name="android:windowBackground">@color/background</item>
     </style>
 
     <style name="Theme.SmartTourismApp" parent="Base.Theme.SmartTourismApp" />

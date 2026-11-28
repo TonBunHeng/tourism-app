@@ -13,7 +13,7 @@
         android:layout_width="40dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
-        android:background="#CBD5E1" />
+        android:background="@color/app_handle_color" />
 
     <TextView
         android:layout_width="wrap_content"
@@ -21,7 +21,7 @@
         android:layout_marginTop="16dp"
         android:fontFamily="sans-serif-medium"
         android:text="Manage Business Settings"
-        android:textColor="#0F172A"
+        android:textColor="@color/traveller_text_dark"
         android:textSize="19sp"
         android:textStyle="bold" />
 
@@ -30,7 +30,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="3dp"
         android:text="Update your business profile, operating hours, and default currency."
-        android:textColor="#64748B"
+        android:textColor="@color/traveller_text_muted"
         android:textSize="13sp" />
 
     <TextView
@@ -39,7 +39,7 @@
         android:layout_marginTop="16dp"
         android:fontFamily="sans-serif-medium"
         android:text="Business Name"
-        android:textColor="#334155"
+        android:textColor="@color/app_btn_tonal_text"
         android:textSize="12.5sp"
         android:textStyle="bold" />
 
@@ -54,8 +54,8 @@
         android:inputType="textCapWords"
         android:paddingHorizontal="14dp"
         android:singleLine="true"
-        android:textColor="#0F172A"
-        android:textColorHint="#94A3B8"
+        android:textColor="@color/traveller_text_dark"
+        android:textColorHint="@color/traveller_text_hint"
         android:textSize="14sp" />
 
     <TextView
@@ -64,7 +64,7 @@
         android:layout_marginTop="14dp"
         android:fontFamily="sans-serif-medium"
         android:text="Operating Hours"
-        android:textColor="#334155"
+        android:textColor="@color/app_btn_tonal_text"
         android:textSize="12.5sp"
         android:textStyle="bold" />
 
@@ -79,8 +79,8 @@
         android:inputType="text"
         android:paddingHorizontal="14dp"
         android:singleLine="true"
-        android:textColor="#0F172A"
-        android:textColorHint="#94A3B8"
+        android:textColor="@color/traveller_text_dark"
+        android:textColorHint="@color/traveller_text_hint"
         android:textSize="14sp" />
 
     <TextView
@@ -89,7 +89,7 @@
         android:layout_marginTop="14dp"
         android:fontFamily="sans-serif-medium"
         android:text="Primary Region"
-        android:textColor="#334155"
+        android:textColor="@color/app_btn_tonal_text"
         android:textSize="12.5sp"
         android:textStyle="bold" />
 
@@ -104,8 +104,8 @@
         android:inputType="textCapWords"
         android:paddingHorizontal="14dp"
         android:singleLine="true"
-        android:textColor="#0F172A"
-        android:textColorHint="#94A3B8"
+        android:textColor="@color/traveller_text_dark"
+        android:textColorHint="@color/traveller_text_hint"
         android:textSize="14sp" />
 
     <TextView
@@ -114,7 +114,7 @@
         android:layout_marginTop="14dp"
         android:fontFamily="sans-serif-medium"
         android:text="Settlement Currency"
-        android:textColor="#334155"
+        android:textColor="@color/app_btn_tonal_text"
         android:textSize="12.5sp"
         android:textStyle="bold" />
 
@@ -136,7 +136,7 @@
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
             android:text="USD ($)"
-            android:textColor="#003E83"
+            android:textColor="@color/app_dialog_accent"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -151,7 +151,7 @@
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
             android:text="KHR (៛)"
-            android:textColor="#475569"
+            android:textColor="@color/app_text_secondary"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -173,12 +173,12 @@
             android:fontFamily="sans-serif-medium"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="Cancel"
+            android:text="@string/saved_cancel_action"
             android:textAllCaps="false"
-            android:textColor="#334155"
+            android:textColor="@color/app_btn_tonal_text"
             android:textSize="14sp"
             android:textStyle="bold"
-            app:backgroundTint="#EFF3F8"
+            app:backgroundTint="@color/app_btn_tonal_bg"
             app:cornerRadius="14dp" />
 
         <com.google.android.material.button.MaterialButton
@@ -194,7 +194,7 @@
             android:textColor="#FFFFFF"
             android:textSize="14sp"
             android:textStyle="bold"
-            app:backgroundTint="#003E83"
+            app:backgroundTint="@color/primary"
             app:cornerRadius="14dp" />
 
     </LinearLayout>

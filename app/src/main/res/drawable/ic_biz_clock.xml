@@ -8,12 +8,12 @@
         android:fillColor="#00000000"
         android:pathData="M12,21a9,9 0,1 0,0 -18,9 9,0 0,0 0,18z"
         android:strokeWidth="1.9"
-        android:strokeColor="#003E83" />
+        android:strokeColor="@color/app_dialog_accent" />
     <path
         android:fillColor="#00000000"
         android:pathData="M12,7v5l3.5,2"
         android:strokeWidth="1.9"
-        android:strokeColor="#003E83"
+        android:strokeColor="@color/app_dialog_accent"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>

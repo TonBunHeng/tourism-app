@@ -230,7 +230,7 @@
                     android:layout_marginHorizontal="20dp"
                     android:layout_marginTop="8dp"
                     android:lineSpacingExtra="4dp"
-                    android:textColor="#475569"
+                    android:textColor="@color/app_text_secondary"
                     android:textSize="13.5sp"
                     tools:text="Koh Rong Island is one of Cambodia's most beautiful islands, known for its crystal clear water, white sandy beaches and relaxed island life." />
 
@@ -275,7 +275,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:gravity="center"
                         android:text="@string/detail_view_on_map"
-                        android:textColor="@color/traveller_navy"
+                        android:textColor="@color/app_dialog_accent"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 

@@ -32,7 +32,7 @@
                 android:layout_gravity="center"
                 android:contentDescription="@string/cd_back"
                 android:src="@drawable/ic_detail_back"
-                app:tint="#0F172A" />
+                app:tint="@color/traveller_text_dark" />
 
         </FrameLayout>
 
@@ -49,7 +49,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.06"
                 android:text="BUSINESS / HELP DESK"
-                android:textColor="#64748B"
+                android:textColor="@color/traveller_text_muted"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -59,7 +59,7 @@
                 android:layout_marginTop="2dp"
                 android:fontFamily="sans-serif-medium"
                 android:text="Owner Support"
-                android:textColor="#0F172A"
+                android:textColor="@color/traveller_text_dark"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -97,7 +97,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.06"
                     android:text="PRIORITY OWNER DESK"
-                    android:textColor="#003E83"
+                    android:textColor="@color/app_dialog_accent"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
 
@@ -107,7 +107,7 @@
                     android:layout_marginTop="8dp"
                     android:fontFamily="sans-serif-medium"
                     android:text="+855 63 960 400"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/traveller_text_dark"
                     android:textSize="22sp"
                     android:textStyle="bold" />
 
@@ -116,7 +116,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="owners@smarttourism.kh • Daily 07:00 AM – 10:00 PM"
-                    android:textColor="#64748B"
+                    android:textColor="@color/traveller_text_muted"
                     android:textSize="13sp" />
 
             </LinearLayout>
@@ -135,7 +135,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:text="Send a Support Ticket"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/traveller_text_dark"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -144,7 +144,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="Our partner team responds within 30 minutes."
-                    android:textColor="#64748B"
+                    android:textColor="@color/traveller_text_muted"
                     android:textSize="12.5sp" />
 
                 <EditText
@@ -158,8 +158,8 @@
                     android:inputType="textCapSentences"
                     android:paddingHorizontal="14dp"
                     android:singleLine="true"
-                    android:textColor="#0F172A"
-                    android:textColorHint="#94A3B8"
+                    android:textColor="@color/traveller_text_dark"
+                    android:textColorHint="@color/traveller_text_hint"
                     android:textSize="14sp" />
 
                 <EditText
@@ -174,8 +174,8 @@
                     android:inputType="textMultiLine|textCapSentences"
                     android:minLines="4"
                     android:padding="14dp"
-                    android:textColor="#0F172A"
-                    android:textColorHint="#94A3B8"
+                    android:textColor="@color/traveller_text_dark"
+                    android:textColorHint="@color/traveller_text_hint"
                     android:textSize="14sp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -183,7 +183,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
                     android:layout_marginTop="14dp"
-                    android:backgroundTint="#003E83"
+                    android:backgroundTint="@color/primary"
                     android:fontFamily="sans-serif-medium"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
@@ -205,7 +205,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.06"
                 android:text="COMMON TOPICS"
-                android:textColor="#64748B"
+                android:textColor="@color/traveller_text_muted"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
 
@@ -222,7 +222,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:text="• Weekly Payout Schedule"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/traveller_text_dark"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -231,21 +231,21 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="Settlements run every Friday at 10:00 AM ICT to your ABA Business account."
-                    android:textColor="#64748B"
+                    android:textColor="@color/traveller_text_muted"
                     android:textSize="12.5sp" />
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="12dp"
-                    android:background="#EAEFF5" />
+                    android:background="@color/app_divider_biz" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:text="• Managing Branch Staff Access"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/traveller_text_dark"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -254,7 +254,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="Supervisors can confirm orders and view shifts; only Owners can edit payouts."
-                    android:textColor="#64748B"
+                    android:textColor="@color/traveller_text_muted"
                     android:textSize="12.5sp" />
 
             </LinearLayout>

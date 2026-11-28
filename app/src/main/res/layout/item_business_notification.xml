@@ -38,7 +38,7 @@
             android:layout_gravity="center"
             android:contentDescription="@null"
             android:src="@drawable/ic_biz_layers"
-            app:tint="#003E83" />
+            app:tint="@color/app_dialog_accent" />
 
     </FrameLayout>
 
@@ -66,7 +66,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
-                android:textColor="#2563EB"
+                android:textColor="@color/traveller_badge_blue_text"
                 android:textSize="11.5sp"
                 android:textStyle="bold"
                 tools:text="Order Fulfillment" />
@@ -78,7 +78,7 @@
                 android:layout_marginStart="6dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#94A3B8"
+                android:textColor="@color/traveller_text_hint"
                 android:textSize="11.5sp"
                 tools:text="• 10m ago" />
 
@@ -90,7 +90,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:fontFamily="sans-serif-medium"
-            android:textColor="#0F172A"
+            android:textColor="@color/traveller_text_dark"
             android:textSize="14.5sp"
             android:textStyle="bold"
             tools:text="12 orders queued for 5:00 PM dispatch" />
@@ -103,7 +103,7 @@
             android:ellipsize="end"
             android:lineSpacingExtra="3dp"
             android:maxLines="2"
-            android:textColor="#64748B"
+            android:textColor="@color/traveller_text_muted"
             android:textSize="12.5sp"
             tools:text="Warehouse A packing list is complete. 3 staff members are assigned." />
 
@@ -117,7 +117,7 @@
             android:includeFontPadding="false"
             android:paddingHorizontal="9dp"
             android:paddingVertical="4dp"
-            android:textColor="#003E83"
+            android:textColor="@color/app_dialog_accent"
             android:textSize="11sp"
             android:textStyle="bold"
             tools:text="Warehouse A" />
@@ -141,14 +141,14 @@
             android:layout_height="8dp"
             android:layout_marginEnd="6dp"
             android:background="@drawable/bg_dot_circle"
-            android:backgroundTint="#003E83" />
+            android:backgroundTint="@color/app_dialog_accent" />
 
         <ImageView
             android:layout_width="16dp"
             android:layout_height="16dp"
             android:contentDescription="@null"
             android:src="@drawable/ic_chevron_right"
-            app:tint="#94A3B8" />
+            app:tint="@color/traveller_text_hint" />
 
     </LinearLayout>
 

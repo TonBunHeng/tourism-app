@@ -14,7 +14,7 @@
         android:layout_width="40dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
-        android:background="#CBD5E1" />
+        android:background="@color/app_handle_color" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -34,7 +34,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
-                android:textColor="#0F172A"
+                android:textColor="@color/traveller_text_dark"
                 android:textSize="19sp"
                 android:textStyle="bold"
                 tools:text="Filter by Branch" />
@@ -44,7 +44,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
-                android:textColor="#64748B"
+                android:textColor="@color/traveller_text_muted"
                 android:textSize="13sp"
                 tools:text="Choose a Siem Reap location to narrow feedback" />
 
@@ -68,12 +68,12 @@
         android:fontFamily="sans-serif-medium"
         android:insetTop="0dp"
         android:insetBottom="0dp"
-        android:text="Cancel"
+        android:text="@string/saved_cancel_action"
         android:textAllCaps="false"
-        android:textColor="#334155"
+        android:textColor="@color/app_btn_tonal_text"
         android:textSize="14.5sp"
         android:textStyle="bold"
-        app:backgroundTint="#EFF3F8"
+        app:backgroundTint="@color/app_btn_tonal_bg"
         app:cornerRadius="14dp" />
 
 </LinearLayout>

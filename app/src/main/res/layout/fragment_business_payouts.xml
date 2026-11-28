@@ -32,7 +32,7 @@
                 android:layout_gravity="center"
                 android:contentDescription="@string/cd_back"
                 android:src="@drawable/ic_detail_back"
-                app:tint="#0F172A" />
+                app:tint="@color/traveller_text_dark" />
 
         </FrameLayout>
 
@@ -49,7 +49,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.06"
                 android:text="BUSINESS / FINANCE"
-                android:textColor="#64748B"
+                android:textColor="@color/traveller_text_muted"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -59,7 +59,7 @@
                 android:layout_marginTop="2dp"
                 android:fontFamily="sans-serif-medium"
                 android:text="Payouts &amp; Billing"
-                android:textColor="#0F172A"
+                android:textColor="@color/traveller_text_dark"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -96,7 +96,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.06"
                     android:text="NEXT SCHEDULED PAYOUT"
-                    android:textColor="#003E83"
+                    android:textColor="@color/app_dialog_accent"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
 
@@ -106,7 +106,7 @@
                     android:layout_marginTop="8dp"
                     android:fontFamily="sans-serif-medium"
                     android:text="$3,850.00"
-                    android:textColor="#0F172A"
+                    android:textColor="@color/traveller_text_dark"
                     android:textSize="32sp"
                     android:textStyle="bold" />
 
@@ -116,7 +116,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="Scheduled for Friday, 10:00 AM • USD ($)"
-                    android:textColor="#64748B"
+                    android:textColor="@color/traveller_text_muted"
                     android:textSize="13sp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -124,7 +124,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="46dp"
                     android:layout_marginTop="16dp"
-                    android:backgroundTint="#003E83"
+                    android:backgroundTint="@color/primary"
                     android:fontFamily="sans-serif-medium"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
@@ -146,7 +146,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.06"
                 android:text="SETTLEMENT ACCOUNT"
-                android:textColor="#64748B"
+                android:textColor="@color/traveller_text_muted"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
 
@@ -185,7 +185,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="ABA Business •••• 4829"
-                        android:textColor="#0F172A"
+                        android:textColor="@color/traveller_text_dark"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
@@ -194,7 +194,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="KHQR, Visa &amp; Mastercard enabled"
-                        android:textColor="#64748B"
+                        android:textColor="@color/traveller_text_muted"
                         android:textSize="12sp" />
 
                 </LinearLayout>
@@ -208,7 +208,7 @@
                     android:paddingHorizontal="9dp"
                     android:paddingVertical="4dp"
                     android:text="Verified"
-                    android:textColor="#15803D"
+                    android:textColor="@color/biz_growth_text"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -223,7 +223,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.06"
                 android:text="RECENT SETTLEMENTS"
-                android:textColor="#64748B"
+                android:textColor="@color/traveller_text_muted"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
 
@@ -254,7 +254,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
                             android:text="Weekly Branch Payout"
-                            android:textColor="#0F172A"
+                            android:textColor="@color/traveller_text_dark"
                             android:textSize="14.5sp"
                             android:textStyle="bold" />
 
@@ -263,7 +263,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:text="Oct 12 • Settled to ABA Business"
-                            android:textColor="#64748B"
+                            android:textColor="@color/traveller_text_muted"
                             android:textSize="12sp" />
 
                     </LinearLayout>
@@ -273,7 +273,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="+$3,850"
-                        android:textColor="#15803D"
+                        android:textColor="@color/biz_growth_text"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -282,7 +282,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="#EAEFF5" />
+                    android:background="@color/app_divider_biz" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -302,7 +302,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
                             android:text="Weekly Branch Payout"
-                            android:textColor="#0F172A"
+                            android:textColor="@color/traveller_text_dark"
                             android:textSize="14.5sp"
                             android:textStyle="bold" />
 
@@ -311,7 +311,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:text="Oct 05 • Settled to ABA Business"
-                            android:textColor="#64748B"
+                            android:textColor="@color/traveller_text_muted"
                             android:textSize="12sp" />
 
                     </LinearLayout>
@@ -321,7 +321,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:text="+$4,120"
-                        android:textColor="#15803D"
+                        android:textColor="@color/biz_growth_text"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 

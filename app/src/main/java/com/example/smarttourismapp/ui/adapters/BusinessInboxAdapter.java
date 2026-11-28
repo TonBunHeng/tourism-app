@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.smarttourismapp.R;
@@ -60,9 +61,15 @@ public class BusinessInboxAdapter extends RecyclerView.Adapter<BusinessInboxAdap
         holder.tvMessageTime.setText(item.getTimeLabel());
 
         boolean hasUnread = item.getUnreadCount() > 0;
-        holder.tvMessageTime.setTextColor(hasUnread ? 0xFF003E83 : 0xFF64748B);
-        holder.tvMessagePreview.setTextColor(hasUnread ? 0xFF334155 : 0xFF64748B);
-        holder.tvMessagePreview.setTypeface(Typeface.DEFAULT, hasUnread ? Typeface.NORMAL : Typeface.NORMAL);
+        holder.tvMessageTime.setTextColor(ContextCompat.getColor(
+                holder.itemView.getContext(),
+                hasUnread ? R.color.app_dialog_accent : R.color.traveller_text_muted
+        ));
+        holder.tvMessagePreview.setTextColor(ContextCompat.getColor(
+                holder.itemView.getContext(),
+                hasUnread ? R.color.app_text_secondary : R.color.traveller_text_muted
+        ));
+        holder.tvMessagePreview.setTypeface(Typeface.DEFAULT, Typeface.NORMAL);
 
         if (hasUnread) {
             holder.tvUnreadCount.setVisibility(View.VISIBLE);

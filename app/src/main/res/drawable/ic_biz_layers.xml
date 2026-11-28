@@ -8,21 +8,21 @@
         android:fillColor="#00000000"
         android:pathData="M12,2L2,7l10,5 10,-5 -10,-5z"
         android:strokeWidth="1.9"
-        android:strokeColor="#003E83"
+        android:strokeColor="@color/app_dialog_accent"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:fillColor="#00000000"
         android:pathData="M2,12l10,5 10,-5"
         android:strokeWidth="1.9"
-        android:strokeColor="#003E83"
+        android:strokeColor="@color/app_dialog_accent"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:fillColor="#00000000"
         android:pathData="M2,17l10,5 10,-5"
         android:strokeWidth="1.9"
-        android:strokeColor="#003E83"
+        android:strokeColor="@color/app_dialog_accent"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>

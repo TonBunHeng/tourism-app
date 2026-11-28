@@ -1,5 +1,6 @@
 package com.example.smarttourismapp.ui.traveller;
 
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -15,7 +16,6 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
@@ -27,6 +27,7 @@ import com.example.smarttourismapp.data.repository.DestinationRepository;
 import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.ui.adapters.CategoryAdapter;
 import com.example.smarttourismapp.ui.adapters.DestinationAdapter;
+import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -59,6 +60,7 @@ public class TravellerExploreFragment extends Fragment {
     private TextView tvPlacesCount;
     private EditText etSearch;
     private ImageButton btnClearSearch;
+    private ImageButton btnFilter;
     private ImageButton btnGridView;
     private ImageButton btnListView;
     private RecyclerView rvDestinations;
@@ -110,7 +112,7 @@ public class TravellerExploreFragment extends Fragment {
         NestedScrollView nestedScrollView = view.findViewById(R.id.nestedScrollView);
         KeyboardUtils.setupFormKeyboardAvoidance(nestedScrollView);
 
-        ImageButton btnFilter = view.findViewById(R.id.btnFilter);
+        btnFilter = view.findViewById(R.id.btnFilter);
         ImageButton btnNotification = view.findViewById(R.id.btnNotification);
         View locationRow = view.findViewById(R.id.locationRow);
         View cardAvatar = view.findViewById(R.id.cardAvatar);
@@ -216,6 +218,7 @@ public class TravellerExploreFragment extends Fragment {
         btnFilter.setOnClickListener(v -> showFilterBottomSheet());
         btnResetEmpty.setOnClickListener(v -> resetAllFilters());
 
+        updateFilterButtonTint();
         applyFilters();
     }
 
@@ -322,7 +325,7 @@ public class TravellerExploreFragment extends Fragment {
     }
 
     private void showFilterBottomSheet() {
-        BottomSheetDialog dialog = new BottomSheetDialog(requireContext());
+        BottomSheetDialog dialog = ModernDialog.createRoundedBottomSheet(requireContext());
         View sheetView = getLayoutInflater().inflate(
                 R.layout.dialog_explore_filter,
                 (ViewGroup) getView(),
@@ -369,11 +372,21 @@ public class TravellerExploreFragment extends Fragment {
                 sortOption = SORT_RECOMMENDED;
             }
             savedOnly = switchSavedOnly.isChecked();
+            updateFilterButtonTint();
             applyFilters();
             dialog.dismiss();
         });
 
         dialog.show();
+    }
+
+    private void updateFilterButtonTint() {
+        if (btnFilter == null || getContext() == null) {
+            return;
+        }
+        boolean hasActiveFilter = sortOption != SORT_RECOMMENDED || savedOnly;
+        int colorRes = hasActiveFilter ? R.color.app_dialog_accent : R.color.traveller_text_muted;
+        btnFilter.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), colorRes)));
     }
 
     private void showLocationPicker() {
@@ -383,19 +396,38 @@ public class TravellerExploreFragment extends Fragment {
                 "Preah Sihanouk, Cambodia",
                 "Kampot, Cambodia"
         };
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Select Location")
-                .setItems(locations, (dialog, which) -> {
-                    selectedLocation = locations[which];
+        final String[] subtitles = new String[]{
+                "Angkor Wat, Pub Street & Bayon",
+                "Royal Palace, Riverside & Museums",
+                "Koh Rong, Islands & Coastal Beaches",
+                "Bokor Mountain, River & Pepper Farms"
+        };
+        int selectedIndex = 0;
+        for (int i = 0; i < locations.length; i++) {
+            if (locations[i].equals(selectedLocation)) {
+                selectedIndex = i;
+                break;
+            }
+        }
+        ModernDialog.showSingleChoiceSheet(
+                requireContext(),
+                "Select Location",
+                "Choose your Cambodia travel base",
+                locations,
+                subtitles,
+                selectedIndex,
+                index -> {
+                    selectedLocation = locations[index];
                     tvLocation.setText(selectedLocation);
-                })
-                .show();
+                }
+        );
     }
 
     private void resetAllFilters() {
         selectedCategoryKey = "All";
         sortOption = SORT_RECOMMENDED;
         savedOnly = false;
+        updateFilterButtonTint();
         categoryAdapter.setSelectedKey("All");
         if (etSearch.getText() != null && etSearch.getText().length() > 0) {
             etSearch.setText("");

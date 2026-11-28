@@ -7,6 +7,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.smarttourismapp.R;
@@ -62,28 +63,28 @@ public class BusinessReviewAdapter extends RecyclerView.Adapter<BusinessReviewAd
 
         if (item.isComplaint()) {
             holder.tvReviewerInitials.setBackgroundResource(R.drawable.bg_biz_avatar_soft_red);
-            holder.tvReviewerInitials.setTextColor(0xFFEF4444);
-            holder.tvReviewRating.setTextColor(0xFFD97706);
+            holder.tvReviewerInitials.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.app_danger));
+            holder.tvReviewRating.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.biz_notif_amber));
             holder.tvBranchBadge.setBackgroundResource(R.drawable.bg_biz_complaint_tag);
-            holder.tvBranchBadge.setTextColor(0xFFB45309);
+            holder.tvBranchBadge.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.biz_complaint_text));
             holder.tvBranchBadge.setText("Complaint • " + item.getBranchName());
         } else {
             holder.tvReviewerInitials.setBackgroundResource(R.drawable.bg_biz_avatar_soft_blue);
-            holder.tvReviewerInitials.setTextColor(0xFF003E83);
-            holder.tvReviewRating.setTextColor(0xFF15803D);
+            holder.tvReviewerInitials.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.app_dialog_accent));
+            holder.tvReviewRating.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.biz_growth_text));
             holder.tvBranchBadge.setBackgroundResource(R.drawable.bg_biz_recommendation_tag);
-            holder.tvBranchBadge.setTextColor(0xFF15803D);
+            holder.tvBranchBadge.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.biz_growth_text));
             holder.tvBranchBadge.setText("Recommended • " + item.getBranchName());
         }
 
         if (item.hasOwnerReply()) {
             holder.tvReplyBadge.setVisibility(View.VISIBLE);
             holder.tvOwnerReplyPreview.setText("Your reply: \"" + item.getOwnerReply() + "\"");
-            holder.tvOwnerReplyPreview.setTextColor(0xFF15803D);
+            holder.tvOwnerReplyPreview.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.biz_growth_text));
         } else {
             holder.tvReplyBadge.setVisibility(View.GONE);
             holder.tvOwnerReplyPreview.setText("Tap to view details & reply →");
-            holder.tvOwnerReplyPreview.setTextColor(0xFF003E83);
+            holder.tvOwnerReplyPreview.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.app_dialog_accent));
         }
 
         holder.itemView.setOnClickListener(v -> {

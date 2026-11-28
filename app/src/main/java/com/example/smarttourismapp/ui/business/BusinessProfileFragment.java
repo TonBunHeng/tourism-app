@@ -15,6 +15,8 @@ import androidx.fragment.app.Fragment;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
 import com.example.smarttourismapp.ui.auth.SignInActivity;
+import com.example.smarttourismapp.utils.ProfilePreferences;
+import com.example.smarttourismapp.utils.ThemeManager;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 public class BusinessProfileFragment extends Fragment {
@@ -25,6 +27,7 @@ public class BusinessProfileFragment extends Fragment {
     private TextView tvSettingCurrencyValue;
     private TextView tvProfileNotifBadge;
     private TextView tvNotificationStatus;
+    private TextView tvBizAppearanceValue;
     private MaterialSwitch switchAutoAcceptOrders;
     private MaterialSwitch switchAutoFlagReviews;
 
@@ -53,6 +56,7 @@ public class BusinessProfileFragment extends Fragment {
         tvSettingCurrencyValue = view.findViewById(R.id.tvSettingCurrencyValue);
         tvProfileNotifBadge = view.findViewById(R.id.tvProfileNotifBadge);
         tvNotificationStatus = view.findViewById(R.id.tvNotificationStatus);
+        tvBizAppearanceValue = view.findViewById(R.id.tvBizAppearanceValue);
 
         View btnProfileQuickSettings = view.findViewById(R.id.btnProfileQuickSettings);
         View btnManageBusinessSettings = view.findViewById(R.id.btnManageBusinessSettings);
@@ -66,6 +70,7 @@ public class BusinessProfileFragment extends Fragment {
         View rowBranchDirectory = view.findViewById(R.id.rowBranchDirectory);
         View rowPayoutsBilling = view.findViewById(R.id.rowPayoutsBilling);
         View rowBusinessNotifications = view.findViewById(R.id.rowBusinessNotifications);
+        View rowBizAppearance = view.findViewById(R.id.rowBizAppearance);
         View rowSecurityAccess = view.findViewById(R.id.rowSecurityAccess);
         View rowOwnerSupport = view.findViewById(R.id.rowOwnerSupport);
         View tvSignOut = view.findViewById(R.id.tvSignOut);
@@ -120,6 +125,10 @@ public class BusinessProfileFragment extends Fragment {
             ).show();
         });
 
+        if (rowBizAppearance != null) {
+            rowBizAppearance.setOnClickListener(v -> showAppearancePicker());
+        }
+
         tvSignOut.setOnClickListener(v ->
                 BusinessModernDialog.showInfoDialog(
                         requireContext(),
@@ -148,6 +157,43 @@ public class BusinessProfileFragment extends Fragment {
         bindDynamicValues();
     }
 
+    private void showAppearancePicker() {
+        final String[] modes = new String[]{
+                ThemeManager.MODE_LIGHT,
+                ThemeManager.MODE_DARK,
+                ThemeManager.MODE_SYSTEM
+        };
+        final String[] subtitles = new String[]{
+                "Crisp bright surfaces for daytime operations",
+                "Easy on eyes in low-light environments",
+                "Automatically match device theme"
+        };
+        String current = new ProfilePreferences(requireContext()).getAppearance();
+        int checkedIndex = 0;
+        for (int i = 0; i < modes.length; i++) {
+            if (modes[i].equals(current)) {
+                checkedIndex = i;
+                break;
+            }
+        }
+        BusinessModernDialog.showSingleChoiceSheet(
+                requireContext(),
+                getString(R.string.profile_menu_appearance_title),
+                getString(R.string.profile_menu_appearance_subtitle),
+                modes,
+                subtitles,
+                checkedIndex,
+                index -> {
+                    String chosen = modes[index];
+                    if (tvBizAppearanceValue != null) {
+                        tvBizAppearanceValue.setText(chosen);
+                    }
+                    ThemeManager.setThemeMode(requireContext(), chosen);
+                    Toast.makeText(requireContext(), "Appearance set to " + chosen, Toast.LENGTH_SHORT).show();
+                }
+        );
+    }
+
     private void openSubScreen(@NonNull Fragment fragment, @NonNull String tag) {
         if (getActivity() instanceof BusinessMainActivity) {
             ((BusinessMainActivity) getActivity()).openSubScreen(fragment, tag);
@@ -165,6 +211,10 @@ public class BusinessProfileFragment extends Fragment {
                 repo.getBusinessName(requireContext()) + " · " + repo.getOperatingHours(requireContext())
         );
         tvSettingCurrencyValue.setText(repo.getCurrency(requireContext()) + " • KHQR & Card");
+
+        if (tvBizAppearanceValue != null) {
+            tvBizAppearanceValue.setText(new ProfilePreferences(requireContext()).getAppearance());
+        }
 
         bindingSwitches = true;
         switchAutoAcceptOrders.setChecked(repo.isAutoAcceptOrders(requireContext()));
