@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
@@ -23,6 +24,7 @@ import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.NotificationDto;
 import com.example.smarttourismapp.ui.adapters.TravellerNotificationAdapter;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
+import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
 import com.example.smarttourismapp.utils.UserUiHelper;
 
 import java.util.ArrayList;
@@ -43,6 +45,8 @@ public class NotificationsFragment extends Fragment {
 
     private TravellerNotificationAdapter adapter;
     private RecyclerView rvNotifications;
+    private View skeletonNotifications;
+    private SwipeRefreshLayout swipeRefresh;
     private View layoutEmptyNotifications;
     private TextView tvEmptyNotifTitle;
     private TextView tvEmptyNotifSub;
@@ -83,7 +87,19 @@ public class NotificationsFragment extends Fragment {
         UserUiHelper.bindAvatar(requireContext(), ivAvatar);
 
         rvNotifications = view.findViewById(R.id.rvNotifications);
+        skeletonNotifications = view.findViewById(R.id.skeletonNotifications);
+        swipeRefresh = view.findViewById(R.id.swipeRefresh);
         layoutEmptyNotifications = view.findViewById(R.id.layoutEmptyNotifications);
+        SkeletonHelper.styleSwipeRefresh(swipeRefresh);
+        if (swipeRefresh != null) {
+            swipeRefresh.setOnChildScrollUpCallback((parent, child) ->
+                    rvNotifications.getVisibility() == View.VISIBLE && rvNotifications.canScrollVertically(-1)
+            );
+            swipeRefresh.setOnRefreshListener(() -> {
+                swipeRefresh.setRefreshing(false);
+                fetchNotifications();
+            });
+        }
         tvEmptyNotifTitle = view.findViewById(R.id.tvEmptyNotifTitle);
         tvEmptyNotifSub = view.findViewById(R.id.tvEmptyNotifSub);
         tvNewBadge = view.findViewById(R.id.tvNewBadge);
@@ -157,6 +173,9 @@ public class NotificationsFragment extends Fragment {
             return;
         }
 
+        layoutEmptyNotifications.setVisibility(View.GONE);
+        SkeletonHelper.showSkeleton(skeletonNotifications, rvNotifications);
+
         ApiClient.getApiService().getNotifications().enqueue(new Callback<>() {
             @Override
             public void onResponse(
@@ -180,6 +199,7 @@ public class NotificationsFragment extends Fragment {
                     tvEmptyNotifTitle.setText(R.string.notif_empty_caught_up_title);
                     tvEmptyNotifSub.setText(R.string.notif_empty_caught_up_sub);
                 }
+                SkeletonHelper.hideSkeleton(skeletonNotifications, null, true);
                 applyFilter();
             }
 
@@ -190,6 +210,7 @@ public class NotificationsFragment extends Fragment {
                 }
                 tvEmptyNotifTitle.setText(R.string.notif_empty_error_title);
                 tvEmptyNotifSub.setText(R.string.notif_empty_error_sub);
+                SkeletonHelper.hideSkeleton(skeletonNotifications, null, true);
                 applyFilter();
             }
         });

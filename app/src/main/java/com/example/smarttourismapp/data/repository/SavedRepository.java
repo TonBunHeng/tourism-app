@@ -67,6 +67,10 @@ public final class SavedRepository {
         return Collections.unmodifiableList(collections);
     }
 
+    public boolean hasLoadedFavoritesFromNetwork() {
+        return usingRemoteFavorites;
+    }
+
     public void addCollection(String title, String subtitle) {
         int index = collections.size() + 1;
         int imageRes = (index % 2 == 0) ? R.drawable.img_angkor_wat : R.drawable.img_kampot;

@@ -82,6 +82,10 @@ public final class DestinationRepository {
         return Collections.unmodifiableList(destinations);
     }
 
+    public boolean hasLoadedPlacesFromNetwork() {
+        return hasLoadedPlacesFromNetwork;
+    }
+
     public List<CategoryChip> getCategoryChips() {
         return Collections.unmodifiableList(cachedCategories);
     }

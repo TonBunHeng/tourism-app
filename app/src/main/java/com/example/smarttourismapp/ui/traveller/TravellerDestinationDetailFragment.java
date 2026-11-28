@@ -20,6 +20,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.smarttourismapp.R;
@@ -31,6 +32,7 @@ import com.example.smarttourismapp.data.repository.SavedRepository;
 import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.model.DestinationDetailData;
 import com.example.smarttourismapp.ui.adapters.DetailGalleryAdapter;
+import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
 import com.google.android.material.chip.ChipGroup;
 
 import java.util.ArrayList;
@@ -101,6 +103,9 @@ public class TravellerDestinationDetailFragment extends Fragment {
     private TextView tvAboutDescription;
     private LinearLayout llHighlights;
     private TextView btnBookPackage;
+    private View skeletonDetail;
+    private View contentDetail;
+    private SwipeRefreshLayout swipeRefresh;
 
     public TravellerDestinationDetailFragment() {
     }
@@ -164,6 +169,26 @@ public class TravellerDestinationDetailFragment extends Fragment {
         llHighlights = view.findViewById(R.id.llHighlights);
         TextView btnViewOnMap = view.findViewById(R.id.btnViewOnMap);
         btnBookPackage = view.findViewById(R.id.btnBookPackage);
+        skeletonDetail = view.findViewById(R.id.skeletonDetail);
+        contentDetail = view.findViewById(R.id.contentDetail);
+        swipeRefresh = view.findViewById(R.id.swipeRefresh);
+        SkeletonHelper.styleSwipeRefresh(swipeRefresh);
+        if (swipeRefresh != null) {
+            swipeRefresh.setOnRefreshListener(() -> {
+                swipeRefresh.setRefreshing(false);
+                SkeletonHelper.showSkeleton(skeletonDetail, contentDetail);
+                if (remoteId > 0) {
+                    fetchPlaceDetailsFromApi(remoteId);
+                } else {
+                    view.postDelayed(() -> {
+                        if (isAdded()) {
+                            bindInitialUi();
+                            SkeletonHelper.hideSkeleton(skeletonDetail, contentDetail, true);
+                        }
+                    }, 350);
+                }
+            });
+        }
 
         bindInitialUi();
 
@@ -177,6 +202,7 @@ public class TravellerDestinationDetailFragment extends Fragment {
         });
 
         if (remoteId > 0) {
+            SkeletonHelper.showSkeleton(skeletonDetail, contentDetail);
             fetchPlaceDetailsFromApi(remoteId);
         }
     }
@@ -246,7 +272,11 @@ public class TravellerDestinationDetailFragment extends Fragment {
                     @NonNull Call<ApiResponse<PlaceDto>> call,
                     @NonNull Response<ApiResponse<PlaceDto>> response
             ) {
-                if (!isAdded() || !response.isSuccessful() || response.body() == null || response.body().getData() == null) {
+                if (!isAdded()) {
+                    return;
+                }
+                if (!response.isSuccessful() || response.body() == null || response.body().getData() == null) {
+                    SkeletonHelper.hideSkeleton(skeletonDetail, contentDetail, true);
                     return;
                 }
                 PlaceDto place = response.body().getData();
@@ -329,11 +359,14 @@ public class TravellerDestinationDetailFragment extends Fragment {
                 if (!urls.isEmpty()) {
                     bindGalleryUrls(urls);
                 }
+                SkeletonHelper.hideSkeleton(skeletonDetail, contentDetail, true);
             }
 
             @Override
             public void onFailure(@NonNull Call<ApiResponse<PlaceDto>> call, @NonNull Throwable t) {
-                // Keep initial data
+                if (isAdded()) {
+                    SkeletonHelper.hideSkeleton(skeletonDetail, contentDetail, true);
+                }
             }
         });
     }

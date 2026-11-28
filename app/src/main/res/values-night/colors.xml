@@ -137,4 +137,11 @@
     <color name="biz_complaint_text">#FCD34D</color>
     <color name="biz_notif_indigo">#818CF8</color>
     <color name="biz_notif_amber">#FBBF24</color>
+
+    <!-- Modern Shimmer Skeleton Loading Tokens -->
+    <color name="shimmer_base">#1E293B</color>
+    <color name="shimmer_base_elevated">#283548</color>
+    <color name="shimmer_highlight_overlay">#3894A3B8</color>
+    <color name="shimmer_card_bg">#141E30</color>
+    <color name="shimmer_card_stroke">#24324A</color>
 </resources>
