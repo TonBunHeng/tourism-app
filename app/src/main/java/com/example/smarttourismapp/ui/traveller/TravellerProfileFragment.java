@@ -17,6 +17,7 @@ import androidx.fragment.app.Fragment;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
+import com.example.smarttourismapp.utils.LocaleHelper;
 import com.example.smarttourismapp.utils.ProfilePreferences;
 import com.example.smarttourismapp.utils.ThemeManager;
 
@@ -147,6 +148,7 @@ public class TravellerProfileFragment extends Fragment {
 
     private void showLanguagePicker() {
         final String[] languages = new String[]{"English", "ភាសាខ្មែរ", "Français"};
+//        final String[] languages = new String[]{"English", "ភាសាខ្មែរ"};
         final String[] subtitles = new String[]{
                 "International English interface",
                 "Khmer script & Cambodia localization",
@@ -173,6 +175,7 @@ public class TravellerProfileFragment extends Fragment {
                     profilePrefs.setLanguage(chosen);
                     tvLanguageValue.setText(chosen);
                     showToast("Language set to " + chosen);
+                    LocaleHelper.applyLanguage(requireContext(), chosen);
                 }
         );
     }
