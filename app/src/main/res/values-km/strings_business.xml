@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="app_name">Smart Tourism App</string>
+    <string name="string">\@string/</string>
+
+    <!-- Sign In Screen -->
+    <string name="auth_sign_in">ចូលគណនី</string>
+    <string name="auth_sign_guide">សូមចូលគណនីរបស់អ្នកមុននឹងប្រើប្រាស់កម្មវិធីនេះ!</string>
+    <string name="auth_no_account">មិនទាន់មានគណនីមែនទេ?</string>
+    <string name="auth_or">ឬ</string>
+    <string name="auth_or_divider">ឬ</string>
+
+    <!-- Sign Up Screen -->
+    <string name="auth_sign_up">ចុះឈ្មោះ</string>
+    <string name="auth_sing_up">ចុះឈ្មោះ</string>
+    <string name="auth_sign_up_des">បង្កើតគណនីថ្មីមុននឹងប្រើប្រាស់កម្មវិធីនេះ។</string>
+    <string name="auth_already_have_accounts">មានគណនីរួចហើយមែនទេ? </string>
+
+    <!-- Forget Password Screen -->
+    <string name="auth_forget_password">ភ្លេចពាក្យសម្ងាត់</string>
+    <string name="auth_forget_password_subtitle">យើងនឹងផ្ញើលេខកូដទៅកាន់អ៊ីមែលរបស់អ្នក</string>
+    <string name="auth_required_asterisk">*</string>
+    <string name="auth_hint_enter_email">សូមបញ្ចូលអ៊ីមែលរបស់អ្នក</string>
+    <string name="auth_btn_send">ផ្ញើ</string>
+    <string name="auth_error_email_empty">សូមបញ្ចូលអ៊ីមែលរបស់អ្នក</string>
+    <string name="auth_error_email_invalid">សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលដែលត្រឹមត្រូវ</string>
+    <string name="auth_reset_code_sent">លេខកូដផ្ទៀងផ្ទាត់ត្រូវបានផ្ញើទៅអ៊ីមែលរបស់អ្នកហើយ</string>
+
+    <!-- Reset Password Screen -->
+    <string name="auth_reset_password">កំណត់ពាក្យសម្ងាត់ឡើងវិញ</string>
+    <string name="auth_reset_password_subtitle">ពាក្យសម្ងាត់ថ្មីរបស់អ្នកត្រូវតែខុសពី\nពាក្យសម្ងាត់ដែលធ្លាប់ប្រើពីមុន</string>
+    <string name="auth_label_new_password">ពាក្យសម្ងាត់ថ្មី</string>
+    <string name="auth_hint_new_password">សូមបញ្ចូលពាក្យសម្ងាត់ថ្មីរបស់អ្នក</string>
+    <string name="auth_hint_confirm_new_password">សូមបញ្ចូលការបញ្ជាក់ពាក្យសម្ងាត់</string>
+    <string name="auth_btn_set_new_password">កំណត់ពាក្យសម្ងាត់ថ្មី</string>
+    <string name="auth_error_password_empty">សូមបញ្ចូលពាក្យសម្ងាត់ថ្មីរបស់អ្នក</string>
+    <string name="auth_error_password_short">ពាក្យសម្ងាត់ត្រូវមានយ៉ាងហោចណាស់ ៦ តួអក្សរ</string>
+    <string name="auth_error_confirm_password_empty">សូមបញ្ចូលការបញ្ជាក់ពាក្យសម្ងាត់</string>
+    <string name="auth_error_password_mismatch">ពាក្យសម្ងាត់មិនត្រូវគ្នាទេ</string>
+    <string name="auth_password_reset_success">បានកំណត់ពាក្យសម្ងាត់ឡើងវិញដោយជោគជ័យ</string>
+
+    <!-- Common Button -->
+    <string name="common_btn_get_start">ចាប់ផ្តើម</string>
+    <string name="common_btn_next">បន្ទាប់</string>
+    <string name="common_btn_skip">រំលង</string>
+    <string name="common_btn_forgot">ភ្លេចពាក្យសម្ងាត់មែនទេ?</string>
+    <string name="common_btn_sign_in">ចូលគណនី</string>
+    <string name="common_btn_sign_up">ចុះឈ្មោះ</string>
+    <string name="common_btn_continue_with_facebook">បន្តជាមួយ Facebook</string>
+    <string name="common_btn_continue_with_google">បន្តជាមួយ Google</string>
+    <string name="common_btn_back">ត្រឡប់ក្រោយ</string>
+    <string name="common_bnt_tourism">អ្នកទេសចរ</string>
+    <string name="common_btn_owner">ម្ចាស់អាជីវកម្ម</string>
+
+    <!-- Common Text Label -->
+    <string name="common_label_name">ឈ្មោះ</string>
+    <string name="common_label_email">អ៊ីមែល</string>
+    <string name="common_label_password">ពាក្យសម្ងាត់</string>
+    <string name="common_label_confirm_password">បញ្ជាក់ពាក្យសម្ងាត់</string>
+    <string name="common_label_phone">លេខទូរស័ព្ទ</string>
+    <string name="common_label_dob">ថ្ងៃខែឆ្នាំកំណើត</string>
+    <string name="common_label_business_owner">ម្ចាស់អាជីវកម្ម</string>
+    <string name="common_label_business_owner_name">ឈ្មោះម្ចាស់អាជីវកម្ម</string>
+    <string name="common_label_address">អាសយដ្ឋាន</string>
+    <string name="common_label_type_of_business">ប្រភេទអាជីវកម្ម</string>
+
+    <!-- Common Text Input Hint -->
+    <string name="common_hint_email">បញ្ចូលអ៊ីមែលរបស់អ្នក</string>
+    <string name="common_hint_password">សូមបញ្ចូលពាក្យសម្ងាត់</string>
+    <string name="common_hint_confirm_password">សូមបញ្ចូលការបញ្ជាក់ពាក្យសម្ងាត់</string>
+    <string name="common_hint_first_name">នាមខ្លួន</string>
+    <string name="common_hint_last_name">នាមត្រកូល</string>
+    <string name="common_hint_phone">### ### ###</string>
+    <string name="common_hint_dob">ខខ/ថ្ងៃ/ឆ្នាំ</string>
+    <string name="common_hint_street_address">អាសយដ្ឋានផ្លូវ</string>
+    <string name="common_hint_street_address_line_2">អាសយដ្ឋានផ្លូវ បន្ទាត់ទី ២</string>
+    <string name="common_hint_city">ទីក្រុង / ខេត្ត</string>
+    <string name="common_hint_state_province">ខេត្ត / រាជធានី</string>
+    <string name="common_hint_postal_zip">លេខកូដប្រៃសណីយ៍</string>
+    <string name="common_hint_country">ប្រទេស</string>
+    <string name="common_hint_choose_business_type">ជ្រើសរើសប្រភេទអាជីវកម្មរបស់អ្នក</string>
+
+    <!-- Common Check Box -->
+    <string name="common_check_box_remember">ចងចាំខ្ញុំ</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title_1">បើកដំណើរការ!</string>
+    <string name="onboarding_title_2">ទទួលបានការជូនដំណឹង</string>
+    <string name="onboarding_title_3">ស្វែងយល់ជាមួយដំណើរកម្សាន្ត</string>
+    <string name="onboarding_title_4">តោះចាប់ផ្តើមទាំងអស់គ្នា</string>
+    <string name="onboarding_description1">ដើម្បីបទពិសោធន៍ល្អបំផុត យើងត្រូវការទីតាំង GPS របស់អ្នក។ វាជួយសម្រួលដល់ការប្តូរសំបុត្រ ការណែនាំកន្លែងក្បែរៗ និងច្រើនទៀត!</string>
+    <string name="onboarding_description2">យើងនឹងជូនដំណឹងនៅពេលអ្នកនៅជិតទីតាំងសំខាន់ៗដែលគួរទៅទស្សនា និងផ្តល់បទពិសោធន៍ថ្មីៗ។ ត្រៀមខ្លួនក្នុងការរុករក។</string>
+    <string name="onboarding_description3">ស្វែងរកប៊ូតុង Journey ដែលនឹងនាំអ្នកទៅកាន់ដំណើរទស្សនកិច្ចពហុព័ត៌មាន។ បង្កើតឡើងសម្រាប់អ្នកធ្វើដំណើរជំនាន់ថ្មី។</string>
+    <string name="onboarding_description4">គ្រប់គ្រងប័ណ្ណ សំបុត្រ ការជជែកផ្ទាល់ ២៤/៧ បញ្ជីកន្លែងទាក់ទាញ និងផែនទី។ ទាំងអស់ក្នុងកម្មវិធីតែមួយ។</string>
+
+    <!-- Bottom Navigation -->
+    <string name="biz_nav_home">ទំព័រដើម</string>
+    <string name="biz_nav_dashboard">ផ្ទាំងគ្រប់គ្រង</string>
+    <string name="biz_nav_message">សារ</string>
+    <string name="biz_nav_review">មតិកែលម្អ</string>
+    <string name="biz_nav_profile">គណនី</string>
+
+    <!-- Business Home Screen -->
+    <string name="biz_eyebrow_daily_ops">អាជីវកម្ម / ប្រតិបត្តិការប្រចាំថ្ងៃ</string>
+    <string name="biz_home_greeting">អរុណសួស្តី Alex</string>
+    <string name="biz_home_search_hint">ស្វែងរកការបញ្ជាទិញ វិក្កយបត្រ ឬបុគ្គលិក</string>
+    <string name="biz_hero_eyebrow">ប្រតិបត្តិការថ្ងៃនេះ</string>
+    <string name="biz_hero_title">បន្តដំណើរការបញ្ជាទិញ។\nរក្សាការសហការក្នុងក្រុម។</string>
+    <string name="biz_hero_subtitle">១២ ការបញ្ជាទិញបានត្រៀមរួចរាល់សម្រាប់ការចែកចាយ</string>
+    <string name="biz_section_daily_priorities">ការងារអាទិភាពប្រចាំថ្ងៃ</string>
+    <string name="biz_action_view_all">មើលទាំងអស់</string>
+    <string name="biz_priority_tag">ប្រតិបត្តិការ • ថ្ងៃនេះ</string>
+    <string name="biz_priority_title">បំពេញការបញ្ជាទិញ ១២ មុនម៉ោង ៥:០០ ល្ងាច</string>
+    <string name="biz_priority_meta">ឃ្លាំង A · បុគ្គលិក ៣ នាក់ត្រូវបានចាត់តាំង</string>
+    <string name="biz_section_recent_activity">សកម្មភាពថ្មីៗ</string>
+    <string name="biz_action_see_feed">មើលព័ត៌មាន</string>
+    <string name="biz_activity_initials">JL</string>
+    <string name="biz_activity_title">Jamie Lee · ២ ម៉ោងមុន</string>
+    <string name="biz_activity_subtitle">សារពើភ័ណ្ឌត្រូវបានធ្វើសមកាលកម្ម។ ស្តុកបានធ្វើបច្ចុប្បន្នភាព។</string>
+
+    <!-- Business Dashboard Screen -->
+    <string name="biz_eyebrow_performance">អាជីវកម្ម / ការអនុវត្ត</string>
+    <string name="biz_dashboard_title">ទិដ្ឋភាពទូទៅនៃអាជីវកម្ម</string>
+    <string name="biz_kpi_revenue_value">$12.4k</string>
+    <string name="biz_kpi_revenue_label">ចំណូលប្រចាំខែ</string>
+    <string name="biz_kpi_customers_value">1,240</string>
+    <string name="biz_kpi_customers_label">អតិថិជនក្នុងខែនេះ</string>
+    <string name="biz_chart_title">កំណើនចំណូល</string>
+    <string name="biz_chart_growth">↑ 12% ក្នុងខែនេះ</string>
+    <string name="biz_chart_insight">ការលក់ខ្លាំងបំផុតនៅថ្ងៃសៅរ៍។ សូមពិនិត្យមើលទីផ្សារចុងសប្តាហ៍។</string>
+    <string name="biz_section_transactions">ប្រតិបត្តិការថ្មីៗ</string>
+    <string name="biz_tx_1_title">សម្ភារៈការិយាល័យ</string>
+    <string name="biz_tx_1_meta">អ្នកផ្គត់ផ្គង់៖ Staples · ១៤ តុលា</string>
+    <string name="biz_tx_1_amount">-$450</string>
+    <string name="biz_tx_2_title">សេវាកម្មទីផ្សារ</string>
+    <string name="biz_tx_2_meta">អ្នកផ្គត់ផ្គង់៖ Ad Agency · ១៣ តុលា</string>
+    <string name="biz_tx_2_amount">-$1,200</string>
+
+    <!-- Business Message Inbox Screen -->
+    <string name="biz_inbox_title">ប្រអប់សារម្ចាស់អាជីវកម្ម</string>
+    <string name="biz_inbox_search_hint">ស្វែងរកអតិថិជន អ្នកផ្គត់ផ្គង់ បុគ្គលិក&#8230;</string>
+    <string name="biz_filter_all">ទាំងអស់</string>
+    <string name="biz_filter_unread">មិនទាន់អាន 8</string>
+    <string name="biz_filter_staff">បុគ្គលិក</string>
+    <string name="biz_inbox_footer">គ្រប់គ្រងអាជីវកម្មរបស់អ្នក មួយសារម្តងៗ។</string>
+
+    <!-- Business Chat Detail Screen -->
+    <string name="biz_chat_msg_1">សួស្តី Alex, តើអ្នកអាចបញ្ជាក់ថាតើការបញ្ជាទិញ #1024 សម្រាប់វត្តបូ ស្ថិតក្នុងខ្សែរត់កង់បីពេលរសៀលដែរឬទេ?</string>
+    <string name="biz_chat_msg_2">សួស្តី Jamie! បាទ អ្នកបើកបររបស់យើងទើបតែទទួលវាពីសាខាផ្លូវផាប់ស្ទ្រីត។</string>
+    <string name="biz_chat_msg_3">ការមកដល់ប៉ាន់ស្មានគឺប្រហែលម៉ោង ២:១៥ រសៀល។ ខ្ញុំនឹងផ្ញើការតាមដានផ្ទាល់ក្នុងពេលឆាប់ៗ។</string>
+    <string name="biz_chat_msg_4">អរគុណច្រើនសម្រាប់ការផ្តល់ដំណឹងយ៉ាងរហ័ស!</string>
+    <string name="biz_chat_msg_5">ម្យ៉ាងទៀត សូមបន្ថែមប្រអប់ស្លាបព្រាសមបន្ថែម ២ ឈុតទៀតប្រសិនបើនៅតែអាចធ្វើបាន។</string>
+    <string name="biz_chat_msg_6">រួចរាល់ហើយ — យើងបានជូនដំណឹងដល់អ្នកដឹកជញ្ជូនមុនពេលចេញដំណើរ។</string>
+
+    <!-- Business Review Screen -->
+    <string name="biz_owner_badge_role">ម្ចាស់អាជីវកម្មកម្ពុជា</string>
+    <string name="biz_owner_badge_city"> | សៀមរាប</string>
+    <string name="biz_review_eyebrow">បទពិសោធន៍អតិថិជន • សៀមរាប</string>
+    <string name="biz_review_title">ការវាយតម្លៃ &amp;\nមតិកែលម្អរបស់អតិថិជន</string>
+    <string name="biz_review_subtitle">ការវាយតម្លៃ ការណែនាំ និងពាក្យបណ្តឹងផ្ទាល់របស់អតិថិជននៅទូទាំងសាខាសៀមរាប។</string>
+    <string name="biz_tab_all_reviews">ការវាយតម្លៃទាំងអស់</string>
+    <string name="biz_tab_recommendations">ការណែនាំ</string>
+    <string name="biz_tab_complaints">ពាក្យបណ្តឹង</string>
+    <string name="biz_tab_complaints_count">14</string>
+    <string name="biz_rating_score">4.8</string>
+    <string name="biz_rating_out_of">/ 5.0</string>
+    <string name="biz_rating_trend">↑ +0.3 ធៀបនឹងខែមុន</string>
+    <string name="biz_rating_summary">ការវាយតម្លៃសរុប ៣៤២ នៅទូទាំងសាខាសៀមរាបក្នុងខែនេះ</string>
+    <string name="biz_stat_recommended_val">286</string>
+    <string name="biz_stat_recommended_lbl">បានណែនាំ</string>
+    <string name="biz_stat_complaints_val">14</string>
+    <string name="biz_stat_complaints_lbl">ពាក្យបណ្តឹង</string>
+    <string name="biz_stat_pending_val">8</string>
+    <string name="biz_stat_pending_lbl">រង់ចាំការឆ្លើយតប</string>
+    <string name="biz_section_latest_feedback">មតិកែលម្អចុងក្រោយរបស់អតិថិជន</string>
+    <string name="biz_action_filter_branch">ចម្រាញ់តាមសាខា</string>
+
+    <!-- Business Profile Screen -->
+    <string name="biz_account_title">គណនីអាជីវកម្ម</string>
+    <string name="biz_owner_name">Alex Morgan</string>
+    <string name="biz_owner_role">ម្ចាស់ &amp; ស្ថាបនិក</string>
+    <string name="biz_owner_business_name">KH Tourism &amp; Dining Group</string>
+    <string name="biz_owner_verified_badge">ដៃគូដែលបានផ្ទៀងផ្ទាត់ • កំពុងបើក</string>
+    <string name="biz_owner_location">សៀមរាប, កម្ពុជា</string>
+    <string name="biz_owner_hours">07:00 AM – 10:00 PM</string>
+    <string name="biz_owner_bio">គ្រប់គ្រងប្រតិបត្តិការប្រចាំថ្ងៃ ការអនុវត្តរបស់ក្រុម និងសុខភាពហិរញ្ញវត្ថុនៅគ្រប់ទីតាំង។</string>
+    <string name="biz_stat_staff_val">12</string>
+    <string name="biz_stat_staff_lbl">បុគ្គលិកសកម្ម</string>
+    <string name="biz_stat_locations_val">4</string>
+    <string name="biz_stat_locations_lbl">ទីតាំង</string>
+    <string name="biz_stat_revenue_val">$12.4k</string>
+    <string name="biz_stat_revenue_lbl">ចំណូលប្រចាំខែ</string>
+    <string name="biz_btn_manage_settings">គ្រប់គ្រងការកំណត់អាជីវកម្ម</string>
+
+    <!-- Business Settings Section -->
+    <string name="biz_section_settings">ការកំណត់អាជីវកម្ម</string>
+    <string name="biz_setting_profile_title">ព័ត៌មានអាជីវកម្ម &amp; ម៉ោងធ្វើការ</string>
+    <string name="biz_setting_branches_title">សាខាសកម្ម &amp; ឃ្លាំង</string>
+    <string name="biz_setting_branches_sub">ផ្លូវផាប់ស្ទ្រីត, ផ្សារចាស់, វត្តបូ, ឃ្លាំង A</string>
+    <string name="biz_setting_auto_accept_title">ទទួលការបញ្ជាទិញចូលដោយស្វ័យប្រវត្តិ</string>
+    <string name="biz_setting_auto_accept_sub">បញ្ជាក់ការកក់ដំណើរកម្សាន្ត និងអាហារស្តង់ដារដោយស្វ័យប្រវត្តិ</string>
+    <string name="biz_setting_currency_title">ការទូទាត់ &amp; រូបិយប័ណ្ណ</string>
+    <string name="biz_setting_auto_flag_title">សម្គាល់ពិន្ទុទាបដោយស្វ័យប្រវត្តិ</string>
+    <string name="biz_setting_auto_flag_sub">រំលេចការវាយតម្លៃក្រោម ៣.០★ សម្រាប់ការឆ្លើយតបភ្លាមៗ</string>
+
+    <!-- Business Management & Menu Section -->
+    <string name="biz_section_menu">ការគ្រប់គ្រង &amp; ម៉ឺនុយ</string>
+    <string name="biz_menu_notification_center">មជ្ឈមណ្ឌលជូនដំណឹង</string>
+    <string name="biz_menu_notification_center_sub">ការដាស់តឿនការបញ្ជាទិញ ស្តុកជិតអស់ &amp; បច្ចុប្បន្នភាពមតិកែលម្អ</string>
+    <string name="biz_menu_team">ការគ្រប់គ្រងក្រុម &amp; បុគ្គលិក</string>
+    <string name="biz_menu_team_sub">បុគ្គលិកសកម្ម ១២ នាក់នៅទូទាំង ៤ សាខា</string>
+    <string name="biz_menu_branch_directory">បញ្ជីសាខា</string>
+    <string name="biz_menu_branch_directory_sub">ស្ថានភាពប្រតិបត្តិការ សមត្ថភាព &amp; អ្នកគ្រប់គ្រង</string>
+    <string name="biz_menu_payouts">ការទូទាត់ប្រាក់ &amp; វិក្កយបត្រ</string>
+    <string name="biz_menu_payouts_sub">ការទូទាត់បន្ទាប់៖ $3,850 នៅថ្ងៃសុក្រ</string>
+    <string name="biz_menu_notifications">ការជូនដំណឹងអាជីវកម្ម</string>
+    <string name="biz_menu_notifications_sub">ការជូនដំណឹងជំរុញសម្រាប់ប្រតិបត្តិការ និងការវាយតម្លៃ</string>
+    <string name="biz_menu_notifications_on">បើក</string>
+    <string name="biz_menu_security">សុវត្ថិភាព &amp; សិទ្ធិចូលប្រើ</string>
+    <string name="biz_menu_security_sub">បានបើក 2FA • សិទ្ធិពេញលេញរបស់ម្ចាស់</string>
+    <string name="biz_menu_support">ជំនួយ &amp; ការគាំទ្រម្ចាស់អាជីវកម្ម</string>
+    <string name="biz_menu_support_sub">ផ្នែកអាទិភាព • +855 63 960 400</string>
+    <string name="biz_version_label">ប្រតិបត្តិការអាជីវកម្ម v2.0</string>
+    <string name="biz_sign_out">ចាកចេញពីគណនី</string>
+
+    <!-- Business Notifications Screen -->
+    <string name="biz_notif_eyebrow">អាជីវកម្ម / ការដាស់តឿន</string>
+    <string name="biz_notif_title">ការជូនដំណឹង</string>
+    <string name="biz_notif_mark_read">សម្គាល់ថាបានអានទាំងអស់</string>
+    <string name="biz_notif_tab_all">ទាំងអស់</string>
+    <string name="biz_notif_tab_orders">ការបញ្ជាទិញ</string>
+    <string name="biz_notif_tab_reviews">ការវាយតម្លៃ</string>
+    <string name="biz_notif_tab_system">ប្រព័ន្ធ</string>
+    <string name="biz_notif_empty_title">បានអានអស់ហើយ</string>
+    <string name="biz_notif_empty_sub">មិនមានការជូនដំណឹងត្រូវនឹងតម្រងនេះទេនៅពេលនេះ។</string>
+
+    <!-- Business Review Search Screen -->
+    <string name="biz_review_search_eyebrow">បទពិសោធន៍អតិថិជន / ស្វែងរក</string>
+    <string name="biz_review_search_title">ស្វែងរកការវាយតម្លៃ</string>
+    <string name="biz_review_search_hint">ស្វែងរកអតិថិជន សាខា ឬពាក្យគន្លឹះ&#8230;</string>
+    <string name="biz_review_search_empty_title">រកមិនឃើញមតិកែលម្អដែលត្រូវគ្នាទេ</string>
+    <string name="biz_review_search_empty_sub">សូមសាកល្បងពាក្យគន្លឹះផ្សេង ឈ្មោះអតិថិជន ឬកំណត់តម្រងសាខាឡើងវិញ។</string>
+    <string name="biz_review_search_reset">កំណត់ការស្វែងរកឡើងវិញ</string>
+</resources>

@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="traveller_greeting">Bienvenue, linart !</string>
+    <string name="traveller_explore_title">Explorez le Cambodge !</string>
+    <string name="traveller_location">Siem Reap, Cambodge</string>
+    <string name="traveller_search_hint">Rechercher temples, îles, parcs…</string>
+    <string name="traveller_popular_destinations">Destinations populaires</string>
+    <string name="traveller_all_destinations">Toutes les destinations</string>
+    <string name="traveller_places_count_format">%d lieux</string>
+    <string name="traveller_place_count_single">1 lieu</string>
+    <string name="traveller_empty_title">Aucune destination trouvée</string>
+    <string name="traveller_empty_subtitle">Essayez un autre mot-clé, une catégorie ou réinitialisez vos filtres.</string>
+    <string name="traveller_reset_filters">Réinitialiser les filtres</string>
+    <string name="traveller_filter_title">Trier &amp; Filtrer</string>
+    <string name="traveller_sort_by">Trier par</string>
+    <string name="traveller_sort_recommended">Recommandé</string>
+    <string name="traveller_sort_rating">Mieux notés</string>
+    <string name="traveller_sort_price_low">Prix : croissant</string>
+    <string name="traveller_sort_price_high">Prix : décroissant</string>
+    <string name="traveller_filter_saved_only">Lieux enregistrés uniquement</string>
+    <string name="traveller_apply_filters">Appliquer</string>
+    <string name="traveller_live_geo_discovery">Découverte géo en direct</string>
+    <string name="traveller_explore_on_map">Explorer sur la carte</string>
+    <string name="traveller_explore_map_desc">Découvrez 34 temples, plages secrètes &amp;\npoints de vue à proximité.</string>
+    <string name="traveller_view_spots_on_map">Voir 34 lieux sur la carte</string>
+    <string name="traveller_pin_koh_rong">Koh Rong</string>
+    <string name="traveller_pin_angkor">Angkor</string>
+    <string name="traveller_pin_phnom_penh">Phnom Penh</string>
+    <string name="traveller_daily_package_from">Forfait journalier à partir de</string>
+    <string name="traveller_per_day">/ jour</string>
+    <string name="traveller_explore_btn">Voir les détails</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_explore">Explorer</string>
+    <string name="nav_chat">Discussion</string>
+    <string name="nav_saved">Enregistré</string>
+    <string name="nav_profile">Profil</string>
+
+    <!-- Destination Detail -->
+    <string name="detail_about_title">À propos de cette destination</string>
+    <string name="detail_highlights_title">Points forts</string>
+    <string name="detail_reviews_format">(%s avis)</string>
+    <string name="detail_view_on_map">Voir sur la carte</string>
+    <string name="detail_book_package_format">Réserver • %d $/jour</string>
+    <string name="cd_back">Retour</string>
+    <string name="cd_favorite">Enregistrer la destination</string>
+    <string name="cd_share">Partager la destination</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_user_avatar">Photo de profil</string>
+    <string name="cd_filter">Filtrer les destinations</string>
+    <string name="cd_clear_search">Effacer la recherche</string>
+    <string name="cd_grid_view">Vue en grille</string>
+    <string name="cd_list_view">Vue en liste</string>
+    <string name="cd_bookmark">Marquer la destination</string>
+
+    <!-- AI Travel Guide Chat -->
+    <string name="chat_title">Guide de voyage IA</string>
+    <string name="chat_subtitle">Toujours actif • Alimenté par l\'IA</string>
+    <string name="chat_status_online">En ligne • Assistant voyage instantané</string>
+    <string name="chat_badge_expert">Expert UNESCO</string>
+    <string name="chat_reset">Réinitialiser</string>
+    <string name="chat_date_today">Aujourd\'hui, 9h41</string>
+    <string name="chat_just_now">À l\'instant</string>
+    <string name="chat_suggested_queries_label">SUGGESTIONS DE RECHERCHE</string>
+    <string name="chat_input_hint">Posez vos questions sur le Cambodge…</string>
+    <string name="chat_welcome_message">Choum Reap Sour, linart ! 🙏 Je suis votre guide de voyage IA pour le Cambodge. Que vous souhaitiez admirer le lever du soleil sur les temples, réserver un bateau rapide pour Koh Rong ou planifier un itinéraire à Siem Reap et Phnom Penh, je suis là pour vous aider !</string>
+    <string name="chat_sample_user_query">Pouvez-vous recommander le meilleur itinéraire d\'une journée aux temples d\'Angkor au lever du soleil ?</string>
+    <string name="chat_sample_itinerary_badge">Route du Patrimoine</string>
+    <string name="chat_sample_itinerary_title">Merveilles d\'Angkor en 1 jour</string>
+    <string name="chat_sample_itinerary_duration">Journée complète • ~8\nheures</string>
+    <string name="chat_sample_itinerary_body">Voici votre séquence idéale pour éviter la foule, admirer les magnifiques reflets des temples et explorer les merveilles de l\'UNESCO :\n\n• 5h00 — Lever du soleil à Angkor Wat au bassin nord\n• 7h30 — Porte sud d\'Angkor Thom &amp; visages souriants du Bayon\n• 10h00 — Ta Prohm (temple de la jungle) avant la chaleur de midi\n• 16h30 — Coucher de soleil panoramique à Phnom Bakheng</string>
+    <string name="cd_chat_menu">Plus d\'options</string>
+    <string name="cd_chat_attach">Suggestions rapides</string>
+    <string name="cd_chat_send">Envoyer le message</string>
+    <string name="cd_chat_ai_avatar">Avatar du guide IA</string>
+
+    <!-- Save Explore Screen -->
+    <string name="saved_header_title">Lieux enregistrés</string>
+    <string name="saved_search_hint">Rechercher parmi les lieux enregistrés…</string>
+    <string name="saved_search_empty_title">Aucun lieu enregistré correspondant</string>
+    <string name="saved_search_empty_subtitle">Essayez un autre mot-clé ou effacez votre recherche.</string>
+    <string name="saved_new_collection">+ Nouveau</string>
+    <string name="saved_my_collections">MES COLLECTIONS</string>
+    <string name="saved_see_all_format">Voir tout (%d)</string>
+    <string name="saved_spots_format">%d lieux</string>
+    <string name="saved_spot_single">1 lieu</string>
+    <string name="saved_details_btn">Détails</string>
+    <string name="saved_empty_title">Aucun lieu enregistré pour l\'instant</string>
+    <string name="saved_empty_subtitle">Appuyez sur le cœur des destinations que vous aimez pour les organiser ici.</string>
+    <string name="saved_browse_explore">Explorer les lieux</string>
+    <string name="saved_new_dialog_title">Nouvelle collection</string>
+    <string name="saved_new_name_hint">Nom de la collection (ex. Escapades du week-end)</string>
+    <string name="saved_new_subtitle_hint">Lieux ou région (ex. Kampot &amp; Kep)</string>
+    <string name="saved_create_action">Créer</string>
+    <string name="saved_cancel_action">Annuler</string>
+    <string name="cd_toggle_saved">Basculer le statut enregistré</string>
+
+    <!-- Profile & Settings Screens -->
+    <string name="profile_header_title">Profil</string>
+    <string name="profile_status_available">Disponible</string>
+    <string name="profile_menu_account_title">Informations du compte</string>
+    <string name="profile_menu_account_subtitle">Mettez à jour votre profil et vos informations</string>
+    <string name="profile_menu_settings_title">Paramètres</string>
+    <string name="profile_menu_settings_subtitle">Gérer les préférences et contrôles de l\'application</string>
+    <string name="profile_menu_privacy_title">Confidentialité &amp; Sécurité</string>
+    <string name="profile_menu_privacy_subtitle">Gérez vos mots de passe et paramètres de sécurité</string>
+    <string name="profile_menu_notifications_title">Notifications</string>
+    <string name="profile_menu_notifications_subtitle">Contrôlez vos préférences de notifications</string>
+    <string name="profile_menu_language_title">Langue</string>
+    <string name="profile_menu_language_subtitle">Choisissez votre langue préférée</string>
+    <string name="profile_menu_appearance_title">Apparence</string>
+    <string name="profile_menu_appearance_subtitle">Mode clair ou sombre</string>
+    <string name="profile_menu_help_title">Aide &amp; Support</string>
+    <string name="profile_menu_help_subtitle">Obtenez de l\'aide ou contactez-nous</string>
+    <string name="profile_menu_about_title">À propos</string>
+    <string name="profile_menu_about_subtitle">Version de l\'application et informations</string>
+    <string name="profile_cache_title">Cache des cartes hors-ligne</string>
+    <string name="profile_cache_subtitle">Télécharger des cartes pour les îles isolées</string>
+    <string name="profile_cache_clear">Effacer</string>
+
+    <!-- Edit Profile Screen -->
+    <string name="edit_profile_title">Modifier le profil</string>
+    <string name="edit_profile_subtitle">Détails personnels &amp; Préférences</string>
+    <string name="edit_profile_save">Enregistrer</string>
+    <string name="edit_profile_change_photo">Changer la photo</string>
+    <string name="edit_profile_remove_photo">Supprimer</string>
+    <string name="edit_profile_photo_caption">JPG, PNG max 5 Mo • Visible publiquement</string>
+    <string name="edit_profile_personal_info">Informations personnelles</string>
+    <string name="edit_profile_public_badge">PROFIL PUBLIC</string>
+    <string name="edit_profile_full_name">Nom complet</string>
+    <string name="edit_profile_full_name_hint">Entrez votre nom complet</string>
+    <string name="edit_profile_username">Nom d\'utilisateur</string>
+    <string name="edit_profile_username_hint">Entrez votre nom d\'utilisateur</string>
+    <string name="edit_profile_username_available">Disponible</string>
+    <string name="edit_profile_dob">Date de naissance</string>
+    <string name="edit_profile_gender">Genre</string>
+    <string name="edit_profile_contact_details">Coordonnées</string>
+    <string name="edit_profile_private_badge">PRIVÉ &amp; SÉCURISÉ</string>
+    <string name="edit_profile_email_address">Adresse e-mail</string>
+    <string name="edit_profile_verified">Vérifié</string>
+    <string name="edit_profile_phone_number">Numéro de téléphone</string>
+
+    <!-- Settings Sub-screen -->
+    <string name="settings_header_title">Paramètres</string>
+    <string name="settings_header_subtitle">Préférences, Sécurité &amp; Contrôles</string>
+    <string name="settings_section_preferences">PRÉFÉRENCES DE L\'APPLICATION</string>
+    <string name="settings_push_notif_title">Notifications push</string>
+    <string name="settings_push_notif_subtitle">Rappels de voyage, alertes et bateaux</string>
+    <string name="settings_location_title">Services de localisation</string>
+    <string name="settings_location_subtitle">Découvrez les temples et lieux secrets proches</string>
+    <string name="settings_auto_maps_title">Téléchargement auto des cartes hors-ligne</string>
+    <string name="settings_auto_maps_subtitle">Enregistrer les cartes des îles et temples en Wi-Fi</string>
+    <string name="settings_section_security">SÉCURITÉ &amp; COMPTE</string>
+    <string name="settings_biometric_title">Verrouillage de l\'app &amp; Biométrie</string>
+    <string name="settings_biometric_subtitle">Exiger empreinte digitale ou code au lancement</string>
+    <string name="settings_change_password_title">Changer le mot de passe</string>
+    <string name="settings_change_password_subtitle">Mettre à jour le mot de passe de votre compte</string>
+    <string name="settings_sign_out">Déconnexion</string>
+</resources>

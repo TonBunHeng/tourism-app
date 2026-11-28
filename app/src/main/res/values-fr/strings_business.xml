@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="app_name">Smart Tourism App</string>
+    <string name="string">\@string/</string>
+
+    <!-- Sign In Screen -->
+    <string name="auth_sign_in">Se connecter</string>
+    <string name="auth_sign_guide">Veuillez vous connecter à votre compte pour utiliser l\'application !</string>
+    <string name="auth_no_account">Vous n\'avez pas de compte ?</string>
+    <string name="auth_or">ou</string>
+    <string name="auth_or_divider">Ou</string>
+
+    <!-- Sign Up Screen -->
+    <string name="auth_sign_up">S\'inscrire</string>
+    <string name="auth_sing_up">S\'inscrire</string>
+    <string name="auth_sign_up_des">Créez un nouveau compte avant d\'utiliser cette application.</string>
+    <string name="auth_already_have_accounts">Vous avez déjà un compte ? </string>
+
+    <!-- Forget Password Screen -->
+    <string name="auth_forget_password">Mot de passe oublié</string>
+    <string name="auth_forget_password_subtitle">Nous vous enverrons un code par e-mail</string>
+    <string name="auth_required_asterisk">*</string>
+    <string name="auth_hint_enter_email">Veuillez entrer votre e-mail</string>
+    <string name="auth_btn_send">Envoyer</string>
+    <string name="auth_error_email_empty">Veuillez entrer votre e-mail</string>
+    <string name="auth_error_email_invalid">Veuillez entrer une adresse e-mail valide</string>
+    <string name="auth_reset_code_sent">Le code de vérification a été envoyé à votre e-mail</string>
+
+    <!-- Reset Password Screen -->
+    <string name="auth_reset_password">Réinitialiser le mot de passe</string>
+    <string name="auth_reset_password_subtitle">Votre nouveau mot de passe doit être différent des\nmots de passe précédemment utilisés</string>
+    <string name="auth_label_new_password">Nouveau mot de passe</string>
+    <string name="auth_hint_new_password">Veuillez entrer votre nouveau mot de passe</string>
+    <string name="auth_hint_confirm_new_password">Veuillez confirmer votre mot de passe</string>
+    <string name="auth_btn_set_new_password">Définir le nouveau mot de passe</string>
+    <string name="auth_error_password_empty">Veuillez entrer votre nouveau mot de passe</string>
+    <string name="auth_error_password_short">Le mot de passe doit comporter au moins 6 caractères</string>
+    <string name="auth_error_confirm_password_empty">Veuillez confirmer votre mot de passe</string>
+    <string name="auth_error_password_mismatch">Les mots de passe ne correspondent pas</string>
+    <string name="auth_password_reset_success">Le mot de passe a été réinitialisé avec succès</string>
+
+    <!-- Common Button -->
+    <string name="common_btn_get_start">Commencer</string>
+    <string name="common_btn_next">Suivant</string>
+    <string name="common_btn_skip">Passer</string>
+    <string name="common_btn_forgot">Mot de passe oublié ?</string>
+    <string name="common_btn_sign_in">Se connecter</string>
+    <string name="common_btn_sign_up">S\'inscrire</string>
+    <string name="common_btn_continue_with_facebook">Continuer avec Facebook</string>
+    <string name="common_btn_continue_with_google">Continuer avec Google</string>
+    <string name="common_btn_back">Retour</string>
+    <string name="common_bnt_tourism">Voyageur</string>
+    <string name="common_btn_owner">Propriétaire</string>
+
+    <!-- Common Text Label -->
+    <string name="common_label_name">Nom</string>
+    <string name="common_label_email">E-mail</string>
+    <string name="common_label_password">Mot de passe</string>
+    <string name="common_label_confirm_password">Confirmer le mot de passe</string>
+    <string name="common_label_phone">Téléphone</string>
+    <string name="common_label_dob">Date de naissance</string>
+    <string name="common_label_business_owner">Propriétaire d\'entreprise</string>
+    <string name="common_label_business_owner_name">Nom du propriétaire</string>
+    <string name="common_label_address">Adresse</string>
+    <string name="common_label_type_of_business">Type d\'entreprise</string>
+
+    <!-- Common Text Input Hint -->
+    <string name="common_hint_email">Entrez votre e-mail</string>
+    <string name="common_hint_password">Veuillez entrer le mot de passe</string>
+    <string name="common_hint_confirm_password">Veuillez confirmer le mot de passe</string>
+    <string name="common_hint_first_name">Prénom</string>
+    <string name="common_hint_last_name">Nom de famille</string>
+    <string name="common_hint_phone">### ### ###</string>
+    <string name="common_hint_dob">MM/JJ/AAAA</string>
+    <string name="common_hint_street_address">Adresse de rue</string>
+    <string name="common_hint_street_address_line_2">Complément d\'adresse</string>
+    <string name="common_hint_city">Ville</string>
+    <string name="common_hint_state_province">Région / Province</string>
+    <string name="common_hint_postal_zip">Code postal</string>
+    <string name="common_hint_country">Pays</string>
+    <string name="common_hint_choose_business_type">Choisissez votre type d\'entreprise</string>
+
+    <!-- Common Check Box -->
+    <string name="common_check_box_remember">Se souvenir de moi</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title_1">Activez-le !</string>
+    <string name="onboarding_title_2">Restez informé</string>
+    <string name="onboarding_title_3">Découvrez avec Journey</string>
+    <string name="onboarding_title_4">Commençons</string>
+    <string name="onboarding_description1">Pour une expérience optimale, nous avons besoin de votre position GPS. Cela facilite l\'échange de pass, les recommandations à proximité et plus encore !</string>
+    <string name="onboarding_description2">Nous vous préviendrons lorsque vous serez près des sites incontournables et pourrons vous surprendre avec de nouvelles aventures.</string>
+    <string name="onboarding_description3">Recherchez le bouton Journey pour une visite multimédia immersive, pensée pour la nouvelle génération de voyageurs.</string>
+    <string name="onboarding_description4">Gérez pass, billets, chat en direct 24/7, répertoires d\'attractions et cartes. Tout en une seule application.</string>
+
+    <!-- Bottom Navigation -->
+    <string name="biz_nav_home">Accueil</string>
+    <string name="biz_nav_dashboard">Tableau de bord</string>
+    <string name="biz_nav_message">Messages</string>
+    <string name="biz_nav_review">Avis</string>
+    <string name="biz_nav_profile">Profil</string>
+
+    <!-- Business Home Screen -->
+    <string name="biz_eyebrow_daily_ops">ENTREPRISE / OPÉRATIONS QUOTIDIENNES</string>
+    <string name="biz_home_greeting">Bonjour, Alex</string>
+    <string name="biz_home_search_hint">Rechercher commandes, factures ou personnel</string>
+    <string name="biz_hero_eyebrow">OPÉRATIONS DU JOUR</string>
+    <string name="biz_hero_title">Gardez les commandes en mouvement.\nRestez synchronisé avec votre équipe.</string>
+    <string name="biz_hero_subtitle">12 commandes prêtes pour expédition</string>
+    <string name="biz_section_daily_priorities">Priorités du jour</string>
+    <string name="biz_action_view_all">Tout voir</string>
+    <string name="biz_priority_tag">OPÉRATIONS • AUJOURD\'HUI</string>
+    <string name="biz_priority_title">Traiter 12 commandes avant 17h00</string>
+    <string name="biz_priority_meta">Entrepôt A · 3 employés assignés</string>
+    <string name="biz_section_recent_activity">Activité récente</string>
+    <string name="biz_action_see_feed">Voir le flux</string>
+    <string name="biz_activity_initials">JL</string>
+    <string name="biz_activity_title">Jamie Lee · Il y a 2h</string>
+    <string name="biz_activity_subtitle">Inventaire synchronisé. Stock à jour.</string>
+
+    <!-- Business Dashboard Screen -->
+    <string name="biz_eyebrow_performance">ENTREPRISE / PERFORMANCE</string>
+    <string name="biz_dashboard_title">Vue d\'ensemble</string>
+    <string name="biz_kpi_revenue_value">12,4k $</string>
+    <string name="biz_kpi_revenue_label">Revenu mensuel</string>
+    <string name="biz_kpi_customers_value">1 240</string>
+    <string name="biz_kpi_customers_label">Clients ce mois-ci</string>
+    <string name="biz_chart_title">Croissance des revenus</string>
+    <string name="biz_chart_growth">↑ 12% ce mois-ci</string>
+    <string name="biz_chart_insight">Ventes maximales le samedi. Ajuster le marketing week-end.</string>
+    <string name="biz_section_transactions">Transactions récentes</string>
+    <string name="biz_tx_1_title">Fournitures de bureau</string>
+    <string name="biz_tx_1_meta">Fournisseur : Staples · 14 oct.</string>
+    <string name="biz_tx_1_amount">-450 $</string>
+    <string name="biz_tx_2_title">Services marketing</string>
+    <string name="biz_tx_2_meta">Fournisseur : Agence pub · 13 oct.</string>
+    <string name="biz_tx_2_amount">-1 200 $</string>
+
+    <!-- Business Message Inbox Screen -->
+    <string name="biz_inbox_title">Boîte de réception</string>
+    <string name="biz_inbox_search_hint">Rechercher clients, fournisseurs, équipe&#8230;</string>
+    <string name="biz_filter_all">Tous</string>
+    <string name="biz_filter_unread">Non lus 8</string>
+    <string name="biz_filter_staff">Personnel</string>
+    <string name="biz_inbox_footer">Gérez votre entreprise, un message à la fois.</string>
+
+    <!-- Business Chat Detail Screen -->
+    <string name="biz_chat_msg_1">Bonjour Alex, peux-tu confirmer si la commande #1024 pour Wat Bo est sur la tournée tuk-tuk de l\'après-midi ?</string>
+    <string name="biz_chat_msg_2">Bonjour Jamie ! Oui, notre chauffeur vient de la récupérer à l\'agence Pub Street.</string>
+    <string name="biz_chat_msg_3">Arrivée estimée vers 14h15. J\'envoie le suivi en direct sous peu.</string>
+    <string name="biz_chat_msg_4">Merci beaucoup pour la réponse rapide !</string>
+    <string name="biz_chat_msg_5">Merci d\'ajouter 2 couverts supplémentaires si possible.</string>
+    <string name="biz_chat_msg_6">C\'est fait — le coursier a été prévenu avant son départ.</string>
+
+    <!-- Business Review Screen -->
+    <string name="biz_owner_badge_role">PROPRIÉTAIRE KH</string>
+    <string name="biz_owner_badge_city"> | Siem Reap</string>
+    <string name="biz_review_eyebrow">EXPÉRIENCE CLIENT • SIEM REAP</string>
+    <string name="biz_review_title">Avis clients &amp;\nCommentaires</string>
+    <string name="biz_review_subtitle">Notes en temps réel, recommandations et réclamations dans les agences de Siem Reap.</string>
+    <string name="biz_tab_all_reviews">Tous les avis</string>
+    <string name="biz_tab_recommendations">Recommandations</string>
+    <string name="biz_tab_complaints">Réclamations</string>
+    <string name="biz_tab_complaints_count">14</string>
+    <string name="biz_rating_score">4.8</string>
+    <string name="biz_rating_out_of">/ 5.0</string>
+    <string name="biz_rating_trend">↑ +0.3 vs mois dernier</string>
+    <string name="biz_rating_summary">342 avis au total dans les agences de Siem Reap ce mois-ci</string>
+    <string name="biz_stat_recommended_val">286</string>
+    <string name="biz_stat_recommended_lbl">Recommandés</string>
+    <string name="biz_stat_complaints_val">14</string>
+    <string name="biz_stat_complaints_lbl">Réclamations</string>
+    <string name="biz_stat_pending_val">8</string>
+    <string name="biz_stat_pending_lbl">En attente de réponse</string>
+    <string name="biz_section_latest_feedback">Derniers retours clients</string>
+    <string name="biz_action_filter_branch">Filtrer par agence</string>
+
+    <!-- Business Profile Screen -->
+    <string name="biz_account_title">Compte professionnel</string>
+    <string name="biz_owner_name">Alex Morgan</string>
+    <string name="biz_owner_role">Propriétaire &amp; Fondateur</string>
+    <string name="biz_owner_business_name">Groupe Tourisme &amp; Restauration KH</string>
+    <string name="biz_owner_verified_badge">Partenaire vérifié • Ouvert</string>
+    <string name="biz_owner_location">Siem Reap, Cambodge</string>
+    <string name="biz_owner_hours">07h00 – 22h00</string>
+    <string name="biz_owner_bio">Gestion des opérations quotidiennes, performance d\'équipe et santé financière sur tous les sites.</string>
+    <string name="biz_stat_staff_val">12</string>
+    <string name="biz_stat_staff_lbl">Employés actifs</string>
+    <string name="biz_stat_locations_val">4</string>
+    <string name="biz_stat_locations_lbl">Sites</string>
+    <string name="biz_stat_revenue_val">12,4k $</string>
+    <string name="biz_stat_revenue_lbl">Revenu mensuel</string>
+    <string name="biz_btn_manage_settings">Gérer les paramètres d\'entreprise</string>
+
+    <!-- Business Settings Section -->
+    <string name="biz_section_settings">PARAMÈTRES D\'ENTREPRISE</string>
+    <string name="biz_setting_profile_title">Profil d\'entreprise &amp; Horaires</string>
+    <string name="biz_setting_branches_title">Agences actives &amp; Entrepôts</string>
+    <string name="biz_setting_branches_sub">Pub Street, Vieux Marché, Wat Bo, Entrepôt A</string>
+    <string name="biz_setting_auto_accept_title">Accepter automatiquement les commandes</string>
+    <string name="biz_setting_auto_accept_sub">Confirmer les visites et repas standard automatiquement</string>
+    <string name="biz_setting_currency_title">Règlement &amp; Devise</string>
+    <string name="biz_setting_auto_flag_title">Signaler les notes faibles</string>
+    <string name="biz_setting_auto_flag_sub">Mettre en avant les avis sous 3.0★ pour réponse immédiate</string>
+
+    <!-- Business Management & Menu Section -->
+    <string name="biz_section_menu">GESTION &amp; MENU</string>
+    <string name="biz_menu_notification_center">Centre de notifications</string>
+    <string name="biz_menu_notification_center_sub">Alertes commandes, stock faible &amp; avis</string>
+    <string name="biz_menu_team">Gestion de l\'équipe &amp; du personnel</string>
+    <string name="biz_menu_team_sub">12 employés actifs répartis sur 4 agences</string>
+    <string name="biz_menu_branch_directory">Répertoire des agences</string>
+    <string name="biz_menu_branch_directory_sub">Statut d\'activité, capacité &amp; responsables</string>
+    <string name="biz_menu_payouts">Versements &amp; Facturation</string>
+    <string name="biz_menu_payouts_sub">Prochain versement : 3 850 $ vendredi</string>
+    <string name="biz_menu_notifications">Notifications professionnelles</string>
+    <string name="biz_menu_notifications_sub">Alertes push pour les opérations et les avis</string>
+    <string name="biz_menu_notifications_on">Activé</string>
+    <string name="biz_menu_security">Sécurité &amp; Accès</string>
+    <string name="biz_menu_security_sub">2FA activé • Autorisations totales</string>
+    <string name="biz_menu_support">Support &amp; Aide aux propriétaires</string>
+    <string name="biz_menu_support_sub">Ligne prioritaire • +855 63 960 400</string>
+    <string name="biz_version_label">Opérations d\'entreprise v2.0</string>
+    <string name="biz_sign_out">Déconnexion</string>
+
+    <!-- Business Notifications Screen -->
+    <string name="biz_notif_eyebrow">ENTREPRISE / ALERTES</string>
+    <string name="biz_notif_title">Notifications</string>
+    <string name="biz_notif_mark_read">Tout marquer comme lu</string>
+    <string name="biz_notif_tab_all">Tous</string>
+    <string name="biz_notif_tab_orders">Commandes</string>
+    <string name="biz_notif_tab_reviews">Avis</string>
+    <string name="biz_notif_tab_system">Système</string>
+    <string name="biz_notif_empty_title">Vous êtes à jour</string>
+    <string name="biz_notif_empty_sub">Aucune notification ne correspond à ce filtre.</string>
+
+    <!-- Business Review Search Screen -->
+    <string name="biz_review_search_eyebrow">EXPÉRIENCE CLIENT / RECHERCHE</string>
+    <string name="biz_review_search_title">Rechercher des avis</string>
+    <string name="biz_review_search_hint">Rechercher un client, une agence ou un mot-clé&#8230;</string>
+    <string name="biz_review_search_empty_title">Aucun retour correspondant</string>
+    <string name="biz_review_search_empty_sub">Essayez un autre mot-clé, nom de client ou réinitialisez le filtre d\'agence.</string>
+    <string name="biz_review_search_reset">Réinitialiser la recherche</string>
+</resources>
