@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+import okhttp3.MultipartBody;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.ResponseBody;
@@ -58,14 +59,25 @@ public final class ApiClient {
         return isEmulator() ? EMULATOR_BASE_URL : LOCAL_LOOPBACK_URL;
     }
 
-    public static String getRealtimeHost() {
-        if (CUSTOM_BASE_URL != null && !CUSTOM_BASE_URL.isEmpty()) {
-            String host = Uri.parse(CUSTOM_BASE_URL).getHost();
-            if (host != null && !host.isEmpty()) {
-                return host;
-            }
+    public static String resolveMediaUrl(String pathOrUrl) {
+        if (pathOrUrl == null) {
+            return null;
         }
-        return isEmulator() ? "10.0.2.2" : "127.0.0.1";
+        String trimmed = pathOrUrl.trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+            return trimmed;
+        }
+        String baseUrl = getBaseUrl();
+        String origin = baseUrl.endsWith("/api/")
+                ? baseUrl.substring(0, baseUrl.length() - 4)
+                : baseUrl;
+        if (trimmed.startsWith("/")) {
+            return origin + trimmed.substring(1);
+        }
+        return origin + trimmed;
     }
 
     private static boolean isEmulator() {
@@ -102,7 +114,9 @@ public final class ApiClient {
                                 Request original = chain.request();
                                 Request.Builder builder = original.newBuilder()
                                         .header("Accept", "application/json");
-                                if (original.body() != null) {
+
+                                if (!(original.body() instanceof MultipartBody)
+                                        && original.header("Content-Type") == null) {
                                     builder.header("Content-Type", "application/json");
                                 }
 

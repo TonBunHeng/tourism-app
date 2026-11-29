@@ -3,13 +3,42 @@ package com.example.smarttourismapp.data.repository;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.example.smarttourismapp.data.local.preferences.SessionManager;
+import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.requests.SupportTicketRequest;
+import com.example.smarttourismapp.data.remote.requests.UpdatePayoutCurrencyRequest;
+import com.example.smarttourismapp.data.remote.response.ApiResponse;
+import com.example.smarttourismapp.data.remote.response.BusinessBookingStatsDto;
+import com.example.smarttourismapp.data.remote.response.BusinessBranchDto;
+import com.example.smarttourismapp.data.remote.response.BusinessPayoutsDto;
+import com.example.smarttourismapp.data.remote.response.BusinessProfileData;
+import com.example.smarttourismapp.data.remote.response.BusinessTeamDto;
+import com.example.smarttourismapp.data.remote.response.PlaceDto;
+import com.example.smarttourismapp.data.remote.response.SupportTicketDto;
 import com.example.smarttourismapp.model.BusinessNotification;
 import com.example.smarttourismapp.model.BusinessReview;
+import com.example.smarttourismapp.utils.MultipartImageHelper;
 
+import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 public class BusinessRepository {
+
+    public interface ApiCallback<T> {
+        void onSuccess(T data, boolean fromRemote);
+        void onError(String message);
+    }
 
     private static final String PREF_NAME = "business_settings_prefs";
     private static final String KEY_BUSINESS_NAME = "biz_name";
@@ -26,6 +55,7 @@ public class BusinessRepository {
 
     private final List<BusinessReview> reviews = new ArrayList<>();
     private final List<BusinessNotification> notifications = new ArrayList<>();
+    private final List<SupportTicketDto> cachedTickets = new ArrayList<>();
 
     private BusinessRepository() {
         seedReviews();
@@ -73,7 +103,7 @@ public class BusinessRepository {
                 "Wat Bo Branch",
                 false,
                 "HIGHLIGHT: TOUR COORDINATION",
-                "Smooth sunrise Angkor tuk-tuk pickup arranged right on time. Clean vehicle and very helpful local guide."
+                "Smooth sunrise Angkor tour pickup arranged right on time. Clean vehicle and very helpful local guide."
         ));
         reviews.add(new BusinessReview(
                 "4",
@@ -179,6 +209,471 @@ public class BusinessRepository {
                 false
         ));
     }
+
+    // ==================== Remote Business Sub-Screen APIs ====================
+
+    public void fetchBranches(
+            @NonNull Context context,
+            @NonNull ApiCallback<List<BusinessBranchDto>> callback
+    ) {
+        ApiClient.init(context);
+        if (!SessionManager.getInstance(context).isLoggedIn()) {
+            callback.onError("Not signed in");
+            return;
+        }
+        ApiClient.getApiService().getBusinessBranches().enqueue(new Callback<>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<List<BusinessBranchDto>>> call,
+                    @NonNull Response<ApiResponse<List<BusinessBranchDto>>> response
+            ) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    List<BusinessBranchDto> data = response.body().getData();
+                    callback.onSuccess(data != null ? data : new ArrayList<>(), true);
+                    return;
+                }
+                if (response.code() == 404 || response.code() == 405) {
+                    fetchBranchesFromProfile(callback);
+                    return;
+                }
+                callback.onError(ApiClient.parseErrorMessage(response, "Unable to load branches."));
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<List<BusinessBranchDto>>> call, @NonNull Throwable t) {
+                callback.onError(t.getMessage() != null ? t.getMessage() : "Network error");
+            }
+        });
+    }
+
+    private void fetchBranchesFromProfile(@NonNull ApiCallback<List<BusinessBranchDto>> callback) {
+        ApiClient.getApiService().getBusinessProfile().enqueue(new Callback<>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<BusinessProfileData>> call,
+                    @NonNull Response<ApiResponse<BusinessProfileData>> response
+            ) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    BusinessProfileData data = response.body().getData();
+                    List<BusinessBranchDto> branches = new ArrayList<>();
+                    if (data != null && data.getBusinesses() != null) {
+                        for (BusinessProfileData.BusinessItemDto item : data.getBusinesses()) {
+                            branches.add(BusinessBranchDto.fromBusinessItem(item));
+                        }
+                    }
+                    callback.onSuccess(branches, true);
+                    return;
+                }
+                callback.onError(ApiClient.parseErrorMessage(response, "Unable to load business locations."));
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<BusinessProfileData>> call, @NonNull Throwable t) {
+                callback.onError(t.getMessage() != null ? t.getMessage() : "Network error");
+            }
+        });
+    }
+
+    public void uploadBranchImage(
+            @NonNull Context context,
+            long branchId,
+            @NonNull File imageFile,
+            @NonNull ApiCallback<BusinessBranchDto> callback
+    ) {
+        ApiClient.init(context);
+        if (!SessionManager.getInstance(context).isLoggedIn()) {
+            callback.onError("Please sign in to upload branch images.");
+            return;
+        }
+        MultipartBody.Part imagePart = MultipartImageHelper.createImagePart("image", imageFile);
+        ApiClient.getApiService().uploadBranchImage(branchId, imagePart).enqueue(new Callback<>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<BusinessBranchDto>> call,
+                    @NonNull Response<ApiResponse<BusinessBranchDto>> response
+            ) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    callback.onSuccess(response.body().getData(), true);
+                    return;
+                }
+                callback.onError(ApiClient.parseErrorMessage(response, "Failed to upload location image."));
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<BusinessBranchDto>> call, @NonNull Throwable t) {
+                callback.onError(t.getMessage() != null ? t.getMessage() : "Network error while uploading image.");
+            }
+        });
+    }
+
+    public void uploadPlaceImage(
+            @NonNull Context context,
+            long placeId,
+            @NonNull File imageFile,
+            @Nullable String title,
+            @NonNull ApiCallback<PlaceDto> callback
+    ) {
+        ApiClient.init(context);
+        if (!SessionManager.getInstance(context).isLoggedIn()) {
+            callback.onError("Please sign in to upload place images.");
+            return;
+        }
+        MultipartBody.Part imagePart = MultipartImageHelper.createImagePart("image", imageFile);
+        RequestBody titlePart = MultipartImageHelper.createTextPart(title);
+        ApiClient.getApiService().uploadPlaceImage(placeId, imagePart, titlePart).enqueue(new Callback<>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<PlaceDto>> call,
+                    @NonNull Response<ApiResponse<PlaceDto>> response
+            ) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    callback.onSuccess(response.body().getData(), true);
+                    return;
+                }
+                callback.onError(ApiClient.parseErrorMessage(response, "Failed to upload place photo."));
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<PlaceDto>> call, @NonNull Throwable t) {
+                callback.onError(t.getMessage() != null ? t.getMessage() : "Network error while uploading photo.");
+            }
+        });
+    }
+
+    public void fetchPayouts(
+            @NonNull Context context,
+            @NonNull ApiCallback<BusinessPayoutsDto> callback
+    ) {
+        ApiClient.init(context);
+        if (!SessionManager.getInstance(context).isLoggedIn()) {
+            callback.onError("Not signed in");
+            return;
+        }
+        ApiClient.getApiService().getBusinessPayouts().enqueue(new Callback<>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<BusinessPayoutsDto>> call,
+                    @NonNull Response<ApiResponse<BusinessPayoutsDto>> response
+            ) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
+                        && response.body().getData() != null) {
+                    BusinessPayoutsDto data = response.body().getData();
+                    if (data.getCurrency() != null && !data.getCurrency().isEmpty()) {
+                        setCurrency(context, data.getCurrency());
+                    }
+                    callback.onSuccess(data, true);
+                    return;
+                }
+                if (response.code() == 404 || response.code() == 405) {
+                    fetchPayoutsFromStats(context, callback);
+                    return;
+                }
+                callback.onError(ApiClient.parseErrorMessage(response, "Unable to load payouts."));
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<BusinessPayoutsDto>> call, @NonNull Throwable t) {
+                callback.onError(t.getMessage() != null ? t.getMessage() : "Network error");
+            }
+        });
+    }
+
+    private void fetchPayoutsFromStats(
+            @NonNull Context context,
+            @NonNull ApiCallback<BusinessPayoutsDto> callback
+    ) {
+        ApiClient.getApiService().getBusinessBookingStats().enqueue(new Callback<>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<BusinessBookingStatsDto>> call,
+                    @NonNull Response<ApiResponse<BusinessBookingStatsDto>> response
+            ) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
+                        && response.body().getData() != null) {
+                    BusinessBookingStatsDto stats = response.body().getData();
+                    String currency = stats.getCurrency() != null && !stats.getCurrency().isEmpty()
+                            ? stats.getCurrency()
+                            : getCurrency(context);
+                    List<BusinessPayoutsDto.SettlementItemDto> items = new ArrayList<>();
+                    if (stats.getTotalRevenue() > 0) {
+                        items.add(new BusinessPayoutsDto.SettlementItemDto(
+                                1L,
+                                "Booking Revenue Settlement",
+                                "Current Cycle",
+                                stats.getCompletedBookings() + " completed bookings",
+                                stats.getTotalRevenue(),
+                                currency,
+                                "Processed"
+                        ));
+                    }
+                    BusinessPayoutsDto synthesized = new BusinessPayoutsDto(
+                            stats.getTotalRevenue(),
+                            "Next Scheduled Friday, 10:00 AM",
+                            currency,
+                            new BusinessPayoutsDto.SettlementAccountDto(
+                                    "ABA Business •••• 4829",
+                                    "4829",
+                                    "KHQR, Visa & Mastercard enabled",
+                                    true
+                            ),
+                            items
+                    );
+                    callback.onSuccess(synthesized, true);
+                    return;
+                }
+                callback.onError(ApiClient.parseErrorMessage(response, "Unable to load payout statistics."));
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<BusinessBookingStatsDto>> call, @NonNull Throwable t) {
+                callback.onError(t.getMessage() != null ? t.getMessage() : "Network error");
+            }
+        });
+    }
+
+    public void updatePayoutCurrency(
+            @NonNull Context context,
+            @NonNull String currency,
+            @NonNull ApiCallback<BusinessPayoutsDto> callback
+    ) {
+        ApiClient.init(context);
+        setCurrency(context, currency);
+        if (!SessionManager.getInstance(context).isLoggedIn()) {
+            callback.onSuccess(null, false);
+            return;
+        }
+        ApiClient.getApiService().updatePayoutCurrency(new UpdatePayoutCurrencyRequest(currency))
+                .enqueue(new Callback<>() {
+                    @Override
+                    public void onResponse(
+                            @NonNull Call<ApiResponse<BusinessPayoutsDto>> call,
+                            @NonNull Response<ApiResponse<BusinessPayoutsDto>> response
+                    ) {
+                        if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                            callback.onSuccess(response.body().getData(), true);
+                            return;
+                        }
+                        if (response.code() == 404 || response.code() == 405) {
+                            callback.onSuccess(null, false);
+                            return;
+                        }
+                        callback.onError(ApiClient.parseErrorMessage(response, "Currency updated locally."));
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<BusinessPayoutsDto>> call, @NonNull Throwable t) {
+                        callback.onError(t.getMessage() != null ? t.getMessage() : "Saved locally");
+                    }
+                });
+    }
+
+    public void fetchTeam(
+            @NonNull Context context,
+            @NonNull ApiCallback<BusinessTeamDto> callback
+    ) {
+        ApiClient.init(context);
+        if (!SessionManager.getInstance(context).isLoggedIn()) {
+            callback.onError("Not signed in");
+            return;
+        }
+        ApiClient.getApiService().getBusinessTeam().enqueue(new Callback<>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<BusinessTeamDto>> call,
+                    @NonNull Response<ApiResponse<BusinessTeamDto>> response
+            ) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()
+                        && response.body().getData() != null) {
+                    callback.onSuccess(response.body().getData(), true);
+                    return;
+                }
+                callback.onError(ApiClient.parseErrorMessage(response, "Unable to load team roster."));
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<BusinessTeamDto>> call, @NonNull Throwable t) {
+                callback.onError(t.getMessage() != null ? t.getMessage() : "Network error");
+            }
+        });
+    }
+
+    public void fetchSupportTickets(
+            @NonNull Context context,
+            @NonNull ApiCallback<List<SupportTicketDto>> callback
+    ) {
+        ApiClient.init(context);
+        if (!SessionManager.getInstance(context).isLoggedIn()) {
+            callback.onSuccess(new ArrayList<>(cachedTickets), false);
+            return;
+        }
+        ApiClient.getApiService().getSupportTickets().enqueue(new Callback<>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<List<SupportTicketDto>>> call,
+                    @NonNull Response<ApiResponse<List<SupportTicketDto>>> response
+            ) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    List<SupportTicketDto> data = response.body().getData();
+                    cachedTickets.clear();
+                    if (data != null) {
+                        cachedTickets.addAll(data);
+                    }
+                    callback.onSuccess(new ArrayList<>(cachedTickets), true);
+                    return;
+                }
+                callback.onError(ApiClient.parseErrorMessage(response, "Unable to load support tickets."));
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<List<SupportTicketDto>>> call, @NonNull Throwable t) {
+                callback.onError(t.getMessage() != null ? t.getMessage() : "Network error");
+            }
+        });
+    }
+
+    public void submitSupportTicket(
+            @NonNull Context context,
+            @NonNull String subject,
+            @NonNull String message,
+            @NonNull String category,
+            @NonNull ApiCallback<SupportTicketDto> callback
+    ) {
+        ApiClient.init(context);
+        if (!SessionManager.getInstance(context).isLoggedIn()) {
+            SupportTicketDto localTicket = new SupportTicketDto(
+                    System.currentTimeMillis(),
+                    "TKT-LOCAL-" + (cachedTickets.size() + 1),
+                    subject,
+                    message,
+                    category,
+                    "Queued",
+                    "Within 30 minutes",
+                    "Just now"
+            );
+            cachedTickets.add(0, localTicket);
+            callback.onSuccess(localTicket, false);
+            return;
+        }
+
+        ApiClient.getApiService().submitSupportTicket(new SupportTicketRequest(subject, message, category))
+                .enqueue(new Callback<>() {
+                    @Override
+                    public void onResponse(
+                            @NonNull Call<ApiResponse<SupportTicketDto>> call,
+                            @NonNull Response<ApiResponse<SupportTicketDto>> response
+                    ) {
+                        if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                            SupportTicketDto created = response.body().getData();
+                            if (created == null) {
+                                created = new SupportTicketDto(
+                                        System.currentTimeMillis(),
+                                        "TKT-" + (1000 + cachedTickets.size() + 1),
+                                        subject,
+                                        message,
+                                        category,
+                                        "Open",
+                                        "Within 30 minutes",
+                                        "Just now"
+                                );
+                            }
+                            cachedTickets.add(0, created);
+                            callback.onSuccess(created, true);
+                            return;
+                        }
+                        callback.onError(ApiClient.parseErrorMessage(response, "Failed to submit support ticket."));
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<SupportTicketDto>> call, @NonNull Throwable t) {
+                        callback.onError(t.getMessage() != null ? t.getMessage() : "Network error submitting ticket.");
+                    }
+                });
+    }
+
+    public List<SupportTicketDto> getCachedTickets() {
+        return Collections.unmodifiableList(cachedTickets);
+    }
+
+    // ==================== Fallback Demo Data Builders (when offline / unauthenticated) ====================
+
+    public List<BusinessBranchDto> getFallbackBranches() {
+        List<BusinessBranchDto> list = new ArrayList<>();
+        list.add(new BusinessBranchDto(
+                1L, "Pub Street Branch",
+                "Flagship dining & evening tuk-tuk delivery hub.",
+                "Pub Street, Siem Reap", "+855 63 960 401", "pubstreet@smarttourism.kh",
+                "Maya Chen", 4, "07:00 AM – 11:00 PM", "Open", 4.8, 148, 0, null, false
+        ));
+        list.add(new BusinessBranchDto(
+                2L, "Old Market Branch",
+                "Khmer breakfast sets, iced coffee & riverside bookings.",
+                "Old Market, Siem Reap", "+855 63 960 402", "oldmarket@smarttourism.kh",
+                "Dara Sok", 3, "06:30 AM – 09:30 PM", "Open", 4.9, 112, 0, null, false
+        ));
+        list.add(new BusinessBranchDto(
+                3L, "Wat Bo Branch",
+                "Sunrise Angkor tour pickups & hotel concierge coordination.",
+                "Wat Bo Rd, Siem Reap", "+855 63 960 403", "watbo@smarttourism.kh",
+                "Nary Phan", 2, "06:00 AM – 08:00 PM", "Open", 4.8, 82, 0, null, false
+        ));
+        list.add(new BusinessBranchDto(
+                4L, "Warehouse A",
+                "Central packaging & courier fulfillment facility.",
+                "Charles de Gaulle Blvd, Siem Reap", "+855 63 960 404", "warehouse@smarttourism.kh",
+                "Sam Wilson", 3, "5:00 PM Route", "Dispatch", 0.0, 0, 12, null, true
+        ));
+        return list;
+    }
+
+    public BusinessPayoutsDto getFallbackPayouts(Context context) {
+        String currency = getCurrency(context);
+        List<BusinessPayoutsDto.SettlementItemDto> items = new ArrayList<>();
+        items.add(new BusinessPayoutsDto.SettlementItemDto(
+                1L, "Weekly Branch Payout", "Oct 12", "Settled to ABA Business", 3850.0, currency, "Settled"
+        ));
+        items.add(new BusinessPayoutsDto.SettlementItemDto(
+                2L, "Weekly Branch Payout", "Oct 05", "Settled to ABA Business", 4120.0, currency, "Settled"
+        ));
+        return new BusinessPayoutsDto(
+                3850.0,
+                "Scheduled for Friday, 10:00 AM",
+                currency,
+                new BusinessPayoutsDto.SettlementAccountDto(
+                        "ABA Business •••• 4829",
+                        "4829",
+                        "KHQR, Visa & Mastercard enabled",
+                        true
+                ),
+                items
+        );
+    }
+
+    public BusinessTeamDto getFallbackTeam() {
+        List<BusinessTeamDto.StaffMemberDto> staff = new ArrayList<>();
+        staff.add(new BusinessTeamDto.StaffMemberDto(
+                1L, "Maya Chen", "MC", "Shift Supervisor", "Pub Street Branch",
+                "07:00 AM – 03:30 PM", "On Shift", true,
+                "Order Confirmation & Branch POS", "+855 12 410 220", "maya@smarttourism.kh"
+        ));
+        staff.add(new BusinessTeamDto.StaffMemberDto(
+                2L, "Sam Wilson", "SW", "Logistics Lead", "Warehouse A",
+                "09:00 AM – 06:00 PM", "On Shift", true,
+                "Dispatch Queue & Inventory Sync", "+855 12 588 914", "sam@smarttourism.kh"
+        ));
+        staff.add(new BusinessTeamDto.StaffMemberDto(
+                3L, "Dara Sok", "DS", "Front Desk Lead", "Old Market Branch",
+                "06:30 AM – 02:30 PM", "On Shift", true,
+                "Table Reservations & Guest Check-in", "+855 17 302 885", "dara@smarttourism.kh"
+        ));
+        staff.add(new BusinessTeamDto.StaffMemberDto(
+                4L, "Nary Phan", "NP", "Tour Coordinator", "Wat Bo Branch",
+                "05:00 PM – 09:00 PM", "Next: 5 PM", false,
+                "Sunrise Tuk-Tuk & Hotel Transfers", "+855 89 774 112", "nary@smarttourism.kh"
+        ));
+        return new BusinessTeamDto(12, 9, 4, staff);
+    }
+
+    // ==================== Existing Reviews, Notifications & Prefs ====================
 
     public List<BusinessReview> getReviews() {
         return reviews;

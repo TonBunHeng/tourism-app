@@ -18,11 +18,19 @@ public class UpdateProfileRequest {
     @SerializedName("bio")
     private final String bio;
 
+    @SerializedName("avatar")
+    private final String avatar;
+
     public UpdateProfileRequest(String name, String email, String phone, String location, String bio) {
+        this(name, email, phone, location, bio, null);
+    }
+
+    public UpdateProfileRequest(String name, String email, String phone, String location, String bio, String avatar) {
         this.name = name;
         this.email = email;
         this.phone = phone;
         this.location = location;
         this.bio = bio;
+        this.avatar = avatar;
     }
 }
