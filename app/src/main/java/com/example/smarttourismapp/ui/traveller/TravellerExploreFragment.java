@@ -239,6 +239,30 @@ public class TravellerExploreFragment extends Fragment {
         btnResetEmpty.setOnClickListener(v -> resetAllFilters());
 
         updateFilterButtonTint();
+        SessionManager.getInstance(requireContext())
+                .getUserLiveData()
+                .observe(getViewLifecycleOwner(), user -> UserUiHelper.bindAvatar(requireContext(), ivAvatar));
+        DestinationRepository.getInstance()
+                .getDestinationsLiveData()
+                .observe(getViewLifecycleOwner(), destinations -> {
+                    if (destinationAdapter != null) {
+                        applyFilters();
+                    }
+                });
+        DestinationRepository.getInstance()
+                .getCategoriesLiveData()
+                .observe(getViewLifecycleOwner(), categories -> {
+                    if (categoryAdapter != null && categories != null) {
+                        categoryAdapter.updateCategories(categories, selectedCategoryKey);
+                    }
+                });
+        SavedRepository.getInstance()
+                .getSavedPlacesLiveData()
+                .observe(getViewLifecycleOwner(), savedPlaces -> {
+                    if (destinationAdapter != null) {
+                        applyFilters();
+                    }
+                });
         if (DestinationRepository.getInstance().hasLoadedPlacesFromNetwork()) {
             applyFilters();
         }

@@ -252,6 +252,30 @@ public class TravellerHomeFragment extends Fragment {
         cardExploreMap.setOnClickListener(mapClick);
 
         updateFilterButtonTint();
+        SessionManager.getInstance(requireContext())
+                .getUserLiveData()
+                .observe(getViewLifecycleOwner(), user -> bindUserHeader());
+        DestinationRepository.getInstance()
+                .getDestinationsLiveData()
+                .observe(getViewLifecycleOwner(), destinations -> {
+                    if (destinationAdapter != null) {
+                        applyFilters();
+                    }
+                });
+        DestinationRepository.getInstance()
+                .getCategoriesLiveData()
+                .observe(getViewLifecycleOwner(), categories -> {
+                    if (categoryAdapter != null && categories != null) {
+                        categoryAdapter.updateCategories(categories, selectedCategoryKey);
+                    }
+                });
+        SavedRepository.getInstance()
+                .getSavedPlacesLiveData()
+                .observe(getViewLifecycleOwner(), savedPlaces -> {
+                    if (destinationAdapter != null) {
+                        applyFilters();
+                    }
+                });
         if (DestinationRepository.getInstance().hasLoadedPlacesFromNetwork()) {
             applyFilters();
         }

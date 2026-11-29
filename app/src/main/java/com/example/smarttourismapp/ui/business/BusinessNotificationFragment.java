@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.NotificationDto;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
@@ -164,6 +165,19 @@ public class BusinessNotificationFragment extends Fragment {
         chipOrders.setOnClickListener(v -> selectFilter(BusinessNotification.TYPE_ORDER));
         chipReviews.setOnClickListener(v -> selectFilter(BusinessNotification.TYPE_REVIEW));
         chipSystem.setOnClickListener(v -> selectFilter(BusinessNotification.TYPE_SYSTEM));
+
+        final long[] seenNotifVersion = {
+                RealtimeSyncBus.getInstance().getNotificationsVersion().getValue() != null
+                        ? RealtimeSyncBus.getInstance().getNotificationsVersion().getValue() : 0L
+        };
+        RealtimeSyncBus.getInstance()
+                .getNotificationsVersion()
+                .observe(getViewLifecycleOwner(), version -> {
+                    if (version != null && version > seenNotifVersion[0]) {
+                        seenNotifVersion[0] = version;
+                        fetchApiNotifications();
+                    }
+                });
 
         refreshList();
         fetchApiNotifications();

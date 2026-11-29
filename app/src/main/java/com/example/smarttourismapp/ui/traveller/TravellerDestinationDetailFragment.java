@@ -24,6 +24,7 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.PlaceDto;
 import com.example.smarttourismapp.data.repository.DestinationRepository;
@@ -204,7 +205,30 @@ public class TravellerDestinationDetailFragment extends Fragment {
         if (remoteId > 0) {
             SkeletonHelper.showSkeleton(skeletonDetail, contentDetail);
             fetchPlaceDetailsFromApi(remoteId);
+
+            final long[] seenVersion = {
+                    RealtimeSyncBus.getInstance().getPlacesVersion().getValue() != null
+                            ? RealtimeSyncBus.getInstance().getPlacesVersion().getValue() : 0L
+            };
+            RealtimeSyncBus.getInstance()
+                    .getPlacesVersion()
+                    .observe(getViewLifecycleOwner(), version -> {
+                        if (version != null && version > seenVersion[0]) {
+                            seenVersion[0] = version;
+                            fetchPlaceDetailsFromApi(remoteId);
+                        }
+                    });
         }
+
+        SavedRepository.getInstance()
+                .getSavedPlacesLiveData()
+                .observe(getViewLifecycleOwner(), savedPlaces -> {
+                    Destination latest = DestinationRepository.getInstance().getDestinationById(destinationId);
+                    if (latest != null) {
+                        isBookmarked = latest.isBookmarked();
+                        updateFavoriteIcon();
+                    }
+                });
     }
 
     private void bindInitialUi() {

@@ -19,6 +19,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.NotificationDto;
 import com.example.smarttourismapp.ui.adapters.TravellerNotificationAdapter;
@@ -156,10 +157,31 @@ public class NotificationsFragment extends Fragment {
         tabTrips.setOnClickListener(v -> selectTab(TAB_TRIPS));
         tabAi.setOnClickListener(v -> selectTab(TAB_AI));
 
-        fetchNotifications();
+        SessionManager.getInstance(requireContext())
+                .getUserLiveData()
+                .observe(getViewLifecycleOwner(), user -> UserUiHelper.bindAvatar(requireContext(), ivAvatar));
+
+        final long[] seenNotifVersion = {
+                RealtimeSyncBus.getInstance().getNotificationsVersion().getValue() != null
+                        ? RealtimeSyncBus.getInstance().getNotificationsVersion().getValue() : 0L
+        };
+        RealtimeSyncBus.getInstance()
+                .getNotificationsVersion()
+                .observe(getViewLifecycleOwner(), version -> {
+                    if (version != null && version > seenNotifVersion[0]) {
+                        seenNotifVersion[0] = version;
+                        fetchNotifications(false);
+                    }
+                });
+
+        fetchNotifications(true);
     }
 
     private void fetchNotifications() {
+        fetchNotifications(true);
+    }
+
+    private void fetchNotifications(boolean showSkeleton) {
         if (getContext() == null) {
             return;
         }
@@ -173,7 +195,9 @@ public class NotificationsFragment extends Fragment {
         }
 
         layoutEmptyNotifications.setVisibility(View.GONE);
-        SkeletonHelper.showSkeleton(skeletonNotifications, rvNotifications);
+        if (showSkeleton) {
+            SkeletonHelper.showSkeleton(skeletonNotifications, rvNotifications);
+        }
 
         ApiClient.getApiService().getNotifications().enqueue(new Callback<>() {
             @Override

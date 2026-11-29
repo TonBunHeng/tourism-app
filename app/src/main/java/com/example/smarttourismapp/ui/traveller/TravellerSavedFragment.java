@@ -230,6 +230,24 @@ public class TravellerSavedFragment extends Fragment {
             }
         });
 
+        SessionManager.getInstance(requireContext())
+                .getUserLiveData()
+                .observe(getViewLifecycleOwner(), user -> UserUiHelper.bindAvatar(requireContext(), ivAvatar));
+        SavedRepository.getInstance()
+                .getSavedPlacesLiveData()
+                .observe(getViewLifecycleOwner(), savedPlaces -> {
+                    if (placeAdapter != null) {
+                        refreshSavedData();
+                    }
+                });
+        DestinationRepository.getInstance()
+                .getDestinationsLiveData()
+                .observe(getViewLifecycleOwner(), destinations -> {
+                    if (placeAdapter != null) {
+                        refreshSavedData();
+                    }
+                });
+
         boolean shouldShowSkeleton = SessionManager.getInstance(requireContext()).isLoggedIn()
                 && !SavedRepository.getInstance().hasLoadedFavoritesFromNetwork();
         if (shouldShowSkeleton) {

@@ -5,6 +5,8 @@ import android.content.Context;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
@@ -45,11 +47,13 @@ public final class SavedRepository {
 
     private final List<SavedCollection> collections = new ArrayList<>();
     private final List<SavedPlace> savedPlaces = new ArrayList<>();
+    private final MutableLiveData<List<SavedPlace>> savedPlacesLiveData = new MutableLiveData<>();
     private boolean usingRemoteFavorites = false;
 
     private SavedRepository() {
         seedCollections();
         seedSavedPlaces();
+        savedPlacesLiveData.setValue(getSavedPlaces());
     }
 
     public static SavedRepository getInstance() {
@@ -61,6 +65,10 @@ public final class SavedRepository {
             }
         }
         return instance;
+    }
+
+    public LiveData<List<SavedPlace>> getSavedPlacesLiveData() {
+        return savedPlacesLiveData;
     }
 
     public List<SavedCollection> getCollections() {
@@ -127,6 +135,7 @@ public final class SavedRepository {
                     savedPlaces.addAll(remoteSaved);
                     usingRemoteFavorites = true;
                     DestinationRepository.getInstance().markBookmarkedRemoteIds(remoteIds);
+                    savedPlacesLiveData.postValue(getSavedPlaces());
 
                     if (listener != null) {
                         listener.onFavoritesLoaded(getSavedPlaces(), true);
@@ -186,6 +195,7 @@ public final class SavedRepository {
                                 if (dest != null) {
                                     dest.setBookmarked(serverState);
                                 }
+                                savedPlacesLiveData.postValue(getSavedPlaces());
                             }
                         }
 
@@ -194,6 +204,8 @@ public final class SavedRepository {
                             // Keep optimistic state
                         }
                     });
+        } else {
+            savedPlacesLiveData.postValue(getSavedPlaces());
         }
     }
 
@@ -207,6 +219,7 @@ public final class SavedRepository {
                 savedPlaces.add(0, toSavedPlace(dest));
             }
         }
+        savedPlacesLiveData.postValue(getSavedPlaces());
     }
 
     public void syncFromDestinationRepository() {
