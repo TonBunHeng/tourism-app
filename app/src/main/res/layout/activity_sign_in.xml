@@ -7,6 +7,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/background"
     android:fillViewport="true"
     android:isScrollContainer="true"
     android:clipToPadding="false"
@@ -76,9 +77,11 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_sm"
                 android:text="@string/common_label_email"
-                android:textStyle="bold"
-                android:layout_marginBottom="@dimen/spacing_sm"/>
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/label_large"
+                android:textStyle="bold" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/emailLayout"
@@ -89,13 +92,14 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etEmail"
+                    style="@style/AppTextInput.Fill"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/common_hint_email"
                     android:autofillHints="emailAddress"
-                    android:inputType="textEmailAddress"
+                    android:hint="@string/common_hint_email"
                     android:imeOptions="actionNext"
-                    style="@style/AppTextInput.Fill"/>
+                    android:inputType="textEmailAddress"
+                    android:singleLine="true" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -104,27 +108,30 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xs"
+                android:layout_marginBottom="@dimen/spacing_sm"
                 android:text="@string/common_label_password"
-                android:textStyle="bold"
-                android:layout_marginBottom="@dimen/spacing_sm"/>
+                android:textColor="@color/text_primary"
+                android:textSize="@dimen/label_large"
+                android:textStyle="bold" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/passwordLayout"
                 style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_md"
                 app:endIconMode="password_toggle">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etPassword"
+                    style="@style/AppTextInput.Fill"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/common_hint_password"
                     android:autofillHints="password"
-                    android:inputType="textPassword"
+                    android:hint="@string/common_hint_password"
                     android:imeOptions="actionDone"
-                    style="@style/AppTextInput.Fill"/>
+                    android:inputType="textPassword"
+                    android:singleLine="true" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -221,12 +228,13 @@
             <!-- Facebook button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFacebook"
+                style="@style/AppButton.Secondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_sm"
                 android:text="@string/common_btn_continue_with_facebook"
-                app:iconTint="@null"
                 app:icon="@drawable/ic_facebook"
-                style="@style/AppButton.Secondary"/>
+                app:iconTint="@null" />
 
             <!-- Google button -->
             <com.google.android.material.button.MaterialButton

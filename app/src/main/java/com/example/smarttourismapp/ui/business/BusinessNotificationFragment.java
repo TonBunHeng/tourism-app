@@ -5,7 +5,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -22,6 +21,7 @@ import com.example.smarttourismapp.data.remote.response.NotificationDto;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
 import com.example.smarttourismapp.model.BusinessNotification;
 import com.example.smarttourismapp.ui.adapters.BusinessNotificationAdapter;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -157,7 +157,7 @@ public class BusinessNotificationFragment extends Fragment {
                     }
                 });
             }
-            Toast.makeText(requireContext(), R.string.toast_notif_marked_all_read, Toast.LENGTH_SHORT).show();
+            ActionMessage.showSuccess(this, getString(R.string.toast_notif_marked_all_read));
         });
 
         chipAll.setOnClickListener(v -> selectFilter(FILTER_ALL));

@@ -14,7 +14,6 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
@@ -24,6 +23,7 @@ import androidx.core.content.ContextCompat;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
 import com.example.smarttourismapp.model.BusinessReview;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
@@ -243,16 +243,39 @@ public final class BusinessModernDialog {
             btnSend.setText("Update Reply");
         }
 
+        com.example.smarttourismapp.utils.KeyboardUtils.attachFocusHighlight(etReply, etReply);
+        etReply.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                etReply.setActivated(false);
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+            }
+        });
+
         btnCancel.setOnClickListener(v -> sheet.dismiss());
         btnSend.setOnClickListener(v -> {
             String replyText = etReply.getText().toString().trim();
             if (replyText.isEmpty()) {
-                Toast.makeText(context, "Please enter a reply message", Toast.LENGTH_SHORT).show();
+                etReply.setActivated(true);
+                etReply.requestFocus();
+                ActionMessage.showInWindow(
+                        sheet.getWindow(),
+                        ActionMessage.Type.ERROR,
+                        context.getString(R.string.auth_msg_validation_title),
+                        "Please enter a reply message"
+                );
                 return;
             }
             review.setOwnerReply(replyText);
             sheet.dismiss();
-            Toast.makeText(context, "Reply sent to " + review.getAuthorName(), Toast.LENGTH_SHORT).show();
+            ActionMessage.showSuccess(context, "Reply sent to " + review.getAuthorName());
             if (listener != null) {
                 listener.onReplySaved();
             }
@@ -278,6 +301,13 @@ public final class BusinessModernDialog {
         MaterialButton btnCancel = view.findViewById(R.id.btnSettingsCancel);
         MaterialButton btnSave = view.findViewById(R.id.btnSettingsSave);
 
+        com.example.smarttourismapp.utils.KeyboardUtils.attachFocusHighlight(etName, etName);
+        com.example.smarttourismapp.utils.KeyboardUtils.attachFocusHighlight(etHours, etHours);
+        com.example.smarttourismapp.utils.KeyboardUtils.attachFocusHighlight(etLocation, etLocation);
+        attachClearActivatedWatcher(etName);
+        attachClearActivatedWatcher(etHours);
+        attachClearActivatedWatcher(etLocation);
+
         etName.setText(repo.getBusinessName(context));
         etHours.setText(repo.getOperatingHours(context));
         etLocation.setText(repo.getLocation(context));
@@ -300,20 +330,57 @@ public final class BusinessModernDialog {
             String hours = etHours.getText().toString().trim();
             String location = etLocation.getText().toString().trim();
 
-            if (name.isEmpty() || hours.isEmpty() || location.isEmpty()) {
-                Toast.makeText(context, "Please complete all business fields", Toast.LENGTH_SHORT).show();
+            EditText firstEmpty = null;
+            if (name.isEmpty()) {
+                etName.setActivated(true);
+                firstEmpty = etName;
+            }
+            if (hours.isEmpty()) {
+                etHours.setActivated(true);
+                if (firstEmpty == null) firstEmpty = etHours;
+            }
+            if (location.isEmpty()) {
+                etLocation.setActivated(true);
+                if (firstEmpty == null) firstEmpty = etLocation;
+            }
+
+            if (firstEmpty != null) {
+                firstEmpty.requestFocus();
+                ActionMessage.showInWindow(
+                        sheet.getWindow(),
+                        ActionMessage.Type.ERROR,
+                        context.getString(R.string.auth_msg_validation_title),
+                        "Please complete all business fields"
+                );
                 return;
             }
 
             repo.saveBusinessSettings(context, name, hours, location, selectedCurrency[0]);
             sheet.dismiss();
-            Toast.makeText(context, "Business settings saved", Toast.LENGTH_SHORT).show();
+            ActionMessage.showSuccess(context, "Business settings saved");
             if (listener != null) {
                 listener.onSaved();
             }
         });
 
         sheet.show();
+    }
+
+    private static void attachClearActivatedWatcher(@NonNull EditText editText) {
+        editText.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                editText.setActivated(false);
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+            }
+        });
     }
 
     private static void updateCurrencyChips(

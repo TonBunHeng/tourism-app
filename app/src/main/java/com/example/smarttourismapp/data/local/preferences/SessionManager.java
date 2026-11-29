@@ -83,9 +83,26 @@ public class SessionManager {
         String currentEmail = user.getEmail() != null && !user.getEmail().isEmpty()
                 ? user.getEmail()
                 : profilePrefs.getEmail();
-        String currentPhone = user.getPhone() != null && !user.getPhone().isEmpty()
-                ? user.getPhone()
-                : profilePrefs.getPhone();
+
+        String rawPhone = user.getPhone() != null ? user.getPhone().trim() : "";
+        String countryCode = profilePrefs.getCountryCode();
+        String localPhone = profilePrefs.getPhone();
+        if (!rawPhone.isEmpty()) {
+            String[] knownCodes = new String[]{"+855", "+66", "+84", "+65", "+1"};
+            boolean matchedCode = false;
+            for (String code : knownCodes) {
+                if (rawPhone.startsWith(code)) {
+                    countryCode = code;
+                    localPhone = rawPhone.substring(code.length()).trim();
+                    matchedCode = true;
+                    break;
+                }
+            }
+            if (!matchedCode) {
+                localPhone = rawPhone;
+            }
+        }
+
         String username = currentEmail.contains("@")
                 ? currentEmail.substring(0, currentEmail.indexOf('@'))
                 : profilePrefs.getUsername();
@@ -96,8 +113,8 @@ public class SessionManager {
                 profilePrefs.getDob(),
                 profilePrefs.getGender(),
                 currentEmail,
-                profilePrefs.getCountryCode(),
-                currentPhone,
+                countryCode,
+                localPhone,
                 profilePrefs.getPhotoUri()
         );
     }

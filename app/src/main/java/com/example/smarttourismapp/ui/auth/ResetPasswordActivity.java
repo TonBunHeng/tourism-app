@@ -7,7 +7,6 @@ import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.inputmethod.EditorInfo;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,6 +16,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.widget.NestedScrollView;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
@@ -48,6 +48,7 @@ public class ResetPasswordActivity extends AppCompatActivity {
 
         initViews();
         setupActions();
+        ActionMessage.consumePending(this);
     }
 
     private void initViews() {
@@ -70,6 +71,7 @@ public class ResetPasswordActivity extends AppCompatActivity {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 tilNewPassword.setError(null);
+                tilNewPassword.setErrorEnabled(false);
             }
 
             @Override
@@ -85,6 +87,7 @@ public class ResetPasswordActivity extends AppCompatActivity {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 tilConfirmPassword.setError(null);
+                tilConfirmPassword.setErrorEnabled(false);
             }
 
             @Override
@@ -134,10 +137,14 @@ public class ResetPasswordActivity extends AppCompatActivity {
         }
 
         KeyboardUtils.hideKeyboard(etConfirmPassword);
-        Toast.makeText(this, R.string.auth_password_reset_success, Toast.LENGTH_SHORT).show();
 
         Intent intent = new Intent(ResetPasswordActivity.this, SignInActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        ActionMessage.putPendingSuccess(
+                intent,
+                getString(R.string.auth_msg_password_updated_title),
+                getString(R.string.auth_password_reset_success)
+        );
         startActivity(intent);
         finish();
     }

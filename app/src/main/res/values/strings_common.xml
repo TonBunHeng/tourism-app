@@ -27,12 +27,13 @@
 
     <!-- Text Input Hint -->
     <string name="common_hint_email">Enter your email</string>
-    <string name="common_hint_password">Please enter password</string>
-    <string name="common_hint_confirm_password">Please enter confirm password</string>
+    <string name="common_hint_password">Enter your password</string>
+    <string name="common_hint_confirm_password">Confirm your password</string>
     <string name="common_hint_first_name">First name</string>
-    <string name="common_hint_last_name">Lats name</string>
+    <string name="common_hint_last_name">Last name</string>
+    <string name="common_hint_business_name">Business or brand name</string>
     <string name="common_hint_phone">### ### ###</string>
-    <string name="common_hint_dob">MM/DD/YYYY</string>
+    <string name="common_hint_dob">DD/MM/YYYY</string>
     <string name="common_hint_street_address">Street Address</string>
     <string name="common_hint_street_address_line_2">Street Address Line 2</string>
     <string name="common_hint_city">City</string>
@@ -55,4 +56,10 @@
     <string name="common_open_reviews">Open Reviews</string>
     <string name="common_send_link">Send Link</string>
     <string name="common_got_it">Got it</string>
+
+    <!-- Action Message Default Titles -->
+    <string name="msg_default_success_title">Success</string>
+    <string name="msg_default_error_title">Action Failed</string>
+    <string name="msg_default_warning_title">Notice</string>
+    <string name="msg_default_info_title">Info</string>
 </resources>

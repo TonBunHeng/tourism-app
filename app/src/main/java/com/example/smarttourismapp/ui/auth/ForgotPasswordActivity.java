@@ -8,7 +8,6 @@ import android.text.TextWatcher;
 import android.util.Patterns;
 import android.view.inputmethod.EditorInfo;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -18,6 +17,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.widget.NestedScrollView;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
@@ -71,6 +71,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 tilEmail.setError(null);
+                tilEmail.setErrorEnabled(false);
             }
 
             @Override
@@ -107,10 +108,14 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         }
 
         KeyboardUtils.hideKeyboard(etEmail);
-        Toast.makeText(this, R.string.auth_reset_code_sent, Toast.LENGTH_SHORT).show();
 
         Intent intent = new Intent(ForgotPasswordActivity.this, ResetPasswordActivity.class);
         intent.putExtra(EXTRA_EMAIL, email);
+        ActionMessage.putPendingSuccess(
+                intent,
+                getString(R.string.auth_reset_code_sent),
+                getString(R.string.auth_msg_reset_code_body, email)
+        );
         startActivity(intent);
     }
 }

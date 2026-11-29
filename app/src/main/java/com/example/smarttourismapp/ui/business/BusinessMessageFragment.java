@@ -8,7 +8,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -20,6 +19,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.model.BusinessConversation;
 import com.example.smarttourismapp.ui.adapters.BusinessInboxAdapter;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -79,7 +79,7 @@ public class BusinessMessageFragment extends Fragment {
         chipFilterStaff.setOnClickListener(v -> selectFilter(FILTER_STAFF));
 
         btnComposeMessage.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "New business message", Toast.LENGTH_SHORT).show()
+                ActionMessage.showInfo(this, "New business message")
         );
 
         etInboxSearch.addTextChangedListener(new TextWatcher() {

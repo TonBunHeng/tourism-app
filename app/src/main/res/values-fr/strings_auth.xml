@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_msg_welcome_back_title">Connecté</string>
+    <string name="auth_msg_welcome_back_body">Bon retour, %s !</string>
+    <string name="auth_msg_sign_in_failed_title">Échec de la connexion</string>
+    <string name="auth_msg_account_created_title">Compte créé</string>
+    <string name="auth_msg_account_created_body">Bienvenue sur Smart Tourism, %s !</string>
+    <string name="auth_msg_register_failed_title">Échec de l\'inscription</string>
+    <string name="auth_msg_reset_code_body">Les instructions de réinitialisation ont été envoyées à %s.</string>
+    <string name="auth_msg_password_updated_title">Mot de passe mis à jour</string>
+    <string name="auth_msg_signed_out_title">Déconnecté</string>
+    <string name="auth_msg_signed_out_traveller">Vous êtes déconnecté de votre compte voyageur.</string>
+    <string name="auth_msg_signed_out_business">Vous êtes déconnecté de votre compte professionnel.</string>
+    <string name="auth_msg_social_soon">La connexion avec %s arrive bientôt.</string>
+    <string name="auth_msg_validation_title">Vérifiez votre saisie</string>
+</resources>

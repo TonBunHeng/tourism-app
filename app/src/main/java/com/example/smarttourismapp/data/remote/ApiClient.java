@@ -81,14 +81,16 @@ public final class ApiClient {
                     logging.setLevel(HttpLoggingInterceptor.Level.BODY);
 
                     OkHttpClient.Builder httpClient = new OkHttpClient.Builder()
-                            .connectTimeout(30, TimeUnit.SECONDS)
-                            .readTimeout(30, TimeUnit.SECONDS)
-                            .writeTimeout(30, TimeUnit.SECONDS)
+                            .connectTimeout(15, TimeUnit.SECONDS)
+                            .readTimeout(25, TimeUnit.SECONDS)
+                            .writeTimeout(25, TimeUnit.SECONDS)
                             .addInterceptor(chain -> {
                                 Request original = chain.request();
                                 Request.Builder builder = original.newBuilder()
-                                        .header("Accept", "application/json")
-                                        .header("Content-Type", "application/json");
+                                        .header("Accept", "application/json");
+                                if (original.body() != null) {
+                                    builder.header("Content-Type", "application/json");
+                                }
 
                                 if (appContext != null) {
                                     String token = SessionManager.getInstance(appContext).getToken();

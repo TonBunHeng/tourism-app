@@ -6,13 +6,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 
 public class BusinessChatDetailFragment extends Fragment {
 
@@ -67,10 +67,10 @@ public class BusinessChatDetailFragment extends Fragment {
 
         btnBack.setOnClickListener(v -> getParentFragmentManager().popBackStack());
         btnCall.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Calling " + senderName + "…", Toast.LENGTH_SHORT).show()
+                ActionMessage.showInfo(this, "Calling " + senderName + "…")
         );
         btnVideoCall.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Starting video call with " + senderName + "…", Toast.LENGTH_SHORT).show()
+                ActionMessage.showInfo(this, "Starting video call with " + senderName + "…")
         );
     }
 }

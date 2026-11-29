@@ -1,5 +1,6 @@
 package com.example.smarttourismapp.ui.traveller;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -22,6 +23,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 
 public class TravellerMainActivity extends AppCompatActivity {
 
@@ -103,6 +105,14 @@ public class TravellerMainActivity extends AppCompatActivity {
         setupBackNavigation();
         updateNavSelection(activeTab);
         updateBottomBarVisibility();
+        ActionMessage.consumePending(this);
+    }
+
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        ActionMessage.consumePending(this);
     }
 
     @Override
