@@ -48,6 +48,10 @@ public final class ModernDialog {
         void onDateSelected(@NonNull String formattedDate);
     }
 
+    public interface OnPasswordSubmitListener {
+        void onSubmit(@NonNull String currentPassword, @NonNull String newPassword, @NonNull String confirmPassword);
+    }
+
     private ModernDialog() {
     }
 
@@ -259,6 +263,91 @@ public final class ModernDialog {
             }
             sheet.dismiss();
             listener.onCreated(title, subtitle);
+        });
+
+        sheet.show();
+    }
+
+    public static void showChangePasswordSheet(
+            @NonNull Context context,
+            @NonNull OnPasswordSubmitListener listener
+    ) {
+        BottomSheetDialog sheet = createRoundedBottomSheet(context);
+        View view = LayoutInflater.from(context).inflate(R.layout.dialog_modern_change_password, null);
+        sheet.setContentView(view);
+
+        EditText etCurrent = view.findViewById(R.id.etCurrentPassword);
+        EditText etNew = view.findViewById(R.id.etNewPassword);
+        EditText etConfirm = view.findViewById(R.id.etConfirmNewPassword);
+        MaterialButton btnCancel = view.findViewById(R.id.btnChangePwdCancel);
+        MaterialButton btnConfirm = view.findViewById(R.id.btnChangePwdConfirm);
+
+        com.example.smarttourismapp.utils.KeyboardUtils.attachFocusHighlight(etCurrent, etCurrent);
+        com.example.smarttourismapp.utils.KeyboardUtils.attachFocusHighlight(etNew, etNew);
+        com.example.smarttourismapp.utils.KeyboardUtils.attachFocusHighlight(etConfirm, etConfirm);
+
+        android.text.TextWatcher clearWatcher = new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                etCurrent.setActivated(false);
+                etNew.setActivated(false);
+                etConfirm.setActivated(false);
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+            }
+        };
+        etCurrent.addTextChangedListener(clearWatcher);
+        etNew.addTextChangedListener(clearWatcher);
+        etConfirm.addTextChangedListener(clearWatcher);
+
+        btnCancel.setOnClickListener(v -> sheet.dismiss());
+        btnConfirm.setOnClickListener(v -> {
+            String currentPwd = etCurrent.getText() == null ? "" : etCurrent.getText().toString();
+            String newPwd = etNew.getText() == null ? "" : etNew.getText().toString();
+            String confirmPwd = etConfirm.getText() == null ? "" : etConfirm.getText().toString();
+
+            if (TextUtils.isEmpty(currentPwd)) {
+                etCurrent.setActivated(true);
+                etCurrent.requestFocus();
+                ActionMessage.showInWindow(
+                        sheet.getWindow(),
+                        ActionMessage.Type.ERROR,
+                        context.getString(R.string.auth_msg_validation_title),
+                        "Please enter your current password"
+                );
+                return;
+            }
+            if (newPwd.length() < 6) {
+                etNew.setActivated(true);
+                etNew.requestFocus();
+                ActionMessage.showInWindow(
+                        sheet.getWindow(),
+                        ActionMessage.Type.ERROR,
+                        context.getString(R.string.auth_msg_validation_title),
+                        "New password must be at least 6 characters"
+                );
+                return;
+            }
+            if (!newPwd.equals(confirmPwd)) {
+                etConfirm.setActivated(true);
+                etConfirm.requestFocus();
+                ActionMessage.showInWindow(
+                        sheet.getWindow(),
+                        ActionMessage.Type.ERROR,
+                        context.getString(R.string.auth_msg_validation_title),
+                        "New password and confirmation do not match"
+                );
+                return;
+            }
+
+            sheet.dismiss();
+            listener.onSubmit(currentPwd, newPwd, confirmPwd);
         });
 
         sheet.show();

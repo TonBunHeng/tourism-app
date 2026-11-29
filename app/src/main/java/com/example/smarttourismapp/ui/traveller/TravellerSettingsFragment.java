@@ -13,6 +13,8 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.local.preferences.SessionManager;
+import com.example.smarttourismapp.data.repository.AuthRepository;
 import com.example.smarttourismapp.ui.auth.SignInActivity;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
@@ -91,45 +93,83 @@ public class TravellerSettingsFragment extends Fragment {
             rowAppearance.setOnClickListener(v -> showAppearancePicker());
         }
 
-        rowChangePassword.setOnClickListener(v ->
-                ModernDialog.showInfoDialog(
-                        requireContext(),
-                        R.drawable.ic_profile_settings,
-                        getString(R.string.dialog_account_security_title),
-                        getString(R.string.settings_change_password_title),
-                        getString(R.string.dialog_account_security_msg),
-                        new String[]{"Email: " + profilePrefs.getEmail()},
-                        getString(R.string.common_send_link),
-                        () -> ActionMessage.showSuccess(this, getString(R.string.toast_reset_link_sent, profilePrefs.getEmail())),
-                        getString(R.string.common_cancel),
-                        false
-                )
-        );
+        rowChangePassword.setOnClickListener(v -> handleChangePassword());
 
-        cardSignOut.setOnClickListener(v ->
-                ModernDialog.showInfoDialog(
-                        requireContext(),
-                        R.drawable.ic_profile_logout,
-                        getString(R.string.dialog_sign_out_title),
-                        getString(R.string.settings_sign_out),
-                        getString(R.string.dialog_sign_out_msg),
-                        null,
-                        getString(R.string.settings_sign_out),
-                        () -> new com.example.smarttourismapp.data.repository.AuthRepository(requireContext()).logout(() -> {
-                            if (!isAdded()) {
-                                return;
+        cardSignOut.setOnClickListener(v -> {
+            if (!SessionManager.getInstance(requireContext()).isLoggedIn()) {
+                Intent intent = new Intent(requireContext(), SignInActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                return;
+            }
+            ModernDialog.showInfoDialog(
+                    requireContext(),
+                    R.drawable.ic_profile_logout,
+                    getString(R.string.dialog_sign_out_title),
+                    getString(R.string.settings_sign_out),
+                    getString(R.string.dialog_sign_out_msg),
+                    null,
+                    getString(R.string.settings_sign_out),
+                    () -> new AuthRepository(requireContext()).logout(() -> {
+                        if (!isAdded()) {
+                            return;
+                        }
+                        Intent intent = new Intent(requireContext(), SignInActivity.class);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        ActionMessage.putPendingInfo(
+                                intent,
+                                getString(R.string.auth_msg_signed_out_title),
+                                getString(R.string.auth_msg_signed_out_traveller)
+                        );
+                        startActivity(intent);
+                    }),
+                    getString(R.string.common_cancel),
+                    true
+            );
+        });
+    }
+
+    private void handleChangePassword() {
+        if (!SessionManager.getInstance(requireContext()).isLoggedIn()) {
+            ModernDialog.showInfoDialog(
+                    requireContext(),
+                    R.drawable.ic_profile_settings,
+                    getString(R.string.dialog_account_security_title),
+                    getString(R.string.settings_change_password_title),
+                    "Please sign in to your account to change your password.",
+                    null,
+                    "Sign In",
+                    () -> {
+                        Intent intent = new Intent(requireContext(), SignInActivity.class);
+                        startActivity(intent);
+                    },
+                    getString(R.string.common_cancel),
+                    false
+            );
+            return;
+        }
+        ModernDialog.showChangePasswordSheet(requireContext(), (currentPassword, newPassword, confirmPassword) ->
+                new AuthRepository(requireContext()).updatePassword(
+                        currentPassword,
+                        newPassword,
+                        confirmPassword,
+                        new AuthRepository.AuthCallback<>() {
+                            @Override
+                            public void onSuccess(String message) {
+                                if (!isAdded()) return;
+                                ActionMessage.showSuccess(TravellerSettingsFragment.this, message);
                             }
-                            Intent intent = new Intent(requireContext(), SignInActivity.class);
-                            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                            ActionMessage.putPendingInfo(
-                                    intent,
-                                    getString(R.string.auth_msg_signed_out_title),
-                                    getString(R.string.auth_msg_signed_out_traveller)
-                            );
-                            startActivity(intent);
-                        }),
-                        getString(R.string.common_cancel),
-                        true
+
+                            @Override
+                            public void onError(String message) {
+                                if (!isAdded()) return;
+                                ActionMessage.showError(
+                                        TravellerSettingsFragment.this,
+                                        getString(R.string.settings_change_password_title),
+                                        message
+                                );
+                            }
+                        }
                 )
         );
     }

@@ -11,6 +11,7 @@ import com.example.smarttourismapp.data.remote.ApiService;
 import com.example.smarttourismapp.data.remote.RealtimeProfileManager;
 import com.example.smarttourismapp.data.remote.requests.LoginRequest;
 import com.example.smarttourismapp.data.remote.requests.RegisterRequest;
+import com.example.smarttourismapp.data.remote.requests.UpdatePasswordRequest;
 import com.example.smarttourismapp.data.remote.requests.UpdateProfileRequest;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.AuthData;
@@ -197,6 +198,37 @@ public class AuthRepository {
         });
     }
 
+    public void deleteProfileAvatar(@NonNull AuthCallback<User> callback) {
+        apiService.deleteProfileAvatar().enqueue(new Callback<ApiResponse<User>>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<User>> call,
+                    @NonNull Response<ApiResponse<User>> response
+            ) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    User user = response.body().getData();
+                    if (user == null) {
+                        user = sessionManager.getUser();
+                        if (user != null) {
+                            user.setAvatar(null);
+                        }
+                    }
+                    if (user != null) {
+                        sessionManager.saveUser(user);
+                    }
+                    callback.onSuccess(user);
+                    return;
+                }
+                callback.onError(ApiClient.parseErrorMessage(response, "Failed to remove profile photo."));
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<User>> call, @NonNull Throwable t) {
+                callback.onError("Network error: " + (t.getMessage() != null ? t.getMessage() : "Unable to connect to server."));
+            }
+        });
+    }
+
     public void updateProfileWithAvatar(
             String name,
             String email,
@@ -206,67 +238,51 @@ public class AuthRepository {
             @Nullable File avatarFile,
             @NonNull AuthCallback<User> callback
     ) {
-        if (avatarFile == null || !avatarFile.exists()) {
-            updateProfile(name, email, phone, location, bio, callback);
-            return;
-        }
-
-        MultipartBody.Part avatarPart = MultipartImageHelper.createImagePart("avatar", avatarFile);
-        apiService.updateProfileMultipart(
-                MultipartImageHelper.createTextPart("PUT"),
-                MultipartImageHelper.createTextPart(name),
-                MultipartImageHelper.createTextPart(email),
-                MultipartImageHelper.createTextPart(phone),
-                MultipartImageHelper.createTextPart(location),
-                MultipartImageHelper.createTextPart(bio),
-                avatarPart
-        ).enqueue(new Callback<ApiResponse<User>>() {
+        updateProfile(name, email, phone, location, bio, new AuthCallback<User>() {
             @Override
-            public void onResponse(
-                    @NonNull Call<ApiResponse<User>> call,
-                    @NonNull Response<ApiResponse<User>> response
-            ) {
-                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                    User user = response.body().getData();
-                    if (user != null) {
-                        sessionManager.saveUser(user);
-                        callback.onSuccess(user);
-                        return;
-                    }
+            public void onSuccess(User updatedUser) {
+                if (avatarFile != null && avatarFile.exists()) {
+                    uploadProfileAvatar(avatarFile, callback);
+                } else {
+                    callback.onSuccess(updatedUser);
                 }
-                // Fallback: try JSON profile update + dedicated avatar endpoint if backend splits them
-                if (response.code() == 404 || response.code() == 405) {
-                    updateProfile(name, email, phone, location, bio, new AuthCallback<User>() {
-                        @Override
-                        public void onSuccess(User updatedUser) {
-                            uploadProfileAvatar(avatarFile, new AuthCallback<User>() {
-                                @Override
-                                public void onSuccess(User avatarUser) {
-                                    callback.onSuccess(avatarUser);
-                                }
-
-                                @Override
-                                public void onError(String message) {
-                                    callback.onError(message);
-                                }
-                            });
-                        }
-
-                        @Override
-                        public void onError(String message) {
-                            callback.onError(message);
-                        }
-                    });
-                    return;
-                }
-                callback.onError(ApiClient.parseErrorMessage(response, "Failed to update profile."));
             }
 
             @Override
-            public void onFailure(@NonNull Call<ApiResponse<User>> call, @NonNull Throwable t) {
-                callback.onError("Network error: " + (t.getMessage() != null ? t.getMessage() : "Unable to connect to server."));
+            public void onError(String message) {
+                callback.onError(message);
             }
         });
+    }
+
+    public void updatePassword(
+            String currentPassword,
+            String newPassword,
+            String confirmPassword,
+            @NonNull AuthCallback<String> callback
+    ) {
+        apiService.updatePassword(new UpdatePasswordRequest(currentPassword, newPassword, confirmPassword))
+                .enqueue(new Callback<ApiResponse<Object>>() {
+                    @Override
+                    public void onResponse(
+                            @NonNull Call<ApiResponse<Object>> call,
+                            @NonNull Response<ApiResponse<Object>> response
+                    ) {
+                        if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                            String msg = response.body().getMessage();
+                            callback.onSuccess(msg != null && !msg.isEmpty()
+                                    ? msg
+                                    : "Password updated successfully");
+                            return;
+                        }
+                        callback.onError(ApiClient.parseErrorMessage(response, "Failed to update password."));
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {
+                        callback.onError("Network error: " + (t.getMessage() != null ? t.getMessage() : "Unable to connect to server."));
+                    }
+                });
     }
 
     public void logout(@NonNull Runnable onComplete) {
@@ -278,6 +294,7 @@ public class AuthRepository {
             ) {
                 RealtimeProfileManager.getInstance(appContext).disconnect();
                 sessionManager.clearSession();
+                SavedRepository.getInstance().clearSessionFavorites();
                 onComplete.run();
             }
 
@@ -285,6 +302,7 @@ public class AuthRepository {
             public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {
                 RealtimeProfileManager.getInstance(appContext).disconnect();
                 sessionManager.clearSession();
+                SavedRepository.getInstance().clearSessionFavorites();
                 onComplete.run();
             }
         });

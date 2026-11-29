@@ -16,6 +16,7 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -64,6 +65,7 @@ public class TravellerEditProfileFragment extends Fragment {
     private String pendingPhotoUri = ProfilePreferences.PHOTO_DEFAULT;
     private Uri pendingCameraUri;
     private boolean hasPendingPhotoUpload = false;
+    private boolean isSaving = false;
 
     private ActivityResultLauncher<String> pickImageLauncher;
     private ActivityResultLauncher<Uri> takePictureLauncher;
@@ -477,16 +479,16 @@ public class TravellerEditProfileFragment extends Fragment {
 
         if (SessionManager.getInstance(requireContext()).isLoggedIn()) {
             String fullPhone = countryCode + " " + phone;
+            boolean shouldDeleteAvatar = ProfilePreferences.PHOTO_REMOVED.equals(pendingPhotoUri);
             File avatarFile = (hasPendingPhotoUpload
-                    && !ProfilePreferences.PHOTO_REMOVED.equals(pendingPhotoUri)
+                    && !shouldDeleteAvatar
                     && !pendingPhotoUri.isEmpty())
                     ? new File(pendingPhotoUri)
                     : null;
 
-            btnSave.setEnabled(false);
-            btnSave.setText("Saving...");
-
-            new AuthRepository(requireContext()).updateProfileWithAvatar(
+            setSaving(true);
+            AuthRepository authRepository = new AuthRepository(requireContext());
+            authRepository.updateProfileWithAvatar(
                     fullName,
                     email,
                     fullPhone,
@@ -497,18 +499,29 @@ public class TravellerEditProfileFragment extends Fragment {
                         @Override
                         public void onSuccess(User data) {
                             if (!isAdded()) return;
-                            btnSave.setEnabled(true);
-                            btnSave.setText(R.string.edit_profile_save);
-                            getParentFragmentManager().setFragmentResult(RESULT_PROFILE_UPDATED, new Bundle());
-                            showToast(avatarFile != null ? "Profile & photo uploaded" : "Profile updated");
-                            navigateBack();
+                            if (shouldDeleteAvatar && data != null && data.getAvatar() != null && !data.getAvatar().isEmpty()) {
+                                authRepository.deleteProfileAvatar(new AuthRepository.AuthCallback<>() {
+                                    @Override
+                                    public void onSuccess(User clearedUser) {
+                                        if (!isAdded()) return;
+                                        finishRemoteSave("Profile & photo updated");
+                                    }
+
+                                    @Override
+                                    public void onError(String message) {
+                                        if (!isAdded()) return;
+                                        finishRemoteSave("Profile updated");
+                                    }
+                                });
+                            } else {
+                                finishRemoteSave(avatarFile != null ? "Profile & photo uploaded" : "Profile updated");
+                            }
                         }
 
                         @Override
                         public void onError(String message) {
                             if (!isAdded()) return;
-                            btnSave.setEnabled(true);
-                            btnSave.setText(R.string.edit_profile_save);
+                            setSaving(false);
                             getParentFragmentManager().setFragmentResult(RESULT_PROFILE_UPDATED, new Bundle());
                             showToast("Saved locally (" + message + ")");
                             navigateBack();
@@ -520,6 +533,13 @@ public class TravellerEditProfileFragment extends Fragment {
             ActionMessage.showSuccess(this, "Profile saved");
             navigateBack();
         }
+    }
+
+    private void finishRemoteSave(String toastMessage) {
+        setSaving(false);
+        getParentFragmentManager().setFragmentResult(RESULT_PROFILE_UPDATED, new Bundle());
+        showToast(toastMessage);
+        navigateBack();
     }
 
     private void showBoxError(View boxContainer, EditText field, String message) {
@@ -544,5 +564,11 @@ public class TravellerEditProfileFragment extends Fragment {
             return;
         }
         requireActivity().getSupportFragmentManager().popBackStack();
+    }
+
+    private void showToast(String message) {
+        if (getContext() != null) {
+            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+        }
     }
 }

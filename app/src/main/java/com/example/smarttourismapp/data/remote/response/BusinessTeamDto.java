@@ -18,6 +18,9 @@ public class BusinessTeamDto {
     @SerializedName("staff")
     private List<StaffMemberDto> staff;
 
+    @SerializedName("members")
+    private List<StaffMemberDto> members;
+
     public BusinessTeamDto() {
     }
 
@@ -29,19 +32,50 @@ public class BusinessTeamDto {
     }
 
     public int getTotalStaff() {
-        return totalStaff;
+        if (totalStaff > 0) {
+            return totalStaff;
+        }
+        List<StaffMemberDto> list = getStaff();
+        return list != null ? list.size() : 0;
     }
 
     public int getOnShiftCount() {
-        return onShiftCount;
+        if (onShiftCount > 0) {
+            return onShiftCount;
+        }
+        List<StaffMemberDto> list = getStaff();
+        if (list == null) {
+            return 0;
+        }
+        int count = 0;
+        for (StaffMemberDto m : list) {
+            if (m.isOnShift() || "active".equalsIgnoreCase(m.getStatus())
+                    || "on shift".equalsIgnoreCase(m.getStatus())) {
+                count++;
+            }
+        }
+        return count;
     }
 
     public int getLocationsCount() {
-        return locationsCount;
+        if (locationsCount > 0) {
+            return locationsCount;
+        }
+        List<StaffMemberDto> list = getStaff();
+        if (list == null || list.isEmpty()) {
+            return 0;
+        }
+        java.util.Set<String> branches = new java.util.HashSet<>();
+        for (StaffMemberDto m : list) {
+            if (m.getBranchName() != null && !m.getBranchName().trim().isEmpty()) {
+                branches.add(m.getBranchName().trim());
+            }
+        }
+        return branches.isEmpty() ? 1 : branches.size();
     }
 
     public List<StaffMemberDto> getStaff() {
-        return staff;
+        return staff != null ? staff : members;
     }
 
     public static class StaffMemberDto {
@@ -54,10 +88,10 @@ public class BusinessTeamDto {
         @SerializedName("initials")
         private String initials;
 
-        @SerializedName("role")
+        @SerializedName(value = "role", alternate = {"position", "title"})
         private String role;
 
-        @SerializedName("branch_name")
+        @SerializedName(value = "branch_name", alternate = {"branch", "business_name"})
         private String branchName;
 
         @SerializedName("shift_time")
@@ -66,7 +100,7 @@ public class BusinessTeamDto {
         @SerializedName("status")
         private String status;
 
-        @SerializedName("is_on_shift")
+        @SerializedName(value = "is_on_shift", alternate = {"on_shift", "is_active", "active"})
         private boolean isOnShift;
 
         @SerializedName("permissions")

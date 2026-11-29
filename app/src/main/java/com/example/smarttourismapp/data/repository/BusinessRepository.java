@@ -8,27 +8,30 @@ import androidx.annotation.Nullable;
 
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.ApiClient;
-import com.example.smarttourismapp.data.remote.requests.SupportTicketRequest;
-import com.example.smarttourismapp.data.remote.requests.UpdatePayoutCurrencyRequest;
+import com.example.smarttourismapp.data.remote.requests.ContactRequest;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.BusinessBookingStatsDto;
 import com.example.smarttourismapp.data.remote.response.BusinessBranchDto;
+import com.example.smarttourismapp.data.remote.response.BusinessListData;
 import com.example.smarttourismapp.data.remote.response.BusinessPayoutsDto;
 import com.example.smarttourismapp.data.remote.response.BusinessProfileData;
 import com.example.smarttourismapp.data.remote.response.BusinessTeamDto;
-import com.example.smarttourismapp.data.remote.response.PlaceDto;
 import com.example.smarttourismapp.data.remote.response.SupportTicketDto;
 import com.example.smarttourismapp.model.BusinessNotification;
 import com.example.smarttourismapp.model.BusinessReview;
+import com.example.smarttourismapp.model.User;
 import com.example.smarttourismapp.utils.MultipartImageHelper;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 
 import java.io.File;
+import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import okhttp3.MultipartBody;
-import okhttp3.RequestBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -50,12 +53,15 @@ public class BusinessRepository {
     private static final String KEY_NOTIFICATIONS_ENABLED = "biz_notif_enabled";
     private static final String KEY_TWO_FACTOR_ENABLED = "biz_two_factor";
     private static final String KEY_BIOMETRIC_LOCK = "biz_biometric_lock";
+    private static final String KEY_SUPPORT_TICKETS = "biz_support_tickets";
 
     private static BusinessRepository instance;
 
     private final List<BusinessReview> reviews = new ArrayList<>();
     private final List<BusinessNotification> notifications = new ArrayList<>();
     private final List<SupportTicketDto> cachedTickets = new ArrayList<>();
+    private final Gson gson = new Gson();
+    private boolean ticketsLoadedFromPrefs = false;
 
     private BusinessRepository() {
         seedReviews();
@@ -221,15 +227,22 @@ public class BusinessRepository {
             callback.onError("Not signed in");
             return;
         }
-        ApiClient.getApiService().getBusinessBranches().enqueue(new Callback<>() {
+        ApiClient.getApiService().getBusinessBusinesses().enqueue(new Callback<ApiResponse<BusinessListData>>() {
             @Override
             public void onResponse(
-                    @NonNull Call<ApiResponse<List<BusinessBranchDto>>> call,
-                    @NonNull Response<ApiResponse<List<BusinessBranchDto>>> response
+                    @NonNull Call<ApiResponse<BusinessListData>> call,
+                    @NonNull Response<ApiResponse<BusinessListData>> response
             ) {
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                    List<BusinessBranchDto> data = response.body().getData();
-                    callback.onSuccess(data != null ? data : new ArrayList<>(), true);
+                    BusinessListData data = response.body().getData();
+                    List<BusinessBranchDto> list = data != null && data.getBusinesses() != null
+                            ? data.getBusinesses()
+                            : new ArrayList<>();
+                    if (!list.isEmpty()) {
+                        callback.onSuccess(list, true);
+                        return;
+                    }
+                    fetchBranchesFromProfile(callback);
                     return;
                 }
                 if (response.code() == 404 || response.code() == 405) {
@@ -240,7 +253,7 @@ public class BusinessRepository {
             }
 
             @Override
-            public void onFailure(@NonNull Call<ApiResponse<List<BusinessBranchDto>>> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<ApiResponse<BusinessListData>> call, @NonNull Throwable t) {
                 callback.onError(t.getMessage() != null ? t.getMessage() : "Network error");
             }
         });
@@ -286,58 +299,50 @@ public class BusinessRepository {
             return;
         }
         MultipartBody.Part imagePart = MultipartImageHelper.createImagePart("image", imageFile);
-        ApiClient.getApiService().uploadBranchImage(branchId, imagePart).enqueue(new Callback<>() {
+        ApiClient.getApiService().uploadBusinessImage(branchId, imagePart).enqueue(new Callback<ApiResponse<Object>>() {
             @Override
             public void onResponse(
-                    @NonNull Call<ApiResponse<BusinessBranchDto>> call,
-                    @NonNull Response<ApiResponse<BusinessBranchDto>> response
+                    @NonNull Call<ApiResponse<Object>> call,
+                    @NonNull Response<ApiResponse<Object>> response
             ) {
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                    callback.onSuccess(response.body().getData(), true);
+                    String uploadedUrl = extractUploadedImageUrl(response.body().getData());
+                    BusinessBranchDto updated = new BusinessBranchDto();
+                    updated.setCoverImageUrl(uploadedUrl);
+                    callback.onSuccess(updated, true);
                     return;
                 }
                 callback.onError(ApiClient.parseErrorMessage(response, "Failed to upload location image."));
             }
 
             @Override
-            public void onFailure(@NonNull Call<ApiResponse<BusinessBranchDto>> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {
                 callback.onError(t.getMessage() != null ? t.getMessage() : "Network error while uploading image.");
             }
         });
     }
 
-    public void uploadPlaceImage(
-            @NonNull Context context,
-            long placeId,
-            @NonNull File imageFile,
-            @Nullable String title,
-            @NonNull ApiCallback<PlaceDto> callback
-    ) {
-        ApiClient.init(context);
-        if (!SessionManager.getInstance(context).isLoggedIn()) {
-            callback.onError("Please sign in to upload place images.");
-            return;
+    @Nullable
+    private String extractUploadedImageUrl(@Nullable Object rawData) {
+        if (!(rawData instanceof Map<?, ?>)) {
+            return null;
         }
-        MultipartBody.Part imagePart = MultipartImageHelper.createImagePart("image", imageFile);
-        RequestBody titlePart = MultipartImageHelper.createTextPart(title);
-        ApiClient.getApiService().uploadPlaceImage(placeId, imagePart, titlePart).enqueue(new Callback<>() {
-            @Override
-            public void onResponse(
-                    @NonNull Call<ApiResponse<PlaceDto>> call,
-                    @NonNull Response<ApiResponse<PlaceDto>> response
-            ) {
-                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                    callback.onSuccess(response.body().getData(), true);
-                    return;
-                }
-                callback.onError(ApiClient.parseErrorMessage(response, "Failed to upload place photo."));
+        Map<?, ?> map = (Map<?, ?>) rawData;
+        String[] keys = new String[]{"cover_image_url", "image_url", "url", "path"};
+        for (String key : keys) {
+            Object val = map.get(key);
+            if (val instanceof String && !((String) val).trim().isEmpty()) {
+                return ((String) val).trim();
             }
-
-            @Override
-            public void onFailure(@NonNull Call<ApiResponse<PlaceDto>> call, @NonNull Throwable t) {
-                callback.onError(t.getMessage() != null ? t.getMessage() : "Network error while uploading photo.");
+        }
+        Object nestedImage = map.get("image");
+        if (nestedImage instanceof Map<?, ?>) {
+            Object urlVal = ((Map<?, ?>) nestedImage).get("url");
+            if (urlVal instanceof String && !((String) urlVal).trim().isEmpty()) {
+                return ((String) urlVal).trim();
             }
-        });
+        }
+        return null;
     }
 
     public void fetchPayouts(
@@ -361,11 +366,17 @@ public class BusinessRepository {
                     if (data.getCurrency() != null && !data.getCurrency().isEmpty()) {
                         setCurrency(context, data.getCurrency());
                     }
+                    List<BusinessPayoutsDto.SettlementItemDto> settlements = data.getRecentSettlements();
+                    if (data.getNextPayoutAmount() <= 0
+                            && (settlements == null || settlements.isEmpty())) {
+                        fetchPayoutsFromStats(context, settlements, callback);
+                        return;
+                    }
                     callback.onSuccess(data, true);
                     return;
                 }
                 if (response.code() == 404 || response.code() == 405) {
-                    fetchPayoutsFromStats(context, callback);
+                    fetchPayoutsFromStats(context, null, callback);
                     return;
                 }
                 callback.onError(ApiClient.parseErrorMessage(response, "Unable to load payouts."));
@@ -380,6 +391,7 @@ public class BusinessRepository {
 
     private void fetchPayoutsFromStats(
             @NonNull Context context,
+            @Nullable List<BusinessPayoutsDto.SettlementItemDto> existingSettlements,
             @NonNull ApiCallback<BusinessPayoutsDto> callback
     ) {
         ApiClient.getApiService().getBusinessBookingStats().enqueue(new Callback<>() {
@@ -394,8 +406,11 @@ public class BusinessRepository {
                     String currency = stats.getCurrency() != null && !stats.getCurrency().isEmpty()
                             ? stats.getCurrency()
                             : getCurrency(context);
-                    List<BusinessPayoutsDto.SettlementItemDto> items = new ArrayList<>();
-                    if (stats.getTotalRevenue() > 0) {
+                    List<BusinessPayoutsDto.SettlementItemDto> items =
+                            existingSettlements != null && !existingSettlements.isEmpty()
+                                    ? existingSettlements
+                                    : new ArrayList<>();
+                    if (items.isEmpty() && stats.getTotalRevenue() > 0) {
                         items.add(new BusinessPayoutsDto.SettlementItemDto(
                                 1L,
                                 "Booking Revenue Settlement",
@@ -436,35 +451,8 @@ public class BusinessRepository {
             @NonNull String currency,
             @NonNull ApiCallback<BusinessPayoutsDto> callback
     ) {
-        ApiClient.init(context);
         setCurrency(context, currency);
-        if (!SessionManager.getInstance(context).isLoggedIn()) {
-            callback.onSuccess(null, false);
-            return;
-        }
-        ApiClient.getApiService().updatePayoutCurrency(new UpdatePayoutCurrencyRequest(currency))
-                .enqueue(new Callback<>() {
-                    @Override
-                    public void onResponse(
-                            @NonNull Call<ApiResponse<BusinessPayoutsDto>> call,
-                            @NonNull Response<ApiResponse<BusinessPayoutsDto>> response
-                    ) {
-                        if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                            callback.onSuccess(response.body().getData(), true);
-                            return;
-                        }
-                        if (response.code() == 404 || response.code() == 405) {
-                            callback.onSuccess(null, false);
-                            return;
-                        }
-                        callback.onError(ApiClient.parseErrorMessage(response, "Currency updated locally."));
-                    }
-
-                    @Override
-                    public void onFailure(@NonNull Call<ApiResponse<BusinessPayoutsDto>> call, @NonNull Throwable t) {
-                        callback.onError(t.getMessage() != null ? t.getMessage() : "Saved locally");
-                    }
-                });
+        callback.onSuccess(null, false);
     }
 
     public void fetchTeam(
@@ -476,7 +464,7 @@ public class BusinessRepository {
             callback.onError("Not signed in");
             return;
         }
-        ApiClient.getApiService().getBusinessTeam().enqueue(new Callback<>() {
+        ApiClient.getApiService().getBusinessStaff().enqueue(new Callback<>() {
             @Override
             public void onResponse(
                     @NonNull Call<ApiResponse<BusinessTeamDto>> call,
@@ -497,38 +485,41 @@ public class BusinessRepository {
         });
     }
 
+    private void ensureTicketsLoaded(Context context) {
+        if (ticketsLoadedFromPrefs) {
+            return;
+        }
+        ticketsLoadedFromPrefs = true;
+        String raw = getPrefs(context).getString(KEY_SUPPORT_TICKETS, null);
+        if (raw == null || raw.isEmpty()) {
+            return;
+        }
+        try {
+            Type listType = new TypeToken<List<SupportTicketDto>>() {}.getType();
+            List<SupportTicketDto> saved = gson.fromJson(raw, listType);
+            if (saved != null) {
+                cachedTickets.clear();
+                cachedTickets.addAll(saved);
+            }
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    private void saveTicketsToPrefs(Context context) {
+        try {
+            getPrefs(context).edit()
+                    .putString(KEY_SUPPORT_TICKETS, gson.toJson(cachedTickets))
+                    .apply();
+        } catch (RuntimeException ignored) {
+        }
+    }
+
     public void fetchSupportTickets(
             @NonNull Context context,
             @NonNull ApiCallback<List<SupportTicketDto>> callback
     ) {
-        ApiClient.init(context);
-        if (!SessionManager.getInstance(context).isLoggedIn()) {
-            callback.onSuccess(new ArrayList<>(cachedTickets), false);
-            return;
-        }
-        ApiClient.getApiService().getSupportTickets().enqueue(new Callback<>() {
-            @Override
-            public void onResponse(
-                    @NonNull Call<ApiResponse<List<SupportTicketDto>>> call,
-                    @NonNull Response<ApiResponse<List<SupportTicketDto>>> response
-            ) {
-                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                    List<SupportTicketDto> data = response.body().getData();
-                    cachedTickets.clear();
-                    if (data != null) {
-                        cachedTickets.addAll(data);
-                    }
-                    callback.onSuccess(new ArrayList<>(cachedTickets), true);
-                    return;
-                }
-                callback.onError(ApiClient.parseErrorMessage(response, "Unable to load support tickets."));
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<ApiResponse<List<SupportTicketDto>>> call, @NonNull Throwable t) {
-                callback.onError(t.getMessage() != null ? t.getMessage() : "Network error");
-            }
-        });
+        ensureTicketsLoaded(context);
+        callback.onSuccess(new ArrayList<>(cachedTickets), false);
     }
 
     public void submitSupportTicket(
@@ -539,10 +530,20 @@ public class BusinessRepository {
             @NonNull ApiCallback<SupportTicketDto> callback
     ) {
         ApiClient.init(context);
-        if (!SessionManager.getInstance(context).isLoggedIn()) {
+        ensureTicketsLoaded(context);
+        SessionManager session = SessionManager.getInstance(context);
+        User user = session.getUser();
+        String senderName = (user != null && user.getName() != null && !user.getName().trim().isEmpty())
+                ? user.getName().trim()
+                : getBusinessName(context);
+        String senderEmail = (user != null && user.getEmail() != null && !user.getEmail().trim().isEmpty())
+                ? user.getEmail().trim()
+                : "owner@smarttourism.kh";
+
+        if (!session.isLoggedIn()) {
             SupportTicketDto localTicket = new SupportTicketDto(
                     System.currentTimeMillis(),
-                    "TKT-LOCAL-" + (cachedTickets.size() + 1),
+                    "INQ-LOCAL-" + (cachedTickets.size() + 1),
                     subject,
                     message,
                     category,
@@ -551,32 +552,35 @@ public class BusinessRepository {
                     "Just now"
             );
             cachedTickets.add(0, localTicket);
+            saveTicketsToPrefs(context);
             callback.onSuccess(localTicket, false);
             return;
         }
 
-        ApiClient.getApiService().submitSupportTicket(new SupportTicketRequest(subject, message, category))
-                .enqueue(new Callback<>() {
+        ApiClient.getApiService().submitContactMessage(new ContactRequest(senderName, senderEmail, subject, message))
+                .enqueue(new Callback<ApiResponse<SupportTicketDto>>() {
                     @Override
                     public void onResponse(
                             @NonNull Call<ApiResponse<SupportTicketDto>> call,
                             @NonNull Response<ApiResponse<SupportTicketDto>> response
                     ) {
                         if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                            SupportTicketDto created = response.body().getData();
-                            if (created == null) {
-                                created = new SupportTicketDto(
-                                        System.currentTimeMillis(),
-                                        "TKT-" + (1000 + cachedTickets.size() + 1),
-                                        subject,
-                                        message,
-                                        category,
-                                        "Open",
-                                        "Within 30 minutes",
-                                        "Just now"
-                                );
-                            }
+                            SupportTicketDto remote = response.body().getData();
+                            String code = (remote != null && remote.getTicketCode() != null)
+                                    ? remote.getTicketCode()
+                                    : "INQ-" + (1000 + cachedTickets.size() + 1);
+                            SupportTicketDto created = new SupportTicketDto(
+                                    remote != null && remote.getId() > 0 ? remote.getId() : System.currentTimeMillis(),
+                                    code,
+                                    subject,
+                                    message,
+                                    category,
+                                    "Open",
+                                    "Within 30 minutes",
+                                    "Just now"
+                            );
                             cachedTickets.add(0, created);
+                            saveTicketsToPrefs(context);
                             callback.onSuccess(created, true);
                             return;
                         }

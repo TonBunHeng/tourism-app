@@ -95,6 +95,14 @@ public final class DestinationRepository {
         return hasLoadedPlacesFromNetwork;
     }
 
+    public boolean hasLoadedCategoriesFromNetwork() {
+        return hasLoadedCategoriesFromNetwork;
+    }
+
+    public boolean hasLoadedProvincesFromNetwork() {
+        return hasLoadedProvincesFromNetwork;
+    }
+
     public List<CategoryChip> getCategoryChips() {
         return Collections.unmodifiableList(cachedCategories);
     }
@@ -156,8 +164,7 @@ public final class DestinationRepository {
                 if (response.isSuccessful()
                         && response.body() != null
                         && response.body().isSuccess()
-                        && response.body().getData() != null
-                        && !response.body().getData().isEmpty()) {
+                        && response.body().getData() != null) {
 
                     Map<String, Boolean> previousBookmarks = new HashMap<>();
                     for (Destination existing : destinations) {
@@ -174,8 +181,12 @@ public final class DestinationRepository {
 
                     destinations.clear();
                     destinations.addAll(remoteList);
+                    if (remoteList.isEmpty()) {
+                        bookmarkedRemoteIds.clear();
+                    }
                     hasLoadedPlacesFromNetwork = true;
                     destinationsLiveData.postValue(getDestinations());
+                    SavedRepository.getInstance().syncAfterPlacesLoaded();
 
                     if (listener != null) {
                         listener.onPlacesLoaded(getDestinations(), true);
@@ -211,8 +222,7 @@ public final class DestinationRepository {
                 if (response.isSuccessful()
                         && response.body() != null
                         && response.body().isSuccess()
-                        && response.body().getData() != null
-                        && !response.body().getData().isEmpty()) {
+                        && response.body().getData() != null) {
 
                     List<CategoryDto> active = new ArrayList<>();
                     for (CategoryDto dto : response.body().getData()) {
@@ -272,8 +282,7 @@ public final class DestinationRepository {
                 if (response.isSuccessful()
                         && response.body() != null
                         && response.body().isSuccess()
-                        && response.body().getData() != null
-                        && !response.body().getData().isEmpty()) {
+                        && response.body().getData() != null) {
 
                     List<ProvinceDto> sorted = new ArrayList<>(response.body().getData());
                     sorted.sort((a, b) -> {

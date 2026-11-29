@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -15,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
 import com.example.smarttourismapp.data.remote.response.BusinessPayoutsDto;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
 import com.example.smarttourismapp.ui.adapters.BusinessSettlementAdapter;
@@ -76,6 +78,19 @@ public class BusinessPayoutsFragment extends Fragment {
 
         SkeletonHelper.styleSwipeRefresh(swipeRefresh);
         swipeRefresh.setOnRefreshListener(this::loadPayouts);
+
+        final long[] seenBizVersion = {
+                RealtimeSyncBus.getInstance().getBusinessVersion().getValue() != null
+                        ? RealtimeSyncBus.getInstance().getBusinessVersion().getValue() : 0L
+        };
+        RealtimeSyncBus.getInstance()
+                .getBusinessVersion()
+                .observe(getViewLifecycleOwner(), version -> {
+                    if (version != null && version > seenBizVersion[0]) {
+                        seenBizVersion[0] = version;
+                        loadPayouts();
+                    }
+                });
 
         currentPayouts = BusinessRepository.getInstance().getFallbackPayouts(requireContext());
         bindPayouts();

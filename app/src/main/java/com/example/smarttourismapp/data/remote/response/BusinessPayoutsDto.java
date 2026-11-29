@@ -21,6 +21,9 @@ public class BusinessPayoutsDto {
     @SerializedName("recent_settlements")
     private List<SettlementItemDto> recentSettlements;
 
+    @SerializedName("payouts")
+    private List<SettlementItemDto> payouts;
+
     public BusinessPayoutsDto() {
     }
 
@@ -59,7 +62,7 @@ public class BusinessPayoutsDto {
     }
 
     public List<SettlementItemDto> getRecentSettlements() {
-        return recentSettlements;
+        return recentSettlements != null ? recentSettlements : payouts;
     }
 
     public static class SettlementAccountDto {

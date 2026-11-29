@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
 import com.example.smarttourismapp.data.remote.response.BusinessBranchDto;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
 import com.example.smarttourismapp.ui.adapters.BusinessBranchAdapter;
@@ -125,6 +126,19 @@ public class BusinessBranchesFragment extends Fragment {
         SkeletonHelper.styleSwipeRefresh(swipeRefresh);
         swipeRefresh.setOnRefreshListener(this::loadBranches);
 
+        final long[] seenBizVersion = {
+                RealtimeSyncBus.getInstance().getBusinessVersion().getValue() != null
+                        ? RealtimeSyncBus.getInstance().getBusinessVersion().getValue() : 0L
+        };
+        RealtimeSyncBus.getInstance()
+                .getBusinessVersion()
+                .observe(getViewLifecycleOwner(), version -> {
+                    if (version != null && version > seenBizVersion[0]) {
+                        seenBizVersion[0] = version;
+                        loadBranches();
+                    }
+                });
+
         loadBranches();
     }
 
@@ -145,7 +159,7 @@ public class BusinessBranchesFragment extends Fragment {
                 progressBar.setVisibility(View.GONE);
                 swipeRefresh.setRefreshing(false);
                 branches.clear();
-                if (data != null && !data.isEmpty()) {
+                if (data != null && (!data.isEmpty() || fromRemote)) {
                     branches.addAll(data);
                 } else {
                     branches.addAll(repo.getFallbackBranches());

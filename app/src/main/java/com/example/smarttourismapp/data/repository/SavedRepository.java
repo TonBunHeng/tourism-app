@@ -140,6 +140,11 @@ public final class SavedRepository {
                     if (listener != null) {
                         listener.onFavoritesLoaded(getSavedPlaces(), true);
                     }
+                } else if (response.code() == 401) {
+                    clearSessionFavorites();
+                    if (listener != null) {
+                        listener.onFavoritesLoaded(getSavedPlaces(), true);
+                    }
                 } else if (listener != null) {
                     listener.onFavoritesLoaded(getSavedPlaces(), false);
                 }
@@ -152,6 +157,13 @@ public final class SavedRepository {
                 }
             }
         });
+    }
+
+    public synchronized void clearSessionFavorites() {
+        savedPlaces.clear();
+        usingRemoteFavorites = false;
+        DestinationRepository.getInstance().markBookmarkedRemoteIds(Collections.emptySet());
+        savedPlacesLiveData.postValue(Collections.emptyList());
     }
 
     public List<SavedPlace> getSavedPlaces() {
@@ -234,6 +246,26 @@ public final class SavedRepository {
             } else if (dest.isBookmarked()) {
                 savedPlaces.add(0, toSavedPlace(dest));
             }
+        }
+    }
+
+    public void syncAfterPlacesLoaded() {
+        List<Destination> liveDestinations = DestinationRepository.getInstance().getDestinations();
+        if (usingRemoteFavorites) {
+            if (liveDestinations.isEmpty() && !savedPlaces.isEmpty()) {
+                savedPlaces.clear();
+                savedPlacesLiveData.postValue(Collections.emptyList());
+            }
+            return;
+        }
+        Set<String> validIds = new HashSet<>();
+        for (Destination dest : liveDestinations) {
+            validIds.add(dest.getId());
+        }
+        boolean removed = savedPlaces.removeIf(place -> !validIds.contains(place.getDestinationId()));
+        syncFromDestinationRepository();
+        if (removed) {
+            savedPlacesLiveData.postValue(getSavedPlaces());
         }
     }
 
@@ -394,7 +426,9 @@ public final class SavedRepository {
                 }
             }
 
-            int finalCount = count > 0 ? count : c.getSpotCount();
+            int finalCount = (usingRemoteFavorites || DestinationRepository.getInstance().hasLoadedPlacesFromNetwork())
+                    ? count
+                    : (count > 0 ? count : c.getSpotCount());
             String finalImageUrl = bestImageUrl != null ? bestImageUrl : c.getImageUrl();
 
             collections.set(i, new SavedCollection(

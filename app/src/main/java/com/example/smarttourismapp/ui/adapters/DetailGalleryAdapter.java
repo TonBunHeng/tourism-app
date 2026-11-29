@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.remote.ApiClient;
 
 import java.util.Collections;
 import java.util.List;
@@ -46,13 +47,18 @@ public class DetailGalleryAdapter extends RecyclerView.Adapter<DetailGalleryAdap
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         if (!imageUrls.isEmpty()) {
-            Glide.with(holder.itemView.getContext())
-                    .load(imageUrls.get(position))
-                    .placeholder(R.drawable.bg_shimmer_image_placeholder)
-                    .error(fallbackResId)
-                    .transition(DrawableTransitionOptions.withCrossFade(250))
-                    .centerCrop()
-                    .into(holder.ivGallerySlide);
+            String resolvedUrl = ApiClient.resolveMediaUrl(imageUrls.get(position));
+            if (resolvedUrl != null) {
+                Glide.with(holder.itemView.getContext())
+                        .load(resolvedUrl)
+                        .placeholder(R.drawable.bg_shimmer_image_placeholder)
+                        .error(fallbackResId)
+                        .transition(DrawableTransitionOptions.withCrossFade(250))
+                        .centerCrop()
+                        .into(holder.ivGallerySlide);
+            } else {
+                holder.ivGallerySlide.setImageResource(fallbackResId);
+            }
         } else {
             @DrawableRes int resId = imageResIds.get(position);
             holder.ivGallerySlide.setImageResource(resId);

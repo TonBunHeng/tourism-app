@@ -114,18 +114,18 @@ public class TravellerSavedFragment extends Fragment {
         if (swipeRefresh != null) {
             swipeRefresh.setOnRefreshListener(() -> {
                 swipeRefresh.setRefreshing(false);
+                SkeletonHelper.showSkeleton(skeletonSaved, contentSaved);
+                DestinationRepository.getInstance().fetchProvinces(true, null);
                 if (SessionManager.getInstance(requireContext()).isLoggedIn()) {
-                    SkeletonHelper.showSkeleton(skeletonSaved, contentSaved);
+                    DestinationRepository.getInstance().fetchPlaces(true, null);
                     fetchFavoritesFromServer(true);
-                    DestinationRepository.getInstance().fetchProvinces(true, null);
                 } else {
-                    SkeletonHelper.showSkeleton(skeletonSaved, contentSaved);
-                    view.postDelayed(() -> {
+                    DestinationRepository.getInstance().fetchPlaces(true, (destinations, fromNetwork) -> {
                         if (isAdded()) {
                             refreshSavedData();
                             SkeletonHelper.hideSkeleton(skeletonSaved, contentSaved, true);
                         }
-                    }, 350);
+                    });
                 }
             });
         }
@@ -429,7 +429,7 @@ public class TravellerSavedFragment extends Fragment {
                     ));
                 }
             }
-        } else {
+        } else if (!DestinationRepository.getInstance().hasLoadedProvincesFromNetwork()) {
             titlesList.add("Siem Reap, Cambodia");
             subtitlesList.add("Angkor Wat, Pub Street & Bayon");
             titlesList.add("Phnom Penh, Cambodia");

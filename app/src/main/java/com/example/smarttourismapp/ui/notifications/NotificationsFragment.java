@@ -221,6 +221,15 @@ public class NotificationsFragment extends Fragment {
                     }
                     tvEmptyNotifTitle.setText(R.string.notif_empty_caught_up_title);
                     tvEmptyNotifSub.setText(R.string.notif_empty_caught_up_sub);
+                } else {
+                    backendUnreadCount = 0;
+                    if (response.code() == 401) {
+                        tvEmptyNotifTitle.setText(R.string.notif_empty_signin_title);
+                        tvEmptyNotifSub.setText(R.string.notif_empty_signin_sub);
+                    } else {
+                        tvEmptyNotifTitle.setText(R.string.notif_empty_error_title);
+                        tvEmptyNotifSub.setText(R.string.notif_empty_error_sub);
+                    }
                 }
                 SkeletonHelper.hideSkeleton(skeletonNotifications, null, true);
                 applyFilter();

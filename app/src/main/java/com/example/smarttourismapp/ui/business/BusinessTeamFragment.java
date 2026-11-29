@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
 import com.example.smarttourismapp.data.remote.response.BusinessTeamDto;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
 import com.example.smarttourismapp.ui.adapters.BusinessTeamAdapter;
@@ -71,6 +72,19 @@ public class BusinessTeamFragment extends Fragment {
 
         SkeletonHelper.styleSwipeRefresh(swipeRefresh);
         swipeRefresh.setOnRefreshListener(this::loadTeam);
+
+        final long[] seenBizVersion = {
+                RealtimeSyncBus.getInstance().getBusinessVersion().getValue() != null
+                        ? RealtimeSyncBus.getInstance().getBusinessVersion().getValue() : 0L
+        };
+        RealtimeSyncBus.getInstance()
+                .getBusinessVersion()
+                .observe(getViewLifecycleOwner(), version -> {
+                    if (version != null && version > seenBizVersion[0]) {
+                        seenBizVersion[0] = version;
+                        loadTeam();
+                    }
+                });
 
         currentTeam = BusinessRepository.getInstance().getFallbackTeam();
         bindTeam();

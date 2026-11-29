@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.remote.ApiClient;
 import com.example.smarttourismapp.model.Destination;
 import com.google.android.material.chip.ChipGroup;
 
@@ -74,9 +75,10 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
         Destination item = destinations.get(position);
         Context context = holder.itemView.getContext();
 
-        if (item.getImageUrl() != null && !item.getImageUrl().isEmpty()) {
+        String resolvedUrl = ApiClient.resolveMediaUrl(item.getImageUrl());
+        if (resolvedUrl != null) {
             Glide.with(context)
-                    .load(item.getImageUrl())
+                    .load(resolvedUrl)
                     .placeholder(R.drawable.bg_shimmer_image_placeholder)
                     .error(item.getImageResId())
                     .transition(DrawableTransitionOptions.withCrossFade(250))
