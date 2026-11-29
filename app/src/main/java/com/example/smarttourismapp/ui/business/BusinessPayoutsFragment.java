@@ -5,7 +5,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,6 +12,7 @@ import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 
 public class BusinessPayoutsFragment extends Fragment {
 
@@ -62,11 +62,10 @@ public class BusinessPayoutsFragment extends Fragment {
                 index -> {
                     repo.setCurrency(requireContext(), currencies[index]);
                     bindCurrency();
-                    Toast.makeText(
-                            requireContext(),
-                            "Settlement currency set to " + currencies[index],
-                            Toast.LENGTH_SHORT
-                    ).show();
+                    ActionMessage.showSuccess(
+                            this,
+                            "Settlement currency set to " + currencies[index]
+                    );
                 }
         );
     }

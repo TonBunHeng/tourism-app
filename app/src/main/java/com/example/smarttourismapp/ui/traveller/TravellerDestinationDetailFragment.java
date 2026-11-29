@@ -13,17 +13,18 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.PlaceDto;
 import com.example.smarttourismapp.data.repository.DestinationRepository;
@@ -31,6 +32,8 @@ import com.example.smarttourismapp.data.repository.SavedRepository;
 import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.model.DestinationDetailData;
 import com.example.smarttourismapp.ui.adapters.DetailGalleryAdapter;
+import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.google.android.material.chip.ChipGroup;
 
 import java.util.ArrayList;
@@ -101,6 +104,9 @@ public class TravellerDestinationDetailFragment extends Fragment {
     private TextView tvAboutDescription;
     private LinearLayout llHighlights;
     private TextView btnBookPackage;
+    private View skeletonDetail;
+    private View contentDetail;
+    private SwipeRefreshLayout swipeRefresh;
 
     public TravellerDestinationDetailFragment() {
     }
@@ -164,6 +170,26 @@ public class TravellerDestinationDetailFragment extends Fragment {
         llHighlights = view.findViewById(R.id.llHighlights);
         TextView btnViewOnMap = view.findViewById(R.id.btnViewOnMap);
         btnBookPackage = view.findViewById(R.id.btnBookPackage);
+        skeletonDetail = view.findViewById(R.id.skeletonDetail);
+        contentDetail = view.findViewById(R.id.contentDetail);
+        swipeRefresh = view.findViewById(R.id.swipeRefresh);
+        SkeletonHelper.styleSwipeRefresh(swipeRefresh);
+        if (swipeRefresh != null) {
+            swipeRefresh.setOnRefreshListener(() -> {
+                swipeRefresh.setRefreshing(false);
+                SkeletonHelper.showSkeleton(skeletonDetail, contentDetail);
+                if (remoteId > 0) {
+                    fetchPlaceDetailsFromApi(remoteId);
+                } else {
+                    view.postDelayed(() -> {
+                        if (isAdded()) {
+                            bindInitialUi();
+                            SkeletonHelper.hideSkeleton(skeletonDetail, contentDetail, true);
+                        }
+                    }, 350);
+                }
+            });
+        }
 
         bindInitialUi();
 
@@ -173,12 +199,36 @@ public class TravellerDestinationDetailFragment extends Fragment {
         btnViewOnMap.setOnClickListener(v -> openOnMap());
         btnBookPackage.setOnClickListener(v -> {
             String cost = priceLabel != null && !priceLabel.isEmpty() ? priceLabel : "$" + pricePerDay;
-            showToast("Booking " + title + " (" + cost + ")");
+            ActionMessage.showSuccess(this, "Booking Started", "Booking " + title + " (" + cost + ")");
         });
 
         if (remoteId > 0) {
+            SkeletonHelper.showSkeleton(skeletonDetail, contentDetail);
             fetchPlaceDetailsFromApi(remoteId);
+
+            final long[] seenVersion = {
+                    RealtimeSyncBus.getInstance().getPlacesVersion().getValue() != null
+                            ? RealtimeSyncBus.getInstance().getPlacesVersion().getValue() : 0L
+            };
+            RealtimeSyncBus.getInstance()
+                    .getPlacesVersion()
+                    .observe(getViewLifecycleOwner(), version -> {
+                        if (version != null && version > seenVersion[0]) {
+                            seenVersion[0] = version;
+                            fetchPlaceDetailsFromApi(remoteId);
+                        }
+                    });
         }
+
+        SavedRepository.getInstance()
+                .getSavedPlacesLiveData()
+                .observe(getViewLifecycleOwner(), savedPlaces -> {
+                    Destination latest = DestinationRepository.getInstance().getDestinationById(destinationId);
+                    if (latest != null) {
+                        isBookmarked = latest.isBookmarked();
+                        updateFavoriteIcon();
+                    }
+                });
     }
 
     private void bindInitialUi() {
@@ -246,7 +296,11 @@ public class TravellerDestinationDetailFragment extends Fragment {
                     @NonNull Call<ApiResponse<PlaceDto>> call,
                     @NonNull Response<ApiResponse<PlaceDto>> response
             ) {
-                if (!isAdded() || !response.isSuccessful() || response.body() == null || response.body().getData() == null) {
+                if (!isAdded()) {
+                    return;
+                }
+                if (!response.isSuccessful() || response.body() == null || response.body().getData() == null) {
+                    SkeletonHelper.hideSkeleton(skeletonDetail, contentDetail, true);
                     return;
                 }
                 PlaceDto place = response.body().getData();
@@ -329,11 +383,14 @@ public class TravellerDestinationDetailFragment extends Fragment {
                 if (!urls.isEmpty()) {
                     bindGalleryUrls(urls);
                 }
+                SkeletonHelper.hideSkeleton(skeletonDetail, contentDetail, true);
             }
 
             @Override
             public void onFailure(@NonNull Call<ApiResponse<PlaceDto>> call, @NonNull Throwable t) {
-                // Keep initial data
+                if (isAdded()) {
+                    SkeletonHelper.hideSkeleton(skeletonDetail, contentDetail, true);
+                }
             }
         });
     }
@@ -424,7 +481,7 @@ public class TravellerDestinationDetailFragment extends Fragment {
         if (mapIntent.resolveActivity(requireContext().getPackageManager()) != null) {
             startActivity(mapIntent);
         } else {
-            showToast(title + " • " + (address != null && !address.isEmpty() ? address : province));
+            ActionMessage.showInfo(this, title + " • " + (address != null && !address.isEmpty() ? address : province));
         }
     }
 
@@ -533,7 +590,7 @@ public class TravellerDestinationDetailFragment extends Fragment {
             column.setGravity(Gravity.CENTER_HORIZONTAL);
             column.setClickable(true);
             column.setFocusable(true);
-            column.setOnClickListener(v -> showToast(item.getLabel() + " at " + title));
+            column.setOnClickListener(v -> ActionMessage.showInfo(this, item.getLabel() + " at " + title));
 
             FrameLayout iconBox = new FrameLayout(requireContext());
             LinearLayout.LayoutParams boxParams = new LinearLayout.LayoutParams(boxSize, boxSize);
@@ -581,7 +638,11 @@ public class TravellerDestinationDetailFragment extends Fragment {
         result.putBoolean(RESULT_BOOKMARKED, isBookmarked);
         getParentFragmentManager().setFragmentResult(RESULT_BOOKMARK_KEY, result);
 
-        showToast(isBookmarked ? "Saved " + title : "Removed " + title + " from saved");
+        if (isBookmarked) {
+            ActionMessage.showSuccess(this, "Saved " + title);
+        } else {
+            ActionMessage.showInfo(this, "Removed " + title + " from saved");
+        }
     }
 
     private void updateFavoriteIcon() {
@@ -600,11 +661,5 @@ public class TravellerDestinationDetailFragment extends Fragment {
 
     private int dpToPx(int dp) {
         return Math.round(dp * getResources().getDisplayMetrics().density);
-    }
-
-    private void showToast(String message) {
-        if (getContext() != null) {
-            Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
-        }
     }
 }

@@ -59,4 +59,10 @@ dependencies {
 
     // Image Loading (Glide)
     implementation libs.glide
+
+    // Pull to Refresh
+    implementation libs.swiperefreshlayout
+
+    // Real-time WebSockets (Laravel Reverb / Pusher protocol)
+    implementation libs.pusher.java.client
 }

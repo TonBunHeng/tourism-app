@@ -3,6 +3,9 @@ package com.example.smarttourismapp.data.local.preferences;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+
 import com.example.smarttourismapp.model.User;
 import com.example.smarttourismapp.utils.ProfilePreferences;
 
@@ -24,10 +27,13 @@ public class SessionManager {
     private static volatile SessionManager instance;
     private final SharedPreferences prefs;
     private final Context appContext;
+    private final MutableLiveData<User> userLiveData = new MutableLiveData<>();
+    private volatile User cachedUser;
 
     private SessionManager(Context context) {
         this.appContext = context.getApplicationContext();
         this.prefs = appContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        this.userLiveData.setValue(getUser());
     }
 
     public static SessionManager getInstance(Context context) {
@@ -57,6 +63,10 @@ public class SessionManager {
             syncToProfilePreferences(user);
         }
         editor.apply();
+        if (user != null) {
+            this.cachedUser = user;
+            userLiveData.postValue(user);
+        }
     }
 
     public void saveUser(User user) {
@@ -73,6 +83,12 @@ public class SessionManager {
                 .putString(KEY_USER_LOCATION, user.getLocation())
                 .apply();
         syncToProfilePreferences(user);
+        this.cachedUser = user;
+        userLiveData.postValue(user);
+    }
+
+    public LiveData<User> getUserLiveData() {
+        return userLiveData;
     }
 
     private void syncToProfilePreferences(User user) {
@@ -83,9 +99,26 @@ public class SessionManager {
         String currentEmail = user.getEmail() != null && !user.getEmail().isEmpty()
                 ? user.getEmail()
                 : profilePrefs.getEmail();
-        String currentPhone = user.getPhone() != null && !user.getPhone().isEmpty()
-                ? user.getPhone()
-                : profilePrefs.getPhone();
+
+        String rawPhone = user.getPhone() != null ? user.getPhone().trim() : "";
+        String countryCode = profilePrefs.getCountryCode();
+        String localPhone = profilePrefs.getPhone();
+        if (!rawPhone.isEmpty()) {
+            String[] knownCodes = new String[]{"+855", "+66", "+84", "+65", "+1"};
+            boolean matchedCode = false;
+            for (String code : knownCodes) {
+                if (rawPhone.startsWith(code)) {
+                    countryCode = code;
+                    localPhone = rawPhone.substring(code.length()).trim();
+                    matchedCode = true;
+                    break;
+                }
+            }
+            if (!matchedCode) {
+                localPhone = rawPhone;
+            }
+        }
+
         String username = currentEmail.contains("@")
                 ? currentEmail.substring(0, currentEmail.indexOf('@'))
                 : profilePrefs.getUsername();
@@ -96,8 +129,8 @@ public class SessionManager {
                 profilePrefs.getDob(),
                 profilePrefs.getGender(),
                 currentEmail,
-                profilePrefs.getCountryCode(),
-                currentPhone,
+                countryCode,
+                localPhone,
                 profilePrefs.getPhotoUri()
         );
     }
@@ -114,6 +147,9 @@ public class SessionManager {
     public User getUser() {
         if (!isLoggedIn()) {
             return null;
+        }
+        if (cachedUser != null) {
+            return cachedUser;
         }
         return new User(
                 prefs.getLong(KEY_USER_ID, 0),
@@ -172,5 +208,7 @@ public class SessionManager {
         if (remember) {
             setRememberMe(true, savedEmail);
         }
+        this.cachedUser = null;
+        userLiveData.postValue(null);
     }
 }

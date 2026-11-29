@@ -5,6 +5,8 @@ import android.content.Context;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
@@ -45,11 +47,13 @@ public final class SavedRepository {
 
     private final List<SavedCollection> collections = new ArrayList<>();
     private final List<SavedPlace> savedPlaces = new ArrayList<>();
+    private final MutableLiveData<List<SavedPlace>> savedPlacesLiveData = new MutableLiveData<>();
     private boolean usingRemoteFavorites = false;
 
     private SavedRepository() {
         seedCollections();
         seedSavedPlaces();
+        savedPlacesLiveData.setValue(getSavedPlaces());
     }
 
     public static SavedRepository getInstance() {
@@ -63,19 +67,36 @@ public final class SavedRepository {
         return instance;
     }
 
+    public LiveData<List<SavedPlace>> getSavedPlacesLiveData() {
+        return savedPlacesLiveData;
+    }
+
     public List<SavedCollection> getCollections() {
+        updateCollectionImages();
         return Collections.unmodifiableList(collections);
+    }
+
+    public boolean hasLoadedFavoritesFromNetwork() {
+        return usingRemoteFavorites;
     }
 
     public void addCollection(String title, String subtitle) {
         int index = collections.size() + 1;
         int imageRes = (index % 2 == 0) ? R.drawable.img_angkor_wat : R.drawable.img_kampot;
+        String databaseImageUrl = null;
+        for (SavedPlace place : getSavedPlaces()) {
+            if (place.getImageUrl() != null && !place.getImageUrl().isEmpty()) {
+                databaseImageUrl = place.getImageUrl();
+                break;
+            }
+        }
         collections.add(0, new SavedCollection(
                 "collection_" + index,
                 title,
                 subtitle,
                 0,
-                imageRes
+                imageRes,
+                databaseImageUrl
         ));
     }
 
@@ -114,6 +135,7 @@ public final class SavedRepository {
                     savedPlaces.addAll(remoteSaved);
                     usingRemoteFavorites = true;
                     DestinationRepository.getInstance().markBookmarkedRemoteIds(remoteIds);
+                    savedPlacesLiveData.postValue(getSavedPlaces());
 
                     if (listener != null) {
                         listener.onFavoritesLoaded(getSavedPlaces(), true);
@@ -173,6 +195,7 @@ public final class SavedRepository {
                                 if (dest != null) {
                                     dest.setBookmarked(serverState);
                                 }
+                                savedPlacesLiveData.postValue(getSavedPlaces());
                             }
                         }
 
@@ -181,6 +204,8 @@ public final class SavedRepository {
                             // Keep optimistic state
                         }
                     });
+        } else {
+            savedPlacesLiveData.postValue(getSavedPlaces());
         }
     }
 
@@ -194,6 +219,7 @@ public final class SavedRepository {
                 savedPlaces.add(0, toSavedPlace(dest));
             }
         }
+        savedPlacesLiveData.postValue(getSavedPlaces());
     }
 
     public void syncFromDestinationRepository() {
@@ -329,6 +355,56 @@ public final class SavedRepository {
             return Long.parseLong(destinationId);
         } catch (NumberFormatException ignored) {
             return 0L;
+        }
+    }
+
+    private void updateCollectionImages() {
+        List<SavedPlace> active = getSavedPlaces();
+        for (int i = 0; i < collections.size(); i++) {
+            SavedCollection c = collections.get(i);
+            String bestImageUrl = null;
+            int count = 0;
+
+            for (SavedPlace place : active) {
+                boolean matches = false;
+                if ("island_escapes".equals(c.getId())) {
+                    matches = CATEGORY_BEACHES.equalsIgnoreCase(place.getFilterCategory())
+                            || (place.getLocation() != null && place.getLocation().toLowerCase(Locale.US).contains("sihanouk"));
+                } else if ("temple_heritage".equals(c.getId())) {
+                    matches = CATEGORY_TEMPLES.equalsIgnoreCase(place.getFilterCategory())
+                            || (place.getLocation() != null && place.getLocation().toLowerCase(Locale.US).contains("siem reap"));
+                } else {
+                    matches = true;
+                }
+
+                if (matches) {
+                    count++;
+                    if (bestImageUrl == null && place.getImageUrl() != null && !place.getImageUrl().isEmpty()) {
+                        bestImageUrl = place.getImageUrl();
+                    }
+                }
+            }
+
+            if (bestImageUrl == null) {
+                for (SavedPlace place : active) {
+                    if (place.getImageUrl() != null && !place.getImageUrl().isEmpty()) {
+                        bestImageUrl = place.getImageUrl();
+                        break;
+                    }
+                }
+            }
+
+            int finalCount = count > 0 ? count : c.getSpotCount();
+            String finalImageUrl = bestImageUrl != null ? bestImageUrl : c.getImageUrl();
+
+            collections.set(i, new SavedCollection(
+                    c.getId(),
+                    c.getTitle(),
+                    c.getSubtitle(),
+                    finalCount,
+                    c.getImageResId(),
+                    finalImageUrl
+            ));
         }
     }
 

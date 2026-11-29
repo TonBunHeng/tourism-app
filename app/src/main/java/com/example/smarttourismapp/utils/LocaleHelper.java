@@ -22,8 +22,8 @@ public final class LocaleHelper {
     public static String getLanguageTag(@NonNull String language) {
         if (LANG_KHMER.equalsIgnoreCase(language) || "km".equalsIgnoreCase(language)) {
             return "km";
-        } else if (LANG_FRENCH.equalsIgnoreCase(language) || "fr".equalsIgnoreCase(language)) {
-            return "fr";
+//        } else if (LANG_FRENCH.equalsIgnoreCase(language) || "fr".equalsIgnoreCase(language)) {
+//            return "fr";
         } else {
             return "en";
         }

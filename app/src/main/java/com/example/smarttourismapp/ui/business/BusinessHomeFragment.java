@@ -8,7 +8,6 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -17,10 +16,12 @@ import androidx.fragment.app.Fragment;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.BusinessBookingStatsDto;
 import com.example.smarttourismapp.data.remote.response.BusinessProfileData;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.example.smarttourismapp.utils.UserUiHelper;
 
@@ -145,12 +146,28 @@ public class BusinessHomeFragment extends Fragment {
                             ? R.drawable.ic_saved_heart_filled
                             : R.drawable.ic_saved_heart_outline
             );
-            Toast.makeText(
-                    requireContext(),
-                    isPrioritySaved ? "Pinned to daily priorities" : "Removed from pinned priorities",
-                    Toast.LENGTH_SHORT
-            ).show();
+            ActionMessage.showInfo(
+                    this,
+                    isPrioritySaved ? "Pinned to daily priorities" : "Removed from pinned priorities"
+            );
         });
+
+        SessionManager.getInstance(requireContext())
+                .getUserLiveData()
+                .observe(getViewLifecycleOwner(), user -> bindGreetingAndNotif());
+
+        final long[] seenBizVersion = {
+                RealtimeSyncBus.getInstance().getBusinessVersion().getValue() != null
+                        ? RealtimeSyncBus.getInstance().getBusinessVersion().getValue() : 0L
+        };
+        RealtimeSyncBus.getInstance()
+                .getBusinessVersion()
+                .observe(getViewLifecycleOwner(), version -> {
+                    if (version != null && version > seenBizVersion[0]) {
+                        seenBizVersion[0] = version;
+                        fetchBusinessOverview();
+                    }
+                });
     }
 
     @Override

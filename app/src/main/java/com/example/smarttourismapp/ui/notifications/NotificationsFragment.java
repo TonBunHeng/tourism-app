@@ -7,7 +7,6 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -15,14 +14,18 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.NotificationDto;
 import com.example.smarttourismapp.ui.adapters.TravellerNotificationAdapter;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
+import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.utils.UserUiHelper;
 
 import java.util.ArrayList;
@@ -43,6 +46,8 @@ public class NotificationsFragment extends Fragment {
 
     private TravellerNotificationAdapter adapter;
     private RecyclerView rvNotifications;
+    private View skeletonNotifications;
+    private SwipeRefreshLayout swipeRefresh;
     private View layoutEmptyNotifications;
     private TextView tvEmptyNotifTitle;
     private TextView tvEmptyNotifSub;
@@ -83,7 +88,19 @@ public class NotificationsFragment extends Fragment {
         UserUiHelper.bindAvatar(requireContext(), ivAvatar);
 
         rvNotifications = view.findViewById(R.id.rvNotifications);
+        skeletonNotifications = view.findViewById(R.id.skeletonNotifications);
+        swipeRefresh = view.findViewById(R.id.swipeRefresh);
         layoutEmptyNotifications = view.findViewById(R.id.layoutEmptyNotifications);
+        SkeletonHelper.styleSwipeRefresh(swipeRefresh);
+        if (swipeRefresh != null) {
+            swipeRefresh.setOnChildScrollUpCallback((parent, child) ->
+                    rvNotifications.getVisibility() == View.VISIBLE && rvNotifications.canScrollVertically(-1)
+            );
+            swipeRefresh.setOnRefreshListener(() -> {
+                swipeRefresh.setRefreshing(false);
+                fetchNotifications();
+            });
+        }
         tvEmptyNotifTitle = view.findViewById(R.id.tvEmptyNotifTitle);
         tvEmptyNotifSub = view.findViewById(R.id.tvEmptyNotifSub);
         tvNewBadge = view.findViewById(R.id.tvNewBadge);
@@ -129,11 +146,10 @@ public class NotificationsFragment extends Fragment {
 
         view.findViewById(R.id.ivFilter).setOnClickListener(v -> {
             unreadOnly = !unreadOnly;
-            Toast.makeText(
-                    requireContext(),
-                    getString(unreadOnly ? R.string.toast_notif_showing_unread : R.string.toast_notif_showing_all),
-                    Toast.LENGTH_SHORT
-            ).show();
+            ActionMessage.showInfo(
+                    this,
+                    getString(unreadOnly ? R.string.toast_notif_showing_unread : R.string.toast_notif_showing_all)
+            );
             applyFilter();
         });
 
@@ -141,10 +157,31 @@ public class NotificationsFragment extends Fragment {
         tabTrips.setOnClickListener(v -> selectTab(TAB_TRIPS));
         tabAi.setOnClickListener(v -> selectTab(TAB_AI));
 
-        fetchNotifications();
+        SessionManager.getInstance(requireContext())
+                .getUserLiveData()
+                .observe(getViewLifecycleOwner(), user -> UserUiHelper.bindAvatar(requireContext(), ivAvatar));
+
+        final long[] seenNotifVersion = {
+                RealtimeSyncBus.getInstance().getNotificationsVersion().getValue() != null
+                        ? RealtimeSyncBus.getInstance().getNotificationsVersion().getValue() : 0L
+        };
+        RealtimeSyncBus.getInstance()
+                .getNotificationsVersion()
+                .observe(getViewLifecycleOwner(), version -> {
+                    if (version != null && version > seenNotifVersion[0]) {
+                        seenNotifVersion[0] = version;
+                        fetchNotifications(false);
+                    }
+                });
+
+        fetchNotifications(true);
     }
 
     private void fetchNotifications() {
+        fetchNotifications(true);
+    }
+
+    private void fetchNotifications(boolean showSkeleton) {
         if (getContext() == null) {
             return;
         }
@@ -155,6 +192,11 @@ public class NotificationsFragment extends Fragment {
             tvEmptyNotifSub.setText(R.string.notif_empty_signin_sub);
             applyFilter();
             return;
+        }
+
+        layoutEmptyNotifications.setVisibility(View.GONE);
+        if (showSkeleton) {
+            SkeletonHelper.showSkeleton(skeletonNotifications, rvNotifications);
         }
 
         ApiClient.getApiService().getNotifications().enqueue(new Callback<>() {
@@ -180,6 +222,7 @@ public class NotificationsFragment extends Fragment {
                     tvEmptyNotifTitle.setText(R.string.notif_empty_caught_up_title);
                     tvEmptyNotifSub.setText(R.string.notif_empty_caught_up_sub);
                 }
+                SkeletonHelper.hideSkeleton(skeletonNotifications, null, true);
                 applyFilter();
             }
 
@@ -190,6 +233,7 @@ public class NotificationsFragment extends Fragment {
                 }
                 tvEmptyNotifTitle.setText(R.string.notif_empty_error_title);
                 tvEmptyNotifSub.setText(R.string.notif_empty_error_sub);
+                SkeletonHelper.hideSkeleton(skeletonNotifications, null, true);
                 applyFilter();
             }
         });
@@ -217,7 +261,7 @@ public class NotificationsFragment extends Fragment {
 
     private void markAllRead() {
         if (allNotifications.isEmpty()) {
-            Toast.makeText(requireContext(), R.string.toast_notif_no_to_mark, Toast.LENGTH_SHORT).show();
+            ActionMessage.showInfo(this, getString(R.string.toast_notif_no_to_mark));
             return;
         }
         for (NotificationDto dto : allNotifications) {
@@ -234,7 +278,7 @@ public class NotificationsFragment extends Fragment {
                         @NonNull Response<ApiResponse<Object>> response
                 ) {
                     if (isAdded()) {
-                        Toast.makeText(requireContext(), R.string.toast_notif_marked_all_read, Toast.LENGTH_SHORT).show();
+                        ActionMessage.showSuccess(NotificationsFragment.this, getString(R.string.toast_notif_marked_all_read));
                     }
                 }
 

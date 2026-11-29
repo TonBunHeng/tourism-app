@@ -3,8 +3,12 @@
     <!-- Splash screen -->
     <style name="Theme.SmartTourismApp.Splash" parent="Theme.SplashScreen">
 
+        <!-- Window background for system WindowManager on API < 31 -->
+        <item name="android:windowBackground">@color/background</item>
+
         <!-- Background color -->
         <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/background</item>
+        <item name="windowSplashScreenBackground">@color/background</item>
 
         <!-- App Icon -->
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_app_launcher</item>

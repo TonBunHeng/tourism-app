@@ -2,12 +2,13 @@ package com.example.smarttourismapp.ui.auth;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.Patterns;
 import android.view.inputmethod.EditorInfo;
 import android.widget.CheckBox;
 import android.widget.ScrollView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -20,15 +21,18 @@ import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.repository.AuthRepository;
 import com.example.smarttourismapp.model.User;
 import com.example.smarttourismapp.ui.business.BusinessMainActivity;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.traveller.TravellerMainActivity;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 public class SignInActivity extends AppCompatActivity {
+    private TextInputLayout emailLayout, passwordLayout;
     private TextInputEditText etEmail, etPassword;
     private CheckBox cbRemember;
-    private MaterialButton btnSignIn, btnForgotPassword, btnSignUp, btnFacebook, btnGoogle;
+    private MaterialButton btnSignIn, btnForgotPassword, btnSignUp, btnFacebook;
 
     private AuthRepository authRepository;
     private SessionManager sessionManager;
@@ -54,6 +58,8 @@ public class SignInActivity extends AppCompatActivity {
         sessionManager = SessionManager.getInstance(this);
 
         // Bind to UI by id
+        emailLayout = findViewById(R.id.emailLayout);
+        passwordLayout = findViewById(R.id.passwordLayout);
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
         cbRemember = findViewById(R.id.cbRemember);
@@ -61,8 +67,11 @@ public class SignInActivity extends AppCompatActivity {
         btnSignIn = findViewById(R.id.btnSignIn);
         btnSignUp = findViewById(R.id.btnSignUp);
         btnFacebook = findViewById(R.id.btnFacebook);
-        btnGoogle = findViewById(R.id.btnGoogle);
+        MaterialButton btnGoogle = findViewById(R.id.btnGoogle);
         originalSignInText = btnSignIn.getText();
+
+        etEmail.addTextChangedListener(clearErrorWatcher(emailLayout));
+        etPassword.addTextChangedListener(clearErrorWatcher(passwordLayout));
 
         if (sessionManager.isRememberMe()) {
             cbRemember.setChecked(true);
@@ -94,28 +103,40 @@ public class SignInActivity extends AppCompatActivity {
                 startActivity(new Intent(SignInActivity.this, RegisterActivity.class)));
 
         btnFacebook.setOnClickListener(v ->
-                Toast.makeText(this, "Facebook login coming soon", Toast.LENGTH_SHORT).show());
+                ActionMessage.showInfo(this, getString(R.string.auth_msg_social_soon, "Facebook")));
 
         btnGoogle.setOnClickListener(v ->
-                Toast.makeText(this, "Google login coming soon", Toast.LENGTH_SHORT).show());
+                ActionMessage.showInfo(this, getString(R.string.auth_msg_social_soon, "Google")));
+
+        ActionMessage.consumePending(this);
+    }
+
+    @Override
+    protected void onNewIntent(@androidx.annotation.NonNull Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        ActionMessage.consumePending(this);
     }
 
     private void attemptSignIn() {
         String email = etEmail.getText() != null ? etEmail.getText().toString().trim() : "";
         String password = etPassword.getText() != null ? etPassword.getText().toString() : "";
 
+        emailLayout.setError(null);
+        passwordLayout.setError(null);
+
         if (TextUtils.isEmpty(email)) {
-            etEmail.setError(getString(R.string.auth_error_email_empty));
+            emailLayout.setError(getString(R.string.auth_error_email_empty));
             etEmail.requestFocus();
             return;
         }
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            etEmail.setError(getString(R.string.auth_error_email_invalid));
+            emailLayout.setError(getString(R.string.auth_error_email_invalid));
             etEmail.requestFocus();
             return;
         }
         if (TextUtils.isEmpty(password)) {
-            etPassword.setError(getString(R.string.auth_error_password_empty));
+            passwordLayout.setError(getString(R.string.auth_error_password_empty));
             etPassword.requestFocus();
             return;
         }
@@ -132,11 +153,17 @@ public class SignInActivity extends AppCompatActivity {
                 setLoading(false);
                 sessionManager.setRememberMe(cbRemember.isChecked(), email);
 
+                String displayName = !TextUtils.isEmpty(user.getName()) ? user.getName() : email;
                 Class<?> target = user.isBusinessOwner()
                         ? BusinessMainActivity.class
                         : TravellerMainActivity.class;
                 Intent intent = new Intent(SignInActivity.this, target);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                ActionMessage.putPendingSuccess(
+                        intent,
+                        getString(R.string.auth_msg_welcome_back_title),
+                        getString(R.string.auth_msg_welcome_back_body, displayName)
+                );
                 startActivity(intent);
                 finish();
             }
@@ -147,7 +174,11 @@ public class SignInActivity extends AppCompatActivity {
                     return;
                 }
                 setLoading(false);
-                Toast.makeText(SignInActivity.this, message, Toast.LENGTH_LONG).show();
+                ActionMessage.showError(
+                        SignInActivity.this,
+                        getString(R.string.auth_msg_sign_in_failed_title),
+                        message
+                );
             }
         });
     }
@@ -155,5 +186,23 @@ public class SignInActivity extends AppCompatActivity {
     private void setLoading(boolean loading) {
         btnSignIn.setEnabled(!loading);
         btnSignIn.setText(loading ? "Signing in..." : originalSignInText);
+    }
+
+    private TextWatcher clearErrorWatcher(TextInputLayout layout) {
+        return new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                layout.setError(null);
+                layout.setErrorEnabled(false);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        };
     }
 }

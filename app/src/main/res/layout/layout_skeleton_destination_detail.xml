@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.example.smarttourismapp.ui.common.loading.ShimmerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/skeletonDetail"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="24dp">
+
+        <!-- Hero Media Skeleton (Sample Screen 2 Hero) -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="220dp"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_skeleton_rect_lg" />
+
+        <!-- Location Pill -->
+        <View
+            android:layout_width="118dp"
+            android:layout_height="14dp"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_skeleton_rect_sm" />
+
+        <!-- Destination Title Bar -->
+        <View
+            android:layout_width="236dp"
+            android:layout_height="26dp"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_skeleton_rect_sm" />
+
+        <!-- Rating Bar -->
+        <View
+            android:layout_width="148dp"
+            android:layout_height="16dp"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_skeleton_rect_sm" />
+
+        <!-- Tagline Bar -->
+        <View
+            android:layout_width="210dp"
+            android:layout_height="14dp"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_skeleton_rect_sm" />
+
+        <!-- Category / Feature Tag Pills -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="84dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_skeleton_pill" />
+
+            <View
+                android:layout_width="96dp"
+                android:layout_height="30dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_skeleton_pill" />
+
+            <View
+                android:layout_width="76dp"
+                android:layout_height="30dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_skeleton_pill" />
+
+        </LinearLayout>
+
+        <!-- About Title -->
+        <View
+            android:layout_width="162dp"
+            android:layout_height="18dp"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_skeleton_rect_sm" />
+
+        <!-- Multi-Line Description Bars (Sample Screen 2 Description Lines) -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="13dp"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_skeleton_rect_sm" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="13dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="36dp"
+            android:background="@drawable/bg_skeleton_rect_sm" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="13dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="56dp"
+            android:background="@drawable/bg_skeleton_rect_sm" />
+
+        <View
+            android:layout_width="180dp"
+            android:layout_height="13dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_skeleton_rect_sm" />
+
+        <!-- Highlights Title -->
+        <View
+            android:layout_width="112dp"
+            android:layout_height="18dp"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/bg_skeleton_rect_sm" />
+
+        <!-- 3 Highlight Boxes -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="14dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="92dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_skeleton_rect_md" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="92dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_skeleton_rect_md" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="92dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_skeleton_rect_md" />
+
+        </LinearLayout>
+
+        <!-- Bottom Action Buttons Skeleton -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="24dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_skeleton_rect_md" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1.2"
+                android:background="@drawable/bg_skeleton_rect_md" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</com.example.smarttourismapp.ui.common.loading.ShimmerLayout>

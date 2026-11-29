@@ -11,7 +11,6 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -20,8 +19,10 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.response.ProvinceDto;
 import com.example.smarttourismapp.data.repository.DestinationRepository;
 import com.example.smarttourismapp.data.repository.SavedRepository;
@@ -31,7 +32,9 @@ import com.example.smarttourismapp.model.SavedPlace;
 import com.example.smarttourismapp.ui.adapters.SavedCollectionAdapter;
 import com.example.smarttourismapp.ui.adapters.SavedFilterChipAdapter;
 import com.example.smarttourismapp.ui.adapters.SavedPlaceAdapter;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
+import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.example.smarttourismapp.utils.UserUiHelper;
@@ -64,6 +67,9 @@ public class TravellerSavedFragment extends Fragment {
     private View layoutEmptyState;
     private TextView tvEmptyTitle;
     private TextView tvEmptySubtitle;
+    private View skeletonSaved;
+    private View contentSaved;
+    private SwipeRefreshLayout swipeRefresh;
 
     private String selectedCategoryKey = SavedRepository.CATEGORY_ALL;
     private String selectedLocation = ALL_CAMBODIA;
@@ -101,6 +107,28 @@ public class TravellerSavedFragment extends Fragment {
         layoutEmptyState = view.findViewById(R.id.layoutEmptyState);
         tvEmptyTitle = view.findViewById(R.id.tvEmptyTitle);
         tvEmptySubtitle = view.findViewById(R.id.tvEmptySubtitle);
+        skeletonSaved = view.findViewById(R.id.skeletonSaved);
+        contentSaved = view.findViewById(R.id.contentSaved);
+        swipeRefresh = view.findViewById(R.id.swipeRefresh);
+        SkeletonHelper.styleSwipeRefresh(swipeRefresh);
+        if (swipeRefresh != null) {
+            swipeRefresh.setOnRefreshListener(() -> {
+                swipeRefresh.setRefreshing(false);
+                if (SessionManager.getInstance(requireContext()).isLoggedIn()) {
+                    SkeletonHelper.showSkeleton(skeletonSaved, contentSaved);
+                    fetchFavoritesFromServer(true);
+                    DestinationRepository.getInstance().fetchProvinces(true, null);
+                } else {
+                    SkeletonHelper.showSkeleton(skeletonSaved, contentSaved);
+                    view.postDelayed(() -> {
+                        if (isAdded()) {
+                            refreshSavedData();
+                            SkeletonHelper.hideSkeleton(skeletonSaved, contentSaved, true);
+                        }
+                    }, 350);
+                }
+            });
+        }
 
         NestedScrollView nestedScrollView = view.findViewById(R.id.nestedScrollView);
         KeyboardUtils.setupFormKeyboardAvoidance(nestedScrollView);
@@ -158,7 +186,7 @@ public class TravellerSavedFragment extends Fragment {
         );
         new PagerSnapHelper().attachToRecyclerView(rvCollections);
         collectionAdapter = new SavedCollectionAdapter(collections, collection ->
-                showToast(collection.getTitle() + " • " + collection.getSpotCount() + " spots")
+                ActionMessage.showInfo(this, collection.getTitle() + " • " + collection.getSpotCount() + " spots")
         );
         rvCollections.setAdapter(collectionAdapter);
 
@@ -181,7 +209,7 @@ public class TravellerSavedFragment extends Fragment {
             @Override
             public void onHeartToggled(SavedPlace place, int position) {
                 SavedRepository.getInstance().toggleSaved(requireContext(), place);
-                showToast("Removed " + place.getTitle() + " from saved");
+                ActionMessage.showInfo(TravellerSavedFragment.this, "Removed " + place.getTitle() + " from saved");
                 refreshSavedData();
             }
         });
@@ -202,8 +230,32 @@ public class TravellerSavedFragment extends Fragment {
             }
         });
 
-        refreshSavedData();
-        fetchFavoritesFromServer();
+        SessionManager.getInstance(requireContext())
+                .getUserLiveData()
+                .observe(getViewLifecycleOwner(), user -> UserUiHelper.bindAvatar(requireContext(), ivAvatar));
+        SavedRepository.getInstance()
+                .getSavedPlacesLiveData()
+                .observe(getViewLifecycleOwner(), savedPlaces -> {
+                    if (placeAdapter != null) {
+                        refreshSavedData();
+                    }
+                });
+        DestinationRepository.getInstance()
+                .getDestinationsLiveData()
+                .observe(getViewLifecycleOwner(), destinations -> {
+                    if (placeAdapter != null) {
+                        refreshSavedData();
+                    }
+                });
+
+        boolean shouldShowSkeleton = SessionManager.getInstance(requireContext()).isLoggedIn()
+                && !SavedRepository.getInstance().hasLoadedFavoritesFromNetwork();
+        if (shouldShowSkeleton) {
+            SkeletonHelper.showSkeleton(skeletonSaved, contentSaved);
+        } else {
+            refreshSavedData();
+        }
+        fetchFavoritesFromServer(shouldShowSkeleton);
         DestinationRepository.getInstance().fetchProvinces(false, null);
     }
 
@@ -213,7 +265,7 @@ public class TravellerSavedFragment extends Fragment {
         UserUiHelper.bindAvatar(requireContext(), ivAvatar);
         if (placeAdapter != null) {
             refreshSavedData();
-            fetchFavoritesFromServer();
+            fetchFavoritesFromServer(false);
         }
     }
 
@@ -225,10 +277,16 @@ public class TravellerSavedFragment extends Fragment {
         outState.putString(STATE_QUERY, searchQuery);
     }
 
-    private void fetchFavoritesFromServer() {
+    private void fetchFavoritesFromServer(boolean wasShowingSkeleton) {
         SavedRepository.getInstance().fetchFavorites(requireContext(), (savedPlaces, fromNetwork) -> {
-            if (isAdded() && fromNetwork) {
+            if (!isAdded()) {
+                return;
+            }
+            if (fromNetwork || wasShowingSkeleton) {
                 refreshSavedData();
+            }
+            if (wasShowingSkeleton) {
+                SkeletonHelper.hideSkeleton(skeletonSaved, contentSaved, true);
             }
         });
     }
@@ -324,7 +382,7 @@ public class TravellerSavedFragment extends Fragment {
         ModernDialog.showCreateCollectionSheet(requireContext(), (title, subtitle) -> {
             SavedRepository.getInstance().addCollection(title, subtitle);
             refreshSavedData();
-            showToast("Created \"" + title + "\"");
+            ActionMessage.showSuccess(this, "Collection Created", "Created \"" + title + "\"");
         });
     }
 
@@ -347,7 +405,7 @@ public class TravellerSavedFragment extends Fragment {
                 0,
                 index -> {
                     SavedCollection chosen = all.get(index);
-                    showToast(chosen.getTitle() + " • " + chosen.getSubtitle());
+                    ActionMessage.showInfo(this, chosen.getTitle() + " • " + chosen.getSubtitle());
                 }
         );
     }
@@ -424,11 +482,5 @@ public class TravellerSavedFragment extends Fragment {
                 )
                 .addToBackStack("DETAIL")
                 .commit();
-    }
-
-    private void showToast(String message) {
-        if (getContext() != null) {
-            Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
-        }
     }
 }

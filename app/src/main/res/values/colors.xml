@@ -143,4 +143,26 @@
     <color name="biz_complaint_text">#B45309</color>
     <color name="biz_notif_indigo">#4F46E5</color>
     <color name="biz_notif_amber">#D97706</color>
+
+    <!-- Modern Shimmer Skeleton Loading Tokens -->
+    <color name="shimmer_base">#E4EAF2</color>
+    <color name="shimmer_base_elevated">#EDF1F7</color>
+    <color name="shimmer_highlight_overlay">#99FFFFFF</color>
+    <color name="shimmer_card_bg">#FFFFFF</color>
+    <color name="shimmer_card_stroke">#E6ECF3</color>
+
+    <!-- Action Message Banner Tokens -->
+    <color name="msg_card_bg">#FFFFFF</color>
+    <color name="msg_success_accent">#15803D</color>
+    <color name="msg_success_bg">#DCFCE7</color>
+    <color name="msg_success_stroke">#86EFAC</color>
+    <color name="msg_error_accent">#DC2626</color>
+    <color name="msg_error_bg">#FEE2E2</color>
+    <color name="msg_error_stroke">#FCA5A5</color>
+    <color name="msg_warning_accent">#D97706</color>
+    <color name="msg_warning_bg">#FEF3C7</color>
+    <color name="msg_warning_stroke">#FCD34D</color>
+    <color name="msg_info_accent">#003E83</color>
+    <color name="msg_info_bg">#E0ECFF</color>
+    <color name="msg_info_stroke">#93C5FD</color>
 </resources>

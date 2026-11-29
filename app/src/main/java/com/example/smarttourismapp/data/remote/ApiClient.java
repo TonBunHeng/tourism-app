@@ -1,6 +1,7 @@
 package com.example.smarttourismapp.data.remote;
 
 import android.content.Context;
+import android.net.Uri;
 import android.os.Build;
 
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
@@ -33,6 +34,9 @@ public final class ApiClient {
     private static final String EMULATOR_BASE_URL = "http://10.0.2.2:8000/api/";
     private static final String LOCAL_LOOPBACK_URL = "http://127.0.0.1:8000/api/";
 
+    public static final String REVERB_APP_KEY = "xkzgm2uqbfwzfzmwucs0";
+    public static final int REVERB_PORT = 8080;
+
     private static volatile Retrofit retrofit;
     private static volatile ApiService apiService;
     private static Context appContext;
@@ -52,6 +56,16 @@ public final class ApiClient {
             return CUSTOM_BASE_URL;
         }
         return isEmulator() ? EMULATOR_BASE_URL : LOCAL_LOOPBACK_URL;
+    }
+
+    public static String getRealtimeHost() {
+        if (CUSTOM_BASE_URL != null && !CUSTOM_BASE_URL.isEmpty()) {
+            String host = Uri.parse(CUSTOM_BASE_URL).getHost();
+            if (host != null && !host.isEmpty()) {
+                return host;
+            }
+        }
+        return isEmulator() ? "10.0.2.2" : "127.0.0.1";
     }
 
     private static boolean isEmulator() {
@@ -81,14 +95,16 @@ public final class ApiClient {
                     logging.setLevel(HttpLoggingInterceptor.Level.BODY);
 
                     OkHttpClient.Builder httpClient = new OkHttpClient.Builder()
-                            .connectTimeout(30, TimeUnit.SECONDS)
-                            .readTimeout(30, TimeUnit.SECONDS)
-                            .writeTimeout(30, TimeUnit.SECONDS)
+                            .connectTimeout(15, TimeUnit.SECONDS)
+                            .readTimeout(25, TimeUnit.SECONDS)
+                            .writeTimeout(25, TimeUnit.SECONDS)
                             .addInterceptor(chain -> {
                                 Request original = chain.request();
                                 Request.Builder builder = original.newBuilder()
-                                        .header("Accept", "application/json")
-                                        .header("Content-Type", "application/json");
+                                        .header("Accept", "application/json");
+                                if (original.body() != null) {
+                                    builder.header("Content-Type", "application/json");
+                                }
 
                                 if (appContext != null) {
                                     String token = SessionManager.getInstance(appContext).getToken();

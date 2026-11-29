@@ -7,7 +7,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -16,6 +15,7 @@ import androidx.fragment.app.Fragment;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.ui.auth.SignInActivity;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.utils.ProfilePreferences;
 import com.example.smarttourismapp.utils.ThemeManager;
 import com.google.android.material.materialswitch.MaterialSwitch;
@@ -69,22 +69,22 @@ public class TravellerSettingsFragment extends Fragment {
 
         switchPushNotif.setOnCheckedChangeListener((buttonView, isChecked) -> {
             profilePrefs.setPushNotifEnabled(isChecked);
-            showToast(getString(isChecked ? R.string.toast_push_notif_enabled : R.string.toast_push_notif_paused));
+            ActionMessage.showInfo(this, getString(isChecked ? R.string.toast_push_notif_enabled : R.string.toast_push_notif_paused));
         });
 
         switchLocation.setOnCheckedChangeListener((buttonView, isChecked) -> {
             profilePrefs.setLocationServicesEnabled(isChecked);
-            showToast(getString(isChecked ? R.string.toast_location_enabled : R.string.toast_location_disabled));
+            ActionMessage.showInfo(this, getString(isChecked ? R.string.toast_location_enabled : R.string.toast_location_disabled));
         });
 
         switchAutoMaps.setOnCheckedChangeListener((buttonView, isChecked) -> {
             profilePrefs.setAutoOfflineMapsEnabled(isChecked);
-            showToast(getString(isChecked ? R.string.toast_auto_maps_on : R.string.toast_auto_maps_off));
+            ActionMessage.showInfo(this, getString(isChecked ? R.string.toast_auto_maps_on : R.string.toast_auto_maps_off));
         });
 
         switchAppLock.setOnCheckedChangeListener((buttonView, isChecked) -> {
             profilePrefs.setAppLockEnabled(isChecked);
-            showToast(getString(isChecked ? R.string.toast_app_lock_enabled : R.string.toast_app_lock_disabled));
+            ActionMessage.showInfo(this, getString(isChecked ? R.string.toast_app_lock_enabled : R.string.toast_app_lock_disabled));
         });
 
         if (rowAppearance != null) {
@@ -100,7 +100,7 @@ public class TravellerSettingsFragment extends Fragment {
                         getString(R.string.dialog_account_security_msg),
                         new String[]{"Email: " + profilePrefs.getEmail()},
                         getString(R.string.common_send_link),
-                        () -> showToast(getString(R.string.toast_reset_link_sent, profilePrefs.getEmail())),
+                        () -> ActionMessage.showSuccess(this, getString(R.string.toast_reset_link_sent, profilePrefs.getEmail())),
                         getString(R.string.common_cancel),
                         false
                 )
@@ -121,6 +121,11 @@ public class TravellerSettingsFragment extends Fragment {
                             }
                             Intent intent = new Intent(requireContext(), SignInActivity.class);
                             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            ActionMessage.putPendingInfo(
+                                    intent,
+                                    getString(R.string.auth_msg_signed_out_title),
+                                    getString(R.string.auth_msg_signed_out_traveller)
+                            );
                             startActivity(intent);
                         }),
                         getString(R.string.common_cancel),
@@ -161,14 +166,8 @@ public class TravellerSettingsFragment extends Fragment {
                         tvAppearanceValue.setText(chosen);
                     }
                     ThemeManager.setThemeMode(requireContext(), chosen);
-                    showToast("Appearance set to " + chosen);
+                    ActionMessage.showSuccess(this, getString(R.string.toast_appearance_set, chosen));
                 }
         );
-    }
-
-    private void showToast(String message) {
-        if (getContext() != null) {
-            Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
-        }
     }
 }

@@ -34,7 +34,7 @@
 
     <!-- 3. Text Button (Tertiary Action - No Background & Border) -->
     <style name="AppButton.Tertiary" parent="Widget.Material3.Button.TextButton">
-        <item name="textFillColor">@color/primary</item>
+        <item name="android:textColor">@color/primary</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:paddingHorizontal" tools:targetApi="26">0dp</item>
         <item name="android:paddingVertical" tools:targetApi="26">0dp</item>

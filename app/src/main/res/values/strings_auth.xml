@@ -2,16 +2,16 @@
 <resources>
     <!-- Sign In Screen -->
     <string name="auth_sign_in">Sign In</string>
-    <string name="auth_sign_guide">Please sing in your account before to use this app!</string>
+    <string name="auth_sign_guide">Please sign in to your account before using this app!</string>
     <string name="auth_no_account">Don’t have an account?</string>
     <string name="auth_or">or</string>
     <string name="auth_or_divider">Or</string>
 
     <!-- Sign Up Screen -->
     <string name="auth_sign_up">Sign Up</string>
-    <string name="auth_sing_up">Sing Up</string>
-    <string name="auth_sign_up_des">Create new account before to use this app.</string>
-    <string name="auth_already_have_accounts">Already have an accounts? </string>
+    <string name="auth_sing_up">Sign Up</string>
+    <string name="auth_sign_up_des">Create a new account before using this app.</string>
+    <string name="auth_already_have_accounts">Already have an account? </string>
 
     <!-- Forget Password Screen -->
     <string name="auth_forget_password">Forget Password</string>
@@ -35,4 +35,19 @@
     <string name="auth_error_confirm_password_empty">Please enter your confirm password</string>
     <string name="auth_error_password_mismatch">Passwords do not match</string>
     <string name="auth_password_reset_success">Password has been reset successfully</string>
+
+    <!-- Action Feedback Messages -->
+    <string name="auth_msg_welcome_back_title">Signed In</string>
+    <string name="auth_msg_welcome_back_body">Welcome back, %s!</string>
+    <string name="auth_msg_sign_in_failed_title">Sign In Failed</string>
+    <string name="auth_msg_account_created_title">Account Created</string>
+    <string name="auth_msg_account_created_body">Welcome to Smart Tourism, %s!</string>
+    <string name="auth_msg_register_failed_title">Registration Failed</string>
+    <string name="auth_msg_reset_code_body">Reset instructions were sent to %s.</string>
+    <string name="auth_msg_password_updated_title">Password Updated</string>
+    <string name="auth_msg_signed_out_title">Signed Out</string>
+    <string name="auth_msg_signed_out_traveller">You have signed out of your traveller account.</string>
+    <string name="auth_msg_signed_out_business">You have signed out of your business account.</string>
+    <string name="auth_msg_social_soon">%s sign-in is coming soon.</string>
+    <string name="auth_msg_validation_title">Check Your Input</string>
 </resources>

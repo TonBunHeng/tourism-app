@@ -7,7 +7,6 @@ import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -18,6 +17,7 @@ import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.repository.AuthRepository;
 import com.example.smarttourismapp.model.User;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.LocaleHelper;
 import com.example.smarttourismapp.utils.ProfilePreferences;
@@ -79,6 +79,10 @@ public class TravellerProfileFragment extends Fragment {
                 getViewLifecycleOwner(),
                 (requestKey, result) -> bindProfileData()
         );
+
+        SessionManager.getInstance(requireContext())
+                .getUserLiveData()
+                .observe(getViewLifecycleOwner(), user -> bindProfileData());
 
         btnNotification.setOnClickListener(v -> openNotifications());
         rowAccountInfo.setOnClickListener(v -> openEditProfile());
@@ -176,12 +180,12 @@ public class TravellerProfileFragment extends Fragment {
     }
 
     private void showLanguagePicker() {
-        final String[] languages = new String[]{"English", "ភាសាខ្មែរ", "Français"};
-//        final String[] languages = new String[]{"English", "ភាសាខ្មែរ"};
+//        final String[] languages = new String[]{"English", "ភាសាខ្មែរ", "Français"};
+        final String[] languages = new String[]{"English", "ភាសាខ្មែរ"};
         final String[] subtitles = new String[]{
                 "International English interface",
                 "Khmer script & Cambodia localization",
-                "French travel guide support"
+//                "French travel guide support"
         };
         String current = profilePrefs.getLanguage();
         int checkedIndex = 0;
@@ -203,7 +207,7 @@ public class TravellerProfileFragment extends Fragment {
                     String chosen = languages[index];
                     profilePrefs.setLanguage(chosen);
                     tvLanguageValue.setText(chosen);
-                    showToast("Language set to " + chosen);
+                    ActionMessage.showSuccess(this, getString(R.string.toast_language_set, chosen));
                     LocaleHelper.applyLanguage(requireContext(), chosen);
                 }
         );
@@ -240,7 +244,7 @@ public class TravellerProfileFragment extends Fragment {
                     String chosen = modes[index];
                     tvAppearanceValue.setText(chosen);
                     ThemeManager.setThemeMode(requireContext(), chosen);
-                    showToast(getString(R.string.toast_appearance_set, chosen));
+                    ActionMessage.showSuccess(this, getString(R.string.toast_appearance_set, chosen));
                 }
         );
     }
@@ -314,16 +318,10 @@ public class TravellerProfileFragment extends Fragment {
                 () -> {
                     profilePrefs.setCacheCleared(true);
                     bindProfileData();
-                    showToast(getString(R.string.toast_cache_cleared));
+                    ActionMessage.showSuccess(this, getString(R.string.toast_cache_cleared));
                 },
                 getString(R.string.common_cancel),
                 true
         );
-    }
-
-    private void showToast(String message) {
-        if (getContext() != null) {
-            Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
-        }
     }
 }

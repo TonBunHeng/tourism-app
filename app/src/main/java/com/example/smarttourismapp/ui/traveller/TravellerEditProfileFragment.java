@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.util.Patterns;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,7 +14,6 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -23,7 +23,11 @@ import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.local.preferences.SessionManager;
+import com.example.smarttourismapp.data.repository.AuthRepository;
+import com.example.smarttourismapp.model.User;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.example.smarttourismapp.utils.ProfilePreferences;
 
@@ -37,17 +41,24 @@ public class TravellerEditProfileFragment extends Fragment {
 
     private ProfilePreferences profilePrefs;
 
+    private TextView btnSave;
     private ImageView ivEditAvatar;
+    private View boxFullName;
     private EditText etFullName;
+    private View boxUsername;
     private EditText etUsername;
     private View badgeUsernameAvailable;
     private TextView tvDobValue;
     private TextView tvGenderValue;
+    private View boxEmail;
     private EditText etEmail;
     private TextView tvCountryCode;
+    private View boxPhone;
     private EditText etPhone;
+    private NestedScrollView scrollEditProfile;
 
     private String pendingPhotoUri = ProfilePreferences.PHOTO_DEFAULT;
+    private boolean isSaving = false;
     private ActivityResultLauncher<String> pickImageLauncher;
 
     public TravellerEditProfileFragment() {
@@ -78,25 +89,34 @@ public class TravellerEditProfileFragment extends Fragment {
         profilePrefs = new ProfilePreferences(requireContext());
 
         ImageButton btnBack = view.findViewById(R.id.btnBack);
-        TextView btnSave = view.findViewById(R.id.btnSave);
+        btnSave = view.findViewById(R.id.btnSave);
         ivEditAvatar = view.findViewById(R.id.ivEditAvatar);
         View btnCameraBadge = view.findViewById(R.id.btnCameraBadge);
         View btnChangePhoto = view.findViewById(R.id.btnChangePhoto);
         View btnRemovePhoto = view.findViewById(R.id.btnRemovePhoto);
 
+        boxFullName = view.findViewById(R.id.boxFullName);
         etFullName = view.findViewById(R.id.etFullName);
+        boxUsername = view.findViewById(R.id.boxUsername);
         etUsername = view.findViewById(R.id.etUsername);
         badgeUsernameAvailable = view.findViewById(R.id.badgeUsernameAvailable);
         View boxDob = view.findViewById(R.id.boxDob);
         tvDobValue = view.findViewById(R.id.tvDobValue);
         View boxGender = view.findViewById(R.id.boxGender);
         tvGenderValue = view.findViewById(R.id.tvGenderValue);
+        boxEmail = view.findViewById(R.id.boxEmail);
         etEmail = view.findViewById(R.id.etEmail);
         tvCountryCode = view.findViewById(R.id.tvCountryCode);
+        boxPhone = view.findViewById(R.id.boxPhone);
         etPhone = view.findViewById(R.id.etPhone);
 
-        NestedScrollView scrollEditProfile = view.findViewById(R.id.scrollEditProfile);
+        scrollEditProfile = view.findViewById(R.id.scrollEditProfile);
         KeyboardUtils.setupFormKeyboardAvoidance(scrollEditProfile);
+
+        KeyboardUtils.attachFocusHighlight(etFullName, boxFullName);
+        KeyboardUtils.attachFocusHighlight(etUsername, boxUsername);
+        KeyboardUtils.attachFocusHighlight(etEmail, boxEmail);
+        KeyboardUtils.attachFocusHighlight(etPhone, boxPhone);
 
         populateFields();
 
@@ -120,8 +140,12 @@ public class TravellerEditProfileFragment extends Fragment {
             KeyboardUtils.hideKeyboard(v);
             pendingPhotoUri = ProfilePreferences.PHOTO_REMOVED;
             updateAvatarPreview();
-            showToast("Photo removed");
+            ActionMessage.showInfo(this, "Profile photo removed");
         });
+
+        attachClearActivatedWatcher(etFullName, boxFullName);
+        attachClearActivatedWatcher(etEmail, boxEmail);
+        attachClearActivatedWatcher(etPhone, boxPhone);
 
         etUsername.addTextChangedListener(new TextWatcher() {
             @Override
@@ -130,9 +154,8 @@ public class TravellerEditProfileFragment extends Fragment {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                String value = s == null ? "" : s.toString().trim();
-                boolean valid = value.length() >= 3 && !value.contains(" ");
-                badgeUsernameAvailable.setVisibility(valid ? View.VISIBLE : View.GONE);
+                boxUsername.setActivated(false);
+                updateUsernameBadge(s == null ? "" : s.toString());
             }
 
             @Override
@@ -143,6 +166,14 @@ public class TravellerEditProfileFragment extends Fragment {
         etUsername.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_NEXT) {
                 etEmail.requestFocus();
+                return true;
+            }
+            return false;
+        });
+
+        etEmail.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_NEXT) {
+                etPhone.requestFocus();
                 return true;
             }
             return false;
@@ -171,17 +202,57 @@ public class TravellerEditProfileFragment extends Fragment {
         });
     }
 
+    private void attachClearActivatedWatcher(EditText editText, View boxContainer) {
+        editText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                boxContainer.setActivated(false);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+    }
+
+    private void updateUsernameBadge(String rawUsername) {
+        String value = rawUsername == null ? "" : rawUsername.trim();
+        boolean valid = value.length() >= 3 && !value.contains(" ");
+        badgeUsernameAvailable.setVisibility(valid ? View.VISIBLE : View.GONE);
+    }
+
     private void populateFields() {
         pendingPhotoUri = profilePrefs.getPhotoUri();
         updateAvatarPreview();
 
         etFullName.setText(profilePrefs.getFullName());
-        etUsername.setText(profilePrefs.getUsername());
+        String username = profilePrefs.getUsername();
+        etUsername.setText(username);
+        updateUsernameBadge(username);
+
         tvDobValue.setText(profilePrefs.getDob());
         tvGenderValue.setText(profilePrefs.getGender());
         etEmail.setText(profilePrefs.getEmail());
-        tvCountryCode.setText(profilePrefs.getCountryCode());
-        etPhone.setText(profilePrefs.getPhone());
+
+        String countryCode = profilePrefs.getCountryCode();
+        String localPhone = profilePrefs.getPhone();
+        if (localPhone != null) {
+            localPhone = localPhone.trim();
+            String[] knownCodes = new String[]{"+855", "+66", "+84", "+65", "+1"};
+            for (String code : knownCodes) {
+                if (localPhone.startsWith(code)) {
+                    countryCode = code;
+                    localPhone = localPhone.substring(code.length()).trim();
+                    break;
+                }
+            }
+        }
+        tvCountryCode.setText(countryCode);
+        etPhone.setText(localPhone);
     }
 
     private void updateAvatarPreview() {
@@ -220,6 +291,7 @@ public class TravellerEditProfileFragment extends Fragment {
                     } else {
                         pendingPhotoUri = ProfilePreferences.PHOTO_DEFAULT;
                         updateAvatarPreview();
+                        ActionMessage.showInfo(this, "Default avatar restored");
                     }
                 }
         );
@@ -244,8 +316,9 @@ public class TravellerEditProfileFragment extends Fragment {
             }
             pendingPhotoUri = outFile.getAbsolutePath();
             updateAvatarPreview();
+            ActionMessage.showSuccess(this, "Profile photo updated");
         } catch (Exception e) {
-            showToast("Could not load selected image");
+            ActionMessage.showError(this, "Could not load selected image");
         }
     }
 
@@ -308,6 +381,14 @@ public class TravellerEditProfileFragment extends Fragment {
     }
 
     private void saveProfile() {
+        if (isSaving) {
+            return;
+        }
+        boxFullName.setActivated(false);
+        boxUsername.setActivated(false);
+        boxEmail.setActivated(false);
+        boxPhone.setActivated(false);
+
         String fullName = textOf(etFullName);
         String username = textOf(etUsername);
         String dob = tvDobValue.getText() == null ? "" : tvDobValue.getText().toString().trim();
@@ -317,18 +398,15 @@ public class TravellerEditProfileFragment extends Fragment {
         String phone = textOf(etPhone);
 
         if (TextUtils.isEmpty(fullName)) {
-            etFullName.setError("Full name is required");
-            etFullName.requestFocus();
+            showBoxError(boxFullName, etFullName, "Full name is required");
             return;
         }
-        if (TextUtils.isEmpty(username) || username.contains(" ")) {
-            etUsername.setError("Enter a valid username");
-            etUsername.requestFocus();
+        if (TextUtils.isEmpty(username) || username.length() < 3 || username.contains(" ")) {
+            showBoxError(boxUsername, etUsername, "Enter a valid username (min 3 characters, no spaces)");
             return;
         }
-        if (TextUtils.isEmpty(email) || !email.contains("@")) {
-            etEmail.setError("Enter a valid email");
-            etEmail.requestFocus();
+        if (TextUtils.isEmpty(email) || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            showBoxError(boxEmail, etEmail, getString(R.string.auth_error_email_invalid));
             return;
         }
 
@@ -343,32 +421,48 @@ public class TravellerEditProfileFragment extends Fragment {
                 pendingPhotoUri
         );
 
-        if (com.example.smarttourismapp.data.local.preferences.SessionManager.getInstance(requireContext()).isLoggedIn()) {
-            String fullPhone = countryCode + " " + phone;
-            new com.example.smarttourismapp.data.repository.AuthRepository(requireContext())
+        if (SessionManager.getInstance(requireContext()).isLoggedIn()) {
+            setSaving(true);
+            String fullPhone = TextUtils.isEmpty(phone) ? "" : countryCode + " " + phone;
+            new AuthRepository(requireContext())
                     .updateProfile(fullName, email, fullPhone, null, null,
-                            new com.example.smarttourismapp.data.repository.AuthRepository.AuthCallback<com.example.smarttourismapp.model.User>() {
+                            new AuthRepository.AuthCallback<>() {
                                 @Override
-                                public void onSuccess(com.example.smarttourismapp.model.User data) {
+                                public void onSuccess(User data) {
                                     if (!isAdded()) return;
+                                    setSaving(false);
                                     getParentFragmentManager().setFragmentResult(RESULT_PROFILE_UPDATED, new Bundle());
-                                    showToast("Profile updated");
+                                    ActionMessage.showSuccess(TravellerEditProfileFragment.this, "Profile updated", "Your account changes have been saved.");
                                     navigateBack();
                                 }
 
                                 @Override
                                 public void onError(String message) {
                                     if (!isAdded()) return;
+                                    setSaving(false);
                                     getParentFragmentManager().setFragmentResult(RESULT_PROFILE_UPDATED, new Bundle());
-                                    showToast("Saved locally (" + message + ")");
+                                    ActionMessage.showWarning(TravellerEditProfileFragment.this, "Saved locally", message);
                                     navigateBack();
                                 }
                             });
         } else {
             getParentFragmentManager().setFragmentResult(RESULT_PROFILE_UPDATED, new Bundle());
-            showToast("Profile saved");
+            ActionMessage.showSuccess(this, "Profile saved");
             navigateBack();
         }
+    }
+
+    private void showBoxError(View boxContainer, EditText field, String message) {
+        boxContainer.setActivated(true);
+        field.requestFocus();
+        scrollEditProfile.post(() -> KeyboardUtils.ensureViewVisible(scrollEditProfile, boxContainer));
+        ActionMessage.showError(this, getString(R.string.auth_msg_validation_title), message);
+    }
+
+    private void setSaving(boolean saving) {
+        isSaving = saving;
+        btnSave.setEnabled(!saving);
+        btnSave.setText(saving ? "Saving..." : getString(R.string.edit_profile_save));
     }
 
     private String textOf(EditText editText) {
@@ -380,11 +474,5 @@ public class TravellerEditProfileFragment extends Fragment {
             return;
         }
         requireActivity().getSupportFragmentManager().popBackStack();
-    }
-
-    private void showToast(String message) {
-        if (getContext() != null) {
-            Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
-        }
     }
 }

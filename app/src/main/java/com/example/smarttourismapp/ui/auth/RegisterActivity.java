@@ -2,14 +2,17 @@ package com.example.smarttourismapp.ui.auth;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.Patterns;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,6 +27,7 @@ import com.example.smarttourismapp.data.repository.AuthRepository;
 import com.example.smarttourismapp.model.User;
 import com.example.smarttourismapp.ui.business.BusinessMainActivity;
 import com.example.smarttourismapp.ui.common.datetimepicker.DatePicker;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.traveller.TravellerMainActivity;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.google.android.material.button.MaterialButton;
@@ -35,15 +39,19 @@ public class RegisterActivity extends AppCompatActivity {
     private TextView tvBack;
     private TextView btnTabTourism, btnTabOwner;
     private LinearLayout layoutTourismForm, layoutOwnerForm;
+    private NestedScrollView scrollRegister;
 
     // Tourism Form Fields
+    private TextInputLayout tilTourismFirstName, tilTourismEmail, tilDateOfBirth;
+    private TextInputLayout tilTourismPassword, tilTourismConfirmPassword;
     private TextInputEditText etTourismFirstName, etTourismLastName;
     private TextInputEditText etTourismEmail, etTourismPhone;
-    private TextInputLayout tilDateOfBirth;
     private TextInputEditText etDatePicker;
     private TextInputEditText etTourismPassword, etTourismConfirmPassword;
 
     // Owner Form Fields
+    private TextInputLayout tilOwnerFirstName, tilOwnerEmail, tilBusinessType;
+    private TextInputLayout tilOwnerPassword, tilOwnerConfirmPassword;
     private TextInputEditText etOwnerFirstName, etOwnerLastName, etBusinessOwnerName;
     private TextInputEditText etOwnerPhone, etOwnerEmail;
     private TextInputEditText etStreetAddress, etCity, etStateProvince, etCountry;
@@ -71,7 +79,7 @@ public class RegisterActivity extends AppCompatActivity {
             return insets;
         });
 
-        NestedScrollView scrollRegister = findViewById(R.id.scrollRegister);
+        scrollRegister = findViewById(R.id.scrollRegister);
         KeyboardUtils.setupFormKeyboardAvoidance(scrollRegister);
 
         authRepository = new AuthRepository(this);
@@ -80,6 +88,7 @@ public class RegisterActivity extends AppCompatActivity {
         setupToggle();
         setupDatePicker();
         setupBusinessTypeDropdown();
+        setupErrorWatchers();
         setupActions();
     }
 
@@ -91,16 +100,27 @@ public class RegisterActivity extends AppCompatActivity {
         layoutOwnerForm = findViewById(R.id.layoutOwnerForm);
 
         // Tourism form
+        tilTourismFirstName = findViewById(R.id.tilTourismFirstName);
+        tilTourismEmail = findViewById(R.id.tilTourismEmail);
+        tilDateOfBirth = findViewById(R.id.tilDateOfBirth);
+        tilTourismPassword = findViewById(R.id.tilTourismPassword);
+        tilTourismConfirmPassword = findViewById(R.id.tilTourismConfirmPassword);
+
         etTourismFirstName = findViewById(R.id.etTourismFirstName);
         etTourismLastName = findViewById(R.id.etTourismLastName);
         etTourismEmail = findViewById(R.id.etTourismEmail);
         etTourismPhone = findViewById(R.id.etTourismPhone);
-        tilDateOfBirth = findViewById(R.id.tilDateOfBirth);
         etDatePicker = findViewById(R.id.etDatePicker);
         etTourismPassword = findViewById(R.id.etTourismPassword);
         etTourismConfirmPassword = findViewById(R.id.etTourismConfirmPassword);
 
         // Owner form
+        tilOwnerFirstName = findViewById(R.id.tilOwnerFirstName);
+        tilOwnerEmail = findViewById(R.id.tilOwnerEmail);
+        tilBusinessType = findViewById(R.id.tilBusinessType);
+        tilOwnerPassword = findViewById(R.id.tilOwnerPassword);
+        tilOwnerConfirmPassword = findViewById(R.id.tilOwnerConfirmPassword);
+
         etOwnerFirstName = findViewById(R.id.etOwnerFirstName);
         etOwnerLastName = findViewById(R.id.etOwnerLastName);
         etBusinessOwnerName = findViewById(R.id.etBusinessOwnerName);
@@ -125,6 +145,7 @@ public class RegisterActivity extends AppCompatActivity {
 
     private void selectTab(boolean tourism) {
         KeyboardUtils.hideKeyboard(getCurrentFocus());
+        clearAllErrors();
         isTourismSelected = tourism;
 
         if (tourism) {
@@ -169,11 +190,65 @@ public class RegisterActivity extends AppCompatActivity {
                 businessTypes
         );
         actBusinessType.setAdapter(adapter);
+
+        View.OnClickListener showDropdown = v -> {
+            KeyboardUtils.hideKeyboard(getCurrentFocus());
+            clearTilError(tilBusinessType);
+            actBusinessType.showDropDown();
+        };
+        actBusinessType.setOnClickListener(showDropdown);
+        tilBusinessType.setEndIconOnClickListener(showDropdown);
+    }
+
+    private void setupErrorWatchers() {
+        attachClearErrorWatcher(etTourismFirstName, tilTourismFirstName);
+        attachClearErrorWatcher(etTourismEmail, tilTourismEmail);
+        attachClearErrorWatcher(etTourismPassword, tilTourismPassword);
+        attachClearErrorWatcher(etTourismConfirmPassword, tilTourismConfirmPassword);
+
+        attachClearErrorWatcher(etOwnerFirstName, tilOwnerFirstName);
+        attachClearErrorWatcher(etBusinessOwnerName, tilOwnerFirstName);
+        attachClearErrorWatcher(etOwnerEmail, tilOwnerEmail);
+        attachClearErrorWatcher(etOwnerPassword, tilOwnerPassword);
+        attachClearErrorWatcher(etOwnerConfirmPassword, tilOwnerConfirmPassword);
+    }
+
+    private void attachClearErrorWatcher(EditText editText, TextInputLayout til) {
+        editText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                clearTilError(til);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
     }
 
     private void setupActions() {
         tvBack.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         btnSignUp.setOnClickListener(v -> attemptRegister());
+
+        etTourismConfirmPassword.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                attemptRegister();
+                return true;
+            }
+            return false;
+        });
+
+        etOwnerConfirmPassword.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                attemptRegister();
+                return true;
+            }
+            return false;
+        });
     }
 
     private void attemptRegister() {
@@ -185,6 +260,7 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void registerTourismUser() {
+        clearAllErrors();
         String firstName = readText(etTourismFirstName);
         String lastName = readText(etTourismLastName);
         String email = readText(etTourismEmail);
@@ -193,13 +269,16 @@ public class RegisterActivity extends AppCompatActivity {
         String confirmPassword = etTourismConfirmPassword.getText() != null ? etTourismConfirmPassword.getText().toString() : "";
 
         if (TextUtils.isEmpty(firstName)) {
-            etTourismFirstName.setError("Please enter your first name");
-            etTourismFirstName.requestFocus();
+            showFieldError(tilTourismFirstName, etTourismFirstName, "Please enter your first name");
             return;
         }
         String fullName = TextUtils.isEmpty(lastName) ? firstName : firstName + " " + lastName;
 
-        if (!validateEmailAndPasswords(etTourismEmail, email, etTourismPassword, password, etTourismConfirmPassword, confirmPassword)) {
+        if (!validateEmailAndPasswords(
+                tilTourismEmail, etTourismEmail, email,
+                tilTourismPassword, etTourismPassword, password,
+                tilTourismConfirmPassword, etTourismConfirmPassword, confirmPassword
+        )) {
             return;
         }
 
@@ -207,6 +286,7 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void registerBusinessOwner() {
+        clearAllErrors();
         String firstName = readText(etOwnerFirstName);
         String lastName = readText(etOwnerLastName);
         String bizName = readText(etBusinessOwnerName);
@@ -225,12 +305,15 @@ public class RegisterActivity extends AppCompatActivity {
         } else if (!TextUtils.isEmpty(bizName)) {
             fullName = bizName;
         } else {
-            etOwnerFirstName.setError("Please enter owner name");
-            etOwnerFirstName.requestFocus();
+            showFieldError(tilOwnerFirstName, etOwnerFirstName, "Please enter owner name");
             return;
         }
 
-        if (!validateEmailAndPasswords(etOwnerEmail, email, etOwnerPassword, password, etOwnerConfirmPassword, confirmPassword)) {
+        if (!validateEmailAndPasswords(
+                tilOwnerEmail, etOwnerEmail, email,
+                tilOwnerPassword, etOwnerPassword, password,
+                tilOwnerConfirmPassword, etOwnerConfirmPassword, confirmPassword
+        )) {
             return;
         }
 
@@ -245,44 +328,67 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private boolean validateEmailAndPasswords(
+            TextInputLayout emailLayout,
             TextInputEditText emailField,
             String email,
+            TextInputLayout passwordLayout,
             TextInputEditText passwordField,
             String password,
+            TextInputLayout confirmLayout,
             TextInputEditText confirmField,
             String confirmPassword
     ) {
         if (TextUtils.isEmpty(email)) {
-            emailField.setError(getString(R.string.auth_error_email_empty));
-            emailField.requestFocus();
+            showFieldError(emailLayout, emailField, getString(R.string.auth_error_email_empty));
             return false;
         }
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            emailField.setError(getString(R.string.auth_error_email_invalid));
-            emailField.requestFocus();
+            showFieldError(emailLayout, emailField, getString(R.string.auth_error_email_invalid));
             return false;
         }
         if (TextUtils.isEmpty(password)) {
-            passwordField.setError(getString(R.string.auth_error_password_empty));
-            passwordField.requestFocus();
+            showFieldError(passwordLayout, passwordField, getString(R.string.auth_error_password_empty));
             return false;
         }
         if (password.length() < 6) {
-            passwordField.setError(getString(R.string.auth_error_password_short));
-            passwordField.requestFocus();
+            showFieldError(passwordLayout, passwordField, getString(R.string.auth_error_password_short));
             return false;
         }
         if (TextUtils.isEmpty(confirmPassword)) {
-            confirmField.setError(getString(R.string.auth_error_confirm_password_empty));
-            confirmField.requestFocus();
+            showFieldError(confirmLayout, confirmField, getString(R.string.auth_error_confirm_password_empty));
             return false;
         }
         if (!password.equals(confirmPassword)) {
-            confirmField.setError(getString(R.string.auth_error_password_mismatch));
-            confirmField.requestFocus();
+            showFieldError(confirmLayout, confirmField, getString(R.string.auth_error_password_mismatch));
             return false;
         }
         return true;
+    }
+
+    private void showFieldError(TextInputLayout til, View field, String error) {
+        til.setErrorEnabled(true);
+        til.setError(error);
+        field.requestFocus();
+        scrollRegister.post(() -> KeyboardUtils.ensureViewVisible(scrollRegister, til));
+    }
+
+    private void clearTilError(TextInputLayout til) {
+        if (til != null && til.getError() != null) {
+            til.setError(null);
+            til.setErrorEnabled(false);
+        }
+    }
+
+    private void clearAllErrors() {
+        clearTilError(tilTourismFirstName);
+        clearTilError(tilTourismEmail);
+        clearTilError(tilTourismPassword);
+        clearTilError(tilTourismConfirmPassword);
+        clearTilError(tilOwnerFirstName);
+        clearTilError(tilOwnerEmail);
+        clearTilError(tilBusinessType);
+        clearTilError(tilOwnerPassword);
+        clearTilError(tilOwnerConfirmPassword);
     }
 
     private void submitRegistration(
@@ -304,13 +410,18 @@ public class RegisterActivity extends AppCompatActivity {
                     return;
                 }
                 setLoading(false);
-                Toast.makeText(RegisterActivity.this, "Welcome, " + user.getName() + "!", Toast.LENGTH_SHORT).show();
 
+                String displayName = !TextUtils.isEmpty(user.getName()) ? user.getName() : name;
                 Class<?> targetActivity = user.isBusinessOwner()
                         ? BusinessMainActivity.class
                         : TravellerMainActivity.class;
                 Intent intent = new Intent(RegisterActivity.this, targetActivity);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                ActionMessage.putPendingSuccess(
+                        intent,
+                        getString(R.string.auth_msg_account_created_title),
+                        getString(R.string.auth_msg_account_created_body, displayName)
+                );
                 startActivity(intent);
                 finish();
             }
@@ -321,7 +432,11 @@ public class RegisterActivity extends AppCompatActivity {
                     return;
                 }
                 setLoading(false);
-                Toast.makeText(RegisterActivity.this, message, Toast.LENGTH_LONG).show();
+                ActionMessage.showError(
+                        RegisterActivity.this,
+                        getString(R.string.auth_msg_register_failed_title),
+                        message
+                );
             }
         });
     }
