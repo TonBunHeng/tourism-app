@@ -10,6 +10,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.model.SavedCollection;
 
@@ -42,7 +44,18 @@ public class SavedCollectionAdapter extends RecyclerView.Adapter<SavedCollection
         SavedCollection item = collections.get(position);
         Context context = holder.itemView.getContext();
 
-        holder.ivCollectionCover.setImageResource(item.getImageResId());
+        if (item.getImageUrl() != null && !item.getImageUrl().isEmpty()) {
+            Glide.with(context)
+                    .load(item.getImageUrl())
+                    .placeholder(R.drawable.bg_shimmer_image_placeholder)
+                    .error(item.getImageResId())
+                    .transition(DrawableTransitionOptions.withCrossFade(250))
+                    .centerCrop()
+                    .into(holder.ivCollectionCover);
+        } else {
+            holder.ivCollectionCover.setImageResource(item.getImageResId());
+        }
+
         holder.tvCollectionTitle.setText(item.getTitle());
         holder.tvCollectionSubtitle.setText(item.getSubtitle());
 

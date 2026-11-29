@@ -176,12 +176,12 @@ public class TravellerProfileFragment extends Fragment {
     }
 
     private void showLanguagePicker() {
-        final String[] languages = new String[]{"English", "ភាសាខ្មែរ", "Français"};
-//        final String[] languages = new String[]{"English", "ភាសាខ្មែរ"};
+//        final String[] languages = new String[]{"English", "ភាសាខ្មែរ", "Français"};
+        final String[] languages = new String[]{"English", "ភាសាខ្មែរ"};
         final String[] subtitles = new String[]{
                 "International English interface",
                 "Khmer script & Cambodia localization",
-                "French travel guide support"
+//                "French travel guide support"
         };
         String current = profilePrefs.getLanguage();
         int checkedIndex = 0;
