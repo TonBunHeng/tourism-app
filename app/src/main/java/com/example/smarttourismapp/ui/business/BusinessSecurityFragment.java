@@ -1,5 +1,6 @@
 package com.example.smarttourismapp.ui.business;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,8 +11,14 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.local.preferences.SessionManager;
+import com.example.smarttourismapp.data.repository.AuthRepository;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
+import com.example.smarttourismapp.model.User;
+import com.example.smarttourismapp.ui.auth.SignInActivity;
+import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
+import com.example.smarttourismapp.utils.UserUiHelper;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 public class BusinessSecurityFragment extends Fragment {
@@ -62,18 +69,54 @@ public class BusinessSecurityFragment extends Fragment {
             );
         });
 
-        rowResetPassword.setOnClickListener(v ->
-                BusinessModernDialog.showInfoDialog(
-                        requireContext(),
-                        R.drawable.ic_biz_lock,
-                        getString(R.string.biz_dialog_pwd_reset_title),
-                        getString(R.string.biz_dialog_pwd_reset_subtitle),
-                        getString(R.string.biz_dialog_pwd_reset_msg, "Alex Morgan"),
-                        new String[]{"Email: alex.morgan@smarttourism.kh"},
-                        getString(R.string.common_send_link),
-                        () -> ActionMessage.showSuccess(this, getString(R.string.biz_toast_pwd_link_sent)),
-                        getString(R.string.common_cancel),
-                        false
+        rowResetPassword.setOnClickListener(v -> handleOwnerPasswordUpdate());
+    }
+
+    private void handleOwnerPasswordUpdate() {
+        SessionManager session = SessionManager.getInstance(requireContext());
+        if (!session.isLoggedIn()) {
+            User user = session.getUser();
+            String ownerName = UserUiHelper.getDisplayName(requireContext());
+            String email = (user != null && user.getEmail() != null && !user.getEmail().isEmpty())
+                    ? user.getEmail()
+                    : "Not signed in";
+            BusinessModernDialog.showInfoDialog(
+                    requireContext(),
+                    R.drawable.ic_biz_lock,
+                    getString(R.string.biz_dialog_pwd_reset_title),
+                    getString(R.string.biz_dialog_pwd_reset_subtitle),
+                    "Please sign in as " + ownerName + " to update your account password.",
+                    new String[]{"Email: " + email},
+                    "Sign In",
+                    () -> startActivity(new Intent(requireContext(), SignInActivity.class)),
+                    getString(R.string.common_cancel),
+                    false
+            );
+            return;
+        }
+
+        ModernDialog.showChangePasswordSheet(requireContext(), (currentPassword, newPassword, confirmPassword) ->
+                new AuthRepository(requireContext()).updatePassword(
+                        currentPassword,
+                        newPassword,
+                        confirmPassword,
+                        new AuthRepository.AuthCallback<>() {
+                            @Override
+                            public void onSuccess(String message) {
+                                if (!isAdded()) return;
+                                ActionMessage.showSuccess(BusinessSecurityFragment.this, message);
+                            }
+
+                            @Override
+                            public void onError(String message) {
+                                if (!isAdded()) return;
+                                ActionMessage.showError(
+                                        BusinessSecurityFragment.this,
+                                        getString(R.string.biz_dialog_pwd_reset_title),
+                                        message
+                                );
+                            }
+                        }
                 )
         );
     }

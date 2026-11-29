@@ -32,11 +32,6 @@
 
     <!-- Category Chips -->
     <string name="category_all">Tous</string>
-    <string name="category_historical">Historique</string>
-    <string name="category_nature">Nature</string>
-    <string name="category_culture">Culture</string>
-    <string name="category_beaches">Plages</string>
-    <string name="category_activities">Activités</string>
     <string name="category_all_count">Tous (%d)</string>
     <string name="category_temples_count">&#127963; Temples (%d)</string>
     <string name="category_beaches_count">&#127958; Plages (%d)</string>

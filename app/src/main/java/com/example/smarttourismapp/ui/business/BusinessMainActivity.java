@@ -23,6 +23,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.remote.RealtimeProfileManager;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.utils.ThemeManager;
 
@@ -94,6 +95,18 @@ public class BusinessMainActivity extends AppCompatActivity {
         setupBackNavigation();
         updateNavSelection(activeTab);
         ActionMessage.consumePending(this);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        RealtimeProfileManager.getInstance(this).connect();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        RealtimeProfileManager.getInstance(this).disconnect();
     }
 
     @Override

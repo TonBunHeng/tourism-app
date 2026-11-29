@@ -5,6 +5,8 @@ import android.content.Context;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
@@ -58,6 +60,10 @@ public final class DestinationRepository {
     private final List<ProvinceDto> cachedProvinces = new ArrayList<>();
     private final Set<Long> bookmarkedRemoteIds = new HashSet<>();
 
+    private final MutableLiveData<List<Destination>> destinationsLiveData = new MutableLiveData<>();
+    private final MutableLiveData<List<CategoryChip>> categoriesLiveData = new MutableLiveData<>();
+    private final MutableLiveData<List<ProvinceDto>> provincesLiveData = new MutableLiveData<>();
+
     private boolean hasLoadedPlacesFromNetwork = false;
     private boolean hasLoadedCategoriesFromNetwork = false;
     private boolean hasLoadedProvincesFromNetwork = false;
@@ -65,6 +71,9 @@ public final class DestinationRepository {
     private DestinationRepository() {
         seedDestinations();
         seedDefaultCategories();
+        destinationsLiveData.setValue(getDestinations());
+        categoriesLiveData.setValue(getCategoryChips());
+        provincesLiveData.setValue(getProvinces());
     }
 
     public static DestinationRepository getInstance() {
@@ -86,12 +95,32 @@ public final class DestinationRepository {
         return hasLoadedPlacesFromNetwork;
     }
 
+    public boolean hasLoadedCategoriesFromNetwork() {
+        return hasLoadedCategoriesFromNetwork;
+    }
+
+    public boolean hasLoadedProvincesFromNetwork() {
+        return hasLoadedProvincesFromNetwork;
+    }
+
     public List<CategoryChip> getCategoryChips() {
         return Collections.unmodifiableList(cachedCategories);
     }
 
     public List<ProvinceDto> getProvinces() {
         return Collections.unmodifiableList(cachedProvinces);
+    }
+
+    public LiveData<List<Destination>> getDestinationsLiveData() {
+        return destinationsLiveData;
+    }
+
+    public LiveData<List<CategoryChip>> getCategoriesLiveData() {
+        return categoriesLiveData;
+    }
+
+    public LiveData<List<ProvinceDto>> getProvincesLiveData() {
+        return provincesLiveData;
     }
 
     @Nullable
@@ -115,6 +144,7 @@ public final class DestinationRepository {
                 dest.setBookmarked(bookmarkedRemoteIds.contains(dest.getRemoteId()));
             }
         }
+        destinationsLiveData.postValue(getDestinations());
     }
 
     public void fetchPlaces(boolean forceRefresh, @Nullable OnPlacesLoadedListener listener) {
@@ -134,8 +164,7 @@ public final class DestinationRepository {
                 if (response.isSuccessful()
                         && response.body() != null
                         && response.body().isSuccess()
-                        && response.body().getData() != null
-                        && !response.body().getData().isEmpty()) {
+                        && response.body().getData() != null) {
 
                     Map<String, Boolean> previousBookmarks = new HashMap<>();
                     for (Destination existing : destinations) {
@@ -152,7 +181,12 @@ public final class DestinationRepository {
 
                     destinations.clear();
                     destinations.addAll(remoteList);
+                    if (remoteList.isEmpty()) {
+                        bookmarkedRemoteIds.clear();
+                    }
                     hasLoadedPlacesFromNetwork = true;
+                    destinationsLiveData.postValue(getDestinations());
+                    SavedRepository.getInstance().syncAfterPlacesLoaded();
 
                     if (listener != null) {
                         listener.onPlacesLoaded(getDestinations(), true);
@@ -188,8 +222,7 @@ public final class DestinationRepository {
                 if (response.isSuccessful()
                         && response.body() != null
                         && response.body().isSuccess()
-                        && response.body().getData() != null
-                        && !response.body().getData().isEmpty()) {
+                        && response.body().getData() != null) {
 
                     List<CategoryDto> active = new ArrayList<>();
                     for (CategoryDto dto : response.body().getData()) {
@@ -213,6 +246,7 @@ public final class DestinationRepository {
                     cachedCategories.clear();
                     cachedCategories.addAll(chips);
                     hasLoadedCategoriesFromNetwork = true;
+                    categoriesLiveData.postValue(getCategoryChips());
 
                     if (listener != null) {
                         listener.onCategoriesLoaded(getCategoryChips(), true);
@@ -248,8 +282,7 @@ public final class DestinationRepository {
                 if (response.isSuccessful()
                         && response.body() != null
                         && response.body().isSuccess()
-                        && response.body().getData() != null
-                        && !response.body().getData().isEmpty()) {
+                        && response.body().getData() != null) {
 
                     List<ProvinceDto> sorted = new ArrayList<>(response.body().getData());
                     sorted.sort((a, b) -> {
@@ -265,6 +298,7 @@ public final class DestinationRepository {
                     cachedProvinces.clear();
                     cachedProvinces.addAll(sorted);
                     hasLoadedProvincesFromNetwork = true;
+                    provincesLiveData.postValue(getProvinces());
 
                     if (listener != null) {
                         listener.onProvincesLoaded(getProvinces(), true);
@@ -314,6 +348,7 @@ public final class DestinationRepository {
                                 bookmarkedRemoteIds.remove(destination.getRemoteId());
                             }
                             SavedRepository.getInstance().setSavedByDestinationId(destination.getId(), fav);
+                            destinationsLiveData.postValue(getDestinations());
                         }
                     }
 

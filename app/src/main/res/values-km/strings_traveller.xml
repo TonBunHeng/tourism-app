@@ -32,11 +32,6 @@
 
     <!-- Category Chips -->
     <string name="category_all">ទាំងអស់</string>
-    <string name="category_historical">ប្រាសាទបុរាណ</string>
-    <string name="category_nature">ធម្មជាតិ</string>
-    <string name="category_culture">វប្បធម៌</string>
-    <string name="category_beaches">ឆ្នេរសមុទ្រ</string>
-    <string name="category_activities">សកម្មភាព</string>
     <string name="category_all_count">ទាំងអស់ (%d)</string>
     <string name="category_temples_count">&#127963; ប្រាសាទ (%d)</string>
     <string name="category_beaches_count">&#127958; ឆ្នេរសមុទ្រ (%d)</string>

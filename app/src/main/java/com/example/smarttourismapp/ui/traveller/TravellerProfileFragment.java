@@ -80,6 +80,10 @@ public class TravellerProfileFragment extends Fragment {
                 (requestKey, result) -> bindProfileData()
         );
 
+        SessionManager.getInstance(requireContext())
+                .getUserLiveData()
+                .observe(getViewLifecycleOwner(), user -> bindProfileData());
+
         btnNotification.setOnClickListener(v -> openNotifications());
         rowAccountInfo.setOnClickListener(v -> openEditProfile());
         rowSettings.setOnClickListener(v -> openSettings());

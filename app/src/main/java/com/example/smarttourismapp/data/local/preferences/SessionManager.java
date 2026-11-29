@@ -3,6 +3,9 @@ package com.example.smarttourismapp.data.local.preferences;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
+
 import com.example.smarttourismapp.model.User;
 import com.example.smarttourismapp.utils.ProfilePreferences;
 
@@ -24,10 +27,13 @@ public class SessionManager {
     private static volatile SessionManager instance;
     private final SharedPreferences prefs;
     private final Context appContext;
+    private final MutableLiveData<User> userLiveData = new MutableLiveData<>();
+    private volatile User cachedUser;
 
     private SessionManager(Context context) {
         this.appContext = context.getApplicationContext();
         this.prefs = appContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        this.userLiveData.setValue(getUser());
     }
 
     public static SessionManager getInstance(Context context) {
@@ -57,6 +63,10 @@ public class SessionManager {
             syncToProfilePreferences(user);
         }
         editor.apply();
+        if (user != null) {
+            this.cachedUser = user;
+            userLiveData.postValue(user);
+        }
     }
 
     public void saveUser(User user) {
@@ -73,6 +83,12 @@ public class SessionManager {
                 .putString(KEY_USER_LOCATION, user.getLocation())
                 .apply();
         syncToProfilePreferences(user);
+        this.cachedUser = user;
+        userLiveData.postValue(user);
+    }
+
+    public LiveData<User> getUserLiveData() {
+        return userLiveData;
     }
 
     private void syncToProfilePreferences(User user) {
@@ -132,6 +148,9 @@ public class SessionManager {
         if (!isLoggedIn()) {
             return null;
         }
+        if (cachedUser != null) {
+            return cachedUser;
+        }
         return new User(
                 prefs.getLong(KEY_USER_ID, 0),
                 prefs.getString(KEY_USER_NAME, ""),
@@ -189,5 +208,7 @@ public class SessionManager {
         if (remember) {
             setRememberMe(true, savedEmail);
         }
+        this.cachedUser = null;
+        userLiveData.postValue(null);
     }
 }

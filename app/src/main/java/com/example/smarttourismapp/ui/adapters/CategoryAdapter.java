@@ -100,25 +100,13 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
     }
 
     public static String getLocalizedCategoryLabel(@NonNull Context context, String key, String defaultLabel) {
-        if (key == null) {
-            return defaultLabel != null ? defaultLabel : "";
+        if ("All".equals(key)) {
+            return context.getString(R.string.category_all);
         }
-        switch (key) {
-            case "All":
-                return context.getString(R.string.category_all);
-            case "Historical":
-                return context.getString(R.string.category_historical);
-            case "Nature":
-                return context.getString(R.string.category_nature);
-            case "Culture":
-                return context.getString(R.string.category_culture);
-            case "Beaches":
-                return context.getString(R.string.category_beaches);
-            case "Activities":
-                return context.getString(R.string.category_activities);
-            default:
-                return defaultLabel != null ? defaultLabel : key;
+        if (defaultLabel != null) {
+            return defaultLabel;
         }
+        return key != null ? key : "";
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {

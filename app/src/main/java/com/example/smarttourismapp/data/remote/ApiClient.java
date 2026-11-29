@@ -1,10 +1,12 @@
 package com.example.smarttourismapp.data.remote;
 
 import android.content.Context;
+import android.net.Uri;
 import android.os.Build;
 
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
+import com.example.smarttourismapp.data.repository.SavedRepository;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
@@ -13,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+import okhttp3.MultipartBody;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.ResponseBody;
@@ -33,6 +36,9 @@ public final class ApiClient {
     private static final String EMULATOR_BASE_URL = "http://10.0.2.2:8000/api/";
     private static final String LOCAL_LOOPBACK_URL = "http://127.0.0.1:8000/api/";
 
+    public static final String REVERB_APP_KEY = "xkzgm2uqbfwzfzmwucs0";
+    public static final int REVERB_PORT = 8080;
+
     private static volatile Retrofit retrofit;
     private static volatile ApiService apiService;
     private static Context appContext;
@@ -52,6 +58,45 @@ public final class ApiClient {
             return CUSTOM_BASE_URL;
         }
         return isEmulator() ? EMULATOR_BASE_URL : LOCAL_LOOPBACK_URL;
+    }
+
+    public static String getRealtimeHost() {
+        String baseUrl = getBaseUrl();
+        try {
+            Uri uri = Uri.parse(baseUrl);
+            String host = uri.getHost();
+            if (host != null && !host.isEmpty()) {
+                return host;
+            }
+        } catch (Exception ignored) {
+        }
+        return isEmulator() ? "10.0.2.2" : "127.0.0.1";
+    }
+
+    public static String resolveMediaUrl(String pathOrUrl) {
+        if (pathOrUrl == null) {
+            return null;
+        }
+        String trimmed = pathOrUrl.trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        if (trimmed.startsWith("https://imges.unsplash.com/")) {
+            trimmed = "https://images.unsplash.com/" + trimmed.substring("https://imges.unsplash.com/".length());
+        } else if (trimmed.startsWith("http://imges.unsplash.com/")) {
+            trimmed = "https://images.unsplash.com/" + trimmed.substring("http://imges.unsplash.com/".length());
+        }
+        if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+            return trimmed;
+        }
+        String baseUrl = getBaseUrl();
+        String origin = baseUrl.endsWith("/api/")
+                ? baseUrl.substring(0, baseUrl.length() - 4)
+                : baseUrl;
+        if (trimmed.startsWith("/")) {
+            return origin + trimmed.substring(1);
+        }
+        return origin + trimmed;
     }
 
     private static boolean isEmulator() {
@@ -88,18 +133,35 @@ public final class ApiClient {
                                 Request original = chain.request();
                                 Request.Builder builder = original.newBuilder()
                                         .header("Accept", "application/json");
-                                if (original.body() != null) {
+
+                                if (!(original.body() instanceof MultipartBody)
+                                        && original.header("Content-Type") == null) {
                                     builder.header("Content-Type", "application/json");
                                 }
 
+                                String sentToken = null;
                                 if (appContext != null) {
                                     String token = SessionManager.getInstance(appContext).getToken();
                                     if (token != null && !token.isEmpty()) {
+                                        sentToken = token;
                                         builder.header("Authorization", "Bearer " + token);
                                     }
                                 }
 
-                                return chain.proceed(builder.build());
+                                okhttp3.Response response = chain.proceed(builder.build());
+                                if (response.code() == 401 && sentToken != null && appContext != null) {
+                                    String path = original.url().encodedPath();
+                                    if (!path.endsWith("/travel/auth/login")
+                                            && !path.endsWith("/travel/auth/register")) {
+                                        SessionManager session = SessionManager.getInstance(appContext);
+                                        if (sentToken.equals(session.getToken())) {
+                                            session.clearSession();
+                                            SavedRepository.getInstance().clearSessionFavorites();
+                                            RealtimeProfileManager.getInstance(appContext).onSessionInvalidated();
+                                        }
+                                    }
+                                }
+                                return response;
                             })
                             .addInterceptor(logging);
 

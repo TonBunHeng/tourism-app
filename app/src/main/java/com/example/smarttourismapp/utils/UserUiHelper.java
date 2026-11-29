@@ -7,6 +7,7 @@ import android.widget.ImageView;
 import com.bumptech.glide.Glide;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
+import com.example.smarttourismapp.data.remote.ApiClient;
 import com.example.smarttourismapp.model.User;
 
 import java.io.File;
@@ -36,9 +37,10 @@ public final class UserUiHelper {
                 return;
             }
         }
-        if (user != null && user.getAvatar() != null && user.getAvatar().startsWith("http")) {
+        String resolvedAvatar = user != null ? ApiClient.resolveMediaUrl(user.getAvatar()) : null;
+        if (resolvedAvatar != null) {
             Glide.with(context)
-                    .load(user.getAvatar())
+                    .load(resolvedAvatar)
                     .placeholder(R.drawable.img_avatar_cat)
                     .error(R.drawable.img_avatar_cat)
                     .centerCrop()
@@ -53,14 +55,25 @@ public final class UserUiHelper {
             return;
         }
         User user = SessionManager.getInstance(context).getUser();
-        if (user != null && user.getAvatar() != null && user.getAvatar().startsWith("http")) {
+        String resolvedAvatar = user != null ? ApiClient.resolveMediaUrl(user.getAvatar()) : null;
+        if (resolvedAvatar != null) {
             Glide.with(context)
-                    .load(user.getAvatar())
+                    .load(resolvedAvatar)
                     .placeholder(R.drawable.img_avatar_alex)
                     .error(R.drawable.img_avatar_alex)
                     .centerCrop()
                     .into(imageView);
             return;
+        }
+        ProfilePreferences prefs = new ProfilePreferences(context);
+        String localPhoto = prefs.getPhotoUri();
+        if (!localPhoto.isEmpty() && !ProfilePreferences.PHOTO_REMOVED.equals(localPhoto)) {
+            File file = new File(localPhoto);
+            if (file.exists()) {
+                imageView.setImageURI(null);
+                imageView.setImageURI(Uri.fromFile(file));
+                return;
+            }
         }
         imageView.setImageResource(R.drawable.img_avatar_alex);
     }

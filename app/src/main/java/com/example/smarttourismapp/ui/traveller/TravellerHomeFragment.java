@@ -28,6 +28,7 @@ import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.response.ProvinceDto;
 import com.example.smarttourismapp.data.repository.DestinationRepository;
 import com.example.smarttourismapp.data.repository.SavedRepository;
+import com.example.smarttourismapp.model.CategoryChip;
 import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.ui.adapters.CategoryAdapter;
 import com.example.smarttourismapp.ui.adapters.DestinationAdapter;
@@ -85,6 +86,7 @@ public class TravellerHomeFragment extends Fragment {
     private int sortOption = SORT_RECOMMENDED;
     private boolean savedOnly = false;
     private String selectedLocation = ALL_CAMBODIA;
+    private long lastSyncRequestMs = 0L;
 
     public TravellerHomeFragment() {
     }
@@ -252,10 +254,43 @@ public class TravellerHomeFragment extends Fragment {
         cardExploreMap.setOnClickListener(mapClick);
 
         updateFilterButtonTint();
+        SessionManager.getInstance(requireContext())
+                .getUserLiveData()
+                .observe(getViewLifecycleOwner(), user -> bindUserHeader());
+        DestinationRepository.getInstance()
+                .getDestinationsLiveData()
+                .observe(getViewLifecycleOwner(), destinations -> {
+                    if (destinationAdapter != null) {
+                        applyFilters();
+                    }
+                });
+        DestinationRepository.getInstance()
+                .getCategoriesLiveData()
+                .observe(getViewLifecycleOwner(), categories -> {
+                    if (categoryAdapter != null && categories != null) {
+                        ensureSelectedCategoryValid(categories);
+                        categoryAdapter.updateCategories(categories, selectedCategoryKey);
+                    }
+                });
+        DestinationRepository.getInstance()
+                .getProvincesLiveData()
+                .observe(getViewLifecycleOwner(), provinces -> {
+                    if (provinces != null && DestinationRepository.getInstance().hasLoadedProvincesFromNetwork()) {
+                        ensureSelectedLocationValid(provinces);
+                    }
+                });
+        SavedRepository.getInstance()
+                .getSavedPlacesLiveData()
+                .observe(getViewLifecycleOwner(), savedPlaces -> {
+                    if (destinationAdapter != null) {
+                        applyFilters();
+                    }
+                });
         if (DestinationRepository.getInstance().hasLoadedPlacesFromNetwork()) {
             applyFilters();
         }
-        loadRemoteData(false);
+        boolean firstLoad = !DestinationRepository.getInstance().hasLoadedPlacesFromNetwork();
+        loadRemoteData(firstLoad);
     }
 
     @Override
@@ -264,6 +299,9 @@ public class TravellerHomeFragment extends Fragment {
         bindUserHeader();
         if (destinationAdapter != null) {
             applyFilters();
+            if (System.currentTimeMillis() - lastSyncRequestMs > 2500L) {
+                loadRemoteData(false);
+            }
         }
     }
 
@@ -293,18 +331,19 @@ public class TravellerHomeFragment extends Fragment {
         UserUiHelper.bindAvatar(requireContext(), ivAvatar);
     }
 
-    private void loadRemoteData(boolean forceRefresh) {
+    private void loadRemoteData(boolean showSkeleton) {
+        lastSyncRequestMs = System.currentTimeMillis();
         DestinationRepository repo = DestinationRepository.getInstance();
-        boolean showSkeleton = forceRefresh || !repo.hasLoadedPlacesFromNetwork();
         if (showSkeleton) {
             SkeletonHelper.showSkeleton(skeletonHome, contentHome);
         }
-        repo.fetchCategories(forceRefresh, (categories, fromNetwork) -> {
+        repo.fetchCategories(true, (categories, fromNetwork) -> {
             if (isAdded() && fromNetwork && categoryAdapter != null) {
+                ensureSelectedCategoryValid(categories);
                 categoryAdapter.updateCategories(categories, selectedCategoryKey);
             }
         });
-        repo.fetchPlaces(forceRefresh, (destinations, fromNetwork) -> {
+        repo.fetchPlaces(true, (destinations, fromNetwork) -> {
             if (!isAdded()) {
                 return;
             }
@@ -314,7 +353,7 @@ public class TravellerHomeFragment extends Fragment {
             applyFilters();
             SkeletonHelper.hideSkeleton(skeletonHome, contentHome, showSkeleton);
         });
-        repo.fetchProvinces(forceRefresh, null);
+        repo.fetchProvinces(true, null);
         if (SessionManager.getInstance(requireContext()).isLoggedIn()) {
             SavedRepository.getInstance().fetchFavorites(requireContext(), (saved, fromNetwork) -> {
                 if (isAdded() && fromNetwork) {
@@ -322,6 +361,37 @@ public class TravellerHomeFragment extends Fragment {
                 }
             });
         }
+    }
+
+    private void ensureSelectedCategoryValid(@NonNull List<CategoryChip> categories) {
+        if ("All".equals(selectedCategoryKey)) {
+            return;
+        }
+        for (CategoryChip chip : categories) {
+            if (selectedCategoryKey.equals(chip.getKey())) {
+                return;
+            }
+        }
+        selectedCategoryKey = "All";
+        applyFilters();
+    }
+
+    private void ensureSelectedLocationValid(@NonNull List<ProvinceDto> provinces) {
+        if (ALL_CAMBODIA.equals(selectedLocation)) {
+            return;
+        }
+        String cleanProvince = selectedLocation.replace(", Cambodia", "").trim().toLowerCase(Locale.US);
+        for (ProvinceDto province : provinces) {
+            if (province.getPlacesCount() > 0 && province.getName() != null
+                    && province.getName().toLowerCase(Locale.US).equals(cleanProvince)) {
+                return;
+            }
+        }
+        selectedLocation = ALL_CAMBODIA;
+        if (tvLocation != null) {
+            tvLocation.setText(selectedLocation);
+        }
+        applyFilters();
     }
 
     private void updateViewModeToggle(boolean gridMode) {
@@ -504,7 +574,7 @@ public class TravellerHomeFragment extends Fragment {
                     ));
                 }
             }
-        } else {
+        } else if (!DestinationRepository.getInstance().hasLoadedProvincesFromNetwork()) {
             titlesList.add("Siem Reap, Cambodia");
             subtitlesList.add("Angkor Wat, Pub Street & Bayon");
             titlesList.add("Phnom Penh, Cambodia");
