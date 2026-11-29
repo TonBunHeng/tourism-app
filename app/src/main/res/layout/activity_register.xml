@@ -157,6 +157,7 @@
 
             <!-- First Name -->
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilTourismFirstName"
                 style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
@@ -167,11 +168,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/common_hint_first_name"
-                    android:inputType="textPersonName" />
+                    android:imeOptions="actionNext"
+                    android:inputType="textPersonName"
+                    android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Last Name -->
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilTourismLastName"
                 style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
@@ -182,7 +186,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/common_hint_last_name"
-                    android:inputType="textPersonName" />
+                    android:imeOptions="actionNext"
+                    android:inputType="textPersonName"
+                    android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Email Label -->
@@ -198,9 +204,11 @@
 
             <!-- Email -->
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilTourismEmail"
                 style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                app:endIconMode="clear_text">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etTourismEmail"
@@ -208,7 +216,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/common_hint_email"
-                    android:inputType="textEmailAddress" />
+                    android:imeOptions="actionNext"
+                    android:inputType="textEmailAddress"
+                    android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Phone Label -->
@@ -224,6 +234,7 @@
 
             <!-- Phone -->
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilTourismPhone"
                 style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
@@ -234,7 +245,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/common_hint_phone"
-                    android:inputType="phone" />
+                    android:imeOptions="actionNext"
+                    android:inputType="phone"
+                    android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Date of birth Label -->
@@ -253,7 +266,9 @@
                 android:id="@+id/tilDateOfBirth"
                 style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                app:endIconDrawable="@drawable/ic_calendar"
+                app:endIconMode="custom">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etDatePicker"
@@ -280,9 +295,11 @@
 
             <!-- Password -->
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilTourismPassword"
                 style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                app:endIconMode="password_toggle">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etTourismPassword"
@@ -290,7 +307,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/common_hint_password"
-                    android:inputType="textPassword" />
+                    android:imeOptions="actionNext"
+                    android:inputType="textPassword"
+                    android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Confirm Password Label -->
@@ -306,9 +325,11 @@
 
             <!-- Confirm Password -->
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilTourismConfirmPassword"
                 style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                app:endIconMode="password_toggle">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etTourismConfirmPassword"
@@ -316,7 +337,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/common_hint_confirm_password"
-                    android:inputType="textPassword" />
+                    android:imeOptions="actionDone"
+                    android:inputType="textPassword"
+                    android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
         </LinearLayout>
@@ -343,6 +366,7 @@
 
             <!-- First Name -->
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilOwnerFirstName"
                 style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
@@ -353,11 +377,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/common_hint_first_name"
-                    android:inputType="textPersonName" />
+                    android:imeOptions="actionNext"
+                    android:inputType="textPersonName"
+                    android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Last Name -->
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilOwnerLastName"
                 style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
@@ -368,7 +395,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/common_hint_last_name"
-                    android:inputType="textPersonName" />
+                    android:imeOptions="actionNext"
+                    android:inputType="textPersonName"
+                    android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Business Owner Name Label -->
@@ -384,6 +413,7 @@
 
             <!-- Business Owner Name Field -->
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilBusinessOwnerName"
                 style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
@@ -393,8 +423,10 @@
                     style="@style/AppTextInput.Fill"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/common_hint_first_name"
-                    android:inputType="textPersonName" />
+                    android:hint="@string/common_hint_business_name"
+                    android:imeOptions="actionNext"
+                    android:inputType="textPersonName"
+                    android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Phone Label -->
@@ -410,6 +442,7 @@
 
             <!-- Phone -->
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilOwnerPhone"
                 style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
@@ -420,7 +453,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/common_hint_phone"
-                    android:inputType="phone" />
+                    android:imeOptions="actionNext"
+                    android:inputType="phone"
+                    android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Email Label -->
@@ -436,9 +471,11 @@
 
             <!-- Email -->
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilOwnerEmail"
                 style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                app:endIconMode="clear_text">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etOwnerEmail"
@@ -446,7 +483,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/common_hint_email"
-                    android:inputType="textEmailAddress" />
+                    android:imeOptions="actionNext"
+                    android:inputType="textEmailAddress"
+                    android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Address Label -->
@@ -462,6 +501,7 @@
 
             <!-- Street Address -->
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilStreetAddress"
                 style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
@@ -472,11 +512,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/common_hint_street_address"
-                    android:inputType="textPostalAddress" />
+                    android:imeOptions="actionNext"
+                    android:inputType="textPostalAddress"
+                    android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Street Address Line 2 -->
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilStreetAddressLine2"
                 style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
@@ -487,7 +530,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/common_hint_street_address_line_2"
-                    android:inputType="textPostalAddress" />
+                    android:imeOptions="actionNext"
+                    android:inputType="textPostalAddress"
+                    android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Row: City and State/ Province -->
@@ -498,6 +543,7 @@
                 android:orientation="horizontal">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilCity"
                     style="@style/AppTextInput.Layout"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -510,10 +556,13 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="@string/common_hint_city"
-                        android:inputType="textPostalAddress" />
+                        android:imeOptions="actionNext"
+                        android:inputType="textPostalAddress"
+                        android:singleLine="true" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilStateProvince"
                     style="@style/AppTextInput.Layout"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -526,7 +575,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="@string/common_hint_state_province"
-                        android:inputType="textPostalAddress" />
+                        android:imeOptions="actionNext"
+                        android:inputType="textPostalAddress"
+                        android:singleLine="true" />
                 </com.google.android.material.textfield.TextInputLayout>
 
             </LinearLayout>
@@ -539,6 +590,7 @@
                 android:orientation="horizontal">
 
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilPostalZip"
                     style="@style/AppTextInput.Layout"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -551,10 +603,13 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="@string/common_hint_postal_zip"
-                        android:inputType="textPostalAddress" />
+                        android:imeOptions="actionNext"
+                        android:inputType="textPostalAddress"
+                        android:singleLine="true" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilCountry"
                     style="@style/AppTextInput.Layout"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -567,7 +622,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="@string/common_hint_country"
-                        android:inputType="textPostalAddress" />
+                        android:imeOptions="actionNext"
+                        android:inputType="textPostalAddress"
+                        android:singleLine="true" />
                 </com.google.android.material.textfield.TextInputLayout>
 
             </LinearLayout>
@@ -590,13 +647,17 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:endIconMode="dropdown_menu"
-                app:endIconTint="@color/text_disable">
+                app:endIconTint="@color/text_secondary">
 
                 <AutoCompleteTextView
                     android:id="@+id/actBusinessType"
                     style="@style/AppTextInput.Fill"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:cursorVisible="false"
+                    android:focusable="true"
+                    android:focusableInTouchMode="false"
                     android:hint="@string/common_hint_choose_business_type"
                     android:inputType="none" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -614,9 +675,11 @@
 
             <!-- Password -->
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilOwnerPassword"
                 style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                app:endIconMode="password_toggle">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etOwnerPassword"
@@ -624,7 +687,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/common_hint_password"
-                    android:inputType="textPassword" />
+                    android:imeOptions="actionNext"
+                    android:inputType="textPassword"
+                    android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Confirm Password Label -->
@@ -640,9 +705,11 @@
 
             <!-- Confirm Password -->
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilOwnerConfirmPassword"
                 style="@style/AppTextInput.Layout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                app:endIconMode="password_toggle">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etOwnerConfirmPassword"
@@ -650,7 +717,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/common_hint_confirm_password"
-                    android:inputType="textPassword" />
+                    android:imeOptions="actionDone"
+                    android:inputType="textPassword"
+                    android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
         </LinearLayout>

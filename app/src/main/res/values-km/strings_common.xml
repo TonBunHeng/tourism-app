@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_hint_business_name">ឈ្មោះអាជីវកម្ម ឬម៉ាក</string>
+    <string name="msg_default_success_title">ជោគជ័យ</string>
+    <string name="msg_default_error_title">សកម្មភាពបរាជ័យ</string>
+    <string name="msg_default_warning_title">ការជូនដំណឹង</string>
+    <string name="msg_default_info_title">ព័ត៌មាន</string>
+</resources>

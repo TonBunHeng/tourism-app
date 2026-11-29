@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
 import com.example.smarttourismapp.model.BusinessReview;
 import com.example.smarttourismapp.ui.adapters.BusinessReviewAdapter;
@@ -81,6 +82,19 @@ public class BusinessReviewFragment extends Fragment {
                 ((BusinessMainActivity) getActivity()).openReviewSearchScreen();
             }
         });
+
+        final long[] seenBizVersion = {
+                RealtimeSyncBus.getInstance().getBusinessVersion().getValue() != null
+                        ? RealtimeSyncBus.getInstance().getBusinessVersion().getValue() : 0L
+        };
+        RealtimeSyncBus.getInstance()
+                .getBusinessVersion()
+                .observe(getViewLifecycleOwner(), version -> {
+                    if (version != null && version > seenBizVersion[0]) {
+                        seenBizVersion[0] = version;
+                        fetchReportMetrics();
+                    }
+                });
 
         applyFilters();
         fetchReportMetrics();

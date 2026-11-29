@@ -1,6 +1,8 @@
 package com.example.smarttourismapp.ui.business;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -67,6 +69,11 @@ public class BusinessSupportFragment extends Fragment {
         swipeRefresh = view.findViewById(R.id.swipeSupport);
         rvTickets = view.findViewById(R.id.rvSupportTickets);
         tvNoTickets = view.findViewById(R.id.tvNoTickets);
+
+        KeyboardUtils.attachFocusHighlight(etSubject, etSubject);
+        KeyboardUtils.attachFocusHighlight(etMessage, etMessage);
+        attachClearActivatedWatcher(etSubject);
+        attachClearActivatedWatcher(etMessage);
 
         view.findViewById(R.id.btnBack).setOnClickListener(v -> {
             KeyboardUtils.hideKeyboard(etSubject);

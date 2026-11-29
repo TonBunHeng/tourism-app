@@ -62,4 +62,7 @@ dependencies {
 
     // Pull to Refresh
     implementation libs.swiperefreshlayout
+
+    // Real-time WebSockets (Laravel Reverb / Pusher protocol)
+    implementation libs.pusher.java.client
 }

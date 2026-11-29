@@ -8,6 +8,7 @@ import androidx.annotation.Nullable;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.ApiClient;
 import com.example.smarttourismapp.data.remote.ApiService;
+import com.example.smarttourismapp.data.remote.RealtimeProfileManager;
 import com.example.smarttourismapp.data.remote.requests.LoginRequest;
 import com.example.smarttourismapp.data.remote.requests.RegisterRequest;
 import com.example.smarttourismapp.data.remote.requests.UpdateProfileRequest;
@@ -30,13 +31,15 @@ public class AuthRepository {
         void onError(String message);
     }
 
+    private final Context appContext;
     private final ApiService apiService;
     private final SessionManager sessionManager;
 
     public AuthRepository(Context context) {
-        ApiClient.init(context);
+        this.appContext = context.getApplicationContext();
+        ApiClient.init(this.appContext);
         this.apiService = ApiClient.getApiService();
-        this.sessionManager = SessionManager.getInstance(context);
+        this.sessionManager = SessionManager.getInstance(this.appContext);
     }
 
     public void login(String email, String password, @NonNull AuthCallback<User> callback) {
@@ -273,12 +276,14 @@ public class AuthRepository {
                     @NonNull Call<ApiResponse<Object>> call,
                     @NonNull Response<ApiResponse<Object>> response
             ) {
+                RealtimeProfileManager.getInstance(appContext).disconnect();
                 sessionManager.clearSession();
                 onComplete.run();
             }
 
             @Override
             public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {
+                RealtimeProfileManager.getInstance(appContext).disconnect();
                 sessionManager.clearSession();
                 onComplete.run();
             }

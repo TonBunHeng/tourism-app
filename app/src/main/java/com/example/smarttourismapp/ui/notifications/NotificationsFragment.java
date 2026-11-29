@@ -7,7 +7,6 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -20,11 +19,13 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.NotificationDto;
 import com.example.smarttourismapp.ui.adapters.TravellerNotificationAdapter;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.utils.UserUiHelper;
 
 import java.util.ArrayList;
@@ -145,11 +146,10 @@ public class NotificationsFragment extends Fragment {
 
         view.findViewById(R.id.ivFilter).setOnClickListener(v -> {
             unreadOnly = !unreadOnly;
-            Toast.makeText(
-                    requireContext(),
-                    getString(unreadOnly ? R.string.toast_notif_showing_unread : R.string.toast_notif_showing_all),
-                    Toast.LENGTH_SHORT
-            ).show();
+            ActionMessage.showInfo(
+                    this,
+                    getString(unreadOnly ? R.string.toast_notif_showing_unread : R.string.toast_notif_showing_all)
+            );
             applyFilter();
         });
 
@@ -157,10 +157,31 @@ public class NotificationsFragment extends Fragment {
         tabTrips.setOnClickListener(v -> selectTab(TAB_TRIPS));
         tabAi.setOnClickListener(v -> selectTab(TAB_AI));
 
-        fetchNotifications();
+        SessionManager.getInstance(requireContext())
+                .getUserLiveData()
+                .observe(getViewLifecycleOwner(), user -> UserUiHelper.bindAvatar(requireContext(), ivAvatar));
+
+        final long[] seenNotifVersion = {
+                RealtimeSyncBus.getInstance().getNotificationsVersion().getValue() != null
+                        ? RealtimeSyncBus.getInstance().getNotificationsVersion().getValue() : 0L
+        };
+        RealtimeSyncBus.getInstance()
+                .getNotificationsVersion()
+                .observe(getViewLifecycleOwner(), version -> {
+                    if (version != null && version > seenNotifVersion[0]) {
+                        seenNotifVersion[0] = version;
+                        fetchNotifications(false);
+                    }
+                });
+
+        fetchNotifications(true);
     }
 
     private void fetchNotifications() {
+        fetchNotifications(true);
+    }
+
+    private void fetchNotifications(boolean showSkeleton) {
         if (getContext() == null) {
             return;
         }
@@ -174,7 +195,9 @@ public class NotificationsFragment extends Fragment {
         }
 
         layoutEmptyNotifications.setVisibility(View.GONE);
-        SkeletonHelper.showSkeleton(skeletonNotifications, rvNotifications);
+        if (showSkeleton) {
+            SkeletonHelper.showSkeleton(skeletonNotifications, rvNotifications);
+        }
 
         ApiClient.getApiService().getNotifications().enqueue(new Callback<>() {
             @Override
@@ -238,7 +261,7 @@ public class NotificationsFragment extends Fragment {
 
     private void markAllRead() {
         if (allNotifications.isEmpty()) {
-            Toast.makeText(requireContext(), R.string.toast_notif_no_to_mark, Toast.LENGTH_SHORT).show();
+            ActionMessage.showInfo(this, getString(R.string.toast_notif_no_to_mark));
             return;
         }
         for (NotificationDto dto : allNotifications) {
@@ -255,7 +278,7 @@ public class NotificationsFragment extends Fragment {
                         @NonNull Response<ApiResponse<Object>> response
                 ) {
                     if (isAdded()) {
-                        Toast.makeText(requireContext(), R.string.toast_notif_marked_all_read, Toast.LENGTH_SHORT).show();
+                        ActionMessage.showSuccess(NotificationsFragment.this, getString(R.string.toast_notif_marked_all_read));
                     }
                 }
 

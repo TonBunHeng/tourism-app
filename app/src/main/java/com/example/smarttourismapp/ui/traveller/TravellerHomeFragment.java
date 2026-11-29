@@ -13,7 +13,6 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.RadioGroup;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -33,6 +32,7 @@ import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.ui.adapters.CategoryAdapter;
 import com.example.smarttourismapp.ui.adapters.DestinationAdapter;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.KeyboardUtils;
@@ -181,10 +181,11 @@ public class TravellerHomeFragment extends Fragment {
             @Override
             public void onBookmarkToggled(Destination destination, int position) {
                 DestinationRepository.getInstance().toggleFavoriteRemote(requireContext(), destination);
-                String msg = destination.isBookmarked()
-                        ? "Saved " + destination.getTitle()
-                        : "Removed " + destination.getTitle() + " from saved";
-                showToast(msg);
+                if (destination.isBookmarked()) {
+                    ActionMessage.showSuccess(TravellerHomeFragment.this, "Saved " + destination.getTitle());
+                } else {
+                    ActionMessage.showInfo(TravellerHomeFragment.this, "Removed " + destination.getTitle() + " from saved");
+                }
                 if (savedOnly && !destination.isBookmarked()) {
                     applyFilters();
                 }
@@ -251,6 +252,30 @@ public class TravellerHomeFragment extends Fragment {
         cardExploreMap.setOnClickListener(mapClick);
 
         updateFilterButtonTint();
+        SessionManager.getInstance(requireContext())
+                .getUserLiveData()
+                .observe(getViewLifecycleOwner(), user -> bindUserHeader());
+        DestinationRepository.getInstance()
+                .getDestinationsLiveData()
+                .observe(getViewLifecycleOwner(), destinations -> {
+                    if (destinationAdapter != null) {
+                        applyFilters();
+                    }
+                });
+        DestinationRepository.getInstance()
+                .getCategoriesLiveData()
+                .observe(getViewLifecycleOwner(), categories -> {
+                    if (categoryAdapter != null && categories != null) {
+                        categoryAdapter.updateCategories(categories, selectedCategoryKey);
+                    }
+                });
+        SavedRepository.getInstance()
+                .getSavedPlacesLiveData()
+                .observe(getViewLifecycleOwner(), savedPlaces -> {
+                    if (destinationAdapter != null) {
+                        applyFilters();
+                    }
+                });
         if (DestinationRepository.getInstance().hasLoadedPlacesFromNetwork()) {
             applyFilters();
         }
@@ -568,11 +593,5 @@ public class TravellerHomeFragment extends Fragment {
                 .replace(R.id.navHostFragment, TravellerDestinationDetailFragment.newInstance(destination), "DETAIL")
                 .addToBackStack("DETAIL")
                 .commit();
-    }
-
-    private void showToast(String message) {
-        if (getContext() != null) {
-            Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
-        }
     }
 }

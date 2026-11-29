@@ -1,6 +1,7 @@
 package com.example.smarttourismapp.data.remote;
 
 import android.content.Context;
+import android.net.Uri;
 import android.os.Build;
 
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
@@ -33,6 +34,9 @@ public final class ApiClient {
     private static final String CUSTOM_BASE_URL = null;
     private static final String EMULATOR_BASE_URL = "http://10.0.2.2:8000/api/";
     private static final String LOCAL_LOOPBACK_URL = "http://127.0.0.1:8000/api/";
+
+    public static final String REVERB_APP_KEY = "xkzgm2uqbfwzfzmwucs0";
+    public static final int REVERB_PORT = 8080;
 
     private static volatile Retrofit retrofit;
     private static volatile ApiService apiService;
@@ -103,9 +107,9 @@ public final class ApiClient {
                     logging.setLevel(HttpLoggingInterceptor.Level.BODY);
 
                     OkHttpClient.Builder httpClient = new OkHttpClient.Builder()
-                            .connectTimeout(30, TimeUnit.SECONDS)
-                            .readTimeout(30, TimeUnit.SECONDS)
-                            .writeTimeout(30, TimeUnit.SECONDS)
+                            .connectTimeout(15, TimeUnit.SECONDS)
+                            .readTimeout(25, TimeUnit.SECONDS)
+                            .writeTimeout(25, TimeUnit.SECONDS)
                             .addInterceptor(chain -> {
                                 Request original = chain.request();
                                 Request.Builder builder = original.newBuilder()

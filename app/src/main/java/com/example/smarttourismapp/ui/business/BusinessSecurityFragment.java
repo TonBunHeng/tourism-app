@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -12,6 +11,7 @@ import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 public class BusinessSecurityFragment extends Fragment {
@@ -48,20 +48,18 @@ public class BusinessSecurityFragment extends Fragment {
 
         switchTwoFactor.setOnCheckedChangeListener((buttonView, isChecked) -> {
             repo.setTwoFactorEnabled(requireContext(), isChecked);
-            Toast.makeText(
-                    requireContext(),
-                    getString(isChecked ? R.string.biz_toast_2fa_enabled : R.string.biz_toast_2fa_disabled),
-                    Toast.LENGTH_SHORT
-            ).show();
+            ActionMessage.showInfo(
+                    this,
+                    getString(isChecked ? R.string.biz_toast_2fa_enabled : R.string.biz_toast_2fa_disabled)
+            );
         });
 
         switchBiometricLock.setOnCheckedChangeListener((buttonView, isChecked) -> {
             repo.setBiometricLockEnabled(requireContext(), isChecked);
-            Toast.makeText(
-                    requireContext(),
-                    getString(isChecked ? R.string.biz_toast_biometric_enabled : R.string.biz_toast_biometric_disabled),
-                    Toast.LENGTH_SHORT
-            ).show();
+            ActionMessage.showInfo(
+                    this,
+                    getString(isChecked ? R.string.biz_toast_biometric_enabled : R.string.biz_toast_biometric_disabled)
+            );
         });
 
         rowResetPassword.setOnClickListener(v ->
@@ -73,7 +71,7 @@ public class BusinessSecurityFragment extends Fragment {
                         getString(R.string.biz_dialog_pwd_reset_msg, "Alex Morgan"),
                         new String[]{"Email: alex.morgan@smarttourism.kh"},
                         getString(R.string.common_send_link),
-                        () -> Toast.makeText(requireContext(), R.string.biz_toast_pwd_link_sent, Toast.LENGTH_SHORT).show(),
+                        () -> ActionMessage.showSuccess(this, getString(R.string.biz_toast_pwd_link_sent)),
                         getString(R.string.common_cancel),
                         false
                 )

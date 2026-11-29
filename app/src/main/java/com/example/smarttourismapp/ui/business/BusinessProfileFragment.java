@@ -10,7 +10,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -22,6 +21,7 @@ import androidx.fragment.app.Fragment;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.BusinessBookingStatsDto;
 import com.example.smarttourismapp.data.remote.response.BusinessProfileData;
@@ -159,11 +159,10 @@ public class BusinessProfileFragment extends Fragment {
                 return;
             }
             repo.setAutoAcceptOrders(requireContext(), isChecked);
-            Toast.makeText(
-                    requireContext(),
-                    isChecked ? "Auto-accept orders enabled" : "Manual order confirmation enabled",
-                    Toast.LENGTH_SHORT
-            ).show();
+            ActionMessage.showInfo(
+                    this,
+                    getString(isChecked ? R.string.biz_toast_auto_accept_on : R.string.biz_toast_auto_accept_off)
+            );
         });
 
         switchAutoFlagReviews.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -171,11 +170,10 @@ public class BusinessProfileFragment extends Fragment {
                 return;
             }
             repo.setAutoFlagReviews(requireContext(), isChecked);
-            Toast.makeText(
-                    requireContext(),
-                    isChecked ? "Low ratings (<3.0★) auto-flagged" : "Auto-flagging disabled",
-                    Toast.LENGTH_SHORT
-            ).show();
+            ActionMessage.showInfo(
+                    this,
+                    getString(isChecked ? R.string.biz_toast_auto_flag_on : R.string.biz_toast_auto_flag_off)
+            );
         });
 
         btnProfileQuickSettings.setOnClickListener(v -> openSubScreen(new BusinessSettingsFragment(), "BIZ_SETTINGS"));
@@ -194,11 +192,10 @@ public class BusinessProfileFragment extends Fragment {
             boolean next = !repo.isNotificationsEnabled(requireContext());
             repo.setNotificationsEnabled(requireContext(), next);
             bindDynamicValues();
-            Toast.makeText(
-                    requireContext(),
-                    getString(next ? R.string.biz_toast_notif_enabled : R.string.biz_toast_notif_muted),
-                    Toast.LENGTH_SHORT
-            ).show();
+            ActionMessage.showInfo(
+                    this,
+                    getString(next ? R.string.biz_toast_notif_enabled : R.string.biz_toast_notif_muted)
+            );
         });
 
         if (rowBizAppearance != null) {
@@ -221,12 +218,34 @@ public class BusinessProfileFragment extends Fragment {
                         }
                         Intent intent = new Intent(requireContext(), SignInActivity.class);
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        ActionMessage.putPendingInfo(
+                                intent,
+                                getString(R.string.auth_msg_signed_out_title),
+                                getString(R.string.auth_msg_signed_out_business)
+                        );
                         startActivity(intent);
                     }),
                     getString(R.string.common_cancel),
                     true
             );
         });
+
+        SessionManager.getInstance(requireContext())
+                .getUserLiveData()
+                .observe(getViewLifecycleOwner(), user -> bindDynamicValues());
+
+        final long[] seenBizVersion = {
+                RealtimeSyncBus.getInstance().getBusinessVersion().getValue() != null
+                        ? RealtimeSyncBus.getInstance().getBusinessVersion().getValue() : 0L
+        };
+        RealtimeSyncBus.getInstance()
+                .getBusinessVersion()
+                .observe(getViewLifecycleOwner(), version -> {
+                    if (version != null && version > seenBizVersion[0]) {
+                        seenBizVersion[0] = version;
+                        fetchBusinessProfileData();
+                    }
+                });
 
         bindDynamicValues();
         fetchBusinessProfileData();
@@ -408,7 +427,7 @@ public class BusinessProfileFragment extends Fragment {
                         tvBizAppearanceValue.setText(chosen);
                     }
                     ThemeManager.setThemeMode(requireContext(), chosen);
-                    Toast.makeText(requireContext(), "Appearance set to " + chosen, Toast.LENGTH_SHORT).show();
+                    ActionMessage.showSuccess(this, getString(R.string.toast_appearance_set, chosen));
                 }
         );
     }

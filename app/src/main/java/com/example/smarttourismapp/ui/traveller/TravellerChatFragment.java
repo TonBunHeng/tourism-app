@@ -10,7 +10,6 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.PopupMenu;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -29,6 +28,7 @@ import com.example.smarttourismapp.data.remote.response.AiSuggestionsResponse;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.model.ChatMessage;
 import com.example.smarttourismapp.ui.adapters.ChatMessageAdapter;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.example.smarttourismapp.utils.UserUiHelper;
 
@@ -129,7 +129,7 @@ public class TravellerChatFragment extends Fragment {
             if (getActivity() instanceof TravellerMainActivity) {
                 ((TravellerMainActivity) getActivity()).openProfileTab();
             } else {
-                showToast(UserUiHelper.getDisplayName(requireContext()));
+                ActionMessage.showInfo(this, UserUiHelper.getDisplayName(requireContext()));
             }
         });
 
@@ -206,7 +206,7 @@ public class TravellerChatFragment extends Fragment {
         loadInitialConversation();
         rvChatMessages.scrollToPosition(0);
         fetchAiSuggestions();
-        showToast("Conversation reset");
+        ActionMessage.showInfo(this, "Conversation reset");
     }
 
     private void fetchAiSuggestions() {
@@ -396,11 +396,5 @@ public class TravellerChatFragment extends Fragment {
 
     private String getCurrentTime() {
         return new SimpleDateFormat("h:mm a", Locale.US).format(new Date());
-    }
-
-    private void showToast(String message) {
-        if (getContext() != null) {
-            Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
-        }
     }
 }

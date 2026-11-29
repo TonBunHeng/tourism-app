@@ -41,9 +41,10 @@ public final class KeyboardUtils {
 
         if (scrollView.getChildCount() > 0) {
             View content = scrollView.getChildAt(0);
+            content.setSoundEffectsEnabled(false);
             content.setOnClickListener(v -> {
                 View focused = scrollView.findFocus();
-                if (focused != null) {
+                if (focused instanceof EditText) {
                     focused.clearFocus();
                     hideKeyboard(focused);
                 }
@@ -142,5 +143,17 @@ public final class KeyboardUtils {
             return isDescendantOf((View) child.getParent(), parent);
         }
         return false;
+    }
+
+    public static void attachFocusHighlight(@NonNull EditText editText, @Nullable View boxContainer) {
+        if (boxContainer == null) {
+            return;
+        }
+        editText.setOnFocusChangeListener((v, hasFocus) -> {
+            boxContainer.setSelected(hasFocus);
+            if (hasFocus) {
+                boxContainer.setActivated(false);
+            }
+        });
     }
 }

@@ -144,4 +144,19 @@
     <color name="shimmer_highlight_overlay">#3894A3B8</color>
     <color name="shimmer_card_bg">#141E30</color>
     <color name="shimmer_card_stroke">#24324A</color>
+
+    <!-- Action Message Banner Tokens -->
+    <color name="msg_card_bg">#141E30</color>
+    <color name="msg_success_accent">#4ADE80</color>
+    <color name="msg_success_bg">#133629</color>
+    <color name="msg_success_stroke">#1F513D</color>
+    <color name="msg_error_accent">#F87171</color>
+    <color name="msg_error_bg">#3B1820</color>
+    <color name="msg_error_stroke">#632632</color>
+    <color name="msg_warning_accent">#FBBF24</color>
+    <color name="msg_warning_bg">#3B2B10</color>
+    <color name="msg_warning_stroke">#63481A</color>
+    <color name="msg_info_accent">#60A5FA</color>
+    <color name="msg_info_bg">#1E3A5F</color>
+    <color name="msg_info_stroke">#2B4F7E</color>
 </resources>

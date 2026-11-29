@@ -276,6 +276,7 @@
                     android:textSize="13sp" />
 
                 <LinearLayout
+                    android:id="@+id/boxFullName"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:layout_marginTop="6dp"
@@ -321,6 +322,7 @@
                     android:textSize="13sp" />
 
                 <LinearLayout
+                    android:id="@+id/boxUsername"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:layout_marginTop="6dp"
@@ -583,6 +585,7 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/boxEmail"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:layout_marginTop="6dp"
@@ -609,6 +612,7 @@
                         android:imeOptions="actionNext"
                         android:importantForAutofill="no"
                         android:inputType="textEmailAddress"
+                        android:nextFocusForward="@id/etPhone"
                         android:singleLine="true"
                         android:textColor="@color/traveller_text_dark"
                         android:textColorHint="@color/traveller_text_hint"
@@ -648,6 +652,7 @@
                         tools:text="+855" />
 
                     <LinearLayout
+                        android:id="@+id/boxPhone"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_marginStart="8dp"
