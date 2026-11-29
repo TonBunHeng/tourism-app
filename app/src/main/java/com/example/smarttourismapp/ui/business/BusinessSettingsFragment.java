@@ -1,12 +1,13 @@
 package com.example.smarttourismapp.ui.business;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -16,6 +17,7 @@ import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
@@ -54,6 +56,13 @@ public class BusinessSettingsFragment extends Fragment {
         MaterialSwitch switchNotifications = view.findViewById(R.id.switchSettingsNotifications);
         View btnSave = view.findViewById(R.id.btnSaveBusinessSettings);
 
+        KeyboardUtils.attachFocusHighlight(etBizName, etBizName);
+        KeyboardUtils.attachFocusHighlight(etBizHours, etBizHours);
+        KeyboardUtils.attachFocusHighlight(etBizLocation, etBizLocation);
+        attachClearActivatedWatcher(etBizName);
+        attachClearActivatedWatcher(etBizHours);
+        attachClearActivatedWatcher(etBizLocation);
+
         BusinessRepository repo = BusinessRepository.getInstance();
         etBizName.setText(repo.getBusinessName(requireContext()));
         etBizHours.setText(repo.getOperatingHours(requireContext()));
@@ -85,8 +94,25 @@ public class BusinessSettingsFragment extends Fragment {
             String hours = etBizHours.getText().toString().trim();
             String location = etBizLocation.getText().toString().trim();
 
-            if (name.isEmpty() || hours.isEmpty() || location.isEmpty()) {
-                Toast.makeText(requireContext(), "Please complete all business fields", Toast.LENGTH_SHORT).show();
+            EditText firstEmpty = null;
+            if (name.isEmpty()) {
+                etBizName.setActivated(true);
+                firstEmpty = etBizName;
+            }
+            if (hours.isEmpty()) {
+                etBizHours.setActivated(true);
+                if (firstEmpty == null) firstEmpty = etBizHours;
+            }
+            if (location.isEmpty()) {
+                etBizLocation.setActivated(true);
+                if (firstEmpty == null) firstEmpty = etBizLocation;
+            }
+
+            if (firstEmpty != null) {
+                EditText target = firstEmpty;
+                target.requestFocus();
+                scrollView.post(() -> KeyboardUtils.ensureViewVisible(scrollView, target));
+                ActionMessage.showError(this, getString(R.string.auth_msg_validation_title), "Please complete all business fields");
                 return;
             }
 
@@ -96,8 +122,25 @@ public class BusinessSettingsFragment extends Fragment {
             repo.setNotificationsEnabled(requireContext(), switchNotifications.isChecked());
 
             KeyboardUtils.hideKeyboard(etBizName);
-            Toast.makeText(requireContext(), R.string.biz_toast_settings_saved, Toast.LENGTH_SHORT).show();
+            ActionMessage.showSuccess(this, getString(R.string.biz_toast_settings_saved));
             requireActivity().getSupportFragmentManager().popBackStack();
+        });
+    }
+
+    private void attachClearActivatedWatcher(EditText editText) {
+        editText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                editText.setActivated(false);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
         });
     }
 

@@ -13,7 +13,6 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
@@ -33,6 +32,7 @@ import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.model.DestinationDetailData;
 import com.example.smarttourismapp.ui.adapters.DetailGalleryAdapter;
 import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.google.android.material.chip.ChipGroup;
 
 import java.util.ArrayList;
@@ -198,7 +198,7 @@ public class TravellerDestinationDetailFragment extends Fragment {
         btnViewOnMap.setOnClickListener(v -> openOnMap());
         btnBookPackage.setOnClickListener(v -> {
             String cost = priceLabel != null && !priceLabel.isEmpty() ? priceLabel : "$" + pricePerDay;
-            showToast("Booking " + title + " (" + cost + ")");
+            ActionMessage.showSuccess(this, "Booking Started", "Booking " + title + " (" + cost + ")");
         });
 
         if (remoteId > 0) {
@@ -457,7 +457,7 @@ public class TravellerDestinationDetailFragment extends Fragment {
         if (mapIntent.resolveActivity(requireContext().getPackageManager()) != null) {
             startActivity(mapIntent);
         } else {
-            showToast(title + " • " + (address != null && !address.isEmpty() ? address : province));
+            ActionMessage.showInfo(this, title + " • " + (address != null && !address.isEmpty() ? address : province));
         }
     }
 
@@ -566,7 +566,7 @@ public class TravellerDestinationDetailFragment extends Fragment {
             column.setGravity(Gravity.CENTER_HORIZONTAL);
             column.setClickable(true);
             column.setFocusable(true);
-            column.setOnClickListener(v -> showToast(item.getLabel() + " at " + title));
+            column.setOnClickListener(v -> ActionMessage.showInfo(this, item.getLabel() + " at " + title));
 
             FrameLayout iconBox = new FrameLayout(requireContext());
             LinearLayout.LayoutParams boxParams = new LinearLayout.LayoutParams(boxSize, boxSize);
@@ -614,7 +614,11 @@ public class TravellerDestinationDetailFragment extends Fragment {
         result.putBoolean(RESULT_BOOKMARKED, isBookmarked);
         getParentFragmentManager().setFragmentResult(RESULT_BOOKMARK_KEY, result);
 
-        showToast(isBookmarked ? "Saved " + title : "Removed " + title + " from saved");
+        if (isBookmarked) {
+            ActionMessage.showSuccess(this, "Saved " + title);
+        } else {
+            ActionMessage.showInfo(this, "Removed " + title + " from saved");
+        }
     }
 
     private void updateFavoriteIcon() {
@@ -633,11 +637,5 @@ public class TravellerDestinationDetailFragment extends Fragment {
 
     private int dpToPx(int dp) {
         return Math.round(dp * getResources().getDisplayMetrics().density);
-    }
-
-    private void showToast(String message) {
-        if (getContext() != null) {
-            Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
-        }
     }
 }

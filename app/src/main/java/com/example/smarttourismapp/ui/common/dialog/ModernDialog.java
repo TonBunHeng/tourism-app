@@ -15,7 +15,6 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
@@ -24,6 +23,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentManager;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
@@ -222,14 +222,36 @@ public final class ModernDialog {
         MaterialButton btnCancel = view.findViewById(R.id.btnCreateCancel);
         MaterialButton btnConfirm = view.findViewById(R.id.btnCreateConfirm);
 
+        com.example.smarttourismapp.utils.KeyboardUtils.attachFocusHighlight(etName, etName);
+        com.example.smarttourismapp.utils.KeyboardUtils.attachFocusHighlight(etSubtitle, etSubtitle);
+        etName.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                etName.setActivated(false);
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+            }
+        });
+
         btnCancel.setOnClickListener(v -> sheet.dismiss());
         btnConfirm.setOnClickListener(v -> {
             String title = etName.getText() == null ? "" : etName.getText().toString().trim();
             String subtitle = etSubtitle.getText() == null ? "" : etSubtitle.getText().toString().trim();
             if (TextUtils.isEmpty(title)) {
-                etName.setError("Please enter a collection name");
+                etName.setActivated(true);
                 etName.requestFocus();
-                Toast.makeText(context, "Please enter a collection name", Toast.LENGTH_SHORT).show();
+                ActionMessage.showInWindow(
+                        sheet.getWindow(),
+                        ActionMessage.Type.ERROR,
+                        context.getString(R.string.auth_msg_validation_title),
+                        "Please enter a collection name"
+                );
                 return;
             }
             if (TextUtils.isEmpty(subtitle)) {

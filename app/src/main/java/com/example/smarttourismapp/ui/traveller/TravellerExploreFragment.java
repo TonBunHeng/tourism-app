@@ -13,7 +13,6 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.RadioGroup;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -33,6 +32,7 @@ import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.ui.adapters.CategoryAdapter;
 import com.example.smarttourismapp.ui.adapters.DestinationAdapter;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.KeyboardUtils;
@@ -180,10 +180,11 @@ public class TravellerExploreFragment extends Fragment {
                     @Override
                     public void onBookmarkToggled(Destination destination, int position) {
                         DestinationRepository.getInstance().toggleFavoriteRemote(requireContext(), destination);
-                        String msg = destination.isBookmarked()
-                                ? "Saved " + destination.getTitle()
-                                : "Removed " + destination.getTitle() + " from saved";
-                        showToast(msg);
+                        if (destination.isBookmarked()) {
+                            ActionMessage.showSuccess(TravellerExploreFragment.this, "Saved " + destination.getTitle());
+                        } else {
+                            ActionMessage.showInfo(TravellerExploreFragment.this, "Removed " + destination.getTitle() + " from saved");
+                        }
                         if (savedOnly && !destination.isBookmarked()) {
                             applyFilters();
                         }
@@ -541,11 +542,5 @@ public class TravellerExploreFragment extends Fragment {
                 .replace(R.id.navHostFragment, TravellerDestinationDetailFragment.newInstance(destination), "DETAIL")
                 .addToBackStack("DETAIL")
                 .commit();
-    }
-
-    private void showToast(String message) {
-        if (getContext() != null) {
-            Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
-        }
     }
 }

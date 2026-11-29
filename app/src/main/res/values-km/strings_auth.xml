@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_msg_welcome_back_title">បានចូលគណនី</string>
+    <string name="auth_msg_welcome_back_body">សូមស្វាគមន៍ការត្រឡប់មកវិញ %s!</string>
+    <string name="auth_msg_sign_in_failed_title">ការចូលគណនីបរាជ័យ</string>
+    <string name="auth_msg_account_created_title">បានបង្កើតគណនី</string>
+    <string name="auth_msg_account_created_body">សូមស្វាគមន៍មកកាន់ Smart Tourism, %s!</string>
+    <string name="auth_msg_register_failed_title">ការចុះឈ្មោះបរាជ័យ</string>
+    <string name="auth_msg_reset_code_body">សេចក្តីណែនាំកំណត់ពាក្យសម្ងាត់ឡើងវិញត្រូវបានផ្ញើទៅ %s។</string>
+    <string name="auth_msg_password_updated_title">បានធ្វើបច្ចុប្បន្នភាពពាក្យសម្ងាត់</string>
+    <string name="auth_msg_signed_out_title">បានចាកចេញពីគណនី</string>
+    <string name="auth_msg_signed_out_traveller">អ្នកបានចាកចេញពីគណនីអ្នកដំណើរហើយ។</string>
+    <string name="auth_msg_signed_out_business">អ្នកបានចាកចេញពីគណនីអាជីវកម្មហើយ។</string>
+    <string name="auth_msg_social_soon">ការចូលដោយប្រើ %s នឹងមកដល់ឆាប់ៗនេះ។</string>
+    <string name="auth_msg_validation_title">ពិនិត្យមើលព័ត៌មានរបស់អ្នក</string>
+</resources>
