@@ -64,6 +64,7 @@ public final class SavedRepository {
     }
 
     public List<SavedCollection> getCollections() {
+        updateCollectionImages();
         return Collections.unmodifiableList(collections);
     }
 
@@ -74,12 +75,20 @@ public final class SavedRepository {
     public void addCollection(String title, String subtitle) {
         int index = collections.size() + 1;
         int imageRes = (index % 2 == 0) ? R.drawable.img_angkor_wat : R.drawable.img_kampot;
+        String databaseImageUrl = null;
+        for (SavedPlace place : getSavedPlaces()) {
+            if (place.getImageUrl() != null && !place.getImageUrl().isEmpty()) {
+                databaseImageUrl = place.getImageUrl();
+                break;
+            }
+        }
         collections.add(0, new SavedCollection(
                 "collection_" + index,
                 title,
                 subtitle,
                 0,
-                imageRes
+                imageRes,
+                databaseImageUrl
         ));
     }
 
@@ -333,6 +342,56 @@ public final class SavedRepository {
             return Long.parseLong(destinationId);
         } catch (NumberFormatException ignored) {
             return 0L;
+        }
+    }
+
+    private void updateCollectionImages() {
+        List<SavedPlace> active = getSavedPlaces();
+        for (int i = 0; i < collections.size(); i++) {
+            SavedCollection c = collections.get(i);
+            String bestImageUrl = null;
+            int count = 0;
+
+            for (SavedPlace place : active) {
+                boolean matches = false;
+                if ("island_escapes".equals(c.getId())) {
+                    matches = CATEGORY_BEACHES.equalsIgnoreCase(place.getFilterCategory())
+                            || (place.getLocation() != null && place.getLocation().toLowerCase(Locale.US).contains("sihanouk"));
+                } else if ("temple_heritage".equals(c.getId())) {
+                    matches = CATEGORY_TEMPLES.equalsIgnoreCase(place.getFilterCategory())
+                            || (place.getLocation() != null && place.getLocation().toLowerCase(Locale.US).contains("siem reap"));
+                } else {
+                    matches = true;
+                }
+
+                if (matches) {
+                    count++;
+                    if (bestImageUrl == null && place.getImageUrl() != null && !place.getImageUrl().isEmpty()) {
+                        bestImageUrl = place.getImageUrl();
+                    }
+                }
+            }
+
+            if (bestImageUrl == null) {
+                for (SavedPlace place : active) {
+                    if (place.getImageUrl() != null && !place.getImageUrl().isEmpty()) {
+                        bestImageUrl = place.getImageUrl();
+                        break;
+                    }
+                }
+            }
+
+            int finalCount = count > 0 ? count : c.getSpotCount();
+            String finalImageUrl = bestImageUrl != null ? bestImageUrl : c.getImageUrl();
+
+            collections.set(i, new SavedCollection(
+                    c.getId(),
+                    c.getTitle(),
+                    c.getSubtitle(),
+                    finalCount,
+                    c.getImageResId(),
+                    finalImageUrl
+            ));
         }
     }
 
