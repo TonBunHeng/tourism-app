@@ -67,200 +67,250 @@
 
     </LinearLayout>
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/nestedSupportScroll"
+    <ProgressBar
+        android:id="@+id/progressSupport"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:indeterminate="true"
+        android:visibility="gone" />
+
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeSupport"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:fillViewport="true">
+        android:layout_weight="1">
 
-        <LinearLayout
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/nestedSupportScroll"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingTop="6dp"
-            android:paddingBottom="28dp">
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true">
 
-            <!-- Priority Desk Card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_biz_hero_card"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:paddingHorizontal="20dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="28dp">
 
+                <!-- Priority Desk Card -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_biz_hero_card"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:letterSpacing="0.06"
+                        android:text="PRIORITY OWNER DESK"
+                        android:textColor="@color/app_dialog_accent"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="+855 63 960 400"
+                        android:textColor="@color/traveller_text_dark"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="owners@smarttourism.kh • Daily 07:00 AM – 10:00 PM"
+                        android:textColor="@color/traveller_text_muted"
+                        android:textSize="13sp" />
+
+                </LinearLayout>
+
+                <!-- Submit Request Form -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_biz_card"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Send a Support Ticket"
+                        android:textColor="@color/traveller_text_dark"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="Our partner team responds within 30 minutes."
+                        android:textColor="@color/traveller_text_muted"
+                        android:textSize="12.5sp" />
+
+                    <EditText
+                        android:id="@+id/etSupportSubject"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/bg_edit_input_box"
+                        android:hint="Topic (e.g. Payout, Staff Permission, Order)"
+                        android:importantForAutofill="no"
+                        android:inputType="textCapSentences"
+                        android:paddingHorizontal="14dp"
+                        android:singleLine="true"
+                        android:textColor="@color/traveller_text_dark"
+                        android:textColorHint="@color/traveller_text_hint"
+                        android:textSize="14sp" />
+
+                    <EditText
+                        android:id="@+id/etSupportMessage"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_edit_input_box"
+                        android:gravity="top|start"
+                        android:hint="Describe how we can assist your branch…"
+                        android:importantForAutofill="no"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:minLines="4"
+                        android:padding="14dp"
+                        android:textColor="@color/traveller_text_dark"
+                        android:textColorHint="@color/traveller_text_hint"
+                        android:textSize="14sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSubmitSupportTicket"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="14dp"
+                        android:backgroundTint="@color/primary"
+                        android:fontFamily="sans-serif-medium"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:text="Submit Support Request"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold"
+                        app:cornerRadius="14dp" />
+
+                </LinearLayout>
+
+                <!-- Recent Tickets from API -->
                 <TextView
+                    android:id="@+id/tvTicketsHeader"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginTop="22dp"
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.06"
-                    android:text="PRIORITY OWNER DESK"
-                    android:textColor="@color/app_dialog_accent"
+                    android:text="RECENT SUPPORT TICKETS"
+                    android:textColor="@color/traveller_text_muted"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="+855 63 960 400"
-                    android:textColor="@color/traveller_text_dark"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="owners@smarttourism.kh • Daily 07:00 AM – 10:00 PM"
-                    android:textColor="@color/traveller_text_muted"
-                    android:textSize="13sp" />
-
-            </LinearLayout>
-
-            <!-- Submit Request Form -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_biz_card"
-                android:orientation="vertical"
-                android:padding="18dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="Send a Support Ticket"
-                    android:textColor="@color/traveller_text_dark"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Our partner team responds within 30 minutes."
-                    android:textColor="@color/traveller_text_muted"
-                    android:textSize="12.5sp" />
-
-                <EditText
-                    android:id="@+id/etSupportSubject"
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvSupportTickets"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_edit_input_box"
-                    android:hint="Topic (e.g. Payout, Staff Permission, Order)"
-                    android:importantForAutofill="no"
-                    android:inputType="textCapSentences"
-                    android:paddingHorizontal="14dp"
-                    android:singleLine="true"
-                    android:textColor="@color/traveller_text_dark"
-                    android:textColorHint="@color/traveller_text_hint"
-                    android:textSize="14sp" />
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false"
+                    tools:itemCount="2"
+                    tools:listitem="@layout/item_business_support_ticket" />
 
-                <EditText
-                    android:id="@+id/etSupportMessage"
+                <TextView
+                    android:id="@+id/tvNoTickets"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_edit_input_box"
-                    android:gravity="top|start"
-                    android:hint="Describe how we can assist your branch…"
-                    android:importantForAutofill="no"
-                    android:inputType="textMultiLine|textCapSentences"
-                    android:minLines="4"
-                    android:padding="14dp"
-                    android:textColor="@color/traveller_text_dark"
-                    android:textColorHint="@color/traveller_text_hint"
-                    android:textSize="14sp" />
+                    android:background="@drawable/bg_biz_card"
+                    android:gravity="center"
+                    android:padding="16dp"
+                    android:text="No support tickets submitted yet."
+                    android:textColor="@color/traveller_text_muted"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSubmitSupportTicket"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:layout_marginTop="14dp"
-                    android:backgroundTint="@color/primary"
+                <!-- Quick Help Topics -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginTop="22dp"
                     android:fontFamily="sans-serif-medium"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:text="Submit Support Request"
-                    android:textAllCaps="false"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14.5sp"
-                    android:textStyle="bold"
-                    app:cornerRadius="14dp" />
+                    android:letterSpacing="0.06"
+                    android:text="COMMON TOPICS"
+                    android:textColor="@color/traveller_text_muted"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_biz_card"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="• Weekly Payout Schedule"
+                        android:textColor="@color/traveller_text_dark"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="Settlements run every Friday at 10:00 AM ICT to your ABA Business account."
+                        android:textColor="@color/traveller_text_muted"
+                        android:textSize="12.5sp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="12dp"
+                        android:background="@color/app_divider_biz" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="• Managing Branch Staff Access"
+                        android:textColor="@color/traveller_text_dark"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="Supervisors can confirm orders and view shifts; only Owners can edit payouts."
+                        android:textColor="@color/traveller_text_muted"
+                        android:textSize="12.5sp" />
+
+                </LinearLayout>
 
             </LinearLayout>
 
-            <!-- Quick Help Topics -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_marginTop="22dp"
-                android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.06"
-                android:text="COMMON TOPICS"
-                android:textColor="@color/traveller_text_muted"
-                android:textSize="11.5sp"
-                android:textStyle="bold" />
+        </androidx.core.widget.NestedScrollView>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_biz_card"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="• Weekly Payout Schedule"
-                    android:textColor="@color/traveller_text_dark"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Settlements run every Friday at 10:00 AM ICT to your ABA Business account."
-                    android:textColor="@color/traveller_text_muted"
-                    android:textSize="12.5sp" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginVertical="12dp"
-                    android:background="@color/app_divider_biz" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="• Managing Branch Staff Access"
-                    android:textColor="@color/traveller_text_dark"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Supervisors can confirm orders and view shifts; only Owners can edit payouts."
-                    android:textColor="@color/traveller_text_muted"
-                    android:textSize="12.5sp" />
-
-            </LinearLayout>
-
-        </LinearLayout>
-
-    </androidx.core.widget.NestedScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
 </LinearLayout>

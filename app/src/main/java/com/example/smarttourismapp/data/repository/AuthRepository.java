@@ -3,6 +3,7 @@ package com.example.smarttourismapp.data.repository;
 import android.content.Context;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.ApiClient;
@@ -13,7 +14,11 @@ import com.example.smarttourismapp.data.remote.requests.UpdateProfileRequest;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.AuthData;
 import com.example.smarttourismapp.model.User;
+import com.example.smarttourismapp.utils.MultipartImageHelper;
 
+import java.io.File;
+
+import okhttp3.MultipartBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -158,6 +163,107 @@ public class AuthRepository {
                         callback.onError("Network error: " + (t.getMessage() != null ? t.getMessage() : "Unable to connect to server."));
                     }
                 });
+    }
+
+    public void uploadProfileAvatar(
+            @NonNull File imageFile,
+            @NonNull AuthCallback<User> callback
+    ) {
+        MultipartBody.Part avatarPart = MultipartImageHelper.createImagePart("avatar", imageFile);
+        apiService.uploadProfileAvatar(avatarPart).enqueue(new Callback<ApiResponse<User>>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<User>> call,
+                    @NonNull Response<ApiResponse<User>> response
+            ) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    User user = response.body().getData();
+                    if (user != null) {
+                        sessionManager.saveUser(user);
+                        callback.onSuccess(user);
+                        return;
+                    }
+                }
+                callback.onError(ApiClient.parseErrorMessage(response, "Failed to upload profile photo."));
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<User>> call, @NonNull Throwable t) {
+                callback.onError("Network error: " + (t.getMessage() != null ? t.getMessage() : "Unable to upload photo."));
+            }
+        });
+    }
+
+    public void updateProfileWithAvatar(
+            String name,
+            String email,
+            String phone,
+            String location,
+            String bio,
+            @Nullable File avatarFile,
+            @NonNull AuthCallback<User> callback
+    ) {
+        if (avatarFile == null || !avatarFile.exists()) {
+            updateProfile(name, email, phone, location, bio, callback);
+            return;
+        }
+
+        MultipartBody.Part avatarPart = MultipartImageHelper.createImagePart("avatar", avatarFile);
+        apiService.updateProfileMultipart(
+                MultipartImageHelper.createTextPart("PUT"),
+                MultipartImageHelper.createTextPart(name),
+                MultipartImageHelper.createTextPart(email),
+                MultipartImageHelper.createTextPart(phone),
+                MultipartImageHelper.createTextPart(location),
+                MultipartImageHelper.createTextPart(bio),
+                avatarPart
+        ).enqueue(new Callback<ApiResponse<User>>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<User>> call,
+                    @NonNull Response<ApiResponse<User>> response
+            ) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    User user = response.body().getData();
+                    if (user != null) {
+                        sessionManager.saveUser(user);
+                        callback.onSuccess(user);
+                        return;
+                    }
+                }
+                // Fallback: try JSON profile update + dedicated avatar endpoint if backend splits them
+                if (response.code() == 404 || response.code() == 405) {
+                    updateProfile(name, email, phone, location, bio, new AuthCallback<User>() {
+                        @Override
+                        public void onSuccess(User updatedUser) {
+                            uploadProfileAvatar(avatarFile, new AuthCallback<User>() {
+                                @Override
+                                public void onSuccess(User avatarUser) {
+                                    callback.onSuccess(avatarUser);
+                                }
+
+                                @Override
+                                public void onError(String message) {
+                                    callback.onError(message);
+                                }
+                            });
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                            callback.onError(message);
+                        }
+                    });
+                    return;
+                }
+                callback.onError(ApiClient.parseErrorMessage(response, "Failed to update profile."));
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<User>> call, @NonNull Throwable t) {
+                callback.onError("Network error: " + (t.getMessage() != null ? t.getMessage() : "Unable to connect to server."));
+            }
+        });
     }
 
     public void logout(@NonNull Runnable onComplete) {

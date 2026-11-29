@@ -1,5 +1,7 @@
 package com.example.smarttourismapp.ui.traveller;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
@@ -19,17 +21,22 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.local.preferences.SessionManager;
+import com.example.smarttourismapp.data.repository.AuthRepository;
+import com.example.smarttourismapp.model.User;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.utils.KeyboardUtils;
+import com.example.smarttourismapp.utils.MultipartImageHelper;
 import com.example.smarttourismapp.utils.ProfilePreferences;
+import com.example.smarttourismapp.utils.UserUiHelper;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
+import java.io.IOException;
 
 public class TravellerEditProfileFragment extends Fragment {
 
@@ -37,6 +44,7 @@ public class TravellerEditProfileFragment extends Fragment {
 
     private ProfilePreferences profilePrefs;
 
+    private TextView btnSave;
     private ImageView ivEditAvatar;
     private EditText etFullName;
     private EditText etUsername;
@@ -48,7 +56,12 @@ public class TravellerEditProfileFragment extends Fragment {
     private EditText etPhone;
 
     private String pendingPhotoUri = ProfilePreferences.PHOTO_DEFAULT;
+    private Uri pendingCameraUri;
+    private boolean hasPendingPhotoUpload = false;
+
     private ActivityResultLauncher<String> pickImageLauncher;
+    private ActivityResultLauncher<Uri> takePictureLauncher;
+    private ActivityResultLauncher<String> cameraPermissionLauncher;
 
     public TravellerEditProfileFragment() {
     }
@@ -59,6 +72,24 @@ public class TravellerEditProfileFragment extends Fragment {
         pickImageLauncher = registerForActivityResult(
                 new ActivityResultContracts.GetContent(),
                 this::handlePickedImage
+        );
+        takePictureLauncher = registerForActivityResult(
+                new ActivityResultContracts.TakePicture(),
+                success -> {
+                    if (success && pendingCameraUri != null) {
+                        handlePickedImage(pendingCameraUri);
+                    }
+                }
+        );
+        cameraPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(),
+                granted -> {
+                    if (granted) {
+                        launchCameraCapture();
+                    } else {
+                        showToast("Camera permission is required to take a photo");
+                    }
+                }
         );
     }
 
@@ -78,7 +109,7 @@ public class TravellerEditProfileFragment extends Fragment {
         profilePrefs = new ProfilePreferences(requireContext());
 
         ImageButton btnBack = view.findViewById(R.id.btnBack);
-        TextView btnSave = view.findViewById(R.id.btnSave);
+        btnSave = view.findViewById(R.id.btnSave);
         ivEditAvatar = view.findViewById(R.id.ivEditAvatar);
         View btnCameraBadge = view.findViewById(R.id.btnCameraBadge);
         View btnChangePhoto = view.findViewById(R.id.btnChangePhoto);
@@ -119,6 +150,7 @@ public class TravellerEditProfileFragment extends Fragment {
         btnRemovePhoto.setOnClickListener(v -> {
             KeyboardUtils.hideKeyboard(v);
             pendingPhotoUri = ProfilePreferences.PHOTO_REMOVED;
+            hasPendingPhotoUpload = false;
             updateAvatarPreview();
             showToast("Photo removed");
         });
@@ -173,6 +205,7 @@ public class TravellerEditProfileFragment extends Fragment {
 
     private void populateFields() {
         pendingPhotoUri = profilePrefs.getPhotoUri();
+        hasPendingPhotoUpload = false;
         updateAvatarPreview();
 
         etFullName.setText(profilePrefs.getFullName());
@@ -193,20 +226,25 @@ public class TravellerEditProfileFragment extends Fragment {
                 ivEditAvatar.setImageURI(null);
                 ivEditAvatar.setImageURI(Uri.fromFile(file));
             } else {
-                com.example.smarttourismapp.utils.UserUiHelper.bindAvatar(requireContext(), ivEditAvatar);
+                UserUiHelper.bindAvatar(requireContext(), ivEditAvatar);
             }
         } else {
-            com.example.smarttourismapp.utils.UserUiHelper.bindAvatar(requireContext(), ivEditAvatar);
+            UserUiHelper.bindAvatar(requireContext(), ivEditAvatar);
         }
     }
 
     private void showPhotoOptionsDialog() {
-        final String[] options = new String[]{"Choose from Gallery", "Use Default Cat Avatar"};
+        final String[] options = new String[]{
+                "Take Photo with Camera",
+                "Choose from Gallery",
+                "Use Default Cat Avatar"
+        };
         final String[] subtitles = new String[]{
+                "Capture a new profile photo",
                 "Select a photo from your device",
                 "Restore the default traveller avatar"
         };
-        int selectedIndex = ProfilePreferences.PHOTO_DEFAULT.equals(pendingPhotoUri) ? 1 : 0;
+        int selectedIndex = ProfilePreferences.PHOTO_DEFAULT.equals(pendingPhotoUri) ? 2 : 1;
         ModernDialog.showSingleChoiceSheet(
                 requireContext(),
                 getString(R.string.edit_profile_change_photo),
@@ -216,37 +254,59 @@ public class TravellerEditProfileFragment extends Fragment {
                 selectedIndex,
                 index -> {
                     if (index == 0) {
+                        ensureCameraAndLaunch();
+                    } else if (index == 1) {
                         pickImageLauncher.launch("image/*");
                     } else {
                         pendingPhotoUri = ProfilePreferences.PHOTO_DEFAULT;
+                        hasPendingPhotoUpload = false;
                         updateAvatarPreview();
                     }
                 }
         );
     }
 
+    private void ensureCameraAndLaunch() {
+        if (getContext() == null) {
+            return;
+        }
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED) {
+            launchCameraCapture();
+        } else {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+        }
+    }
+
+    private void launchCameraCapture() {
+        if (getContext() == null) {
+            return;
+        }
+        try {
+            pendingCameraUri = MultipartImageHelper.createCameraImageUri(requireContext(), "profile_cam");
+            takePictureLauncher.launch(pendingCameraUri);
+        } catch (IOException e) {
+            showToast("Unable to open camera");
+        }
+    }
+
     private void handlePickedImage(@Nullable Uri uri) {
         if (uri == null || getContext() == null) {
             return;
         }
-        try {
-            File outFile = new File(requireContext().getFilesDir(), "profile_avatar.jpg");
-            try (InputStream in = requireContext().getContentResolver().openInputStream(uri);
-                 FileOutputStream out = new FileOutputStream(outFile)) {
-                if (in == null) {
-                    return;
-                }
-                byte[] buffer = new byte[4096];
-                int len;
-                while ((len = in.read(buffer)) != -1) {
-                    out.write(buffer, 0, len);
-                }
-            }
-            pendingPhotoUri = outFile.getAbsolutePath();
-            updateAvatarPreview();
-        } catch (Exception e) {
+        File outFile = MultipartImageHelper.prepareCompressedImageFile(
+                requireContext(),
+                uri,
+                "profile_avatar.jpg",
+                true
+        );
+        if (outFile == null) {
             showToast("Could not load selected image");
+            return;
         }
+        pendingPhotoUri = outFile.getAbsolutePath();
+        hasPendingPhotoUpload = true;
+        updateAvatarPreview();
     }
 
     private void showDobPicker() {
@@ -343,27 +403,46 @@ public class TravellerEditProfileFragment extends Fragment {
                 pendingPhotoUri
         );
 
-        if (com.example.smarttourismapp.data.local.preferences.SessionManager.getInstance(requireContext()).isLoggedIn()) {
+        if (SessionManager.getInstance(requireContext()).isLoggedIn()) {
             String fullPhone = countryCode + " " + phone;
-            new com.example.smarttourismapp.data.repository.AuthRepository(requireContext())
-                    .updateProfile(fullName, email, fullPhone, null, null,
-                            new com.example.smarttourismapp.data.repository.AuthRepository.AuthCallback<com.example.smarttourismapp.model.User>() {
-                                @Override
-                                public void onSuccess(com.example.smarttourismapp.model.User data) {
-                                    if (!isAdded()) return;
-                                    getParentFragmentManager().setFragmentResult(RESULT_PROFILE_UPDATED, new Bundle());
-                                    showToast("Profile updated");
-                                    navigateBack();
-                                }
+            File avatarFile = (hasPendingPhotoUpload
+                    && !ProfilePreferences.PHOTO_REMOVED.equals(pendingPhotoUri)
+                    && !pendingPhotoUri.isEmpty())
+                    ? new File(pendingPhotoUri)
+                    : null;
 
-                                @Override
-                                public void onError(String message) {
-                                    if (!isAdded()) return;
-                                    getParentFragmentManager().setFragmentResult(RESULT_PROFILE_UPDATED, new Bundle());
-                                    showToast("Saved locally (" + message + ")");
-                                    navigateBack();
-                                }
-                            });
+            btnSave.setEnabled(false);
+            btnSave.setText("Saving...");
+
+            new AuthRepository(requireContext()).updateProfileWithAvatar(
+                    fullName,
+                    email,
+                    fullPhone,
+                    null,
+                    null,
+                    avatarFile,
+                    new AuthRepository.AuthCallback<>() {
+                        @Override
+                        public void onSuccess(User data) {
+                            if (!isAdded()) return;
+                            btnSave.setEnabled(true);
+                            btnSave.setText(R.string.edit_profile_save);
+                            getParentFragmentManager().setFragmentResult(RESULT_PROFILE_UPDATED, new Bundle());
+                            showToast(avatarFile != null ? "Profile & photo uploaded" : "Profile updated");
+                            navigateBack();
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                            if (!isAdded()) return;
+                            btnSave.setEnabled(true);
+                            btnSave.setText(R.string.edit_profile_save);
+                            getParentFragmentManager().setFragmentResult(RESULT_PROFILE_UPDATED, new Bundle());
+                            showToast("Saved locally (" + message + ")");
+                            navigateBack();
+                        }
+                    }
+            );
         } else {
             getParentFragmentManager().setFragmentResult(RESULT_PROFILE_UPDATED, new Bundle());
             showToast("Profile saved");

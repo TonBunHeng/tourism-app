@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+import okhttp3.MultipartBody;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.ResponseBody;
@@ -54,6 +55,27 @@ public final class ApiClient {
         return isEmulator() ? EMULATOR_BASE_URL : LOCAL_LOOPBACK_URL;
     }
 
+    public static String resolveMediaUrl(String pathOrUrl) {
+        if (pathOrUrl == null) {
+            return null;
+        }
+        String trimmed = pathOrUrl.trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+            return trimmed;
+        }
+        String baseUrl = getBaseUrl();
+        String origin = baseUrl.endsWith("/api/")
+                ? baseUrl.substring(0, baseUrl.length() - 4)
+                : baseUrl;
+        if (trimmed.startsWith("/")) {
+            return origin + trimmed.substring(1);
+        }
+        return origin + trimmed;
+    }
+
     private static boolean isEmulator() {
         return (Build.BRAND.startsWith("generic") && Build.DEVICE.startsWith("generic"))
                 || Build.FINGERPRINT.startsWith("generic")
@@ -87,8 +109,12 @@ public final class ApiClient {
                             .addInterceptor(chain -> {
                                 Request original = chain.request();
                                 Request.Builder builder = original.newBuilder()
-                                        .header("Accept", "application/json")
-                                        .header("Content-Type", "application/json");
+                                        .header("Accept", "application/json");
+
+                                if (!(original.body() instanceof MultipartBody)
+                                        && original.header("Content-Type") == null) {
+                                    builder.header("Content-Type", "application/json");
+                                }
 
                                 if (appContext != null) {
                                     String token = SessionManager.getInstance(appContext).getToken();

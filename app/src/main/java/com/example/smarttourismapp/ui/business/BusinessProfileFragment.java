@@ -1,6 +1,9 @@
 package com.example.smarttourismapp.ui.business;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,8 +12,11 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
@@ -23,11 +29,14 @@ import com.example.smarttourismapp.data.repository.AuthRepository;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
 import com.example.smarttourismapp.model.User;
 import com.example.smarttourismapp.ui.auth.SignInActivity;
+import com.example.smarttourismapp.utils.MultipartImageHelper;
 import com.example.smarttourismapp.utils.ProfilePreferences;
 import com.example.smarttourismapp.utils.ThemeManager;
 import com.example.smarttourismapp.utils.UserUiHelper;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 
@@ -59,7 +68,39 @@ public class BusinessProfileFragment extends Fragment {
     private BusinessProfileData remoteProfile;
     private BusinessBookingStatsDto remoteStats;
 
+    private Uri pendingCameraUri;
+    private ActivityResultLauncher<String> pickGalleryLauncher;
+    private ActivityResultLauncher<Uri> takePictureLauncher;
+    private ActivityResultLauncher<String> cameraPermissionLauncher;
+
     public BusinessProfileFragment() {
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        pickGalleryLauncher = registerForActivityResult(
+                new ActivityResultContracts.GetContent(),
+                this::handleSelectedAvatarUri
+        );
+        takePictureLauncher = registerForActivityResult(
+                new ActivityResultContracts.TakePicture(),
+                success -> {
+                    if (success && pendingCameraUri != null) {
+                        handleSelectedAvatarUri(pendingCameraUri);
+                    }
+                }
+        );
+        cameraPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(),
+                granted -> {
+                    if (granted) {
+                        launchCameraCapture();
+                    } else if (getContext() != null) {
+                        Toast.makeText(getContext(), "Camera permission is required to take a photo.", Toast.LENGTH_SHORT).show();
+                    }
+                }
+        );
     }
 
     @Nullable
@@ -108,6 +149,8 @@ public class BusinessProfileFragment extends Fragment {
         View rowSecurityAccess = view.findViewById(R.id.rowSecurityAccess);
         View rowOwnerSupport = view.findViewById(R.id.rowOwnerSupport);
         View tvSignOut = view.findViewById(R.id.tvSignOut);
+
+        ivOwnerAvatar.setOnClickListener(v -> showAvatarPicker());
 
         BusinessRepository repo = BusinessRepository.getInstance();
 
@@ -193,6 +236,96 @@ public class BusinessProfileFragment extends Fragment {
     public void onResume() {
         super.onResume();
         bindDynamicValues();
+    }
+
+    private void showAvatarPicker() {
+        String[] options = new String[]{"Take Photo with Camera", "Choose from Gallery"};
+        String[] subs = new String[]{
+                "Capture a new owner profile photo",
+                "Select a photo from your device"
+        };
+        BusinessModernDialog.showSingleChoiceSheet(
+                requireContext(),
+                "Update Profile Photo",
+                "Upload your owner avatar directly to the server",
+                options,
+                subs,
+                1,
+                index -> {
+                    if (index == 0) {
+                        ensureCameraAndLaunch();
+                    } else {
+                        pickGalleryLauncher.launch("image/*");
+                    }
+                }
+        );
+    }
+
+    private void ensureCameraAndLaunch() {
+        if (getContext() == null) {
+            return;
+        }
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED) {
+            launchCameraCapture();
+        } else {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+        }
+    }
+
+    private void launchCameraCapture() {
+        if (getContext() == null) {
+            return;
+        }
+        try {
+            pendingCameraUri = MultipartImageHelper.createCameraImageUri(requireContext(), "owner_cam");
+            takePictureLauncher.launch(pendingCameraUri);
+        } catch (IOException e) {
+            Toast.makeText(requireContext(), "Unable to open camera", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void handleSelectedAvatarUri(@Nullable Uri uri) {
+        if (uri == null || getContext() == null) {
+            return;
+        }
+        File compressed = MultipartImageHelper.prepareCompressedImageFile(
+                requireContext(),
+                uri,
+                "owner_avatar.jpg",
+                true
+        );
+        if (compressed == null) {
+            Toast.makeText(requireContext(), "Could not load selected image", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        new ProfilePreferences(requireContext()).setPhotoUri(compressed.getAbsolutePath());
+        ivOwnerAvatar.setImageURI(null);
+        ivOwnerAvatar.setImageURI(Uri.fromFile(compressed));
+
+        if (!SessionManager.getInstance(requireContext()).isLoggedIn()) {
+            Toast.makeText(requireContext(), "Profile photo saved locally", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        new AuthRepository(requireContext()).uploadProfileAvatar(compressed, new AuthRepository.AuthCallback<>() {
+            @Override
+            public void onSuccess(User data) {
+                if (!isAdded()) {
+                    return;
+                }
+                bindDynamicValues();
+                Toast.makeText(requireContext(), "Profile photo uploaded", Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onError(String message) {
+                if (!isAdded()) {
+                    return;
+                }
+                Toast.makeText(requireContext(), "Saved locally (" + message + ")", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void fetchBusinessProfileData() {

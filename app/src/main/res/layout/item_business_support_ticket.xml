@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="10dp"
+    android:background="@drawable/bg_biz_card"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvTicketCode"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/app_dialog_accent"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="#TKT-1024 • General" />
+
+        <TextView
+            android:id="@+id/tvTicketStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_biz_badge_success"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:paddingHorizontal="9dp"
+            android:paddingVertical="4dp"
+            android:textColor="@color/biz_growth_text"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            tools:text="Open" />
+
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvTicketSubject"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="sans-serif-medium"
+        android:textColor="@color/traveller_text_dark"
+        android:textSize="14.5sp"
+        android:textStyle="bold"
+        tools:text="Payout currency verification" />
+
+    <TextView
+        android:id="@+id/tvTicketMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="@color/traveller_text_muted"
+        android:textSize="12.5sp"
+        tools:text="Please confirm ABA Business KHQR settlement schedule for this Friday." />
+
+    <TextView
+        android:id="@+id/tvTicketDate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textColor="@color/traveller_text_hint"
+        android:textSize="11.5sp"
+        tools:text="Just now • SLA: Within 30 minutes" />
+
+</LinearLayout>
