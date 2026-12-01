@@ -17,6 +17,7 @@ import com.example.smarttourismapp.data.remote.response.CategoryDto;
 import com.example.smarttourismapp.data.remote.response.FavoriteToggleData;
 import com.example.smarttourismapp.data.remote.response.PlaceDto;
 import com.example.smarttourismapp.data.remote.response.ProvinceDto;
+import com.example.smarttourismapp.data.remote.response.SyncPulseResponse;
 import com.example.smarttourismapp.model.CategoryChip;
 import com.example.smarttourismapp.model.Destination;
 
@@ -46,7 +47,42 @@ public final class DestinationRepository {
 
     public static final int DEFAULT_PAGE_SIZE = 12;
     private static final long QUERY_CACHE_TTL_MS = 5 * 60 * 1000L; // 5 minutes
+    private static final long PULSE_CHECK_MIN_INTERVAL_MS = 20_000L;
     private static final int MAX_QUERY_CACHE_ENTRIES = 20;
+
+    public enum FeedStatus {
+        UPDATING,
+        NEW_FEED_AVAILABLE,
+        UPDATED,
+        CACHED,
+        OFFLINE_CACHED,
+        ERROR
+    }
+
+    public static final class FeedState {
+        private final FeedStatus status;
+        private final long lastUpdatedAtMs;
+        private final int newCountHint;
+
+        public FeedState(@NonNull FeedStatus status, long lastUpdatedAtMs, int newCountHint) {
+            this.status = status;
+            this.lastUpdatedAtMs = lastUpdatedAtMs;
+            this.newCountHint = Math.max(0, newCountHint);
+        }
+
+        @NonNull
+        public FeedStatus getStatus() {
+            return status;
+        }
+
+        public long getLastUpdatedAtMs() {
+            return lastUpdatedAtMs;
+        }
+
+        public int getNewCountHint() {
+            return newCountHint;
+        }
+    }
 
     public interface OnPlacesLoadedListener {
         void onPlacesLoaded(List<Destination> destinations, boolean fromNetwork);
@@ -103,6 +139,8 @@ public final class DestinationRepository {
     private final MutableLiveData<List<Destination>> destinationsLiveData = new MutableLiveData<>();
     private final MutableLiveData<List<CategoryChip>> categoriesLiveData = new MutableLiveData<>();
     private final MutableLiveData<List<ProvinceDto>> provincesLiveData = new MutableLiveData<>();
+    private final MutableLiveData<FeedState> feedStatusLiveData =
+            new MutableLiveData<>(new FeedState(FeedStatus.CACHED, 0L, 0));
 
     private boolean hasLoadedPlacesFromNetwork = false;
     private boolean hasLoadedCategoriesFromNetwork = false;
@@ -113,6 +151,11 @@ public final class DestinationRepository {
     private int totalPlaces = 0;
     private boolean isLoadingFirstPage = false;
     private boolean isLoadingNextPage = false;
+    private boolean isCheckingNewFeed = false;
+    private boolean hasNewFeedAvailable = false;
+    private long lastPulseCheckAtMs = 0L;
+    private long lastFeedUpdatedAtMs = 0L;
+    private String knownPlacesStamp = null;
 
     private DestinationRepository() {
         seedDestinations();
@@ -150,6 +193,7 @@ public final class DestinationRepository {
             return;
         }
         TravelDataCache.CachedPlacesSnapshot snapshot = dataCache.loadPlaces();
+        knownPlacesStamp = dataCache.getPlacesStamp();
         if (snapshot != null && !snapshot.places.isEmpty()) {
             cachedPlaceDtos.clear();
             cachedPlaceDtos.addAll(snapshot.places);
@@ -161,8 +205,14 @@ public final class DestinationRepository {
             currentPage = Math.max(snapshot.currentPage, 1);
             lastPage = Math.max(snapshot.lastPage, currentPage);
             totalPlaces = Math.max(snapshot.total, destinations.size());
+            lastFeedUpdatedAtMs = snapshot.cachedAtMs;
             hasLoadedPlacesFromNetwork = true;
             destinationsLiveData.postValue(getDestinations());
+            feedStatusLiveData.postValue(new FeedState(
+                    ApiClient.isNetworkAvailable(null) ? FeedStatus.CACHED : FeedStatus.OFFLINE_CACHED,
+                    lastFeedUpdatedAtMs,
+                    0
+            ));
         }
 
         List<CategoryDto> diskCategories = dataCache.loadCategories();
@@ -248,6 +298,113 @@ public final class DestinationRepository {
         return provincesLiveData;
     }
 
+    public LiveData<FeedState> getFeedStatusLiveData() {
+        return feedStatusLiveData;
+    }
+
+    @NonNull
+    public FeedState getCurrentFeedState() {
+        FeedState state = feedStatusLiveData.getValue();
+        return state != null ? state : new FeedState(FeedStatus.CACHED, lastFeedUpdatedAtMs, 0);
+    }
+
+    public void onNetworkLost() {
+        if (!isLoadingFirstPage && !hasNewFeedAvailable) {
+            feedStatusLiveData.postValue(new FeedState(FeedStatus.OFFLINE_CACHED, lastFeedUpdatedAtMs, 0));
+        }
+    }
+
+    /**
+     * Checks lightweight /travel/sync/pulse stamp to detect whether new feed items are available.
+     */
+    public void checkForNewFeed(boolean force) {
+        if (!ApiClient.isNetworkAvailable(null)) {
+            onNetworkLost();
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (!force && (isCheckingNewFeed || (now - lastPulseCheckAtMs < PULSE_CHECK_MIN_INTERVAL_MS))) {
+            return;
+        }
+        isCheckingNewFeed = true;
+        lastPulseCheckAtMs = now;
+
+        ApiClient.getApiService().getTravelSyncPulse().enqueue(new Callback<>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<SyncPulseResponse> call,
+                    @NonNull Response<SyncPulseResponse> response
+            ) {
+                isCheckingNewFeed = false;
+                if (!response.isSuccessful() || response.body() == null || !response.body().isSuccess()) {
+                    return;
+                }
+                SyncPulseResponse.Stamps stamps = response.body().getStamps();
+                String serverPlacesStamp = stamps != null ? stamps.getPlaces() : null;
+                if (serverPlacesStamp == null || serverPlacesStamp.isEmpty()) {
+                    return;
+                }
+                if (knownPlacesStamp == null || knownPlacesStamp.isEmpty()) {
+                    knownPlacesStamp = serverPlacesStamp;
+                    if (dataCache != null) {
+                        dataCache.savePlacesStamp(serverPlacesStamp);
+                    }
+                    return;
+                }
+                if (!knownPlacesStamp.equals(serverPlacesStamp)) {
+                    hasNewFeedAvailable = true;
+                    feedStatusLiveData.postValue(new FeedState(
+                            FeedStatus.NEW_FEED_AVAILABLE,
+                            lastFeedUpdatedAtMs,
+                            0
+                    ));
+                } else {
+                    FeedState current = getCurrentFeedState();
+                    if (current.getStatus() == FeedStatus.OFFLINE_CACHED
+                            || current.getStatus() == FeedStatus.ERROR) {
+                        feedStatusLiveData.postValue(new FeedState(
+                                hasLoadedPlacesFromNetwork ? FeedStatus.CACHED : FeedStatus.UPDATED,
+                                lastFeedUpdatedAtMs,
+                                0
+                        ));
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<SyncPulseResponse> call, @NonNull Throwable t) {
+                isCheckingNewFeed = false;
+            }
+        });
+    }
+
+    private void syncBaselinePlacesStamp() {
+        if (!ApiClient.isNetworkAvailable(null)) {
+            return;
+        }
+        ApiClient.getApiService().getTravelSyncPulse().enqueue(new Callback<SyncPulseResponse>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<SyncPulseResponse> call,
+                    @NonNull Response<SyncPulseResponse> response
+            ) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    SyncPulseResponse.Stamps stamps = response.body().getStamps();
+                    if (stamps != null && stamps.getPlaces() != null && !stamps.getPlaces().isEmpty()) {
+                        knownPlacesStamp = stamps.getPlaces();
+                        if (dataCache != null) {
+                            dataCache.savePlacesStamp(knownPlacesStamp);
+                        }
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<SyncPulseResponse> call, @NonNull Throwable t) {
+            }
+        });
+    }
+
     @Nullable
     public Destination getDestinationById(String id) {
         if (id == null) {
@@ -316,6 +473,18 @@ public final class DestinationRepository {
      */
     public void fetchPlacesFirstPage(boolean forceRefresh, @Nullable OnPlacesPageListener listener) {
         if (!forceRefresh && isPlacesCacheFresh()) {
+            long cachedAt = dataCache != null ? dataCache.getPlacesCachedAtMs() : lastFeedUpdatedAtMs;
+            if (cachedAt > 0) {
+                lastFeedUpdatedAtMs = cachedAt;
+            }
+            if (!hasNewFeedAvailable) {
+                feedStatusLiveData.postValue(new FeedState(
+                        ApiClient.isNetworkAvailable(null) ? FeedStatus.CACHED : FeedStatus.OFFLINE_CACHED,
+                        lastFeedUpdatedAtMs,
+                        0
+                ));
+            }
+            checkForNewFeed(false);
             if (listener != null) {
                 listener.onPlacesPageLoaded(getDestinations(), false, hasMorePages());
             }
@@ -325,7 +494,18 @@ public final class DestinationRepository {
         if (isLoadingFirstPage) {
             return;
         }
+        if (!ApiClient.isNetworkAvailable(null) && !destinations.isEmpty()) {
+            feedStatusLiveData.postValue(new FeedState(FeedStatus.OFFLINE_CACHED, lastFeedUpdatedAtMs, 0));
+            if (listener != null) {
+                listener.onPlacesPageLoaded(getDestinations(), false, hasMorePages());
+            }
+            return;
+        }
         isLoadingFirstPage = true;
+        feedStatusLiveData.postValue(new FeedState(FeedStatus.UPDATING, lastFeedUpdatedAtMs, 0));
+
+        final int previousTotal = totalPlaces;
+        final String previousFirstId = !destinations.isEmpty() ? destinations.get(0).getId() : null;
 
         ApiClient.getApiService().getPlaces(1, DEFAULT_PAGE_SIZE, null, null)
                 .enqueue(new Callback<ApiResponse<List<PlaceDto>>>() {
@@ -355,6 +535,15 @@ public final class DestinationRepository {
                             lastPage = meta != null && meta.getLastPage() > 0 ? meta.getLastPage() : 1;
                             totalPlaces = meta != null && meta.getTotal() > 0 ? meta.getTotal() : remoteList.size();
 
+                            int newCountHint = 0;
+                            if (hasLoadedPlacesFromNetwork && previousTotal > 0 && totalPlaces > previousTotal) {
+                                newCountHint = totalPlaces - previousTotal;
+                            } else if (hasLoadedPlacesFromNetwork && !remoteList.isEmpty()
+                                    && previousFirstId != null
+                                    && !previousFirstId.equals(remoteList.get(0).getId())) {
+                                newCountHint = 1;
+                            }
+
                             cachedPlaceDtos.clear();
                             cachedPlaceDtos.addAll(dtoList);
                             destinations.clear();
@@ -363,6 +552,8 @@ public final class DestinationRepository {
                                 bookmarkedRemoteIds.clear();
                             }
                             hasLoadedPlacesFromNetwork = true;
+                            hasNewFeedAvailable = false;
+                            lastFeedUpdatedAtMs = System.currentTimeMillis();
                             if (forceRefresh) {
                                 queryCache.clear();
                             }
@@ -378,19 +569,37 @@ public final class DestinationRepository {
                             }
 
                             destinationsLiveData.postValue(getDestinations());
+                            feedStatusLiveData.postValue(new FeedState(
+                                    FeedStatus.UPDATED,
+                                    lastFeedUpdatedAtMs,
+                                    newCountHint
+                            ));
+                            syncBaselinePlacesStamp();
                             SavedRepository.getInstance().syncAfterPlacesLoaded();
 
                             if (listener != null) {
                                 listener.onPlacesPageLoaded(getDestinations(), true, hasMorePages());
                             }
-                        } else if (listener != null) {
-                            listener.onPlacesPageLoaded(getDestinations(), false, hasMorePages());
+                        } else {
+                            feedStatusLiveData.postValue(new FeedState(
+                                    ApiClient.isNetworkAvailable(null) ? FeedStatus.ERROR : FeedStatus.OFFLINE_CACHED,
+                                    lastFeedUpdatedAtMs,
+                                    0
+                            ));
+                            if (listener != null) {
+                                listener.onPlacesPageLoaded(getDestinations(), false, hasMorePages());
+                            }
                         }
                     }
 
                     @Override
                     public void onFailure(@NonNull Call<ApiResponse<List<PlaceDto>>> call, @NonNull Throwable t) {
                         isLoadingFirstPage = false;
+                        feedStatusLiveData.postValue(new FeedState(
+                                ApiClient.isNetworkAvailable(null) ? FeedStatus.ERROR : FeedStatus.OFFLINE_CACHED,
+                                lastFeedUpdatedAtMs,
+                                0
+                        ));
                         if (listener != null) {
                             listener.onPlacesPageLoaded(getDestinations(), false, hasMorePages());
                         }

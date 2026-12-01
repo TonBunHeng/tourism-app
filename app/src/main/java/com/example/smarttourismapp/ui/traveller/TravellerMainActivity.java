@@ -25,6 +25,7 @@ import androidx.fragment.app.FragmentTransaction;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.remote.RealtimeProfileManager;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
+import com.example.smarttourismapp.ui.common.network.NetworkStatusBannerHelper;
 
 public class TravellerMainActivity extends AppCompatActivity {
 
@@ -101,6 +102,7 @@ public class TravellerMainActivity extends AppCompatActivity {
         });
 
         bindViews();
+        NetworkStatusBannerHelper.attach(this, findViewById(R.id.networkStatusBanner), null);
         initFragments(savedInstanceState);
         setupBottomNavigation();
         setupBackNavigation();
@@ -256,9 +258,21 @@ public class TravellerMainActivity extends AppCompatActivity {
     }
 
     private void updateBottomBarVisibility() {
+        boolean showBar = activeTab != TAB_CHAT;
         if (bottomNavBar != null) {
-            boolean showBar = activeTab != TAB_CHAT;
             bottomNavBar.setVisibility(showBar ? View.VISIBLE : View.GONE);
+        }
+        View networkBanner = findViewById(R.id.networkStatusBanner);
+        if (networkBanner != null && networkBanner.getLayoutParams() instanceof androidx.constraintlayout.widget.ConstraintLayout.LayoutParams) {
+            androidx.constraintlayout.widget.ConstraintLayout.LayoutParams lp =
+                    (androidx.constraintlayout.widget.ConstraintLayout.LayoutParams) networkBanner.getLayoutParams();
+            int targetBottomMargin = showBar
+                    ? 0
+                    : Math.round(68 * getResources().getDisplayMetrics().density);
+            if (lp.bottomMargin != targetBottomMargin) {
+                lp.bottomMargin = targetBottomMargin;
+                networkBanner.setLayoutParams(lp);
+            }
         }
         if (rootMain != null) {
             ViewCompat.requestApplyInsets(rootMain);

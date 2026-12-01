@@ -30,6 +30,7 @@ public final class TravelDataCache {
     private static final String KEY_PLACES_TOTAL = "cached_places_total";
     private static final String KEY_PLACES_PER_PAGE = "cached_places_per_page";
     private static final String KEY_PLACES_TIMESTAMP = "cached_places_timestamp";
+    private static final String KEY_PLACES_STAMP = "cached_places_stamp";
 
     private static final String KEY_CATEGORIES_JSON = "cached_categories_json";
     private static final String KEY_CATEGORIES_TIMESTAMP = "cached_categories_timestamp";
@@ -141,6 +142,22 @@ public final class TravelDataCache {
         }
         long ts = prefs.getLong(KEY_PLACES_TIMESTAMP, 0L);
         return System.currentTimeMillis() - ts < PLACES_TTL_MS;
+    }
+
+    public synchronized long getPlacesCachedAtMs() {
+        return prefs.getLong(KEY_PLACES_TIMESTAMP, 0L);
+    }
+
+    public synchronized void savePlacesStamp(@Nullable String stamp) {
+        if (stamp == null || stamp.isEmpty()) {
+            return;
+        }
+        prefs.edit().putString(KEY_PLACES_STAMP, stamp).apply();
+    }
+
+    @Nullable
+    public synchronized String getPlacesStamp() {
+        return prefs.getString(KEY_PLACES_STAMP, null);
     }
 
     public synchronized void saveCategories(@NonNull List<CategoryDto> categories) {

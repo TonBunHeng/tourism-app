@@ -20,6 +20,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.NetworkStatusMonitor;
 import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.BusinessBookingStatsDto;
@@ -255,6 +256,14 @@ public class BusinessHomeFragment extends Fragment {
                 .observe(getViewLifecycleOwner(), version -> {
                     if (version != null && version > seenBizVersion[0]) {
                         seenBizVersion[0] = version;
+                        fetchBusinessOverview();
+                    }
+                });
+
+        NetworkStatusMonitor.getInstance(requireContext())
+                .getNetworkStateLiveData()
+                .observe(getViewLifecycleOwner(), netState -> {
+                    if (netState != null && netState.isJustReconnected()) {
                         fetchBusinessOverview();
                     }
                 });

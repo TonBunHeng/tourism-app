@@ -25,6 +25,7 @@ import androidx.fragment.app.FragmentTransaction;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.remote.RealtimeProfileManager;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
+import com.example.smarttourismapp.ui.common.network.NetworkStatusBannerHelper;
 
 public class BusinessMainActivity extends AppCompatActivity {
 
@@ -89,6 +90,7 @@ public class BusinessMainActivity extends AppCompatActivity {
         });
 
         bindViews();
+        NetworkStatusBannerHelper.attach(this, findViewById(R.id.networkStatusBanner), null);
         initFragments(savedInstanceState);
         setupBottomNavigation();
         setupBackNavigation();
