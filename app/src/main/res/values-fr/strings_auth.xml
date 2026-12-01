@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="auth_signing_in">Connexion en cours…</string>
+    <string name="auth_creating_account">Création du compte…</string>
+    <string name="auth_sending">Envoi…</string>
+    <string name="auth_updating_password">Mise à jour…</string>
     <string name="auth_msg_welcome_back_title">Connecté</string>
     <string name="auth_msg_welcome_back_body">Bon retour, %s !</string>
     <string name="auth_msg_sign_in_failed_title">Échec de la connexion</string>

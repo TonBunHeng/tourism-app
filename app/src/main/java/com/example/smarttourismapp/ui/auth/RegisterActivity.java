@@ -60,10 +60,12 @@ public class RegisterActivity extends AppCompatActivity {
 
     // Action Buttons
     private MaterialButton btnSignUp;
+    private View layoutSignUpLoading;
 
     private AuthRepository authRepository;
     private CharSequence originalSignUpText;
     private boolean isTourismSelected = true;
+    private boolean isLoading = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -135,6 +137,7 @@ public class RegisterActivity extends AppCompatActivity {
         etOwnerConfirmPassword = findViewById(R.id.etOwnerConfirmPassword);
 
         btnSignUp = findViewById(R.id.btnSignUp);
+        layoutSignUpLoading = findViewById(R.id.layoutSignUpLoading);
         originalSignUpText = btnSignUp.getText();
     }
 
@@ -144,6 +147,9 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void selectTab(boolean tourism) {
+        if (isLoading) {
+            return;
+        }
         KeyboardUtils.hideKeyboard(getCurrentFocus());
         clearAllErrors();
         isTourismSelected = tourism;
@@ -252,6 +258,9 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void attemptRegister() {
+        if (isLoading) {
+            return;
+        }
         if (isTourismSelected) {
             registerTourismUser();
         } else {
@@ -442,8 +451,38 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void setLoading(boolean loading) {
-        btnSignUp.setEnabled(!loading);
-        btnSignUp.setText(loading ? "Creating account..." : originalSignUpText);
+        isLoading = loading;
+        btnSignUp.setClickable(!loading);
+        btnSignUp.setFocusable(!loading);
+        btnSignUp.setAlpha(loading ? 0.85f : 1f);
+        btnSignUp.setText(loading ? "" : originalSignUpText);
+        if (layoutSignUpLoading != null) {
+            layoutSignUpLoading.setVisibility(loading ? View.VISIBLE : View.GONE);
+        }
+        tvBack.setEnabled(!loading);
+        btnTabTourism.setEnabled(!loading);
+        btnTabOwner.setEnabled(!loading);
+
+        etTourismFirstName.setEnabled(!loading);
+        etTourismLastName.setEnabled(!loading);
+        etTourismEmail.setEnabled(!loading);
+        etTourismPhone.setEnabled(!loading);
+        etDatePicker.setEnabled(!loading);
+        etTourismPassword.setEnabled(!loading);
+        etTourismConfirmPassword.setEnabled(!loading);
+
+        etOwnerFirstName.setEnabled(!loading);
+        etOwnerLastName.setEnabled(!loading);
+        etBusinessOwnerName.setEnabled(!loading);
+        etOwnerPhone.setEnabled(!loading);
+        etOwnerEmail.setEnabled(!loading);
+        etStreetAddress.setEnabled(!loading);
+        etCity.setEnabled(!loading);
+        etStateProvince.setEnabled(!loading);
+        etCountry.setEnabled(!loading);
+        actBusinessType.setEnabled(!loading);
+        etOwnerPassword.setEnabled(!loading);
+        etOwnerConfirmPassword.setEnabled(!loading);
     }
 
     private String readText(TextInputEditText field) {

@@ -2,10 +2,13 @@ package com.example.smarttourismapp.ui.auth;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.Patterns;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.TextView;
 
@@ -26,11 +29,19 @@ import com.google.android.material.textfield.TextInputLayout;
 public class ForgotPasswordActivity extends AppCompatActivity {
 
     public static final String EXTRA_EMAIL = "extra_email";
+    private static final long SEND_LOADING_DELAY_MS = 400L;
 
     private TextView tvBack;
     private TextInputLayout tilEmail;
     private TextInputEditText etEmail;
     private MaterialButton btnSend;
+    private View layoutSendLoading;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private Runnable pendingNavigateRunnable;
+    private CharSequence originalSendText;
+    private int originalSendMinWidth;
+    private boolean isLoading = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,11 +64,31 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         setupActions();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (pendingNavigateRunnable == null && isLoading) {
+            setLoading(false);
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (pendingNavigateRunnable != null) {
+            handler.removeCallbacks(pendingNavigateRunnable);
+            pendingNavigateRunnable = null;
+        }
+        super.onDestroy();
+    }
+
     private void initViews() {
         tvBack = findViewById(R.id.tvBack);
         tilEmail = findViewById(R.id.tilEmail);
         etEmail = findViewById(R.id.etEmail);
         btnSend = findViewById(R.id.btnSend);
+        layoutSendLoading = findViewById(R.id.layoutSendLoading);
+        originalSendText = btnSend.getText();
+        originalSendMinWidth = btnSend.getMinWidth();
     }
 
     private void setupActions() {
@@ -93,6 +124,9 @@ public class ForgotPasswordActivity extends AppCompatActivity {
     }
 
     private void handleSendClick() {
+        if (isLoading) {
+            return;
+        }
         String email = etEmail.getText() != null ? etEmail.getText().toString().trim() : "";
 
         if (TextUtils.isEmpty(email)) {
@@ -108,14 +142,40 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         }
 
         KeyboardUtils.hideKeyboard(etEmail);
+        setLoading(true);
 
-        Intent intent = new Intent(ForgotPasswordActivity.this, ResetPasswordActivity.class);
-        intent.putExtra(EXTRA_EMAIL, email);
-        ActionMessage.putPendingSuccess(
-                intent,
-                getString(R.string.auth_reset_code_sent),
-                getString(R.string.auth_msg_reset_code_body, email)
-        );
-        startActivity(intent);
+        pendingNavigateRunnable = () -> {
+            pendingNavigateRunnable = null;
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            Intent intent = new Intent(ForgotPasswordActivity.this, ResetPasswordActivity.class);
+            intent.putExtra(EXTRA_EMAIL, email);
+            ActionMessage.putPendingSuccess(
+                    intent,
+                    getString(R.string.auth_reset_code_sent),
+                    getString(R.string.auth_msg_reset_code_body, email)
+            );
+            startActivity(intent);
+        };
+        handler.postDelayed(pendingNavigateRunnable, SEND_LOADING_DELAY_MS);
+    }
+
+    private void setLoading(boolean loading) {
+        isLoading = loading;
+        if (loading && btnSend.getWidth() > 0) {
+            btnSend.setMinWidth(btnSend.getWidth());
+        } else if (!loading) {
+            btnSend.setMinWidth(originalSendMinWidth);
+        }
+        btnSend.setClickable(!loading);
+        btnSend.setFocusable(!loading);
+        btnSend.setAlpha(loading ? 0.85f : 1f);
+        btnSend.setText(loading ? "" : originalSendText);
+        if (layoutSendLoading != null) {
+            layoutSendLoading.setVisibility(loading ? View.VISIBLE : View.GONE);
+        }
+        tvBack.setEnabled(!loading);
+        etEmail.setEnabled(!loading);
     }
 }

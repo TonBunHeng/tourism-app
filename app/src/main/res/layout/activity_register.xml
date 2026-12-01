@@ -725,17 +725,53 @@
         </LinearLayout>
 
         <!-- Sign Up Button -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSignUp"
-            style="@style/AppButton.Primary"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="@dimen/button_height"
-            android:layout_marginTop="@dimen/spacing_xxl"
-            android:text="@string/common_btn_sign_up"
-            android:textAllCaps="false"
-            android:textSize="@dimen/body_large"
-            android:textStyle="bold"
-            app:cornerRadius="@dimen/round_md" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xxl">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSignUp"
+                style="@style/AppButton.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height"
+                android:text="@string/common_btn_sign_up"
+                android:textAllCaps="false"
+                android:textSize="@dimen/body_large"
+                android:textStyle="bold"
+                app:cornerRadius="@dimen/round_md" />
+
+            <LinearLayout
+                android:id="@+id/layoutSignUpLoading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:elevation="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <ProgressBar
+                    android:id="@+id/progressSignUp"
+                    style="?android:attr/progressBarStyleSmall"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:indeterminateTint="@color/on_primary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_sm"
+                    android:fontFamily="sans-serif-medium"
+                    android:includeFontPadding="false"
+                    android:text="@string/auth_creating_account"
+                    android:textColor="@color/on_primary"
+                    android:textSize="16sp" />
+
+            </LinearLayout>
+
+        </FrameLayout>
 
         <!-- Footer: Already have an account? Sign In -->
 <!--        <LinearLayout-->
