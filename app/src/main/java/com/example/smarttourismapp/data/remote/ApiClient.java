@@ -1,8 +1,13 @@
 package com.example.smarttourismapp.data.remote;
 
 import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
+
+import androidx.annotation.Nullable;
 
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
@@ -10,11 +15,14 @@ import com.example.smarttourismapp.data.repository.SavedRepository;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+import okhttp3.Cache;
+import okhttp3.CacheControl;
 import okhttp3.MultipartBody;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -38,6 +46,7 @@ public final class ApiClient {
 
     public static final String REVERB_APP_KEY = "xkzgm2uqbfwzfzmwucs0";
     public static final int REVERB_PORT = 8080;
+    private static final long HTTP_CACHE_SIZE_BYTES = 10L * 1024L * 1024L; // 10 MB
 
     private static volatile Retrofit retrofit;
     private static volatile ApiService apiService;
@@ -51,6 +60,28 @@ public final class ApiClient {
         if (context != null) {
             appContext = context.getApplicationContext();
         }
+    }
+
+    public static boolean isNetworkAvailable(@Nullable Context context) {
+        Context ctx = context != null ? context.getApplicationContext() : appContext;
+        if (ctx == null) {
+            return true;
+        }
+        ConnectivityManager cm = (ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm == null) {
+            return true;
+        }
+        Network activeNetwork = cm.getActiveNetwork();
+        if (activeNetwork == null) {
+            return false;
+        }
+        NetworkCapabilities capabilities = cm.getNetworkCapabilities(activeNetwork);
+        return capabilities != null && (
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                        || capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+                        || capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+                        || capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        );
     }
 
     public static String getBaseUrl() {
@@ -123,47 +154,61 @@ public final class ApiClient {
             synchronized (ApiClient.class) {
                 if (retrofit == null) {
                     HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
-                    logging.setLevel(HttpLoggingInterceptor.Level.BODY);
+                    logging.setLevel(HttpLoggingInterceptor.Level.BASIC);
 
                     OkHttpClient.Builder httpClient = new OkHttpClient.Builder()
                             .connectTimeout(15, TimeUnit.SECONDS)
                             .readTimeout(25, TimeUnit.SECONDS)
-                            .writeTimeout(25, TimeUnit.SECONDS)
-                            .addInterceptor(chain -> {
-                                Request original = chain.request();
-                                Request.Builder builder = original.newBuilder()
-                                        .header("Accept", "application/json");
+                            .writeTimeout(25, TimeUnit.SECONDS);
 
-                                if (!(original.body() instanceof MultipartBody)
-                                        && original.header("Content-Type") == null) {
-                                    builder.header("Content-Type", "application/json");
-                                }
+                    if (appContext != null) {
+                        File cacheDir = new File(appContext.getCacheDir(), "http_cache");
+                        httpClient.cache(new Cache(cacheDir, HTTP_CACHE_SIZE_BYTES));
+                    }
 
-                                String sentToken = null;
-                                if (appContext != null) {
-                                    String token = SessionManager.getInstance(appContext).getToken();
-                                    if (token != null && !token.isEmpty()) {
-                                        sentToken = token;
-                                        builder.header("Authorization", "Bearer " + token);
-                                    }
-                                }
+                    httpClient.addInterceptor(chain -> {
+                        Request original = chain.request();
+                        Request.Builder builder = original.newBuilder()
+                                .header("Accept", "application/json");
 
-                                okhttp3.Response response = chain.proceed(builder.build());
-                                if (response.code() == 401 && sentToken != null && appContext != null) {
-                                    String path = original.url().encodedPath();
-                                    if (!path.endsWith("/travel/auth/login")
-                                            && !path.endsWith("/travel/auth/register")) {
-                                        SessionManager session = SessionManager.getInstance(appContext);
-                                        if (sentToken.equals(session.getToken())) {
-                                            session.clearSession();
-                                            SavedRepository.getInstance().clearSessionFavorites();
-                                            RealtimeProfileManager.getInstance(appContext).onSessionInvalidated();
-                                        }
-                                    }
+                        if ("GET".equalsIgnoreCase(original.method())
+                                && appContext != null
+                                && !isNetworkAvailable(appContext)) {
+                            builder.cacheControl(new CacheControl.Builder()
+                                    .onlyIfCached()
+                                    .maxStale(7, TimeUnit.DAYS)
+                                    .build());
+                        }
+
+                        if (!(original.body() instanceof MultipartBody)
+                                && original.header("Content-Type") == null) {
+                            builder.header("Content-Type", "application/json");
+                        }
+
+                        String sentToken = null;
+                        if (appContext != null) {
+                            String token = SessionManager.getInstance(appContext).getToken();
+                            if (token != null && !token.isEmpty()) {
+                                sentToken = token;
+                                builder.header("Authorization", "Bearer " + token);
+                            }
+                        }
+
+                        okhttp3.Response response = chain.proceed(builder.build());
+                        if (response.code() == 401 && sentToken != null && appContext != null) {
+                            String path = original.url().encodedPath();
+                            if (!path.endsWith("/travel/auth/login")
+                                    && !path.endsWith("/travel/auth/register")) {
+                                SessionManager session = SessionManager.getInstance(appContext);
+                                if (sentToken.equals(session.getToken())) {
+                                    session.clearSession();
+                                    SavedRepository.getInstance().clearSessionFavorites();
+                                    RealtimeProfileManager.getInstance(appContext).onSessionInvalidated();
                                 }
-                                return response;
-                            })
-                            .addInterceptor(logging);
+                            }
+                        }
+                        return response;
+                    }).addInterceptor(logging);
 
                     retrofit = new Retrofit.Builder()
                             .baseUrl(getBaseUrl())

@@ -10,6 +10,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
+import com.example.smarttourismapp.data.local.preferences.TravelDataCache;
 import com.example.smarttourismapp.data.remote.ApiClient;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.CategoryDto;
@@ -24,6 +25,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -36,14 +38,33 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Shared repository for Cambodia destinations backed by Laravel API
- * (/travel/places, /travel/categories, /travel/provinces)
- * with seeded local fallback data.
+ * Shared repository for Cambodia destinations backed by Laravel REST API + Pagination
+ * (/travel/places, /travel/categories, /travel/provinces) with persistent local caching
+ * to speed up rendering and save mobile data for travellers on roaming / tourist SIMs.
  */
 public final class DestinationRepository {
 
+    public static final int DEFAULT_PAGE_SIZE = 12;
+    private static final long QUERY_CACHE_TTL_MS = 5 * 60 * 1000L; // 5 minutes
+    private static final int MAX_QUERY_CACHE_ENTRIES = 20;
+
     public interface OnPlacesLoadedListener {
         void onPlacesLoaded(List<Destination> destinations, boolean fromNetwork);
+    }
+
+    public interface OnPlacesPageListener {
+        void onPlacesPageLoaded(List<Destination> destinations, boolean fromNetwork, boolean hasMore);
+    }
+
+    public interface OnFilteredPlacesListener {
+        void onFilteredPlacesLoaded(
+                List<Destination> items,
+                int currentPage,
+                int lastPage,
+                int total,
+                boolean fromNetwork,
+                boolean hasMore
+        );
     }
 
     public interface OnCategoriesLoadedListener {
@@ -54,11 +75,30 @@ public final class DestinationRepository {
         void onProvincesLoaded(List<ProvinceDto> provinces, boolean fromNetwork);
     }
 
+    private static final class CachedQueryEntry {
+        final List<Destination> items = new ArrayList<>();
+        int currentPage;
+        int lastPage;
+        int total;
+        long cachedAtMs;
+    }
+
     private static volatile DestinationRepository instance;
+
+    private TravelDataCache dataCache;
     private final List<Destination> destinations = new ArrayList<>();
+    private final List<PlaceDto> cachedPlaceDtos = new ArrayList<>();
     private final List<CategoryChip> cachedCategories = new ArrayList<>();
     private final List<ProvinceDto> cachedProvinces = new ArrayList<>();
     private final Set<Long> bookmarkedRemoteIds = new HashSet<>();
+
+    private final Map<String, CachedQueryEntry> queryCache =
+            new LinkedHashMap<>(16, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, CachedQueryEntry> eldest) {
+                    return size() > MAX_QUERY_CACHE_ENTRIES;
+                }
+            };
 
     private final MutableLiveData<List<Destination>> destinationsLiveData = new MutableLiveData<>();
     private final MutableLiveData<List<CategoryChip>> categoriesLiveData = new MutableLiveData<>();
@@ -68,12 +108,22 @@ public final class DestinationRepository {
     private boolean hasLoadedCategoriesFromNetwork = false;
     private boolean hasLoadedProvincesFromNetwork = false;
 
+    private int currentPage = 0;
+    private int lastPage = 1;
+    private int totalPlaces = 0;
+    private boolean isLoadingFirstPage = false;
+    private boolean isLoadingNextPage = false;
+
     private DestinationRepository() {
         seedDestinations();
         seedDefaultCategories();
         destinationsLiveData.setValue(getDestinations());
         categoriesLiveData.setValue(getCategoryChips());
         provincesLiveData.setValue(getProvinces());
+    }
+
+    public static void init(@NonNull Context context) {
+        getInstance().attachContext(context);
     }
 
     public static DestinationRepository getInstance() {
@@ -87,8 +137,55 @@ public final class DestinationRepository {
         return instance;
     }
 
+    public synchronized void attachContext(@NonNull Context context) {
+        if (dataCache != null) {
+            return;
+        }
+        dataCache = TravelDataCache.getInstance(context.getApplicationContext());
+        hydrateFromDiskCache();
+    }
+
+    private void hydrateFromDiskCache() {
+        if (dataCache == null) {
+            return;
+        }
+        TravelDataCache.CachedPlacesSnapshot snapshot = dataCache.loadPlaces();
+        if (snapshot != null && !snapshot.places.isEmpty()) {
+            cachedPlaceDtos.clear();
+            cachedPlaceDtos.addAll(snapshot.places);
+            destinations.clear();
+            for (PlaceDto dto : snapshot.places) {
+                boolean bookmarked = bookmarkedRemoteIds.contains(dto.getId());
+                destinations.add(mapPlaceDto(dto, bookmarked));
+            }
+            currentPage = Math.max(snapshot.currentPage, 1);
+            lastPage = Math.max(snapshot.lastPage, currentPage);
+            totalPlaces = Math.max(snapshot.total, destinations.size());
+            hasLoadedPlacesFromNetwork = true;
+            destinationsLiveData.postValue(getDestinations());
+        }
+
+        List<CategoryDto> diskCategories = dataCache.loadCategories();
+        if (!diskCategories.isEmpty()) {
+            List<CategoryChip> chips = buildCategoryChips(diskCategories);
+            cachedCategories.clear();
+            cachedCategories.addAll(chips);
+            hasLoadedCategoriesFromNetwork = true;
+            categoriesLiveData.postValue(getCategoryChips());
+        }
+
+        List<ProvinceDto> diskProvinces = dataCache.loadProvinces();
+        if (!diskProvinces.isEmpty()) {
+            List<ProvinceDto> sorted = sortProvinces(diskProvinces);
+            cachedProvinces.clear();
+            cachedProvinces.addAll(sorted);
+            hasLoadedProvincesFromNetwork = true;
+            provincesLiveData.postValue(getProvinces());
+        }
+    }
+
     public List<Destination> getDestinations() {
-        return Collections.unmodifiableList(destinations);
+        return Collections.unmodifiableList(new ArrayList<>(destinations));
     }
 
     public boolean hasLoadedPlacesFromNetwork() {
@@ -103,12 +200,40 @@ public final class DestinationRepository {
         return hasLoadedProvincesFromNetwork;
     }
 
+    public boolean isPlacesCacheFresh() {
+        return dataCache != null && dataCache.isPlacesFresh() && !destinations.isEmpty() && currentPage >= 1;
+    }
+
+    public int getCurrentPage() {
+        return currentPage;
+    }
+
+    public int getLastPage() {
+        return lastPage;
+    }
+
+    public int getTotalPlaces() {
+        return totalPlaces > 0 ? totalPlaces : destinations.size();
+    }
+
+    public boolean hasMorePages() {
+        return currentPage >= 1 && currentPage < lastPage;
+    }
+
+    public boolean isLoadingFirstPage() {
+        return isLoadingFirstPage;
+    }
+
+    public boolean isLoadingNextPage() {
+        return isLoadingNextPage;
+    }
+
     public List<CategoryChip> getCategoryChips() {
-        return Collections.unmodifiableList(cachedCategories);
+        return Collections.unmodifiableList(new ArrayList<>(cachedCategories));
     }
 
     public List<ProvinceDto> getProvinces() {
-        return Collections.unmodifiableList(cachedProvinces);
+        return Collections.unmodifiableList(new ArrayList<>(cachedProvinces));
     }
 
     public LiveData<List<Destination>> getDestinationsLiveData() {
@@ -133,7 +258,28 @@ public final class DestinationRepository {
                 return dest;
             }
         }
+        for (CachedQueryEntry entry : queryCache.values()) {
+            for (Destination dest : entry.items) {
+                if (id.equals(dest.getId())) {
+                    return dest;
+                }
+            }
+        }
         return null;
+    }
+
+    @Nullable
+    public PlaceDto getCachedPlaceDetail(long placeId, boolean allowStale) {
+        if (dataCache == null) {
+            return null;
+        }
+        return dataCache.loadPlaceDetail(placeId, allowStale);
+    }
+
+    public void savePlaceDetail(@Nullable PlaceDto place) {
+        if (dataCache != null && place != null) {
+            dataCache.savePlaceDetail(place);
+        }
     }
 
     public void markBookmarkedRemoteIds(@NonNull Set<Long> remoteIds) {
@@ -144,71 +290,317 @@ public final class DestinationRepository {
                 dest.setBookmarked(bookmarkedRemoteIds.contains(dest.getRemoteId()));
             }
         }
+        for (CachedQueryEntry entry : queryCache.values()) {
+            for (Destination dest : entry.items) {
+                if (dest.getRemoteId() > 0) {
+                    dest.setBookmarked(bookmarkedRemoteIds.contains(dest.getRemoteId()));
+                }
+            }
+        }
         destinationsLiveData.postValue(getDestinations());
     }
 
+    /**
+     * Backward-compatible wrapper that fetches page 1 (12 items) with cache awareness.
+     */
     public void fetchPlaces(boolean forceRefresh, @Nullable OnPlacesLoadedListener listener) {
-        if (hasLoadedPlacesFromNetwork && !forceRefresh) {
+        fetchPlacesFirstPage(forceRefresh, (list, fromNetwork, hasMore) -> {
             if (listener != null) {
-                listener.onPlacesLoaded(getDestinations(), true);
-            }
-            return;
-        }
-
-        ApiClient.getApiService().getPlaces(100, null, null).enqueue(new Callback<ApiResponse<List<PlaceDto>>>() {
-            @Override
-            public void onResponse(
-                    @NonNull Call<ApiResponse<List<PlaceDto>>> call,
-                    @NonNull Response<ApiResponse<List<PlaceDto>>> response
-            ) {
-                if (response.isSuccessful()
-                        && response.body() != null
-                        && response.body().isSuccess()
-                        && response.body().getData() != null) {
-
-                    Map<String, Boolean> previousBookmarks = new HashMap<>();
-                    for (Destination existing : destinations) {
-                        previousBookmarks.put(existing.getId(), existing.isBookmarked());
-                    }
-
-                    List<Destination> remoteList = new ArrayList<>();
-                    for (PlaceDto dto : response.body().getData()) {
-                        String id = String.valueOf(dto.getId());
-                        boolean bookmarked = bookmarkedRemoteIds.contains(dto.getId())
-                                || Boolean.TRUE.equals(previousBookmarks.get(id));
-                        remoteList.add(mapPlaceDto(dto, bookmarked));
-                    }
-
-                    destinations.clear();
-                    destinations.addAll(remoteList);
-                    if (remoteList.isEmpty()) {
-                        bookmarkedRemoteIds.clear();
-                    }
-                    hasLoadedPlacesFromNetwork = true;
-                    destinationsLiveData.postValue(getDestinations());
-                    SavedRepository.getInstance().syncAfterPlacesLoaded();
-
-                    if (listener != null) {
-                        listener.onPlacesLoaded(getDestinations(), true);
-                    }
-                } else if (listener != null) {
-                    listener.onPlacesLoaded(getDestinations(), false);
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<ApiResponse<List<PlaceDto>>> call, @NonNull Throwable t) {
-                if (listener != null) {
-                    listener.onPlacesLoaded(getDestinations(), false);
-                }
+                listener.onPlacesLoaded(list, fromNetwork);
             }
         });
     }
 
-    public void fetchCategories(boolean forceRefresh, @Nullable OnCategoriesLoadedListener listener) {
-        if (hasLoadedCategoriesFromNetwork && !forceRefresh) {
+    /**
+     * Fetches page 1 of places (12 items) via REST API, or immediately returns cached data if fresh.
+     */
+    public void fetchPlacesFirstPage(boolean forceRefresh, @Nullable OnPlacesPageListener listener) {
+        if (!forceRefresh && isPlacesCacheFresh()) {
             if (listener != null) {
-                listener.onCategoriesLoaded(getCategoryChips(), true);
+                listener.onPlacesPageLoaded(getDestinations(), false, hasMorePages());
+            }
+            return;
+        }
+
+        if (isLoadingFirstPage) {
+            return;
+        }
+        isLoadingFirstPage = true;
+
+        ApiClient.getApiService().getPlaces(1, DEFAULT_PAGE_SIZE, null, null)
+                .enqueue(new Callback<ApiResponse<List<PlaceDto>>>() {
+                    @Override
+                    public void onResponse(
+                            @NonNull Call<ApiResponse<List<PlaceDto>>> call,
+                            @NonNull Response<ApiResponse<List<PlaceDto>>> response
+                    ) {
+                        isLoadingFirstPage = false;
+                        if (response.isSuccessful()
+                                && response.body() != null
+                                && response.body().isSuccess()
+                                && response.body().getData() != null) {
+
+                            Map<String, Boolean> previousBookmarks = collectBookmarks();
+                            List<PlaceDto> dtoList = response.body().getData();
+                            List<Destination> remoteList = new ArrayList<>();
+                            for (PlaceDto dto : dtoList) {
+                                String id = String.valueOf(dto.getId());
+                                boolean bookmarked = bookmarkedRemoteIds.contains(dto.getId())
+                                        || Boolean.TRUE.equals(previousBookmarks.get(id));
+                                remoteList.add(mapPlaceDto(dto, bookmarked));
+                            }
+
+                            ApiResponse.Meta meta = response.body().getMeta();
+                            currentPage = meta != null && meta.getCurrentPage() > 0 ? meta.getCurrentPage() : 1;
+                            lastPage = meta != null && meta.getLastPage() > 0 ? meta.getLastPage() : 1;
+                            totalPlaces = meta != null && meta.getTotal() > 0 ? meta.getTotal() : remoteList.size();
+
+                            cachedPlaceDtos.clear();
+                            cachedPlaceDtos.addAll(dtoList);
+                            destinations.clear();
+                            destinations.addAll(remoteList);
+                            if (remoteList.isEmpty()) {
+                                bookmarkedRemoteIds.clear();
+                            }
+                            hasLoadedPlacesFromNetwork = true;
+                            if (forceRefresh) {
+                                queryCache.clear();
+                            }
+
+                            if (dataCache != null) {
+                                dataCache.savePlaces(
+                                        cachedPlaceDtos,
+                                        currentPage,
+                                        lastPage,
+                                        totalPlaces,
+                                        DEFAULT_PAGE_SIZE
+                                );
+                            }
+
+                            destinationsLiveData.postValue(getDestinations());
+                            SavedRepository.getInstance().syncAfterPlacesLoaded();
+
+                            if (listener != null) {
+                                listener.onPlacesPageLoaded(getDestinations(), true, hasMorePages());
+                            }
+                        } else if (listener != null) {
+                            listener.onPlacesPageLoaded(getDestinations(), false, hasMorePages());
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<List<PlaceDto>>> call, @NonNull Throwable t) {
+                        isLoadingFirstPage = false;
+                        if (listener != null) {
+                            listener.onPlacesPageLoaded(getDestinations(), false, hasMorePages());
+                        }
+                    }
+                });
+    }
+
+    /**
+     * Loads the next page (12 items) of the default feed and appends to the in-memory & disk cache.
+     */
+    public void loadNextPlacesPage(@Nullable OnPlacesPageListener listener) {
+        if (isLoadingNextPage || isLoadingFirstPage || !hasMorePages()) {
+            if (listener != null) {
+                listener.onPlacesPageLoaded(getDestinations(), false, hasMorePages());
+            }
+            return;
+        }
+
+        final int targetPage = currentPage + 1;
+        isLoadingNextPage = true;
+
+        ApiClient.getApiService().getPlaces(targetPage, DEFAULT_PAGE_SIZE, null, null)
+                .enqueue(new Callback<ApiResponse<List<PlaceDto>>>() {
+                    @Override
+                    public void onResponse(
+                            @NonNull Call<ApiResponse<List<PlaceDto>>> call,
+                            @NonNull Response<ApiResponse<List<PlaceDto>>> response
+                    ) {
+                        isLoadingNextPage = false;
+                        if (response.isSuccessful()
+                                && response.body() != null
+                                && response.body().isSuccess()
+                                && response.body().getData() != null) {
+
+                            Set<String> existingIds = new HashSet<>();
+                            for (Destination existing : destinations) {
+                                existingIds.add(existing.getId());
+                            }
+
+                            List<PlaceDto> dtoList = response.body().getData();
+                            for (PlaceDto dto : dtoList) {
+                                String id = String.valueOf(dto.getId());
+                                if (!existingIds.contains(id)) {
+                                    existingIds.add(id);
+                                    boolean bookmarked = bookmarkedRemoteIds.contains(dto.getId());
+                                    cachedPlaceDtos.add(dto);
+                                    destinations.add(mapPlaceDto(dto, bookmarked));
+                                }
+                            }
+
+                            ApiResponse.Meta meta = response.body().getMeta();
+                            currentPage = meta != null && meta.getCurrentPage() > 0 ? meta.getCurrentPage() : targetPage;
+                            lastPage = meta != null && meta.getLastPage() > 0 ? meta.getLastPage() : currentPage;
+                            totalPlaces = meta != null && meta.getTotal() > 0 ? meta.getTotal() : destinations.size();
+
+                            if (dataCache != null) {
+                                dataCache.savePlaces(
+                                        cachedPlaceDtos,
+                                        currentPage,
+                                        lastPage,
+                                        totalPlaces,
+                                        DEFAULT_PAGE_SIZE
+                                );
+                            }
+
+                            destinationsLiveData.postValue(getDestinations());
+                            if (listener != null) {
+                                listener.onPlacesPageLoaded(getDestinations(), true, hasMorePages());
+                            }
+                        } else if (listener != null) {
+                            listener.onPlacesPageLoaded(getDestinations(), false, hasMorePages());
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<List<PlaceDto>>> call, @NonNull Throwable t) {
+                        isLoadingNextPage = false;
+                        if (listener != null) {
+                            listener.onPlacesPageLoaded(getDestinations(), false, hasMorePages());
+                        }
+                    }
+                });
+    }
+
+    /**
+     * Paginated REST API query for category / search filtering with in-memory caching.
+     */
+    public void fetchFilteredPlaces(
+            int page,
+            @Nullable String search,
+            @Nullable Long categoryId,
+            boolean forceRefresh,
+            @Nullable OnFilteredPlacesListener listener
+    ) {
+        String normalizedSearch = search != null ? search.trim() : "";
+        Long normalizedCategoryId = (categoryId != null && categoryId > 0) ? categoryId : null;
+        String cacheKey = (normalizedCategoryId != null ? normalizedCategoryId : 0L)
+                + "|" + normalizedSearch.toLowerCase(Locale.US);
+
+        CachedQueryEntry cached = queryCache.get(cacheKey);
+        if (!forceRefresh && page == 1 && cached != null
+                && (System.currentTimeMillis() - cached.cachedAtMs < QUERY_CACHE_TTL_MS)) {
+            syncBookmarks(cached.items);
+            if (listener != null) {
+                listener.onFilteredPlacesLoaded(
+                        new ArrayList<>(cached.items),
+                        cached.currentPage,
+                        cached.lastPage,
+                        cached.total,
+                        false,
+                        cached.currentPage < cached.lastPage
+                );
+            }
+            return;
+        }
+
+        if (page > 1 && cached != null && page <= cached.currentPage) {
+            syncBookmarks(cached.items);
+            if (listener != null) {
+                listener.onFilteredPlacesLoaded(
+                        new ArrayList<>(cached.items),
+                        cached.currentPage,
+                        cached.lastPage,
+                        cached.total,
+                        false,
+                        cached.currentPage < cached.lastPage
+                );
+            }
+            return;
+        }
+
+        String querySearch = normalizedSearch.isEmpty() ? null : normalizedSearch;
+        ApiClient.getApiService().getPlaces(page, DEFAULT_PAGE_SIZE, querySearch, normalizedCategoryId)
+                .enqueue(new Callback<ApiResponse<List<PlaceDto>>>() {
+                    @Override
+                    public void onResponse(
+                            @NonNull Call<ApiResponse<List<PlaceDto>>> call,
+                            @NonNull Response<ApiResponse<List<PlaceDto>>> response
+                    ) {
+                        if (response.isSuccessful()
+                                && response.body() != null
+                                && response.body().isSuccess()
+                                && response.body().getData() != null) {
+
+                            Map<String, Boolean> previousBookmarks = collectBookmarks();
+                            List<PlaceDto> dtoList = response.body().getData();
+                            List<Destination> pageItems = new ArrayList<>();
+                            for (PlaceDto dto : dtoList) {
+                                String id = String.valueOf(dto.getId());
+                                boolean bookmarked = bookmarkedRemoteIds.contains(dto.getId())
+                                        || Boolean.TRUE.equals(previousBookmarks.get(id));
+                                pageItems.add(mapPlaceDto(dto, bookmarked));
+                            }
+
+                            ApiResponse.Meta meta = response.body().getMeta();
+                            int respPage = meta != null && meta.getCurrentPage() > 0 ? meta.getCurrentPage() : page;
+                            int respLast = meta != null && meta.getLastPage() > 0 ? meta.getLastPage() : respPage;
+                            int respTotal = meta != null && meta.getTotal() > 0 ? meta.getTotal() : pageItems.size();
+
+                            CachedQueryEntry entry = (page == 1 || cached == null)
+                                    ? new CachedQueryEntry()
+                                    : cached;
+                            if (page == 1) {
+                                entry.items.clear();
+                            }
+                            Set<String> seenIds = new HashSet<>();
+                            for (Destination existing : entry.items) {
+                                seenIds.add(existing.getId());
+                            }
+                            for (Destination item : pageItems) {
+                                if (!seenIds.contains(item.getId())) {
+                                    seenIds.add(item.getId());
+                                    entry.items.add(item);
+                                }
+                            }
+                            entry.currentPage = respPage;
+                            entry.lastPage = respLast;
+                            entry.total = Math.max(respTotal, entry.items.size());
+                            entry.cachedAtMs = System.currentTimeMillis();
+                            queryCache.put(cacheKey, entry);
+
+                            if (listener != null) {
+                                listener.onFilteredPlacesLoaded(
+                                        new ArrayList<>(entry.items),
+                                        entry.currentPage,
+                                        entry.lastPage,
+                                        entry.total,
+                                        true,
+                                        entry.currentPage < entry.lastPage
+                                );
+                            }
+                        } else if (listener != null) {
+                            listener.onFilteredPlacesLoaded(Collections.emptyList(), page, page, 0, false, false);
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<ApiResponse<List<PlaceDto>>> call, @NonNull Throwable t) {
+                        if (listener != null) {
+                            listener.onFilteredPlacesLoaded(Collections.emptyList(), page, page, 0, false, false);
+                        }
+                    }
+                });
+    }
+
+    public void fetchCategories(boolean forceRefresh, @Nullable OnCategoriesLoadedListener listener) {
+        boolean cacheFresh = dataCache != null && dataCache.isCategoriesFresh() && !cachedCategories.isEmpty();
+        if (!forceRefresh && (cacheFresh || hasLoadedCategoriesFromNetwork)) {
+            if (listener != null) {
+                listener.onCategoriesLoaded(getCategoryChips(), false);
             }
             return;
         }
@@ -224,28 +616,15 @@ public final class DestinationRepository {
                         && response.body().isSuccess()
                         && response.body().getData() != null) {
 
-                    List<CategoryDto> active = new ArrayList<>();
-                    for (CategoryDto dto : response.body().getData()) {
-                        if (dto.getName() != null && dto.getPlacesCount() > 0) {
-                            active.add(dto);
-                        }
-                    }
-                    active.sort((a, b) -> Integer.compare(b.getPlacesCount(), a.getPlacesCount()));
-
-                    List<CategoryChip> chips = new ArrayList<>();
-                    chips.add(new CategoryChip("All", "All", 0, false));
-                    for (CategoryDto dto : active) {
-                        chips.add(new CategoryChip(
-                                dto.getName(),
-                                dto.getName(),
-                                resolveDotColor(dto.getName()),
-                                true
-                        ));
-                    }
+                    List<CategoryDto> rawList = response.body().getData();
+                    List<CategoryChip> chips = buildCategoryChips(rawList);
 
                     cachedCategories.clear();
                     cachedCategories.addAll(chips);
                     hasLoadedCategoriesFromNetwork = true;
+                    if (dataCache != null) {
+                        dataCache.saveCategories(rawList);
+                    }
                     categoriesLiveData.postValue(getCategoryChips());
 
                     if (listener != null) {
@@ -266,9 +645,10 @@ public final class DestinationRepository {
     }
 
     public void fetchProvinces(boolean forceRefresh, @Nullable OnProvincesLoadedListener listener) {
-        if (hasLoadedProvincesFromNetwork && !forceRefresh) {
+        boolean cacheFresh = dataCache != null && dataCache.isProvincesFresh() && !cachedProvinces.isEmpty();
+        if (!forceRefresh && (cacheFresh || hasLoadedProvincesFromNetwork)) {
             if (listener != null) {
-                listener.onProvincesLoaded(getProvinces(), true);
+                listener.onProvincesLoaded(getProvinces(), false);
             }
             return;
         }
@@ -284,20 +664,15 @@ public final class DestinationRepository {
                         && response.body().isSuccess()
                         && response.body().getData() != null) {
 
-                    List<ProvinceDto> sorted = new ArrayList<>(response.body().getData());
-                    sorted.sort((a, b) -> {
-                        int byPlaces = Integer.compare(b.getPlacesCount(), a.getPlacesCount());
-                        if (byPlaces != 0) {
-                            return byPlaces;
-                        }
-                        String nameA = a.getName() != null ? a.getName() : "";
-                        String nameB = b.getName() != null ? b.getName() : "";
-                        return nameA.compareToIgnoreCase(nameB);
-                    });
+                    List<ProvinceDto> rawList = response.body().getData();
+                    List<ProvinceDto> sorted = sortProvinces(rawList);
 
                     cachedProvinces.clear();
                     cachedProvinces.addAll(sorted);
                     hasLoadedProvincesFromNetwork = true;
+                    if (dataCache != null) {
+                        dataCache.saveProvinces(rawList);
+                    }
                     provincesLiveData.postValue(getProvinces());
 
                     if (listener != null) {
@@ -326,6 +701,8 @@ public final class DestinationRepository {
         } else {
             bookmarkedRemoteIds.remove(destination.getRemoteId());
         }
+        syncBookmarkStateAcrossCaches(destination.getId(), destination.isBookmarked());
+
         if (!SessionManager.getInstance(context).isLoggedIn()) {
             return;
         }
@@ -347,6 +724,7 @@ public final class DestinationRepository {
                             } else {
                                 bookmarkedRemoteIds.remove(destination.getRemoteId());
                             }
+                            syncBookmarkStateAcrossCaches(destination.getId(), fav);
                             SavedRepository.getInstance().setSavedByDestinationId(destination.getId(), fav);
                             destinationsLiveData.postValue(getDestinations());
                         }
@@ -357,6 +735,74 @@ public final class DestinationRepository {
                         // Keep optimistic local toggle state
                     }
                 });
+    }
+
+    private void syncBookmarkStateAcrossCaches(String destinationId, boolean bookmarked) {
+        for (Destination dest : destinations) {
+            if (dest.getId().equals(destinationId)) {
+                dest.setBookmarked(bookmarked);
+            }
+        }
+        for (CachedQueryEntry entry : queryCache.values()) {
+            for (Destination dest : entry.items) {
+                if (dest.getId().equals(destinationId)) {
+                    dest.setBookmarked(bookmarked);
+                }
+            }
+        }
+    }
+
+    private void syncBookmarks(List<Destination> items) {
+        for (Destination item : items) {
+            if (item.getRemoteId() > 0) {
+                item.setBookmarked(bookmarkedRemoteIds.contains(item.getRemoteId()));
+            }
+        }
+    }
+
+    private Map<String, Boolean> collectBookmarks() {
+        Map<String, Boolean> map = new HashMap<>();
+        for (Destination existing : destinations) {
+            map.put(existing.getId(), existing.isBookmarked());
+        }
+        return map;
+    }
+
+    private List<CategoryChip> buildCategoryChips(@NonNull List<CategoryDto> rawList) {
+        List<CategoryDto> active = new ArrayList<>();
+        for (CategoryDto dto : rawList) {
+            if (dto.getName() != null && dto.getPlacesCount() > 0) {
+                active.add(dto);
+            }
+        }
+        active.sort((a, b) -> Integer.compare(b.getPlacesCount(), a.getPlacesCount()));
+
+        List<CategoryChip> chips = new ArrayList<>();
+        chips.add(new CategoryChip(0L, "All", "All", 0, false));
+        for (CategoryDto dto : active) {
+            chips.add(new CategoryChip(
+                    dto.getId(),
+                    dto.getName(),
+                    dto.getName(),
+                    resolveDotColor(dto.getName()),
+                    true
+            ));
+        }
+        return chips;
+    }
+
+    private List<ProvinceDto> sortProvinces(@NonNull List<ProvinceDto> rawList) {
+        List<ProvinceDto> sorted = new ArrayList<>(rawList);
+        sorted.sort((a, b) -> {
+            int byPlaces = Integer.compare(b.getPlacesCount(), a.getPlacesCount());
+            if (byPlaces != 0) {
+                return byPlaces;
+            }
+            String nameA = a.getName() != null ? a.getName() : "";
+            String nameB = b.getName() != null ? b.getName() : "";
+            return nameA.compareToIgnoreCase(nameB);
+        });
+        return sorted;
     }
 
     private Destination mapPlaceDto(PlaceDto dto, boolean bookmarked) {

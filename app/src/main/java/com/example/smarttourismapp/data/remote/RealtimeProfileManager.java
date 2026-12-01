@@ -8,7 +8,6 @@ import androidx.annotation.NonNull;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.SyncPulseResponse;
-import com.example.smarttourismapp.data.repository.DestinationRepository;
 import com.example.smarttourismapp.data.repository.SavedRepository;
 import com.example.smarttourismapp.model.User;
 import com.google.gson.Gson;
@@ -17,7 +16,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.pusher.client.Pusher;
 import com.pusher.client.PusherOptions;
-import com.pusher.client.channel.ChannelEventListener;
 import com.pusher.client.channel.PrivateChannelEventListener;
 import com.pusher.client.channel.PusherEvent;
 import com.pusher.client.connection.ConnectionEventListener;
@@ -37,14 +35,20 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
+/**
+ * Manages real-time updates ONLY for essential authenticated user/business features:
+ * - Private user WebSocket channel (profile updates, notifications, favorites, business alerts)
+ * - Business owner sync pulse fallback for live bookings, payouts, and reviews
+ *
+ * Public catalog feeds (Home Feed & Explore places, categories, provinces) are intentionally
+ * served via REST API + Pagination + Caching to minimize mobile data usage for travellers.
+ */
 public final class RealtimeProfileManager {
 
     private static final String TAG = "RealtimeProfileManager";
-    private static final String CHANNEL_PUBLIC_SYNC = "app-sync";
     private static final String EVENT_PROFILE_UPDATED = "profile.updated";
-    private static final String EVENT_DATA_CHANGED = "data.changed";
     private static final String EVENT_USER_DATA_CHANGED = "user.data.changed";
-    private static final long PULSE_INTERVAL_SECONDS = 4L;
+    private static final long BUSINESS_PULSE_INTERVAL_SECONDS = 8L;
 
     private static volatile RealtimeProfileManager instance;
 
@@ -57,10 +61,6 @@ public final class RealtimeProfileManager {
     private ScheduledExecutorService pulseExecutor;
     private Call<SyncPulseResponse> activePulseCall;
 
-    private String lastPlacesStamp;
-    private String lastCategoriesStamp;
-    private String lastProvincesStamp;
-    private String lastFavoritesStamp;
     private String lastNotificationsStamp;
     private String lastUserSelfStamp;
     private String lastBusinessesStamp;
@@ -92,15 +92,26 @@ public final class RealtimeProfileManager {
         String token = sessionManager.getToken();
         User user = sessionManager.getUser();
         boolean loggedIn = sessionManager.isLoggedIn() && user != null && user.getId() > 0 && token != null;
-        long targetUserId = loggedIn ? user.getId() : -1L;
-        String targetToken = loggedIn ? token : null;
+
+        if (!loggedIn) {
+            // Guests browsing Home / Explore use REST API + Pagination + Cache only (no WebSocket/polling)
+            disconnect();
+            return;
+        }
+
+        long targetUserId = user.getId();
+        boolean isOwner = sessionManager.isBusinessOwner();
 
         if (pusher != null
                 && subscribedUserId == targetUserId
-                && Objects.equals(targetToken, connectedToken)) {
+                && Objects.equals(token, connectedToken)) {
             ConnectionState state = pusher.getConnection().getState();
             if (state == ConnectionState.CONNECTED || state == ConnectionState.CONNECTING) {
-                startPulsePolling();
+                if (isOwner) {
+                    startBusinessPulsePolling();
+                } else {
+                    stopPulsePolling();
+                }
                 return;
             }
         }
@@ -113,18 +124,16 @@ public final class RealtimeProfileManager {
                 .setWssPort(ApiClient.REVERB_PORT)
                 .setUseTLS(false);
 
-        if (loggedIn) {
-            HttpAuthorizer authorizer = new HttpAuthorizer(ApiClient.getBaseUrl() + "broadcasting/auth");
-            Map<String, String> headers = new HashMap<>();
-            headers.put("Authorization", "Bearer " + token);
-            headers.put("Accept", "application/json");
-            authorizer.setHeaders(headers);
-            options.setAuthorizer(authorizer);
-        }
+        HttpAuthorizer authorizer = new HttpAuthorizer(ApiClient.getBaseUrl() + "broadcasting/auth");
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Authorization", "Bearer " + token);
+        headers.put("Accept", "application/json");
+        authorizer.setHeaders(headers);
+        options.setAuthorizer(authorizer);
 
         pusher = new Pusher(ApiClient.REVERB_APP_KEY, options);
         subscribedUserId = targetUserId;
-        connectedToken = targetToken;
+        connectedToken = token;
 
         pusher.connect(new ConnectionEventListener() {
             @Override
@@ -138,62 +147,47 @@ public final class RealtimeProfileManager {
             }
         }, ConnectionState.ALL);
 
-        // Public shared catalog channel (places, categories, provinces, global notifications)
-        pusher.subscribe(CHANNEL_PUBLIC_SYNC, new ChannelEventListener() {
+        // Private user channel for essential real-time events only
+        String channelName = "private-user." + targetUserId;
+        pusher.subscribePrivate(channelName, new PrivateChannelEventListener() {
             @Override
-            public void onSubscriptionSucceeded(String channelName) {
-                Log.d(TAG, "Subscribed to " + channelName);
+            public void onAuthenticationFailure(String message, Exception e) {
+                Log.w(TAG, "Private channel auth failed: " + message, e);
+            }
+
+            @Override
+            public void onSubscriptionSucceeded(String channel) {
+                Log.d(TAG, "Subscribed to " + channel);
             }
 
             @Override
             public void onEvent(PusherEvent event) {
-                if (event != null && event.getData() != null) {
-                    handleDataChangedEvent(event.getData());
+                if (event == null || event.getData() == null) {
+                    return;
+                }
+                String eventName = event.getEventName();
+                if (EVENT_PROFILE_UPDATED.equals(eventName)) {
+                    handleProfileUpdatedEvent(event.getData());
+                } else if (EVENT_USER_DATA_CHANGED.equals(eventName)) {
+                    handleUserDataChangedEvent(event.getData());
                 }
             }
-        }, EVENT_DATA_CHANGED);
+        }, EVENT_PROFILE_UPDATED, EVENT_USER_DATA_CHANGED);
 
-        // Private user channel (profile updates, favorites, notifications, business stats)
-        if (loggedIn) {
-            String channelName = "private-user." + targetUserId;
-            pusher.subscribePrivate(channelName, new PrivateChannelEventListener() {
-                @Override
-                public void onAuthenticationFailure(String message, Exception e) {
-                    Log.w(TAG, "Private channel auth failed: " + message, e);
-                }
-
-                @Override
-                public void onSubscriptionSucceeded(String channel) {
-                    Log.d(TAG, "Subscribed to " + channel);
-                }
-
-                @Override
-                public void onEvent(PusherEvent event) {
-                    if (event == null || event.getData() == null) {
-                        return;
-                    }
-                    String eventName = event.getEventName();
-                    if (EVENT_PROFILE_UPDATED.equals(eventName)) {
-                        handleProfileUpdatedEvent(event.getData());
-                    } else if (EVENT_USER_DATA_CHANGED.equals(eventName)) {
-                        handleDataChangedEvent(event.getData());
-                    }
-                }
-            }, EVENT_PROFILE_UPDATED, EVENT_USER_DATA_CHANGED);
+        // Only business owners use pulse polling fallback for live bookings/payouts/reviews;
+        // Travellers rely solely on private WebSocket push without periodic HTTP polling.
+        if (isOwner) {
+            startBusinessPulsePolling();
         }
-
-        startPulsePolling();
     }
 
     public synchronized void onSessionInvalidated() {
         Log.i(TAG, "Session invalidated (401); resetting private realtime state");
         resetPrivateStamps();
         disconnect();
-        connect();
     }
 
     private void resetPrivateStamps() {
-        lastFavoritesStamp = null;
         lastNotificationsStamp = null;
         lastUserSelfStamp = null;
         lastBusinessesStamp = null;
@@ -206,19 +200,19 @@ public final class RealtimeProfileManager {
         lastLatestBusinessId = null;
     }
 
-    private synchronized void startPulsePolling() {
+    private synchronized void startBusinessPulsePolling() {
         if (pulseExecutor != null && !pulseExecutor.isShutdown()) {
             return;
         }
         pulseExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
-            Thread t = new Thread(r, "sync-pulse-poller");
+            Thread t = new Thread(r, "business-sync-pulse-poller");
             t.setDaemon(true);
             return t;
         });
         pulseExecutor.scheduleWithFixedDelay(
-                this::pollSyncPulse,
-                1L,
-                PULSE_INTERVAL_SECONDS,
+                this::pollBusinessSyncPulse,
+                2L,
+                BUSINESS_PULSE_INTERVAL_SECONDS,
                 TimeUnit.SECONDS
         );
     }
@@ -235,16 +229,17 @@ public final class RealtimeProfileManager {
         }
     }
 
-    private void pollSyncPulse() {
+    private void pollBusinessSyncPulse() {
+        SessionManager session = SessionManager.getInstance(appContext);
+        if (!session.isLoggedIn() || !session.isBusinessOwner()) {
+            stopPulsePolling();
+            return;
+        }
         if (!pulseInFlight.compareAndSet(false, true)) {
             return;
         }
         ApiClient.init(appContext);
-        SessionManager session = SessionManager.getInstance(appContext);
-        boolean isOwnerPulse = session.isLoggedIn() && session.isBusinessOwner();
-        Call<SyncPulseResponse> call = isOwnerPulse
-                ? ApiClient.getApiService().getBusinessSyncPulse()
-                : ApiClient.getApiService().getTravelSyncPulse();
+        Call<SyncPulseResponse> call = ApiClient.getApiService().getBusinessSyncPulse();
         activePulseCall = call;
 
         call.enqueue(new Callback<SyncPulseResponse>() {
@@ -255,7 +250,7 @@ public final class RealtimeProfileManager {
             ) {
                 pulseInFlight.set(false);
                 if (response.isSuccessful() && response.body() != null) {
-                    handlePulseResponse(response.body(), isOwnerPulse);
+                    handleBusinessPulseResponse(response.body());
                 }
             }
 
@@ -266,69 +261,17 @@ public final class RealtimeProfileManager {
         });
     }
 
-    private synchronized void handlePulseResponse(SyncPulseResponse pulse, boolean isOwnerPulse) {
+    private synchronized void handleBusinessPulseResponse(SyncPulseResponse pulse) {
         if (pulse == null || !pulse.isSuccess()) {
             return;
         }
-        SyncPulseResponse.Stamps stamps = pulse.getStamps();
-        DestinationRepository destRepo = DestinationRepository.getInstance();
-
-        if (stamps != null) {
-            String placesStamp = stamps.getPlaces();
-            if (placesStamp != null) {
-                boolean changed = lastPlacesStamp != null && !Objects.equals(lastPlacesStamp, placesStamp);
-                boolean clearedOnServer = placesStamp.startsWith("0:")
-                        && !destRepo.getDestinations().isEmpty();
-                lastPlacesStamp = placesStamp;
-                if (changed || clearedOnServer) {
-                    destRepo.fetchPlaces(true, null);
-                    RealtimeSyncBus.getInstance().notifyPlacesChanged();
-                }
-            }
-
-            String categoriesStamp = stamps.getCategories();
-            if (categoriesStamp != null) {
-                boolean changed = lastCategoriesStamp != null
-                        && !Objects.equals(lastCategoriesStamp, categoriesStamp);
-                boolean clearedOnServer = categoriesStamp.startsWith("0:")
-                        && destRepo.getCategoryChips().size() > 1;
-                lastCategoriesStamp = categoriesStamp;
-                if (changed || clearedOnServer) {
-                    destRepo.fetchCategories(true, null);
-                }
-            }
-
-            String provincesStamp = stamps.getProvinces();
-            if (provincesStamp != null) {
-                boolean changed = lastProvincesStamp != null
-                        && !Objects.equals(lastProvincesStamp, provincesStamp);
-                boolean clearedOnServer = provincesStamp.startsWith("0:")
-                        && !destRepo.getProvinces().isEmpty();
-                lastProvincesStamp = provincesStamp;
-                if (changed || clearedOnServer) {
-                    destRepo.fetchProvinces(true, null);
-                }
-            }
-        }
-
         SessionManager session = SessionManager.getInstance(appContext);
-        if (!session.isLoggedIn()) {
+        if (!session.isLoggedIn() || !session.isBusinessOwner()) {
             return;
         }
 
+        SyncPulseResponse.Stamps stamps = pulse.getStamps();
         if (stamps != null) {
-            String favoritesStamp = stamps.getFavorites();
-            if (favoritesStamp != null) {
-                boolean changed = lastFavoritesStamp != null
-                        && !Objects.equals(lastFavoritesStamp, favoritesStamp);
-                boolean clearedOnServer = favoritesStamp.startsWith("0:")
-                        && !SavedRepository.getInstance().getSavedPlaces().isEmpty();
-                lastFavoritesStamp = favoritesStamp;
-                if (changed || clearedOnServer) {
-                    SavedRepository.getInstance().fetchFavorites(appContext, null);
-                }
-            }
-
             String notificationsStamp = stamps.getNotifications();
             boolean notifChanged = notificationsStamp != null
                     && lastNotificationsStamp != null
@@ -353,55 +296,53 @@ public final class RealtimeProfileManager {
             }
         }
 
-        if (isOwnerPulse) {
-            boolean businessChanged = false;
-            if (stamps != null) {
-                if (hasChanged(lastBusinessesStamp, stamps.getBusinesses())) {
-                    businessChanged = true;
-                }
-                if (stamps.getBusinesses() != null) {
-                    lastBusinessesStamp = stamps.getBusinesses();
-                }
-                if (hasChanged(lastOwnerBookingsStamp, stamps.getOwnerBookings())) {
-                    businessChanged = true;
-                }
-                if (stamps.getOwnerBookings() != null) {
-                    lastOwnerBookingsStamp = stamps.getOwnerBookings();
-                }
-                if (hasChanged(lastPayoutsStamp, stamps.getPayouts())) {
-                    businessChanged = true;
-                }
-                if (stamps.getPayouts() != null) {
-                    lastPayoutsStamp = stamps.getPayouts();
-                }
-                if (hasChanged(lastReviewsStamp, stamps.getReviews())) {
-                    businessChanged = true;
-                }
-                if (stamps.getReviews() != null) {
-                    lastReviewsStamp = stamps.getReviews();
-                }
-            }
-            if (hasChanged(lastLatestBookingId, pulse.getLatestBookingId())) {
+        boolean businessChanged = false;
+        if (stamps != null) {
+            if (hasChanged(lastBusinessesStamp, stamps.getBusinesses())) {
                 businessChanged = true;
             }
-            if (pulse.getLatestBookingId() != null) {
-                lastLatestBookingId = pulse.getLatestBookingId();
+            if (stamps.getBusinesses() != null) {
+                lastBusinessesStamp = stamps.getBusinesses();
             }
-            if (hasChanged(lastLatestReviewId, pulse.getLatestReviewId())) {
+            if (hasChanged(lastOwnerBookingsStamp, stamps.getOwnerBookings())) {
                 businessChanged = true;
             }
-            if (pulse.getLatestReviewId() != null) {
-                lastLatestReviewId = pulse.getLatestReviewId();
+            if (stamps.getOwnerBookings() != null) {
+                lastOwnerBookingsStamp = stamps.getOwnerBookings();
             }
-            if (hasChanged(lastLatestBusinessId, pulse.getLatestBusinessId())) {
+            if (hasChanged(lastPayoutsStamp, stamps.getPayouts())) {
                 businessChanged = true;
             }
-            if (pulse.getLatestBusinessId() != null) {
-                lastLatestBusinessId = pulse.getLatestBusinessId();
+            if (stamps.getPayouts() != null) {
+                lastPayoutsStamp = stamps.getPayouts();
             }
-            if (businessChanged) {
-                RealtimeSyncBus.getInstance().notifyBusinessChanged();
+            if (hasChanged(lastReviewsStamp, stamps.getReviews())) {
+                businessChanged = true;
             }
+            if (stamps.getReviews() != null) {
+                lastReviewsStamp = stamps.getReviews();
+            }
+        }
+        if (hasChanged(lastLatestBookingId, pulse.getLatestBookingId())) {
+            businessChanged = true;
+        }
+        if (pulse.getLatestBookingId() != null) {
+            lastLatestBookingId = pulse.getLatestBookingId();
+        }
+        if (hasChanged(lastLatestReviewId, pulse.getLatestReviewId())) {
+            businessChanged = true;
+        }
+        if (pulse.getLatestReviewId() != null) {
+            lastLatestReviewId = pulse.getLatestReviewId();
+        }
+        if (hasChanged(lastLatestBusinessId, pulse.getLatestBusinessId())) {
+            businessChanged = true;
+        }
+        if (pulse.getLatestBusinessId() != null) {
+            lastLatestBusinessId = pulse.getLatestBusinessId();
+        }
+        if (businessChanged) {
+            RealtimeSyncBus.getInstance().notifyBusinessChanged();
         }
     }
 
@@ -447,7 +388,7 @@ public final class RealtimeProfileManager {
         }
     }
 
-    private void handleDataChangedEvent(String rawData) {
+    private void handleUserDataChangedEvent(String rawData) {
         try {
             JsonElement root = JsonParser.parseString(rawData);
             if (!root.isJsonObject()) {
@@ -458,19 +399,9 @@ public final class RealtimeProfileManager {
                 return;
             }
             String scope = obj.get("scope").getAsString();
-            Log.d(TAG, "Real-time sync event received for scope: " + scope);
+            Log.d(TAG, "Real-time user sync event received for scope: " + scope);
 
             switch (scope) {
-                case "places":
-                    DestinationRepository.getInstance().fetchPlaces(true, null);
-                    RealtimeSyncBus.getInstance().notifyPlacesChanged();
-                    break;
-                case "categories":
-                    DestinationRepository.getInstance().fetchCategories(true, null);
-                    break;
-                case "provinces":
-                    DestinationRepository.getInstance().fetchProvinces(true, null);
-                    break;
                 case "favorites":
                     SavedRepository.getInstance().fetchFavorites(appContext, null);
                     break;
@@ -484,7 +415,7 @@ public final class RealtimeProfileManager {
                     break;
             }
         } catch (Exception e) {
-            Log.w(TAG, "Failed to parse data change payload", e);
+            Log.w(TAG, "Failed to parse user data change payload", e);
         }
     }
 
@@ -492,7 +423,6 @@ public final class RealtimeProfileManager {
         stopPulsePolling();
         if (pusher != null) {
             try {
-                pusher.unsubscribe(CHANNEL_PUBLIC_SYNC);
                 if (subscribedUserId > 0) {
                     pusher.unsubscribe("private-user." + subscribedUserId);
                 }

@@ -11,6 +11,10 @@
     <string name="traveller_empty_title">No destinations found</string>
     <string name="traveller_empty_subtitle">Try another keyword, category, or reset your filters.</string>
     <string name="traveller_reset_filters">Reset Filters</string>
+    <string name="traveller_loading_more">Loading more destinations…</string>
+    <string name="traveller_load_more_format">Showing %1$d of %2$d • Tap to load more</string>
+    <string name="traveller_all_places_loaded">All destinations loaded</string>
+    <string name="traveller_tap_retry_load_more">Could not load more • Tap to retry</string>
     <string name="traveller_filter_title">Sort &amp; Filter</string>
     <string name="traveller_sort_by">Sort by</string>
     <string name="traveller_sort_recommended">Recommended</string>
