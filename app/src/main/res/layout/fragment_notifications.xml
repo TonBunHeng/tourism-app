@@ -5,196 +5,125 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/notif_screen_bg"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    tools:context=".ui.notifications.NotificationsFragment">
 
-    <!-- ═══════════════════════════════════════
-         TOP APP BAR
-    ════════════════════════════════════════ -->
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/layoutTopBar"
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:background="@color/notif_header_bg"
-        android:paddingStart="4dp"
-        android:paddingEnd="8dp">
-
-        <!-- Back Arrow -->
-        <ImageView
-            android:id="@+id/ivBack"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:contentDescription="@null"
-            android:focusable="true"
-            android:padding="8dp"
-            android:src="@drawable/arrow_back_24"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:tint="@color/text_primary" />
-
-        <!-- Title -->
-        <TextView
-            android:id="@+id/tvTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:fontFamily="sans-serif-medium"
-            android:text="Notifications"
-            android:textColor="@color/text_primary"
-            android:textSize="@dimen/title_medium"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/ivDoubleCheck"
-            app:layout_constraintStart_toEndOf="@id/ivBack"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <!-- Double Check Icon -->
-        <ImageView
-            android:id="@+id/ivDoubleCheck"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:contentDescription="@null"
-            android:focusable="true"
-            android:padding="6dp"
-            android:src="@drawable/ic_double_check"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/ivFilter"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <!-- Filter Icon -->
-        <ImageView
-            android:id="@+id/ivFilter"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:contentDescription="@null"
-            android:focusable="true"
-            android:padding="6dp"
-            android:src="@drawable/ic_filter_tune"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/ivAvatar"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <!-- Avatar -->
-        <ImageView
-            android:id="@+id/ivAvatar"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:background="@drawable/bg_avatar_circle"
-            android:clickable="true"
-            android:contentDescription="@null"
-            android:focusable="true"
-            android:src="@drawable/ic_user_avatar"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <!-- Thin top divider -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/notif_card_stroke" />
-
-    <!-- ═══════════════════════════════════════
-         NOTIFICATION HEADER ROW
-    ════════════════════════════════════════ -->
+    <!-- Unified Navy Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/notif_header_bg"
+        android:background="@color/traveller_navy"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingTop="10dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="10dp">
+        android:paddingHorizontal="18dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="16dp">
 
-        <!-- Blue dot -->
-        <View
-            android:layout_width="8dp"
-            android:layout_height="8dp"
-            android:background="@drawable/bg_dot_circle"
-            android:backgroundTint="@color/notif_accent_blue" />
+        <ImageButton
+            android:id="@+id/ivBack"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_circle_white"
+            android:contentDescription="@string/cd_back"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_detail_back"
+            app:tint="@color/traveller_text_dark" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:fontFamily="sans-serif-medium"
-            android:text="Notifications"
-            android:textColor="@color/text_primary"
-            android:textSize="@dimen/body_large"
-            android:textStyle="bold" />
-
-        <!-- "2 New" badge -->
-        <TextView
-            android:id="@+id/tvNewBadge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_notif_badge"
-            android:paddingStart="10dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="10dp"
-            android:paddingBottom="2dp"
-            android:text="2 New"
-            android:textColor="@color/notif_badge_new_text"
-            android:textSize="@dimen/label_medium"
-            android:textStyle="bold" />
-
-        <View
+        <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-        <!-- Mark all read -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/notif_header_title"
+                    android:textColor="#FFFFFF"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvNewBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_notif_badge"
+                    android:fontFamily="sans-serif-medium"
+                    android:includeFontPadding="false"
+                    android:paddingHorizontal="9dp"
+                    android:paddingVertical="3dp"
+                    android:textColor="#FFFFFF"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    tools:text="2 New" />
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvUnreadAlerts"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="#B8D0EC"
+                android:textSize="12sp"
+                tools:text="2 Unread alerts" />
+
+        </LinearLayout>
+
         <LinearLayout
             android:id="@+id/btnMarkAllRead"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_notif_mark_read"
+            android:background="@drawable/bg_notif_header_pill"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="10dp"
-            android:paddingTop="6dp"
-            android:paddingEnd="10dp"
-            android:paddingBottom="6dp">
+            android:paddingHorizontal="11dp"
+            android:paddingVertical="7dp">
 
             <ImageView
                 android:layout_width="14dp"
                 android:layout_height="14dp"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_double_check" />
+                android:src="@drawable/ic_double_check"
+                app:tint="#FFFFFF" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:text="Mark all read"
-                android:textColor="@color/notif_mark_read_text"
-                android:textSize="@dimen/label_medium"
+                android:layout_marginStart="5dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/notif_mark_all_read"
+                android:textColor="#FFFFFF"
+                android:textSize="11.5sp"
                 android:textStyle="bold" />
+
         </LinearLayout>
+
     </LinearLayout>
 
-    <!-- ═══════════════════════════════════════
-         TAB ROW  (All · Trips & Bookings · AI Insights)
-    ════════════════════════════════════════ -->
+    <!-- Filter Chips -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/notif_header_bg"
-        android:paddingStart="16dp"
-        android:paddingBottom="10dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="8dp"
         android:scrollbars="none">
 
         <LinearLayout
@@ -203,103 +132,97 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <!-- All (active) -->
+            <!-- All -->
             <LinearLayout
                 android:id="@+id/tabAll"
                 android:layout_width="wrap_content"
-                android:layout_height="34dp"
-                android:background="@drawable/bg_notif_tab_active"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_biz_chip_dark_selected"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp">
+                android:paddingHorizontal="15dp">
 
                 <TextView
                     android:id="@+id/tvTabAll"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="All"
-                    android:textColor="@color/notif_tab_active_text"
-                    android:textSize="@dimen/label_large"
+                    android:fontFamily="sans-serif-medium"
+                    android:includeFontPadding="false"
+                    android:text="@string/notif_tab_all"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvTabAllCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/bg_notif_badge"
-                    android:backgroundTint="@color/notif_badge_new_bg"
-                    android:paddingStart="7dp"
-                    android:paddingTop="1dp"
-                    android:paddingEnd="7dp"
-                    android:paddingBottom="1dp"
-                    android:text="14"
-                    android:textColor="#FFFFFF"
-                    android:textSize="@dimen/label_small"
-                    android:textStyle="bold" />
+                    android:layout_marginStart="5dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:includeFontPadding="false"
+                    android:textColor="#CBD5E1"
+                    android:textSize="12sp"
+                    tools:text="14" />
+
             </LinearLayout>
 
-            <!-- Trips & Bookings -->
+            <!-- Trips -->
             <LinearLayout
                 android:id="@+id/tabTrips"
                 android:layout_width="wrap_content"
-                android:layout_height="34dp"
+                android:layout_height="36dp"
                 android:layout_marginStart="8dp"
-                android:background="@drawable/bg_notif_tab_inactive"
+                android:background="@drawable/bg_biz_chip_unselected"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:orientation="horizontal"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp">
-
-                <!-- Blue dot -->
-                <View
-                    android:layout_width="8dp"
-                    android:layout_height="8dp"
-                    android:layout_marginEnd="6dp"
-                    android:background="@drawable/bg_dot_circle"
-                    android:backgroundTint="@color/notif_accent_blue" />
+                android:paddingHorizontal="14dp">
 
                 <TextView
                     android:id="@+id/tvTabTrips"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Trips &amp; Bookings"
-                    android:textColor="@color/notif_tab_inactive_text"
-                    android:textSize="@dimen/label_large" />
+                    android:fontFamily="sans-serif-medium"
+                    android:includeFontPadding="false"
+                    android:text="@string/notif_tab_trips"
+                    android:textColor="@color/app_text_secondary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvTabTripsCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:text="(0)"
-                    android:textColor="@color/notif_tab_inactive_text"
-                    android:textSize="@dimen/label_large" />
+                    android:layout_marginStart="5dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/traveller_text_hint"
+                    android:textSize="12sp"
+                    tools:text="3" />
+
             </LinearLayout>
 
-            <!-- AI Insights -->
+            <!-- AI Guide -->
             <LinearLayout
                 android:id="@+id/tabAi"
                 android:layout_width="wrap_content"
-                android:layout_height="34dp"
+                android:layout_height="36dp"
                 android:layout_marginStart="8dp"
-                android:background="@drawable/bg_notif_tab_inactive"
+                android:background="@drawable/bg_biz_chip_unselected"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:orientation="horizontal"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp">
+                android:paddingHorizontal="14dp">
 
                 <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_marginEnd="4dp"
+                    android:id="@+id/ivTabAiIcon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginEnd="5dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_ai_sparkle" />
 
@@ -307,26 +230,62 @@
                     android:id="@+id/tvTabAi"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="AI Insights"
-                    android:textColor="@color/notif_tab_inactive_text"
-                    android:textSize="@dimen/label_large" />
+                    android:fontFamily="sans-serif-medium"
+                    android:includeFontPadding="false"
+                    android:text="@string/notif_tab_ai"
+                    android:textColor="@color/app_text_secondary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <!-- Unread Toggle Chip -->
+            <LinearLayout
+                android:id="@+id/tabUnread"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_biz_chip_unselected"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <View
+                    android:id="@+id/viewTabUnreadDot"
+                    android:layout_width="7dp"
+                    android:layout_height="7dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_dot_circle"
+                    android:backgroundTint="@color/notif_accent_blue" />
+
+                <TextView
+                    android:id="@+id/tvTabUnread"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:includeFontPadding="false"
+                    android:text="@string/notif_tab_unread"
+                    android:textColor="@color/app_text_secondary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
             </LinearLayout>
 
         </LinearLayout>
+
     </HorizontalScrollView>
 
-    <!-- ═══════════════════════════════════════
-         SECTION SUBHEADER
-    ════════════════════════════════════════ -->
+    <!-- Section Subheader -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingTop="14dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="8dp">
+        android:paddingHorizontal="20dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
 
         <TextView
             android:id="@+id/tvSectionHeading"
@@ -334,25 +293,15 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:fontFamily="sans-serif-medium"
-            android:letterSpacing="0.08"
-            android:text="RECENT ALERTS"
+            android:letterSpacing="0.06"
+            android:text="@string/notif_section_recent"
             android:textColor="@color/notif_section_label"
-            android:textSize="@dimen/label_small"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/tvUnreadAlerts"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="0 Unread alerts"
-            android:textColor="@color/notif_unread_alert_text"
-            android:textSize="@dimen/label_medium"
-            android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- ═══════════════════════════════════════
-         DYNAMIC NOTIFICATIONS LIST
-    ════════════════════════════════════════ -->
+    <!-- Notifications List -->
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipeRefresh"
         android:layout_width="match_parent"
@@ -373,7 +322,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
-                android:paddingHorizontal="16dp"
+                android:paddingHorizontal="18dp"
                 android:paddingTop="4dp"
                 android:paddingBottom="24dp"
                 tools:listitem="@layout/item_business_notification" />
@@ -389,27 +338,28 @@
                 android:visibility="gone">
 
                 <FrameLayout
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
+                    android:layout_width="68dp"
+                    android:layout_height="68dp"
                     android:background="@drawable/bg_profile_icon_circle">
 
                     <ImageView
-                        android:layout_width="26dp"
-                        android:layout_height="26dp"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
                         android:layout_gravity="center"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_bell"
                         app:tint="@color/app_dialog_accent" />
+
                 </FrameLayout>
 
                 <TextView
                     android:id="@+id/tvEmptyNotifTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="16dp"
                     android:fontFamily="sans-serif-medium"
-                    android:text="All caught up"
-                    android:textColor="@color/text_primary"
+                    android:text="@string/notif_empty_caught_up_title"
+                    android:textColor="@color/traveller_text_dark"
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
@@ -419,9 +369,27 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:gravity="center"
-                    android:text="You have no notifications in this category yet."
-                    android:textColor="@color/notif_section_label"
+                    android:lineSpacingExtra="3dp"
+                    android:text="@string/notif_empty_caught_up_sub"
+                    android:textColor="@color/traveller_text_muted"
                     android:textSize="13.5sp" />
+
+                <TextView
+                    android:id="@+id/btnResetEmptyFilter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_explore_button"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingHorizontal="20dp"
+                    android:paddingVertical="10dp"
+                    android:text="@string/notif_show_all_btn"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+
             </LinearLayout>
 
         </FrameLayout>

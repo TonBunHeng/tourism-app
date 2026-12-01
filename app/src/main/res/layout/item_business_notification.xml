@@ -5,30 +5,27 @@
     android:id="@+id/rootNotifCard"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
+    android:layout_marginBottom="10dp"
     android:background="@drawable/bg_notif_card_unread"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
-    android:minHeight="84dp">
+    android:padding="15dp">
 
     <View
         android:id="@+id/viewLeftAccent"
-        android:layout_width="4dp"
+        android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@drawable/bg_notif_unread_left_accent"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:visibility="gone"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <FrameLayout
         android:id="@+id/flNotifIconBg"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
-        android:layout_marginStart="14dp"
-        android:layout_marginTop="14dp"
+        android:layout_width="42dp"
+        android:layout_height="42dp"
         android:background="@drawable/bg_notif_icon_circle"
-        app:layout_constraintStart_toEndOf="@id/viewLeftAccent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
@@ -43,113 +40,98 @@
     </FrameLayout>
 
     <LinearLayout
+        android:id="@+id/llMetaRow"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="14dp"
-        android:layout_marginEnd="10dp"
-        android:layout_marginBottom="14dp"
-        android:orientation="vertical"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/llRightMeta"
-        app:layout_constraintStart_toEndOf="@id/flNotifIconBg"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/tvNotifCategory"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:textColor="@color/traveller_badge_blue_text"
-                android:textSize="11.5sp"
-                android:textStyle="bold"
-                tools:text="Order Fulfillment" />
-
-            <TextView
-                android:id="@+id/tvNotifTime"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="@color/traveller_text_hint"
-                android:textSize="11.5sp"
-                tools:text="• 10m ago" />
-
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvNotifTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:fontFamily="sans-serif-medium"
-            android:textColor="@color/traveller_text_dark"
-            android:textSize="14.5sp"
-            android:textStyle="bold"
-            tools:text="12 orders queued for 5:00 PM dispatch" />
-
-        <TextView
-            android:id="@+id/tvNotifMessage"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:ellipsize="end"
-            android:lineSpacingExtra="3dp"
-            android:maxLines="2"
-            android:textColor="@color/traveller_text_muted"
-            android:textSize="12.5sp"
-            tools:text="Warehouse A packing list is complete. 3 staff members are assigned." />
-
-        <TextView
-            android:id="@+id/tvNotifBranch"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_profile_pill_tag"
-            android:fontFamily="sans-serif-medium"
-            android:includeFontPadding="false"
-            android:paddingHorizontal="9dp"
-            android:paddingVertical="4dp"
-            android:textColor="@color/app_dialog_accent"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            tools:text="Warehouse A" />
-
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/llRightMeta"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="14dp"
+        android:layout_marginStart="13dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintStart_toEndOf="@id/flNotifIconBg"
+        app:layout_constraintTop_toTopOf="@id/flNotifIconBg">
+
+        <TextView
+            android:id="@+id/tvNotifCategory"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.02"
+            android:textColor="@color/traveller_badge_blue_text"
+            android:textSize="11.5sp"
+            android:textStyle="bold"
+            tools:text="Booking" />
+
+        <TextView
+            android:id="@+id/tvNotifTime"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/traveller_text_hint"
+            android:textSize="11.5sp"
+            tools:text="• 10m ago" />
 
         <View
             android:id="@+id/viewUnreadDot"
             android:layout_width="8dp"
             android:layout_height="8dp"
-            android:layout_marginEnd="6dp"
             android:background="@drawable/bg_dot_circle"
-            android:backgroundTint="@color/app_dialog_accent" />
-
-        <ImageView
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_chevron_right"
-            app:tint="@color/traveller_text_hint" />
+            android:backgroundTint="@color/notif_unread_dot" />
 
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvNotifTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="13dp"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
+        android:maxLines="2"
+        android:textColor="@color/traveller_text_dark"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/flNotifIconBg"
+        app:layout_constraintTop_toBottomOf="@id/llMetaRow"
+        tools:text="Your Koh Rong Ferry Ticket is Confirmed" />
+
+    <TextView
+        android:id="@+id/tvNotifMessage"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="13dp"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:lineSpacingExtra="3dp"
+        android:maxLines="3"
+        android:textColor="@color/traveller_text_muted"
+        android:textSize="13sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/flNotifIconBg"
+        app:layout_constraintTop_toBottomOf="@id/tvNotifTitle"
+        tools:text="Boarding begins at 8:30 AM from Sihanoukville Autonomous Port Pier 2." />
+
+    <TextView
+        android:id="@+id/tvNotifBranch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="13dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_profile_pill_tag"
+        android:fontFamily="sans-serif-medium"
+        android:includeFontPadding="false"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="4dp"
+        android:textColor="@color/app_dialog_accent"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toEndOf="@id/flNotifIconBg"
+        app:layout_constraintTop_toBottomOf="@id/tvNotifMessage"
+        tools:text="Warehouse A" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

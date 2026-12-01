@@ -1,10 +1,10 @@
 package com.example.smarttourismapp.ui.notifications;
 
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -26,7 +26,6 @@ import com.example.smarttourismapp.ui.adapters.TravellerNotificationAdapter;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
-import com.example.smarttourismapp.utils.UserUiHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -51,6 +50,7 @@ public class NotificationsFragment extends Fragment {
     private View layoutEmptyNotifications;
     private TextView tvEmptyNotifTitle;
     private TextView tvEmptyNotifSub;
+    private TextView btnResetEmptyFilter;
     private TextView tvNewBadge;
     private TextView tvTabAllCount;
     private TextView tvTabTripsCount;
@@ -58,9 +58,13 @@ public class NotificationsFragment extends Fragment {
     private TextView tvTabAll;
     private TextView tvTabTrips;
     private TextView tvTabAi;
+    private TextView tvTabUnread;
+    private View viewTabUnreadDot;
     private View tabAll;
     private View tabTrips;
     private View tabAi;
+    private View tabUnread;
+    private LinearLayout btnMarkAllRead;
 
     private int activeTab = TAB_ALL;
     private boolean unreadOnly = false;
@@ -84,9 +88,6 @@ public class NotificationsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        ImageView ivAvatar = view.findViewById(R.id.ivAvatar);
-        UserUiHelper.bindAvatar(requireContext(), ivAvatar);
-
         rvNotifications = view.findViewById(R.id.rvNotifications);
         skeletonNotifications = view.findViewById(R.id.skeletonNotifications);
         swipeRefresh = view.findViewById(R.id.swipeRefresh);
@@ -103,6 +104,7 @@ public class NotificationsFragment extends Fragment {
         }
         tvEmptyNotifTitle = view.findViewById(R.id.tvEmptyNotifTitle);
         tvEmptyNotifSub = view.findViewById(R.id.tvEmptyNotifSub);
+        btnResetEmptyFilter = view.findViewById(R.id.btnResetEmptyFilter);
         tvNewBadge = view.findViewById(R.id.tvNewBadge);
         tvTabAllCount = view.findViewById(R.id.tvTabAllCount);
         tvTabTripsCount = view.findViewById(R.id.tvTabTripsCount);
@@ -110,9 +112,13 @@ public class NotificationsFragment extends Fragment {
         tvTabAll = view.findViewById(R.id.tvTabAll);
         tvTabTrips = view.findViewById(R.id.tvTabTrips);
         tvTabAi = view.findViewById(R.id.tvTabAi);
+        tvTabUnread = view.findViewById(R.id.tvTabUnread);
+        viewTabUnreadDot = view.findViewById(R.id.viewTabUnreadDot);
         tabAll = view.findViewById(R.id.tabAll);
         tabTrips = view.findViewById(R.id.tabTrips);
         tabAi = view.findViewById(R.id.tabAi);
+        tabUnread = view.findViewById(R.id.tabUnread);
+        btnMarkAllRead = view.findViewById(R.id.btnMarkAllRead);
 
         adapter = new TravellerNotificationAdapter((notification, position) -> {
             if (!notification.isRead()) {
@@ -125,7 +131,7 @@ public class NotificationsFragment extends Fragment {
                     notification.getTitle() != null ? notification.getTitle() : "Update",
                     notification.getDescription() != null ? notification.getDescription() : "",
                     null,
-                    "OK",
+                    getString(R.string.common_ok),
                     null,
                     null,
                     false
@@ -138,28 +144,22 @@ public class NotificationsFragment extends Fragment {
                 requireActivity().getOnBackPressedDispatcher().onBackPressed()
         );
 
-        LinearLayout btnMarkAllRead = view.findViewById(R.id.btnMarkAllRead);
-        View ivDoubleCheck = view.findViewById(R.id.ivDoubleCheck);
-        View.OnClickListener markAllListener = v -> markAllRead();
-        btnMarkAllRead.setOnClickListener(markAllListener);
-        ivDoubleCheck.setOnClickListener(markAllListener);
-
-        view.findViewById(R.id.ivFilter).setOnClickListener(v -> {
-            unreadOnly = !unreadOnly;
-            ActionMessage.showInfo(
-                    this,
-                    getString(unreadOnly ? R.string.toast_notif_showing_unread : R.string.toast_notif_showing_all)
-            );
-            applyFilter();
-        });
+        btnMarkAllRead.setOnClickListener(v -> markAllRead());
 
         tabAll.setOnClickListener(v -> selectTab(TAB_ALL));
         tabTrips.setOnClickListener(v -> selectTab(TAB_TRIPS));
         tabAi.setOnClickListener(v -> selectTab(TAB_AI));
+        tabUnread.setOnClickListener(v -> {
+            unreadOnly = !unreadOnly;
+            updateChipStyles();
+            applyFilter();
+        });
+        btnResetEmptyFilter.setOnClickListener(v -> {
+            unreadOnly = false;
+            selectTab(TAB_ALL);
+        });
 
-        SessionManager.getInstance(requireContext())
-                .getUserLiveData()
-                .observe(getViewLifecycleOwner(), user -> UserUiHelper.bindAvatar(requireContext(), ivAvatar));
+        updateChipStyles();
 
         final long[] seenNotifVersion = {
                 RealtimeSyncBus.getInstance().getNotificationsVersion().getValue() != null
@@ -300,19 +300,37 @@ public class NotificationsFragment extends Fragment {
 
     private void selectTab(int tab) {
         activeTab = tab;
-        int activeText = ContextCompat.getColor(requireContext(), R.color.notif_tab_active_text);
-        int inactiveText = ContextCompat.getColor(requireContext(), R.color.notif_tab_inactive_text);
-
-        tabAll.setBackgroundResource(tab == TAB_ALL ? R.drawable.bg_notif_tab_active : R.drawable.bg_notif_tab_inactive);
-        tvTabAll.setTextColor(tab == TAB_ALL ? activeText : inactiveText);
-
-        tabTrips.setBackgroundResource(tab == TAB_TRIPS ? R.drawable.bg_notif_tab_active : R.drawable.bg_notif_tab_inactive);
-        tvTabTrips.setTextColor(tab == TAB_TRIPS ? activeText : inactiveText);
-
-        tabAi.setBackgroundResource(tab == TAB_AI ? R.drawable.bg_notif_tab_active : R.drawable.bg_notif_tab_inactive);
-        tvTabAi.setTextColor(tab == TAB_AI ? activeText : inactiveText);
-
+        updateChipStyles();
         applyFilter();
+    }
+
+    private void updateChipStyles() {
+        if (getContext() == null) {
+            return;
+        }
+        int activeText = 0xFFFFFFFF;
+        int activeCountText = 0xFFCBD5E1;
+        int inactiveText = ContextCompat.getColor(requireContext(), R.color.app_text_secondary);
+        int inactiveCountText = ContextCompat.getColor(requireContext(), R.color.traveller_text_hint);
+        int accentBlue = ContextCompat.getColor(requireContext(), R.color.notif_accent_blue);
+
+        boolean isAll = activeTab == TAB_ALL;
+        tabAll.setBackgroundResource(isAll ? R.drawable.bg_biz_chip_dark_selected : R.drawable.bg_biz_chip_unselected);
+        tvTabAll.setTextColor(isAll ? activeText : inactiveText);
+        tvTabAllCount.setTextColor(isAll ? activeCountText : inactiveCountText);
+
+        boolean isTrips = activeTab == TAB_TRIPS;
+        tabTrips.setBackgroundResource(isTrips ? R.drawable.bg_biz_chip_dark_selected : R.drawable.bg_biz_chip_unselected);
+        tvTabTrips.setTextColor(isTrips ? activeText : inactiveText);
+        tvTabTripsCount.setTextColor(isTrips ? activeCountText : inactiveCountText);
+
+        boolean isAi = activeTab == TAB_AI;
+        tabAi.setBackgroundResource(isAi ? R.drawable.bg_biz_chip_dark_selected : R.drawable.bg_biz_chip_unselected);
+        tvTabAi.setTextColor(isAi ? activeText : inactiveText);
+
+        tabUnread.setBackgroundResource(unreadOnly ? R.drawable.bg_biz_chip_dark_selected : R.drawable.bg_biz_chip_unselected);
+        tvTabUnread.setTextColor(unreadOnly ? activeText : inactiveText);
+        viewTabUnreadDot.setBackgroundTintList(ColorStateList.valueOf(unreadOnly ? activeText : accentBlue));
     }
 
     private int countUnreadLocally() {
@@ -333,10 +351,19 @@ public class NotificationsFragment extends Fragment {
         RealtimeSyncBus.getInstance().setUnreadNotificationsCount(unread);
         tvNewBadge.setText(getString(R.string.notif_new_badge, unread));
         tvNewBadge.setVisibility(unread > 0 ? View.VISIBLE : View.GONE);
-        tvUnreadAlerts.setText(unread == 1
-                ? getString(R.string.notif_unread_single)
-                : getString(R.string.notif_unread_plural, unread));
+
+        if (unread == 0) {
+            tvUnreadAlerts.setText(R.string.notif_all_caught_up_sub);
+        } else if (unread == 1) {
+            tvUnreadAlerts.setText(R.string.notif_unread_single);
+        } else {
+            tvUnreadAlerts.setText(getString(R.string.notif_unread_plural, unread));
+        }
+
+        btnMarkAllRead.setAlpha(unread > 0 ? 1.0f : 0.6f);
+
         tvTabAllCount.setText(String.valueOf(allNotifications.size()));
+        tvTabAllCount.setVisibility(allNotifications.isEmpty() ? View.GONE : View.VISIBLE);
 
         int tripsCount = 0;
         List<NotificationDto> filtered = new ArrayList<>();
@@ -359,11 +386,14 @@ public class NotificationsFragment extends Fragment {
             }
             filtered.add(dto);
         }
-        tvTabTripsCount.setText("(" + tripsCount + ")");
+        tvTabTripsCount.setText(String.valueOf(tripsCount));
+        tvTabTripsCount.setVisibility(tripsCount > 0 ? View.VISIBLE : View.GONE);
 
         adapter.submitList(filtered);
         boolean isEmpty = filtered.isEmpty();
         rvNotifications.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
         layoutEmptyNotifications.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+        boolean hasActiveFilter = (activeTab != TAB_ALL || unreadOnly) && !allNotifications.isEmpty();
+        btnResetEmptyFilter.setVisibility(isEmpty && hasActiveFilter ? View.VISIBLE : View.GONE);
     }
 }

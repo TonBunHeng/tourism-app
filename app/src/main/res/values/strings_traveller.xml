@@ -204,8 +204,13 @@
     <string name="notif_tab_all">All</string>
     <string name="notif_tab_trips">Trips</string>
     <string name="notif_tab_ai">AI Guide</string>
+    <string name="notif_tab_unread">Unread</string>
+    <string name="notif_mark_all_read">Mark all read</string>
+    <string name="notif_section_recent">RECENT UPDATES</string>
+    <string name="notif_show_all_btn">Show all notifications</string>
     <string name="notif_unread_single">1 Unread alert</string>
     <string name="notif_unread_plural">%d Unread alerts</string>
+    <string name="notif_all_caught_up_sub">All caught up • Stay tuned for updates</string>
     <string name="notif_new_badge">%d New</string>
     <string name="notif_empty_caught_up_title">All caught up</string>
     <string name="notif_empty_caught_up_sub">You have no notifications in this category yet.</string>

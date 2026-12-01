@@ -56,14 +56,15 @@ public class BusinessNotificationAdapter extends RecyclerView.Adapter<BusinessNo
         holder.tvNotifMessage.setText(item.getMessage());
         holder.tvNotifBranch.setText(item.getBranch());
 
+        holder.viewLeftAccent.setVisibility(View.GONE);
         if (item.isUnread()) {
             holder.rootNotifCard.setBackgroundResource(R.drawable.bg_notif_card_unread);
-            holder.viewLeftAccent.setVisibility(View.VISIBLE);
             holder.viewUnreadDot.setVisibility(View.VISIBLE);
+            holder.tvNotifTitle.setAlpha(1.0f);
         } else {
             holder.rootNotifCard.setBackgroundResource(R.drawable.bg_notif_card);
-            holder.viewLeftAccent.setVisibility(View.GONE);
             holder.viewUnreadDot.setVisibility(View.GONE);
+            holder.tvNotifTitle.setAlpha(0.88f);
         }
 
         if (item.getType() == BusinessNotification.TYPE_REVIEW) {

@@ -216,8 +216,13 @@
     <string name="notif_tab_all">Tous</string>
     <string name="notif_tab_trips">Voyages</string>
     <string name="notif_tab_ai">Guide IA</string>
+    <string name="notif_tab_unread">Non lues</string>
+    <string name="notif_mark_all_read">Tout marquer lu</string>
+    <string name="notif_section_recent">MISES À JOUR RÉCENTES</string>
+    <string name="notif_show_all_btn">Afficher tout</string>
     <string name="notif_unread_single">1 alerte non lue</string>
     <string name="notif_unread_plural">%d alertes non lues</string>
+    <string name="notif_all_caught_up_sub">Vous êtes à jour • Restez informé</string>
     <string name="notif_new_badge">%d Nouveaux</string>
     <string name="notif_empty_caught_up_title">Vous êtes à jour</string>
     <string name="notif_empty_caught_up_sub">Vous n\'avez aucune notification dans cette catégorie pour l\'instant.</string>

@@ -216,8 +216,13 @@
     <string name="notif_tab_all">ទាំងអស់</string>
     <string name="notif_tab_trips">ដំណើរកម្សាន្ត</string>
     <string name="notif_tab_ai">មគ្គុទ្ទេសក៍ AI</string>
+    <string name="notif_tab_unread">មិនទាន់អាន</string>
+    <string name="notif_mark_all_read">សម្គាល់ថាបានអាន</string>
+    <string name="notif_section_recent">បច្ចុប្បន្នភាពថ្មីៗ</string>
+    <string name="notif_show_all_btn">បង្ហាញទាំងអស់</string>
     <string name="notif_unread_single">ការដាស់តឿនមិនទាន់អាន ១</string>
     <string name="notif_unread_plural">ការដាស់តឿនមិនទាន់អាន %d</string>
+    <string name="notif_all_caught_up_sub">បានអានទាំងអស់ហើយ • រង់ចាំព័ត៌មានថ្មីៗ</string>
     <string name="notif_new_badge">ថ្មី %d</string>
     <string name="notif_empty_caught_up_title">បានអានទាំងអស់ហើយ</string>
     <string name="notif_empty_caught_up_sub">អ្នកមិនទាន់មានការជូនដំណឹងក្នុងប្រភេទទិន្នន័យនេះនៅឡើយទេ។</string>
