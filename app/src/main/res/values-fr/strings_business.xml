@@ -269,4 +269,24 @@
     <string name="biz_dialog_ledger_subtitle">Transactions récentes</string>
     <string name="biz_dialog_ledger_msg">Dernières dépenses et règlements dans vos agences :</string>
     <string name="biz_dialog_search_eyebrow">RECHERCHE RAPIDE</string>
+
+    <!-- Business Account & Edit Owner Profile -->
+    <string name="biz_eyebrow_account">ENTREPRISE / COMPTE</string>
+    <string name="biz_dashboard_subtitle">Revenus, réservations et croissance</string>
+    <string name="biz_settings_subtitle">Horaires, agences et opérations</string>
+    <string name="biz_notif_subtitle">Commandes, avis et alertes système</string>
+    <string name="biz_edit_profile_title">Modifier le profil</string>
+    <string name="biz_edit_profile_subtitle">Coordonnées du propriétaire</string>
+    <string name="biz_edit_profile_owner_info">Informations propriétaire</string>
+    <string name="biz_edit_profile_owner_badge">PROFIL PROPRIÉTAIRE</string>
+    <string name="biz_edit_profile_location">Lieu / Ville</string>
+    <string name="biz_edit_profile_location_hint">ex. Siem Reap, Cambodge</string>
+    <string name="biz_edit_profile_bio">Biographie</string>
+    <string name="biz_edit_profile_bio_hint">Décrivez votre rôle et vos opérations…</string>
+    <string name="biz_menu_account_info">Informations du compte</string>
+    <string name="biz_menu_account_info_sub">Mettre à jour profil, bio &amp; photo</string>
+    <string name="biz_menu_about">À propos du portail pro</string>
+    <string name="biz_menu_about_sub">Version et informations partenaire</string>
+    <string name="biz_dialog_about_title">À PROPOS DU PORTAIL PRO</string>
+    <string name="biz_dialog_about_msg">Gérez vos réservations, équipes, versements et avis clients à travers le Cambodge.</string>
 </resources>

@@ -25,7 +25,6 @@ import androidx.fragment.app.FragmentTransaction;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.remote.RealtimeProfileManager;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
-import com.example.smarttourismapp.utils.ThemeManager;
 
 public class BusinessMainActivity extends AppCompatActivity {
 
@@ -54,7 +53,7 @@ public class BusinessMainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        applyLightTopBarStyle();
+        applyNavyTopBarStyle();
         setContentView(R.layout.activity_business_main);
 
         rootMain = findViewById(R.id.main);
@@ -143,6 +142,10 @@ public class BusinessMainActivity extends AppCompatActivity {
         switchTab(TAB_REVIEW, reviewFragment, "BIZ_REVIEW");
     }
 
+    public void openProfileTab() {
+        switchTab(TAB_PROFILE, profileFragment, "BIZ_PROFILE");
+    }
+
     public void openNotificationsScreen() {
         getSupportFragmentManager().beginTransaction()
                 .replace(R.id.navHostFragment, new BusinessNotificationFragment(), "BIZ_NOTIFICATIONS")
@@ -177,19 +180,15 @@ public class BusinessMainActivity extends AppCompatActivity {
 //                .commit();
 //    }
 
-    private void applyLightTopBarStyle() {
-        int bgColor = ContextCompat.getColor(this, R.color.traveller_screen_bg);
+    private void applyNavyTopBarStyle() {
         int navyColor = ContextCompat.getColor(this, R.color.traveller_navy);
-        SystemBarStyle statusBarStyle = ThemeManager.isNightMode(this)
-                ? SystemBarStyle.dark(bgColor)
-                : SystemBarStyle.light(bgColor, bgColor);
         EdgeToEdge.enable(
                 this,
-                statusBarStyle,
+                SystemBarStyle.dark(navyColor),
                 SystemBarStyle.dark(navyColor)
         );
         if (rootMain != null) {
-            rootMain.setBackgroundColor(bgColor);
+            rootMain.setBackgroundColor(navyColor);
         }
     }
 
@@ -296,7 +295,7 @@ public class BusinessMainActivity extends AppCompatActivity {
         if (fm.getBackStackEntryCount() > 0) {
             fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
         }
-        applyLightTopBarStyle();
+        applyNavyTopBarStyle();
 
         if (activeTab == tabIndex && fm.findFragmentByTag(tag) != null) {
             return;

@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
+import com.example.smarttourismapp.data.remote.response.NotificationDto;
 import com.example.smarttourismapp.data.remote.response.SyncPulseResponse;
 import com.example.smarttourismapp.data.repository.SavedRepository;
 import com.example.smarttourismapp.model.User;
@@ -174,11 +175,12 @@ public final class RealtimeProfileManager {
             }
         }, EVENT_PROFILE_UPDATED, EVENT_USER_DATA_CHANGED);
 
-        // Only business owners use pulse polling fallback for live bookings/payouts/reviews;
-        // Travellers rely solely on private WebSocket push without periodic HTTP polling.
         if (isOwner) {
             startBusinessPulsePolling();
+        } else {
+            stopPulsePolling();
         }
+        refreshUnreadNotificationsCount();
     }
 
     public synchronized void onSessionInvalidated() {
@@ -282,6 +284,7 @@ public final class RealtimeProfileManager {
             boolean unreadChanged = lastUnreadNotifications != null
                     && lastUnreadNotifications != pulse.getUnreadNotifications();
             lastUnreadNotifications = pulse.getUnreadNotifications();
+            RealtimeSyncBus.getInstance().setUnreadNotificationsCount(pulse.getUnreadNotifications());
             if (notifChanged || unreadChanged) {
                 RealtimeSyncBus.getInstance().notifyNotificationsChanged();
             }
@@ -407,6 +410,7 @@ public final class RealtimeProfileManager {
                     break;
                 case "notifications":
                     RealtimeSyncBus.getInstance().notifyNotificationsChanged();
+                    refreshUnreadNotificationsCount();
                     break;
                 case "business":
                     RealtimeSyncBus.getInstance().notifyBusinessChanged();
@@ -415,8 +419,42 @@ public final class RealtimeProfileManager {
                     break;
             }
         } catch (Exception e) {
-            Log.w(TAG, "Failed to parse user data change payload", e);
+            Log.w(TAG, "Failed to parse data change payload", e);
         }
+    }
+
+    public void refreshUnreadNotificationsCount() {
+        SessionManager session = SessionManager.getInstance(appContext);
+        if (!session.isLoggedIn()) {
+            RealtimeSyncBus.getInstance().setUnreadNotificationsCount(0);
+            return;
+        }
+        ApiClient.init(appContext);
+        ApiClient.getApiService().getNotifications().enqueue(new Callback<>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<java.util.List<NotificationDto>>> call,
+                    @NonNull Response<ApiResponse<java.util.List<NotificationDto>>> response
+            ) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    int unread = 0;
+                    if (response.body().getMeta() != null) {
+                        unread = response.body().getMeta().getUnreadCount();
+                    } else if (response.body().getData() != null) {
+                        for (NotificationDto dto : response.body().getData()) {
+                            if (!dto.isRead()) {
+                                unread++;
+                            }
+                        }
+                    }
+                    RealtimeSyncBus.getInstance().setUnreadNotificationsCount(unread);
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<java.util.List<NotificationDto>>> call, @NonNull Throwable t) {
+            }
+        });
     }
 
     public synchronized void disconnect() {

@@ -9,6 +9,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
@@ -17,6 +18,7 @@ import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.BusinessBookingStatsDto;
 import com.example.smarttourismapp.data.remote.response.BusinessReportDto;
+import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
 
 import java.util.Locale;
 
@@ -64,6 +66,15 @@ public class BusinessDashboardFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        SwipeRefreshLayout swipeRefreshDashboard = view.findViewById(R.id.swipeRefreshDashboard);
+        SkeletonHelper.styleSwipeRefresh(swipeRefreshDashboard);
+        if (swipeRefreshDashboard != null) {
+            swipeRefreshDashboard.setOnRefreshListener(() -> {
+                swipeRefreshDashboard.setRefreshing(false);
+                fetchDashboardStats();
+            });
+        }
 
         tvRevenueValue = view.findViewById(R.id.tvRevenueValue);
         tvRevenueLabel = view.findViewById(R.id.tvRevenueLabel);

@@ -1,17 +1,21 @@
 package com.example.smarttourismapp.ui.business;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
@@ -21,10 +25,12 @@ import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.BusinessBookingStatsDto;
 import com.example.smarttourismapp.data.remote.response.BusinessProfileData;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
+import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.example.smarttourismapp.utils.UserUiHelper;
 
+import java.util.List;
 import java.util.Locale;
 
 import retrofit2.Call;
@@ -36,12 +42,16 @@ public class BusinessHomeFragment extends Fragment {
     private boolean isPrioritySaved = false;
     private View viewNotifDot;
     private TextView tvGreeting;
+    private TextView tvHomeSubtitle;
+    private ImageView ivHomeOwnerAvatar;
     private TextView tvHeroSubtitle;
     private TextView tvPriorityTitle;
     private TextView tvPriorityMeta;
+    private SwipeRefreshLayout swipeRefreshHome;
 
     private BusinessProfileData remoteProfile;
     private BusinessBookingStatsDto remoteStats;
+    private int remoteUnreadCount = 0;
 
     public BusinessHomeFragment() {
     }
@@ -61,23 +71,96 @@ public class BusinessHomeFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         tvGreeting = view.findViewById(R.id.tvGreeting);
+        tvHomeSubtitle = view.findViewById(R.id.tvHomeSubtitle);
+        ivHomeOwnerAvatar = view.findViewById(R.id.ivHomeOwnerAvatar);
+        View cardHomeOwnerAvatar = view.findViewById(R.id.cardHomeOwnerAvatar);
         tvHeroSubtitle = view.findViewById(R.id.tvHeroSubtitle);
         tvPriorityTitle = view.findViewById(R.id.tvPriorityTitle);
         tvPriorityMeta = view.findViewById(R.id.tvPriorityMeta);
         View btnNotification = view.findViewById(R.id.btnNotification);
         viewNotifDot = view.findViewById(R.id.viewNotifDot);
         EditText etHomeSearch = view.findViewById(R.id.etHomeSearch);
+        ImageButton btnClearHomeSearch = view.findViewById(R.id.btnClearHomeSearch);
+        swipeRefreshHome = view.findViewById(R.id.swipeRefreshHome);
         View cardHeroOperations = view.findViewById(R.id.cardHeroOperations);
         View tvViewAllPriorities = view.findViewById(R.id.tvViewAllPriorities);
         View cardDailyPriority = view.findViewById(R.id.cardDailyPriority);
         ImageButton btnPriorityFavorite = view.findViewById(R.id.btnPriorityFavorite);
+        View tvSeeFeed = view.findViewById(R.id.tvSeeFeed);
+        View cardRecentActivity = view.findViewById(R.id.cardRecentActivity);
+
+        SkeletonHelper.styleSwipeRefresh(swipeRefreshHome);
+        if (swipeRefreshHome != null) {
+            swipeRefreshHome.setOnRefreshListener(() -> {
+                swipeRefreshHome.setRefreshing(false);
+                fetchBusinessOverview();
+            });
+        }
 
         bindGreetingAndNotif();
         fetchBusinessOverview();
 
+        if (cardHomeOwnerAvatar != null) {
+            cardHomeOwnerAvatar.setOnClickListener(v -> {
+                if (getActivity() instanceof BusinessMainActivity) {
+                    ((BusinessMainActivity) getActivity()).openProfileTab();
+                }
+            });
+        }
+
         btnNotification.setOnClickListener(v -> {
             if (getActivity() instanceof BusinessMainActivity) {
                 ((BusinessMainActivity) getActivity()).openNotificationsScreen();
+            }
+        });
+
+        if (tvSeeFeed != null) {
+            tvSeeFeed.setOnClickListener(v -> {
+                if (getActivity() instanceof BusinessMainActivity) {
+                    ((BusinessMainActivity) getActivity()).openNotificationsScreen();
+                }
+            });
+        }
+
+        if (cardRecentActivity != null) {
+            cardRecentActivity.setOnClickListener(v ->
+                    BusinessModernDialog.showInfoDialog(
+                            requireContext(),
+                            R.drawable.ic_biz_receipt,
+                            getString(R.string.biz_section_recent_activity),
+                            getString(R.string.biz_activity_title),
+                            getString(R.string.biz_activity_subtitle),
+                            buildLiveSummaryLines(),
+                            getString(R.string.common_open_dashboard),
+                            () -> {
+                                if (getActivity() instanceof BusinessMainActivity) {
+                                    ((BusinessMainActivity) getActivity()).openDashboardTab();
+                                }
+                            },
+                            getString(R.string.common_close),
+                            false
+                    )
+            );
+        }
+
+        if (btnClearHomeSearch != null) {
+            btnClearHomeSearch.setOnClickListener(v -> etHomeSearch.setText(""));
+        }
+
+        etHomeSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (btnClearHomeSearch != null) {
+                    btnClearHomeSearch.setVisibility(s != null && s.length() > 0 ? View.VISIBLE : View.GONE);
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
             }
         });
 
@@ -89,17 +172,17 @@ public class BusinessHomeFragment extends Fragment {
                     BusinessModernDialog.showInfoDialog(
                             requireContext(),
                             R.drawable.ic_search,
-                            "QUICK SEARCH",
+                            getString(R.string.biz_dialog_search_eyebrow),
                             "Search: \"" + query + "\"",
                             "Live operations summary for your business:",
                             buildLiveSummaryLines(),
-                            "Open Dashboard",
+                            getString(R.string.common_open_dashboard),
                             () -> {
                                 if (getActivity() instanceof BusinessMainActivity) {
                                     ((BusinessMainActivity) getActivity()).openDashboardTab();
                                 }
                             },
-                            "Close",
+                            getString(R.string.common_close),
                             false
                     );
                 }
@@ -128,13 +211,13 @@ public class BusinessHomeFragment extends Fragment {
                         tvPriorityTitle.getText() != null ? tvPriorityTitle.getText().toString() : "Daily Priority",
                         tvHeroSubtitle.getText() != null ? tvHeroSubtitle.getText().toString() : "",
                         buildLiveSummaryLines(),
-                        "View Dashboard",
+                        getString(R.string.common_open_dashboard),
                         () -> {
                             if (getActivity() instanceof BusinessMainActivity) {
                                 ((BusinessMainActivity) getActivity()).openDashboardTab();
                             }
                         },
-                        "Close",
+                        getString(R.string.common_close),
                         false
                 )
         );
@@ -155,6 +238,13 @@ public class BusinessHomeFragment extends Fragment {
         SessionManager.getInstance(requireContext())
                 .getUserLiveData()
                 .observe(getViewLifecycleOwner(), user -> bindGreetingAndNotif());
+
+        RealtimeSyncBus.getInstance()
+                .getUnreadNotificationsCount()
+                .observe(getViewLifecycleOwner(), count -> {
+                    remoteUnreadCount = count != null ? count : 0;
+                    updateNotificationDot();
+                });
 
         final long[] seenBizVersion = {
                 RealtimeSyncBus.getInstance().getBusinessVersion().getValue() != null
@@ -184,9 +274,35 @@ public class BusinessHomeFragment extends Fragment {
             String firstName = UserUiHelper.getFirstName(requireContext());
             tvGreeting.setText(getString(R.string.biz_home_greeting).replace("Alex", firstName));
         }
+        if (tvHomeSubtitle != null) {
+            String subtitle = buildHeaderSubtitle();
+            tvHomeSubtitle.setText(subtitle);
+        }
+        if (ivHomeOwnerAvatar != null) {
+            UserUiHelper.bindBusinessAvatar(requireContext(), ivHomeOwnerAvatar);
+        }
+        updateNotificationDot();
+    }
+
+    private String buildHeaderSubtitle() {
+        BusinessRepository repo = BusinessRepository.getInstance();
+        String businessName = repo.getBusinessName(requireContext());
+        if (remoteProfile != null) {
+            List<BusinessProfileData.BusinessItemDto> businesses = remoteProfile.getBusinesses();
+            if (businesses != null && !businesses.isEmpty()
+                    && businesses.get(0).getName() != null
+                    && !businesses.get(0).getName().trim().isEmpty()) {
+                businessName = businesses.get(0).getName().trim();
+            }
+        }
+        return businessName;
+    }
+
+    private void updateNotificationDot() {
         if (viewNotifDot != null) {
-            int unread = BusinessRepository.getInstance().getUnreadNotificationCount();
-            viewNotifDot.setVisibility(unread > 0 ? View.VISIBLE : View.GONE);
+            int localUnread = BusinessRepository.getInstance().getUnreadNotificationCount();
+            int totalUnread = Math.max(localUnread, remoteUnreadCount);
+            viewNotifDot.setVisibility(totalUnread > 0 ? View.VISIBLE : View.GONE);
         }
     }
 
