@@ -12,6 +12,7 @@ public final class RealtimeSyncBus {
 
     private final MutableLiveData<Long> notificationsVersion = new MutableLiveData<>(0L);
     private final MutableLiveData<Long> businessVersion = new MutableLiveData<>(0L);
+    private final MutableLiveData<Integer> unreadNotificationsCount = new MutableLiveData<>(0);
 
     private RealtimeSyncBus() {
     }
@@ -33,6 +34,18 @@ public final class RealtimeSyncBus {
 
     public LiveData<Long> getBusinessVersion() {
         return businessVersion;
+    }
+
+    public LiveData<Integer> getUnreadNotificationsCount() {
+        return unreadNotificationsCount;
+    }
+
+    public void setUnreadNotificationsCount(int count) {
+        int safeCount = Math.max(0, count);
+        Integer current = unreadNotificationsCount.getValue();
+        if (current == null || current != safeCount) {
+            unreadNotificationsCount.postValue(safeCount);
+        }
     }
 
     public void notifyNotificationsChanged() {

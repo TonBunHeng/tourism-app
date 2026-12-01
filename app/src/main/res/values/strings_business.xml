@@ -2,7 +2,7 @@
 <resources>
     <!-- Bottom Navigation -->
     <string name="biz_nav_home">Home</string>
-    <string name="biz_nav_dashboard">DashBoard</string>
+    <string name="biz_nav_dashboard">Dashboard</string>
     <string name="biz_nav_message">Message</string>
     <string name="biz_nav_review">Review</string>
     <string name="biz_nav_profile">Profile</string>
@@ -175,4 +175,24 @@
     <string name="biz_dialog_ledger_subtitle">Recent Transactions</string>
     <string name="biz_dialog_ledger_msg">Latest expenses and incoming settlements across your branches:</string>
     <string name="biz_dialog_search_eyebrow">QUICK SEARCH</string>
+
+    <!-- Business Account & Edit Owner Profile -->
+    <string name="biz_eyebrow_account">BUSINESS / ACCOUNT</string>
+    <string name="biz_dashboard_subtitle">Revenue, Bookings &amp; Growth</string>
+    <string name="biz_settings_subtitle">Hours, Branches &amp; Operations</string>
+    <string name="biz_notif_subtitle">Orders, Reviews &amp; System Alerts</string>
+    <string name="biz_edit_profile_title">Edit Owner Profile</string>
+    <string name="biz_edit_profile_subtitle">Owner Details &amp; Contact</string>
+    <string name="biz_edit_profile_owner_info">Owner Information</string>
+    <string name="biz_edit_profile_owner_badge">OWNER PROFILE</string>
+    <string name="biz_edit_profile_location">Location / City</string>
+    <string name="biz_edit_profile_location_hint">e.g. Siem Reap, Cambodia</string>
+    <string name="biz_edit_profile_bio">Owner Bio</string>
+    <string name="biz_edit_profile_bio_hint">Describe your business role and operations…</string>
+    <string name="biz_menu_account_info">Owner Account Info</string>
+    <string name="biz_menu_account_info_sub">Update your owner profile, bio &amp; photo</string>
+    <string name="biz_menu_about">About Business Portal</string>
+    <string name="biz_menu_about_sub">App version and partner information</string>
+    <string name="biz_dialog_about_title">ABOUT BUSINESS PORTAL</string>
+    <string name="biz_dialog_about_msg">Manage bookings, team operations, payouts, and customer reviews across Cambodia.</string>
 </resources>

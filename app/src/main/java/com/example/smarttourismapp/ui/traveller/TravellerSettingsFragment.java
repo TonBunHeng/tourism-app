@@ -53,7 +53,6 @@ public class TravellerSettingsFragment extends Fragment {
         View rowAppearance = view.findViewById(R.id.rowAppearance);
         tvAppearanceValue = view.findViewById(R.id.tvAppearanceValue);
         View rowChangePassword = view.findViewById(R.id.rowChangePassword);
-        View cardSignOut = view.findViewById(R.id.cardSignOut);
 
         switchPushNotif.setChecked(profilePrefs.isPushNotifEnabled());
         switchLocation.setChecked(profilePrefs.isLocationServicesEnabled());
@@ -94,39 +93,6 @@ public class TravellerSettingsFragment extends Fragment {
         }
 
         rowChangePassword.setOnClickListener(v -> handleChangePassword());
-
-        cardSignOut.setOnClickListener(v -> {
-            if (!SessionManager.getInstance(requireContext()).isLoggedIn()) {
-                Intent intent = new Intent(requireContext(), SignInActivity.class);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
-                return;
-            }
-            ModernDialog.showInfoDialog(
-                    requireContext(),
-                    R.drawable.ic_profile_logout,
-                    getString(R.string.dialog_sign_out_title),
-                    getString(R.string.settings_sign_out),
-                    getString(R.string.dialog_sign_out_msg),
-                    null,
-                    getString(R.string.settings_sign_out),
-                    () -> new AuthRepository(requireContext()).logout(() -> {
-                        if (!isAdded()) {
-                            return;
-                        }
-                        Intent intent = new Intent(requireContext(), SignInActivity.class);
-                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                        ActionMessage.putPendingInfo(
-                                intent,
-                                getString(R.string.auth_msg_signed_out_title),
-                                getString(R.string.auth_msg_signed_out_traveller)
-                        );
-                        startActivity(intent);
-                    }),
-                    getString(R.string.common_cancel),
-                    true
-            );
-        });
     }
 
     private void handleChangePassword() {

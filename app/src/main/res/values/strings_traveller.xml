@@ -217,4 +217,18 @@
     <string name="toast_notif_showing_all">Showing all notifications</string>
     <string name="toast_notif_marked_all_read">All notifications marked as read</string>
     <string name="toast_notif_no_to_mark">No notifications to mark</string>
+
+    <!-- Feed Status -->
+    <string name="feed_status_updating">Updating feed…</string>
+    <string name="feed_status_new_available">New destinations available • Tap to refresh</string>
+    <string name="feed_status_new_pill">New destinations available</string>
+    <string name="feed_status_updated_now">Live feed • Updated just now</string>
+    <string name="feed_status_updated_new_count">Live feed • %d new added</string>
+    <string name="feed_status_updated_mins">Live feed • Updated %dm ago</string>
+    <string name="feed_status_cached_now">Cached feed • Up to date</string>
+    <string name="feed_status_cached_mins">Cached feed • %dm ago</string>
+    <string name="feed_status_offline_cached">Offline • Showing cached feed</string>
+    <string name="feed_status_error">Could not refresh feed • Tap to retry</string>
+    <string name="feed_action_refresh">Refresh</string>
+    <string name="feed_action_retry">Retry</string>
 </resources>

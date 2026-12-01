@@ -5,4 +5,10 @@
     <string name="msg_default_error_title">Échec de l\'action</string>
     <string name="msg_default_warning_title">Avis</string>
     <string name="msg_default_info_title">Info</string>
+    <string name="network_status_offline">Aucune connexion Internet • Données en cache</string>
+    <string name="network_status_online">De nouveau en ligne • Connexion rétablie</string>
+    <string name="network_status_online_wifi">De nouveau en ligne • Connecté en Wi-Fi</string>
+    <string name="network_status_online_cellular">De nouveau en ligne • Données mobiles</string>
+    <string name="network_status_retry">Réessayer</string>
+    <string name="network_status_still_offline">Toujours hors ligne. Vérifiez le Wi-Fi ou les données mobiles.</string>
 </resources>

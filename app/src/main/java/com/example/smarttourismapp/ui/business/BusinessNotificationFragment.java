@@ -264,6 +264,14 @@ public class BusinessNotificationFragment extends Fragment {
         tvUnreadBadge.setText(unread > 0 ? unread + " New" : "0 New");
         tvUnreadBadge.setVisibility(unread > 0 ? View.VISIBLE : View.GONE);
 
+        int apiUnread = 0;
+        for (BusinessNotification item : apiNotifications) {
+            if (item.isUnread()) {
+                apiUnread++;
+            }
+        }
+        RealtimeSyncBus.getInstance().setUnreadNotificationsCount(apiUnread);
+
         List<BusinessNotification> filtered = new ArrayList<>();
         for (BusinessNotification item : combined) {
             if (activeFilter == FILTER_ALL || item.getType() == activeFilter) {

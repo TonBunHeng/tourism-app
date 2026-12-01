@@ -229,4 +229,16 @@
     <string name="toast_notif_showing_all">បង្ហាញការជូនដំណឹងទាំងអស់</string>
     <string name="toast_notif_marked_all_read">បានសម្អាតការជូនដំណឹងទាំងអស់ថាបានអាន</string>
     <string name="toast_notif_no_to_mark">មិនមានការជូនដំណឹងសម្រាប់សម្គាល់ទេ</string>
+    <string name="feed_status_updating">កំពុងធ្វើបច្ចុប្បន្នភាពព័ត៌មាន…</string>
+    <string name="feed_status_new_available">មានគោលដៅថ្មី • ចុចដើម្បីផ្ទុកឡើងវិញ</string>
+    <string name="feed_status_new_pill">មានគោលដៅថ្មី</string>
+    <string name="feed_status_updated_now">ទិន្នន័យផ្ទាល់ • ទើបធ្វើបច្ចុប្បន្នភាព</string>
+    <string name="feed_status_updated_new_count">ទិន្នន័យផ្ទាល់ • បន្ថែមថ្មី %d</string>
+    <string name="feed_status_updated_mins">ទិន្នន័យផ្ទាល់ • %d នាទីមុន</string>
+    <string name="feed_status_cached_now">ទិន្នន័យរក្សាទុក • ទាន់សម័យ</string>
+    <string name="feed_status_cached_mins">ទិន្នន័យរក្សាទុក • %d នាទីមុន</string>
+    <string name="feed_status_offline_cached">ក្រៅបណ្តាញ • បង្ហាញទិន្នន័យរក្សាទុក</string>
+    <string name="feed_status_error">មិនអាចធ្វើបច្ចុប្បន្នភាព • ចុចដើម្បីសាកល្បង</string>
+    <string name="feed_action_refresh">ផ្ទុកឡើងវិញ</string>
+    <string name="feed_action_retry">សាកល្បង</string>
 </resources>

@@ -269,4 +269,24 @@
     <string name="biz_dialog_ledger_subtitle">ប្រតិបត្តិការថ្មីៗ</string>
     <string name="biz_dialog_ledger_msg">ចំណាយ និងការទូទាត់ចុងក្រោយនៅទូទាំងសាខារបស់អ្នក៖</string>
     <string name="biz_dialog_search_eyebrow">ការស្វែងរករហ័ស</string>
+
+    <!-- Business Account & Edit Owner Profile -->
+    <string name="biz_eyebrow_account">អាជីវកម្ម / គណនី</string>
+    <string name="biz_dashboard_subtitle">ចំណូល ការកក់ និងកំណើន</string>
+    <string name="biz_settings_subtitle">ម៉ោងធ្វើការ សាខា និងប្រតិបត្តិការ</string>
+    <string name="biz_notif_subtitle">ការបញ្ជាទិញ មតិកែលម្អ និងការជូនដំណឹង</string>
+    <string name="biz_edit_profile_title">កែសម្រួលគណនីម្ចាស់</string>
+    <string name="biz_edit_profile_subtitle">ព័ត៌មានម្ចាស់ និងទំនាក់ទំនង</string>
+    <string name="biz_edit_profile_owner_info">ព័ត៌មានម្ចាស់អាជីវកម្ម</string>
+    <string name="biz_edit_profile_owner_badge">គណនីម្ចាស់</string>
+    <string name="biz_edit_profile_location">ទីតាំង / ទីក្រុង</string>
+    <string name="biz_edit_profile_location_hint">ឧ. សៀមរាប, កម្ពុជា</string>
+    <string name="biz_edit_profile_bio">ជីវប្រវត្តិសង្ខេប</string>
+    <string name="biz_edit_profile_bio_hint">ពិពណ៌នាអំពីតួនាទី និងប្រតិបត្តិការអាជីវកម្ម…</string>
+    <string name="biz_menu_account_info">ព័ត៌មានគណនីម្ចាស់</string>
+    <string name="biz_menu_account_info_sub">ធ្វើបច្ចុប្បន្នភាពឈ្មោះ ជីវប្រវត្តិ &amp; រូបភាព</string>
+    <string name="biz_menu_about">អំពីកម្មវិធីអាជីវកម្ម</string>
+    <string name="biz_menu_about_sub">កំណែកម្មវិធី និងព័ត៌មានដៃគូ</string>
+    <string name="biz_dialog_about_title">អំពីកម្មវិធីអាជីវកម្ម</string>
+    <string name="biz_dialog_about_msg">គ្រប់គ្រងការកក់ ក្រុមការងារ ការទូទាត់ និងមតិកែលម្អអតិថិជននៅទូទាំងប្រទេសកម្ពុជា។</string>
 </resources>

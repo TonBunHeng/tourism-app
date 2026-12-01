@@ -330,6 +330,7 @@ public class NotificationsFragment extends Fragment {
         if (allNotifications.isEmpty()) {
             unread = 0;
         }
+        RealtimeSyncBus.getInstance().setUnreadNotificationsCount(unread);
         tvNewBadge.setText(getString(R.string.notif_new_badge, unread));
         tvNewBadge.setVisibility(unread > 0 ? View.VISIBLE : View.GONE);
         tvUnreadAlerts.setText(unread == 1

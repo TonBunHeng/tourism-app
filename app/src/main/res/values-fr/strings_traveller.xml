@@ -229,4 +229,16 @@
     <string name="toast_notif_showing_all">Affichage de toutes les notifications</string>
     <string name="toast_notif_marked_all_read">Toutes les notifications sont marquées comme lues</string>
     <string name="toast_notif_no_to_mark">Aucune notification à marquer</string>
+    <string name="feed_status_updating">Mise à jour du fil…</string>
+    <string name="feed_status_new_available">Nouvelles destinations disponibles • Appuyez pour actualiser</string>
+    <string name="feed_status_new_pill">Nouvelles destinations disponibles</string>
+    <string name="feed_status_updated_now">Fil en direct • Mis à jour à l\'instant</string>
+    <string name="feed_status_updated_new_count">Fil en direct • %d nouveau(x) ajouté(s)</string>
+    <string name="feed_status_updated_mins">Fil en direct • Il y a %d min</string>
+    <string name="feed_status_cached_now">Fil en cache • À jour</string>
+    <string name="feed_status_cached_mins">Fil en cache • Il y a %d min</string>
+    <string name="feed_status_offline_cached">Hors ligne • Affichage du fil en cache</string>
+    <string name="feed_status_error">Impossible d\'actualiser • Appuyez pour réessayer</string>
+    <string name="feed_action_refresh">Actualiser</string>
+    <string name="feed_action_retry">Réessayer</string>
 </resources>

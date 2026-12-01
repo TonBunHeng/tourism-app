@@ -1,308 +1,440 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/traveller_screen_bg"
-    android:clipToPadding="false"
-    android:fillViewport="true"
+    android:orientation="vertical"
     tools:context=".ui.business.BusinessHomeFragment">
 
+    <!-- Top Navy Header (Balanced with TravellerHomeFragment) -->
     <LinearLayout
+        android:id="@+id/headerContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
+        android:background="@color/traveller_navy"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingHorizontal="20dp"
         android:paddingTop="14dp"
-        android:paddingBottom="24dp">
+        android:paddingBottom="18dp">
 
-        <!-- Header Row -->
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:baselineAligned="false"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:letterSpacing="0.06"
-                    android:text="@string/biz_eyebrow_daily_ops"
-                    android:textColor="@color/traveller_text_muted"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvGreeting"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="@string/biz_home_greeting"
-                    android:textColor="@color/traveller_text_dark"
-                    android:textSize="26sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-
-            <FrameLayout
-                android:id="@+id/btnNotification"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="@drawable/bg_biz_circle_button"
-                android:clickable="true"
-                android:focusable="true">
-
-                <ImageView
-                    android:layout_width="21dp"
-                    android:layout_height="21dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/cd_notifications"
-                    android:src="@drawable/ic_bell"
-                    app:tint="@color/app_dialog_accent" />
-
-                <View
-                    android:id="@+id/viewNotifDot"
-                    android:layout_width="9dp"
-                    android:layout_height="9dp"
-                    android:layout_gravity="top|end"
-                    android:layout_marginTop="9dp"
-                    android:layout_marginEnd="10dp"
-                    android:background="@drawable/bg_biz_notif_dot" />
-
-            </FrameLayout>
-
-        </LinearLayout>
-
-        <!-- Search Bar -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="18dp"
-            android:background="@drawable/bg_biz_search_bar"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="14dp">
-
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_search"
-                app:tint="@color/traveller_text_muted" />
-
-            <EditText
-                android:id="@+id/etHomeSearch"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@null"
-                android:hint="@string/biz_home_search_hint"
-                android:imeOptions="actionSearch"
-                android:importantForAutofill="no"
-                android:inputType="text"
-                android:paddingStart="10dp"
-                android:paddingEnd="8dp"
-                android:singleLine="true"
-                android:textColor="@color/traveller_text_dark"
-                android:textColorHint="@color/traveller_text_hint"
-                android:textSize="14sp" />
-
-        </LinearLayout>
-
-        <!-- Hero Card: Today's Operations -->
-        <LinearLayout
-            android:id="@+id/cardHeroOperations"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:background="@drawable/bg_biz_hero_card"
-            android:clickable="true"
-            android:focusable="true"
-            android:orientation="vertical"
-            android:padding="20dp">
+            android:layout_weight="1"
+            android:orientation="vertical">
 
             <TextView
+                android:id="@+id/tvGreeting"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:letterSpacing="0.06"
-                android:text="@string/biz_hero_eyebrow"
-                android:textColor="@color/app_dialog_accent"
-                android:textSize="11.5sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:fontFamily="sans-serif-medium"
-                android:lineSpacingExtra="4dp"
-                android:text="@string/biz_hero_title"
-                android:textColor="@color/traveller_text_dark"
+                android:text="@string/biz_home_greeting"
+                android:textColor="#FFFFFF"
                 android:textSize="21sp"
                 android:textStyle="bold" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/tvHeroSubtitle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/biz_hero_subtitle"
-                    android:textColor="@color/traveller_text_muted"
-                    android:textSize="13.5sp" />
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_biz_arrow_up_right" />
-
-            </LinearLayout>
-
-        </LinearLayout>
-
-        <!-- Daily Priorities Header -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
             <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/biz_section_daily_priorities"
-                android:textColor="@color/traveller_text_dark"
-                android:textSize="18.5sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvViewAllPriorities"
+                android:id="@+id/tvHomeSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:clickable="true"
-                android:focusable="true"
-                android:fontFamily="sans-serif-medium"
-                android:paddingVertical="4dp"
-                android:text="@string/biz_action_view_all"
-                android:textColor="@color/app_dialog_accent"
-                android:textSize="13.5sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="4dp"
+                android:text="@string/biz_eyebrow_daily_ops"
+                android:textColor="#E2E8F0"
+                android:textSize="13sp" />
 
         </LinearLayout>
 
-        <!-- Priority Card -->
+        <FrameLayout
+            android:id="@+id/btnNotification"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="10dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/cd_notifications"
+                android:src="@drawable/ic_bell" />
+
+            <View
+                android:id="@+id/viewNotifDot"
+                android:layout_width="9dp"
+                android:layout_height="9dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="7dp"
+                android:layout_marginEnd="7dp"
+                android:background="@drawable/bg_biz_notif_dot" />
+
+        </FrameLayout>
+
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardDailyPriority"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:id="@+id/cardHomeOwnerAvatar"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
             android:clickable="true"
             android:focusable="true"
-            app:cardBackgroundColor="@color/traveller_card_bg"
-            app:cardCornerRadius="18dp"
+            app:cardCornerRadius="23dp"
             app:cardElevation="0dp"
-            app:strokeColor="@color/traveller_card_stroke"
-            app:strokeWidth="1dp">
+            app:strokeWidth="0dp">
+
+            <ImageView
+                android:id="@+id/ivHomeOwnerAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/cd_user_avatar"
+                android:scaleType="centerCrop"
+                android:src="@drawable/img_avatar_alex" />
+
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
+
+    <!-- Sticky Search Bar (Balanced with TravellerHomeFragment) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="14dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_search_bar"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_search" />
+
+        <EditText
+            android:id="@+id/etHomeSearch"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@null"
+            android:hint="@string/biz_home_search_hint"
+            android:imeOptions="actionSearch"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:paddingHorizontal="10dp"
+            android:singleLine="true"
+            android:textColor="@color/traveller_text_dark"
+            android:textColorHint="@color/traveller_text_hint"
+            android:textSize="14sp" />
+
+        <ImageButton
+            android:id="@+id/btnClearHomeSearch"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_clear_search"
+            android:padding="4dp"
+            android:src="@drawable/ic_clear_search"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
+    <!-- Scrollable Content with Pull-to-Refresh -->
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefreshHome"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="24dp">
 
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="155dp"
-                    android:contentDescription="@null"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/img_angkor_wat" />
-
+                <!-- Hero Card: Today's Operations -->
                 <LinearLayout
+                    android:id="@+id/cardHeroOperations"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/bg_biz_hero_card"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:fontFamily="sans-serif-medium"
-                            android:letterSpacing="0.05"
-                            android:text="@string/biz_priority_tag"
-                            android:textColor="@color/app_dialog_accent"
-                            android:textSize="11.5sp"
-                            android:textStyle="bold" />
-
-                        <ImageButton
-                            android:id="@+id/btnPriorityFavorite"
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@null"
-                            android:padding="5dp"
-                            android:src="@drawable/ic_saved_heart_outline"
-                            app:tint="@color/app_dialog_accent" />
-
-                    </LinearLayout>
+                    android:padding="20dp">
 
                     <TextView
-                        android:id="@+id/tvPriorityTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:letterSpacing="0.06"
+                        android:text="@string/biz_hero_eyebrow"
+                        android:textColor="@color/app_dialog_accent"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="10dp"
                         android:fontFamily="sans-serif-medium"
-                        android:text="@string/biz_priority_title"
+                        android:lineSpacingExtra="4dp"
+                        android:text="@string/biz_hero_title"
                         android:textColor="@color/traveller_text_dark"
-                        android:textSize="17sp"
+                        android:textSize="21sp"
                         android:textStyle="bold" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="16dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
+                        <TextView
+                            android:id="@+id/tvHeroSubtitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/biz_hero_subtitle"
+                            android:textColor="@color/traveller_text_muted"
+                            android:textSize="13.5sp" />
+
                         <ImageView
-                            android:layout_width="15dp"
-                            android:layout_height="15dp"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
                             android:contentDescription="@null"
-                            android:src="@drawable/ic_biz_location_pin_outline" />
+                            android:src="@drawable/ic_biz_arrow_up_right" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- Daily Priorities Header -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/biz_section_daily_priorities"
+                        android:textColor="@color/traveller_text_dark"
+                        android:textSize="18.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvViewAllPriorities"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingVertical="4dp"
+                        android:text="@string/biz_action_view_all"
+                        android:textColor="@color/app_dialog_accent"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold" />
+
+                </LinearLayout>
+
+                <!-- Priority Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardDailyPriority"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="@color/traveller_card_bg"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/traveller_card_stroke"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="155dp"
+                            android:contentDescription="@null"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/img_angkor_wat" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:fontFamily="sans-serif-medium"
+                                    android:letterSpacing="0.05"
+                                    android:text="@string/biz_priority_tag"
+                                    android:textColor="@color/app_dialog_accent"
+                                    android:textSize="11.5sp"
+                                    android:textStyle="bold" />
+
+                                <ImageButton
+                                    android:id="@+id/btnPriorityFavorite"
+                                    android:layout_width="32dp"
+                                    android:layout_height="32dp"
+                                    android:background="?attr/selectableItemBackgroundBorderless"
+                                    android:contentDescription="@null"
+                                    android:padding="5dp"
+                                    android:src="@drawable/ic_saved_heart_outline"
+                                    app:tint="@color/app_dialog_accent" />
+
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/tvPriorityTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/biz_priority_title"
+                                android:textColor="@color/traveller_text_dark"
+                                android:textSize="17sp"
+                                android:textStyle="bold" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <ImageView
+                                    android:layout_width="15dp"
+                                    android:layout_height="15dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_biz_location_pin_outline" />
+
+                                <TextView
+                                    android:id="@+id/tvPriorityMeta"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:text="@string/biz_priority_meta"
+                                    android:textColor="@color/traveller_text_muted"
+                                    android:textSize="13sp" />
+
+                            </LinearLayout>
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Recent Activity Header -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/biz_section_recent_activity"
+                        android:textColor="@color/traveller_text_dark"
+                        android:textSize="18.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvSeeFeed"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingVertical="4dp"
+                        android:text="@string/biz_action_see_feed"
+                        android:textColor="@color/app_dialog_accent"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold" />
+
+                </LinearLayout>
+
+                <!-- Recent Activity Card -->
+                <LinearLayout
+                    android:id="@+id/cardRecentActivity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_biz_card"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        android:background="@drawable/bg_biz_avatar_soft_lavender"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
+                        android:text="@string/biz_activity_initials"
+                        android:textColor="@color/traveller_text_dark"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
                         <TextView
-                            android:id="@+id/tvPriorityMeta"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
-                            android:text="@string/biz_priority_meta"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/biz_activity_title"
+                            android:textColor="@color/traveller_text_dark"
+                            android:textSize="14.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/biz_activity_subtitle"
                             android:textColor="@color/traveller_text_muted"
                             android:textSize="13sp" />
 
@@ -312,94 +444,8 @@
 
             </LinearLayout>
 
-        </com.google.android.material.card.MaterialCardView>
+        </androidx.core.widget.NestedScrollView>
 
-        <!-- Recent Activity Header -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/biz_section_recent_activity"
-                android:textColor="@color/traveller_text_dark"
-                android:textSize="18.5sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvSeeFeed"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:clickable="true"
-                android:focusable="true"
-                android:fontFamily="sans-serif-medium"
-                android:paddingVertical="4dp"
-                android:text="@string/biz_action_see_feed"
-                android:textColor="@color/app_dialog_accent"
-                android:textSize="13.5sp"
-                android:textStyle="bold" />
-
-        </LinearLayout>
-
-        <!-- Recent Activity Card -->
-        <LinearLayout
-            android:id="@+id/cardRecentActivity"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_biz_card"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:background="@drawable/bg_biz_avatar_soft_lavender"
-                android:fontFamily="sans-serif-medium"
-                android:gravity="center"
-                android:text="@string/biz_activity_initials"
-                android:textColor="@color/traveller_text_dark"
-                android:textSize="14.5sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="@string/biz_activity_title"
-                    android:textColor="@color/traveller_text_dark"
-                    android:textSize="14.5sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/biz_activity_subtitle"
-                    android:textColor="@color/traveller_text_muted"
-                    android:textSize="13sp" />
-
-            </LinearLayout>
-
-        </LinearLayout>
-
-    </LinearLayout>
-
-</androidx.core.widget.NestedScrollView>
+</LinearLayout>

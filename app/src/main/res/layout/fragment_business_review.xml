@@ -1,21 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/traveller_screen_bg"
-    android:clipToPadding="false"
-    android:fillViewport="true"
+    android:orientation="vertical"
     tools:context=".ui.business.BusinessReviewFragment">
 
+    <!-- Top Navy Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/traveller_navy"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"
         android:paddingTop="14dp"
-        android:paddingBottom="20dp">
+        android:paddingBottom="16dp">
 
         <!-- Top Owner Pill + Search Button -->
         <LinearLayout
@@ -27,26 +28,26 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_biz_status_pill"
+                android:background="@drawable/bg_map_pill_teal"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="12dp"
-                android:paddingVertical="7dp">
+                android:paddingVertical="6dp">
 
                 <View
-                    android:layout_width="8dp"
-                    android:layout_height="8dp"
+                    android:layout_width="7dp"
+                    android:layout_height="7dp"
                     android:background="@drawable/bg_dot_circle"
-                    android:backgroundTint="#10B981" />
+                    android:backgroundTint="#34D399" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="7dp"
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
                     android:text="@string/biz_owner_badge_role"
-                    android:textColor="@color/traveller_text_dark"
+                    android:textColor="#FFFFFF"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
 
@@ -55,7 +56,7 @@
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
                     android:text="@string/biz_owner_badge_city"
-                    android:textColor="@color/traveller_text_muted"
+                    android:textColor="#B8D0EC"
                     android:textSize="11.5sp" />
 
             </LinearLayout>
@@ -67,15 +68,15 @@
 
             <FrameLayout
                 android:id="@+id/btnReviewSearch"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:background="@drawable/bg_biz_circle_button"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_circle_white"
                 android:clickable="true"
                 android:focusable="true">
 
                 <ImageView
-                    android:layout_width="19dp"
-                    android:layout_height="19dp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_search"
@@ -85,37 +86,40 @@
 
         </LinearLayout>
 
-        <!-- Eyebrow & Headline -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:fontFamily="sans-serif-medium"
-            android:letterSpacing="0.06"
-            android:text="@string/biz_review_eyebrow"
-            android:textColor="@color/traveller_text_muted"
-            android:textSize="11.5sp"
-            android:textStyle="bold" />
-
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:fontFamily="sans-serif-medium"
-            android:lineSpacingExtra="2dp"
+            android:layout_marginTop="12dp"
             android:text="@string/biz_review_title"
-            android:textColor="@color/traveller_text_dark"
-            android:textSize="26sp"
+            android:textColor="#FFFFFF"
+            android:textSize="21sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:lineSpacingExtra="3dp"
+            android:layout_marginTop="4dp"
+            android:lineSpacingExtra="2dp"
             android:text="@string/biz_review_subtitle"
-            android:textColor="@color/traveller_text_muted"
-            android:textSize="14sp" />
+            android:textColor="#B8D0EC"
+            android:textSize="12.5sp" />
+
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="20dp">
 
         <!-- Filter Tabs Row -->
         <HorizontalScrollView
@@ -449,3 +453,5 @@
     </LinearLayout>
 
 </androidx.core.widget.NestedScrollView>
+
+</LinearLayout>

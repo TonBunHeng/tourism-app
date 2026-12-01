@@ -62,4 +62,12 @@
     <string name="msg_default_error_title">Action Failed</string>
     <string name="msg_default_warning_title">Notice</string>
     <string name="msg_default_info_title">Info</string>
+
+    <!-- Network Status Banner -->
+    <string name="network_status_offline">No internet connection • Showing cached data</string>
+    <string name="network_status_online">Back online • Connection restored</string>
+    <string name="network_status_online_wifi">Back online • Connected via Wi-Fi</string>
+    <string name="network_status_online_cellular">Back online • Connected via Mobile Data</string>
+    <string name="network_status_retry">Retry</string>
+    <string name="network_status_still_offline">Still offline. Check Wi-Fi or mobile data.</string>
 </resources>

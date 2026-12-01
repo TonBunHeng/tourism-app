@@ -28,6 +28,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
+import com.example.smarttourismapp.data.remote.NetworkStatusMonitor;
 import com.example.smarttourismapp.data.remote.response.ProvinceDto;
 import com.example.smarttourismapp.data.repository.DestinationRepository;
 import com.example.smarttourismapp.data.repository.SavedRepository;
@@ -38,6 +39,7 @@ import com.example.smarttourismapp.ui.adapters.DestinationAdapter;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
+import com.example.smarttourismapp.ui.common.network.FeedStatusUiHelper;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.example.smarttourismapp.utils.UserUiHelper;
@@ -89,6 +91,8 @@ public class TravellerExploreFragment extends Fragment {
     private View skeletonExplore;
     private View contentExplore;
     private SwipeRefreshLayout swipeRefresh;
+    private NestedScrollView nestedScrollView;
+    private View pillNewFeed;
 
     private String selectedCategoryKey = "All";
     private String searchQuery = "";
@@ -148,6 +152,7 @@ public class TravellerExploreFragment extends Fragment {
         skeletonExplore = view.findViewById(R.id.skeletonExplore);
         contentExplore = view.findViewById(R.id.contentExplore);
         swipeRefresh = view.findViewById(R.id.swipeRefresh);
+        pillNewFeed = view.findViewById(R.id.pillNewFeed);
         SkeletonHelper.styleSwipeRefresh(swipeRefresh);
         if (swipeRefresh != null) {
             swipeRefresh.setOnRefreshListener(() -> {
@@ -156,7 +161,7 @@ public class TravellerExploreFragment extends Fragment {
             });
         }
 
-        NestedScrollView nestedScrollView = view.findViewById(R.id.nestedScrollView);
+        nestedScrollView = view.findViewById(R.id.nestedScrollView);
         KeyboardUtils.setupFormKeyboardAvoidance(nestedScrollView);
         nestedScrollView.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener)
                 (v, scrollX, scrollY, oldX, oldY) -> {
@@ -326,8 +331,56 @@ public class TravellerExploreFragment extends Fragment {
                     }
                 });
 
+        View.OnClickListener refreshFeedListener = v -> {
+            if (!NetworkStatusMonitor.getInstance(requireContext()).isConnected()) {
+                ActionMessage.showWarning(this, getString(R.string.network_status_still_offline));
+                return;
+            }
+            if (nestedScrollView != null) {
+                nestedScrollView.smoothScrollTo(0, 0);
+            }
+            loadInitialData(true);
+        };
+        if (pillNewFeed != null) {
+            pillNewFeed.setOnClickListener(refreshFeedListener);
+        }
+
+        DestinationRepository.getInstance()
+                .getFeedStatusLiveData()
+                .observe(getViewLifecycleOwner(), this::renderFeedStatus);
+
+        NetworkStatusMonitor.getInstance(requireContext())
+                .getNetworkStateLiveData()
+                .observe(getViewLifecycleOwner(), netState -> {
+                    renderFeedStatus(DestinationRepository.getInstance().getCurrentFeedState());
+                    if (netState != null && netState.isJustReconnected()) {
+                        DestinationRepository.getInstance().checkForNewFeed(true);
+                    }
+                });
+
         applyFilters();
         loadInitialData(false);
+    }
+
+    private void renderFeedStatus(@Nullable DestinationRepository.FeedState feedState) {
+        if (!isAdded() || getContext() == null) {
+            return;
+        }
+        DestinationRepository.FeedState effectiveState = feedState;
+        if (effectiveState != null
+                && !NetworkStatusMonitor.getInstance(requireContext()).isConnected()
+                && effectiveState.getStatus() != DestinationRepository.FeedStatus.UPDATING) {
+            effectiveState = new DestinationRepository.FeedState(
+                    DestinationRepository.FeedStatus.OFFLINE_CACHED,
+                    effectiveState.getLastUpdatedAtMs(),
+                    0
+            );
+        }
+        FeedStatusUiHelper.render(
+                requireContext(),
+                effectiveState,
+                pillNewFeed
+        );
     }
 
     @Override
@@ -337,6 +390,8 @@ public class TravellerExploreFragment extends Fragment {
         if (destinationAdapter != null) {
             applyFilters();
         }
+        renderFeedStatus(DestinationRepository.getInstance().getCurrentFeedState());
+        DestinationRepository.getInstance().checkForNewFeed(false);
     }
 
     @Override

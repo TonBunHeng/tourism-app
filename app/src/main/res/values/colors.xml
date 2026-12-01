@@ -165,4 +165,14 @@
     <color name="msg_info_accent">#003E83</color>
     <color name="msg_info_bg">#E0ECFF</color>
     <color name="msg_info_stroke">#93C5FD</color>
+
+    <!-- Floating Facebook-Style Status Pill Tokens -->
+    <color name="floating_pill_dark_bg">#1C2434</color>
+    <color name="floating_pill_dark_stroke">#334155</color>
+    <color name="floating_pill_online_bg">#15803D</color>
+    <color name="floating_pill_online_stroke">#22C55E</color>
+    <color name="floating_pill_feed_bg">#1877F2</color>
+    <color name="floating_pill_feed_stroke">#3B82F6</color>
+    <color name="floating_pill_error_bg">#B91C1C</color>
+    <color name="floating_pill_error_stroke">#EF4444</color>
 </resources>

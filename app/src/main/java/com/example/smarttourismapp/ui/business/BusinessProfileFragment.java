@@ -31,6 +31,7 @@ import com.example.smarttourismapp.data.repository.BusinessRepository;
 import com.example.smarttourismapp.model.User;
 import com.example.smarttourismapp.ui.auth.SignInActivity;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
+import com.example.smarttourismapp.utils.LocaleHelper;
 import com.example.smarttourismapp.utils.MultipartImageHelper;
 import com.example.smarttourismapp.utils.ProfilePreferences;
 import com.example.smarttourismapp.utils.ThemeManager;
@@ -61,7 +62,9 @@ public class BusinessProfileFragment extends Fragment {
     private TextView tvSettingHoursValue;
     private TextView tvSettingCurrencyValue;
     private TextView tvProfileNotifBadge;
+    private View viewProfileNotifDot;
     private TextView tvNotificationStatus;
+    private TextView tvBizLanguageValue;
     private TextView tvBizAppearanceValue;
     private MaterialSwitch switchAutoAcceptOrders;
     private MaterialSwitch switchAutoFlagReviews;
@@ -69,6 +72,7 @@ public class BusinessProfileFragment extends Fragment {
     private boolean bindingSwitches = false;
     private BusinessProfileData remoteProfile;
     private BusinessBookingStatsDto remoteStats;
+    private int remoteUnreadCount = 0;
 
     private Uri pendingCameraUri;
     private ActivityResultLauncher<String> pickGalleryLauncher;
@@ -132,9 +136,12 @@ public class BusinessProfileFragment extends Fragment {
         tvSettingHoursValue = view.findViewById(R.id.tvSettingHoursValue);
         tvSettingCurrencyValue = view.findViewById(R.id.tvSettingCurrencyValue);
         tvProfileNotifBadge = view.findViewById(R.id.tvProfileNotifBadge);
+        viewProfileNotifDot = view.findViewById(R.id.viewProfileNotifDot);
         tvNotificationStatus = view.findViewById(R.id.tvNotificationStatus);
+        tvBizLanguageValue = view.findViewById(R.id.tvBizLanguageValue);
         tvBizAppearanceValue = view.findViewById(R.id.tvBizAppearanceValue);
 
+        View btnProfileNotifications = view.findViewById(R.id.btnProfileNotifications);
         View btnProfileQuickSettings = view.findViewById(R.id.btnProfileQuickSettings);
         View btnManageBusinessSettings = view.findViewById(R.id.btnManageBusinessSettings);
         View rowBusinessProfileHours = view.findViewById(R.id.rowBusinessProfileHours);
@@ -142,17 +149,29 @@ public class BusinessProfileFragment extends Fragment {
         switchAutoAcceptOrders = view.findViewById(R.id.switchAutoAcceptOrders);
         switchAutoFlagReviews = view.findViewById(R.id.switchAutoFlagReviews);
 
+        View rowOwnerAccountInfo = view.findViewById(R.id.rowOwnerAccountInfo);
         View rowNotificationCenter = view.findViewById(R.id.rowNotificationCenter);
         View rowTeamManagement = view.findViewById(R.id.rowTeamManagement);
         View rowBranchDirectory = view.findViewById(R.id.rowBranchDirectory);
         View rowPayoutsBilling = view.findViewById(R.id.rowPayoutsBilling);
         View rowBusinessNotifications = view.findViewById(R.id.rowBusinessNotifications);
+        View rowBizLanguage = view.findViewById(R.id.rowBizLanguage);
         View rowBizAppearance = view.findViewById(R.id.rowBizAppearance);
         View rowSecurityAccess = view.findViewById(R.id.rowSecurityAccess);
         View rowOwnerSupport = view.findViewById(R.id.rowOwnerSupport);
-        View tvSignOut = view.findViewById(R.id.tvSignOut);
+        View rowBizAbout = view.findViewById(R.id.rowBizAbout);
+        View cardSignOut = view.findViewById(R.id.cardSignOut);
 
         ivOwnerAvatar.setOnClickListener(v -> showAvatarPicker());
+
+        getParentFragmentManager().setFragmentResultListener(
+                BusinessOwnerEditProfileFragment.RESULT_OWNER_PROFILE_UPDATED,
+                getViewLifecycleOwner(),
+                (requestKey, result) -> {
+                    bindDynamicValues();
+                    fetchBusinessProfileData();
+                }
+        );
 
         BusinessRepository repo = BusinessRepository.getInstance();
 
@@ -178,10 +197,16 @@ public class BusinessProfileFragment extends Fragment {
             );
         });
 
+        if (btnProfileNotifications != null) {
+            btnProfileNotifications.setOnClickListener(v -> openSubScreen(new BusinessNotificationFragment(), "BIZ_NOTIFICATIONS"));
+        }
         btnProfileQuickSettings.setOnClickListener(v -> openSubScreen(new BusinessSettingsFragment(), "BIZ_SETTINGS"));
         btnManageBusinessSettings.setOnClickListener(v -> openSubScreen(new BusinessSettingsFragment(), "BIZ_SETTINGS"));
         rowBusinessProfileHours.setOnClickListener(v -> openSubScreen(new BusinessSettingsFragment(), "BIZ_SETTINGS"));
 
+        if (rowOwnerAccountInfo != null) {
+            rowOwnerAccountInfo.setOnClickListener(v -> openSubScreen(new BusinessOwnerEditProfileFragment(), "BIZ_EDIT_PROFILE"));
+        }
         rowSettlementCurrency.setOnClickListener(v -> openSubScreen(new BusinessPayoutsFragment(), "BIZ_PAYOUTS"));
         rowNotificationCenter.setOnClickListener(v -> openSubScreen(new BusinessNotificationFragment(), "BIZ_NOTIFICATIONS"));
         rowTeamManagement.setOnClickListener(v -> openSubScreen(new BusinessTeamFragment(), "BIZ_TEAM"));
@@ -200,41 +225,64 @@ public class BusinessProfileFragment extends Fragment {
             );
         });
 
+        if (rowBizLanguage != null) {
+            rowBizLanguage.setOnClickListener(v -> showLanguagePicker());
+        }
+
         if (rowBizAppearance != null) {
             rowBizAppearance.setOnClickListener(v -> showAppearancePicker());
         }
 
-        tvSignOut.setOnClickListener(v -> {
-            String ownerDisplay = UserUiHelper.getDisplayName(requireContext());
-            BusinessModernDialog.showInfoDialog(
-                    requireContext(),
-                    R.drawable.ic_biz_lock,
-                    getString(R.string.dialog_sign_out_title),
-                    getString(R.string.biz_sign_out),
-                    getString(R.string.biz_dialog_sign_out_msg, ownerDisplay),
-                    null,
-                    getString(R.string.biz_sign_out),
-                    () -> new AuthRepository(requireContext()).logout(() -> {
-                        if (!isAdded()) {
-                            return;
-                        }
-                        Intent intent = new Intent(requireContext(), SignInActivity.class);
-                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                        ActionMessage.putPendingInfo(
-                                intent,
-                                getString(R.string.auth_msg_signed_out_title),
-                                getString(R.string.auth_msg_signed_out_business)
-                        );
-                        startActivity(intent);
-                    }),
-                    getString(R.string.common_cancel),
-                    true
-            );
-        });
+        if (rowBizAbout != null) {
+            rowBizAbout.setOnClickListener(v -> showAboutDialog());
+        }
+
+        if (cardSignOut != null) {
+            cardSignOut.setOnClickListener(v -> {
+                if (!SessionManager.getInstance(requireContext()).isLoggedIn()) {
+                    Intent intent = new Intent(requireContext(), SignInActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    return;
+                }
+                String ownerDisplay = UserUiHelper.getDisplayName(requireContext());
+                BusinessModernDialog.showInfoDialog(
+                        requireContext(),
+                        R.drawable.ic_profile_logout,
+                        getString(R.string.dialog_sign_out_title),
+                        getString(R.string.settings_sign_out),
+                        getString(R.string.biz_dialog_sign_out_msg, ownerDisplay),
+                        null,
+                        getString(R.string.settings_sign_out),
+                        () -> new AuthRepository(requireContext()).logout(() -> {
+                            if (!isAdded()) {
+                                return;
+                            }
+                            Intent intent = new Intent(requireContext(), SignInActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            ActionMessage.putPendingInfo(
+                                    intent,
+                                    getString(R.string.auth_msg_signed_out_title),
+                                    getString(R.string.auth_msg_signed_out_business)
+                            );
+                            startActivity(intent);
+                        }),
+                        getString(R.string.common_cancel),
+                        true
+                );
+            });
+        }
 
         SessionManager.getInstance(requireContext())
                 .getUserLiveData()
                 .observe(getViewLifecycleOwner(), user -> bindDynamicValues());
+
+        RealtimeSyncBus.getInstance()
+                .getUnreadNotificationsCount()
+                .observe(getViewLifecycleOwner(), count -> {
+                    remoteUnreadCount = count != null ? count : 0;
+                    updateNotificationBadges();
+                });
 
         final long[] seenBizVersion = {
                 RealtimeSyncBus.getInstance().getBusinessVersion().getValue() != null
@@ -260,10 +308,15 @@ public class BusinessProfileFragment extends Fragment {
     }
 
     private void showAvatarPicker() {
-        String[] options = new String[]{"Take Photo with Camera", "Choose from Gallery"};
+        String[] options = new String[]{
+                "Take Photo with Camera",
+                "Choose from Gallery",
+                "Edit Owner Profile"
+        };
         String[] subs = new String[]{
                 "Capture a new owner profile photo",
-                "Select a photo from your device"
+                "Select a photo from your device",
+                "Update owner name, bio, location & photo"
         };
         BusinessModernDialog.showSingleChoiceSheet(
                 requireContext(),
@@ -275,8 +328,10 @@ public class BusinessProfileFragment extends Fragment {
                 index -> {
                     if (index == 0) {
                         ensureCameraAndLaunch();
-                    } else {
+                    } else if (index == 1) {
                         pickGalleryLauncher.launch("image/*");
+                    } else {
+                        openSubScreen(new BusinessOwnerEditProfileFragment(), "BIZ_EDIT_PROFILE");
                     }
                 }
         );
@@ -397,6 +452,41 @@ public class BusinessProfileFragment extends Fragment {
         });
     }
 
+    private void showLanguagePicker() {
+        final String[] languages = new String[]{"English", "ភាសាខ្មែរ"};
+        final String[] subtitles = new String[]{
+                "International English interface",
+                "Khmer script & Cambodia localization"
+        };
+        ProfilePreferences profilePrefs = new ProfilePreferences(requireContext());
+        String current = profilePrefs.getLanguage();
+        int checkedIndex = 0;
+        for (int i = 0; i < languages.length; i++) {
+            if (languages[i].equals(current)) {
+                checkedIndex = i;
+                break;
+            }
+        }
+
+        BusinessModernDialog.showSingleChoiceSheet(
+                requireContext(),
+                getString(R.string.profile_menu_language_title),
+                getString(R.string.profile_menu_language_subtitle),
+                languages,
+                subtitles,
+                checkedIndex,
+                index -> {
+                    String chosen = languages[index];
+                    profilePrefs.setLanguage(chosen);
+                    if (tvBizLanguageValue != null) {
+                        tvBizLanguageValue.setText(chosen);
+                    }
+                    ActionMessage.showSuccess(this, getString(R.string.toast_language_set, chosen));
+                    LocaleHelper.applyLanguage(requireContext(), chosen);
+                }
+        );
+    }
+
     private void showAppearancePicker() {
         final String[] modes = new String[]{
                 ThemeManager.MODE_LIGHT,
@@ -434,6 +524,24 @@ public class BusinessProfileFragment extends Fragment {
         );
     }
 
+    private void showAboutDialog() {
+        BusinessModernDialog.showInfoDialog(
+                requireContext(),
+                R.drawable.ic_profile_info,
+                getString(R.string.biz_dialog_about_title),
+                getString(R.string.biz_menu_about),
+                getString(R.string.biz_dialog_about_msg),
+                new String[]{
+                        "Smart Tourism Cambodia • Partner Edition",
+                        getString(R.string.biz_version_label)
+                },
+                getString(R.string.common_ok),
+                null,
+                null,
+                false
+        );
+    }
+
     private void openSubScreen(@NonNull Fragment fragment, @NonNull String tag) {
         if (getActivity() instanceof BusinessMainActivity) {
             ((BusinessMainActivity) getActivity()).openSubScreen(fragment, tag);
@@ -445,6 +553,7 @@ public class BusinessProfileFragment extends Fragment {
             return;
         }
         BusinessRepository repo = BusinessRepository.getInstance();
+        ProfilePreferences profilePrefs = new ProfilePreferences(requireContext());
         User user = SessionManager.getInstance(requireContext()).getUser();
         UserUiHelper.bindBusinessAvatar(requireContext(), ivOwnerAvatar);
 
@@ -494,8 +603,11 @@ public class BusinessProfileFragment extends Fragment {
         );
         tvSettingCurrencyValue.setText(repo.getCurrency(requireContext()) + " • KHQR & Card");
 
+        if (tvBizLanguageValue != null) {
+            tvBizLanguageValue.setText(profilePrefs.getLanguage());
+        }
         if (tvBizAppearanceValue != null) {
-            tvBizAppearanceValue.setText(new ProfilePreferences(requireContext()).getAppearance());
+            tvBizAppearanceValue.setText(profilePrefs.getAppearance());
         }
 
         bindingSwitches = true;
@@ -506,12 +618,22 @@ public class BusinessProfileFragment extends Fragment {
         boolean notifEnabled = repo.isNotificationsEnabled(requireContext());
         tvNotificationStatus.setText(notifEnabled ? "On" : "Off");
 
-        int unread = repo.getUnreadNotificationCount();
-        if (unread > 0) {
-            tvProfileNotifBadge.setVisibility(View.VISIBLE);
-            tvProfileNotifBadge.setText(unread + " New");
-        } else {
-            tvProfileNotifBadge.setVisibility(View.GONE);
+        updateNotificationBadges();
+    }
+
+    private void updateNotificationBadges() {
+        int localUnread = BusinessRepository.getInstance().getUnreadNotificationCount();
+        int unread = Math.max(localUnread, remoteUnreadCount);
+        if (tvProfileNotifBadge != null) {
+            if (unread > 0) {
+                tvProfileNotifBadge.setVisibility(View.VISIBLE);
+                tvProfileNotifBadge.setText(unread + " New");
+            } else {
+                tvProfileNotifBadge.setVisibility(View.GONE);
+            }
+        }
+        if (viewProfileNotifDot != null) {
+            viewProfileNotifDot.setVisibility(unread > 0 ? View.VISIBLE : View.GONE);
         }
     }
 
