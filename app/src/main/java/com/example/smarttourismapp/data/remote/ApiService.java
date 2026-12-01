@@ -83,6 +83,7 @@ public interface ApiService {
     // ==================== Places, Categories & Provinces ====================
     @GET("travel/places")
     Call<ApiResponse<List<PlaceDto>>> getPlaces(
+            @Query("page") Integer page,
             @Query("per_page") Integer perPage,
             @Query("search") String search,
             @Query("category_id") Long categoryId

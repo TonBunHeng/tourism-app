@@ -11,6 +11,10 @@
     <string name="traveller_empty_title">Aucune destination trouvée</string>
     <string name="traveller_empty_subtitle">Essayez un autre mot-clé, une catégorie ou réinitialisez vos filtres.</string>
     <string name="traveller_reset_filters">Réinitialiser les filtres</string>
+    <string name="traveller_loading_more">Chargement de plus de destinations…</string>
+    <string name="traveller_load_more_format">Affichage de %1$d sur %2$d • Appuyez pour charger plus</string>
+    <string name="traveller_all_places_loaded">Toutes les destinations sont chargées</string>
+    <string name="traveller_tap_retry_load_more">Impossible de charger plus • Appuyez pour réessayer</string>
     <string name="traveller_filter_title">Trier &amp; Filtrer</string>
     <string name="traveller_sort_by">Trier par</string>
     <string name="traveller_sort_recommended">Recommandé</string>

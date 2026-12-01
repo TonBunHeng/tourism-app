@@ -11,6 +11,10 @@
     <string name="traveller_empty_title">រកមិនឃើញគោលដៅទេសចរណ៍ទេ</string>
     <string name="traveller_empty_subtitle">សូមសាកល្បងពាក្យគន្លឹះផ្សេង ប្រភេទផ្សេង ឬកំណត់ការស្វែងរកឡើងវិញ។</string>
     <string name="traveller_reset_filters">កំណត់តម្រងឡើងវិញ</string>
+    <string name="traveller_loading_more">កំពុងទាញយកគោលដៅបន្ថែម…</string>
+    <string name="traveller_load_more_format">កំពុងបង្ហាញ %1$d ក្នុងចំណោម %2$d • ចុចដើម្បីផ្ទុកបន្ថែម</string>
+    <string name="traveller_all_places_loaded">បានផ្ទុកគោលដៅទាំងអស់ហើយ</string>
+    <string name="traveller_tap_retry_load_more">មិនអាចទាញយកបន្ថែមបានទេ • ចុចដើម្បីសាកល្បងម្តងទៀត</string>
     <string name="traveller_filter_title">តម្រៀប &amp; ចម្រាញ់</string>
     <string name="traveller_sort_by">តម្រៀបតាម</string>
     <string name="traveller_sort_recommended">ការណែនាំ</string>

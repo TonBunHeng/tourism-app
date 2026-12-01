@@ -24,7 +24,6 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.remote.ApiClient;
-import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.PlaceDto;
 import com.example.smarttourismapp.data.repository.DestinationRepository;
@@ -179,7 +178,7 @@ public class TravellerDestinationDetailFragment extends Fragment {
                 swipeRefresh.setRefreshing(false);
                 SkeletonHelper.showSkeleton(skeletonDetail, contentDetail);
                 if (remoteId > 0) {
-                    fetchPlaceDetailsFromApi(remoteId);
+                    fetchPlaceDetailsFromApi(remoteId, true);
                 } else {
                     view.postDelayed(() -> {
                         if (isAdded()) {
@@ -203,21 +202,13 @@ public class TravellerDestinationDetailFragment extends Fragment {
         });
 
         if (remoteId > 0) {
-            SkeletonHelper.showSkeleton(skeletonDetail, contentDetail);
-            fetchPlaceDetailsFromApi(remoteId);
-
-            final long[] seenVersion = {
-                    RealtimeSyncBus.getInstance().getPlacesVersion().getValue() != null
-                            ? RealtimeSyncBus.getInstance().getPlacesVersion().getValue() : 0L
-            };
-            RealtimeSyncBus.getInstance()
-                    .getPlacesVersion()
-                    .observe(getViewLifecycleOwner(), version -> {
-                        if (version != null && version > seenVersion[0]) {
-                            seenVersion[0] = version;
-                            fetchPlaceDetailsFromApi(remoteId);
-                        }
-                    });
+            PlaceDto cachedDetail = DestinationRepository.getInstance().getCachedPlaceDetail(remoteId, false);
+            if (cachedDetail != null) {
+                applyPlaceDto(cachedDetail);
+            } else {
+                SkeletonHelper.showSkeleton(skeletonDetail, contentDetail);
+                fetchPlaceDetailsFromApi(remoteId, false);
+            }
         }
 
         SavedRepository.getInstance()
@@ -289,7 +280,15 @@ public class TravellerDestinationDetailFragment extends Fragment {
         bindHighlights(llHighlights, buildHighlightsList(bestTime, duration, priceLabel, detailData.getHighlights()));
     }
 
-    private void fetchPlaceDetailsFromApi(long placeId) {
+    private void fetchPlaceDetailsFromApi(long placeId, boolean forceRefresh) {
+        if (!forceRefresh) {
+            PlaceDto cached = DestinationRepository.getInstance().getCachedPlaceDetail(placeId, false);
+            if (cached != null) {
+                applyPlaceDto(cached);
+                SkeletonHelper.hideSkeleton(skeletonDetail, contentDetail, true);
+                return;
+            }
+        }
         ApiClient.getApiService().getPlaceDetail(placeId).enqueue(new Callback<ApiResponse<PlaceDto>>() {
             @Override
             public void onResponse(
@@ -300,99 +299,112 @@ public class TravellerDestinationDetailFragment extends Fragment {
                     return;
                 }
                 if (!response.isSuccessful() || response.body() == null || response.body().getData() == null) {
+                    PlaceDto stale = DestinationRepository.getInstance().getCachedPlaceDetail(placeId, true);
+                    if (stale != null) {
+                        applyPlaceDto(stale);
+                    }
                     SkeletonHelper.hideSkeleton(skeletonDetail, contentDetail, true);
                     return;
                 }
                 PlaceDto place = response.body().getData();
-                if (place.getName() != null && !place.getName().isEmpty()) {
-                    title = place.getName();
-                    tvHeaderTitle.setText(title);
-                    tvDetailTitle.setText(title);
-                }
-                if (place.getProvinceName() != null && !place.getProvinceName().isEmpty()) {
-                    province = place.getProvinceName();
-                }
-                if (place.getAddress() != null && !place.getAddress().isEmpty()) {
-                    address = place.getAddress();
-                    tvShortLocation.setText(address);
-                } else {
-                    tvShortLocation.setText(province);
-                }
-                if (place.getRating() > 0) {
-                    rating = place.getRating();
-                    tvDetailRating.setText(String.format(Locale.US, "%.1f", rating));
-                }
-                if (place.getReviewsCount() > 0) {
-                    reviewCount = place.getReviewsCount() >= 1000
-                            ? String.format(Locale.US, "%.1fk", place.getReviewsCount() / 1000.0)
-                            : String.valueOf(place.getReviewsCount());
-                    tvDetailReviews.setText(getString(R.string.detail_reviews_format, reviewCount));
-                }
-                if (place.getBestTime() != null) {
-                    bestTime = place.getBestTime();
-                }
-                if (place.getDuration() != null) {
-                    duration = place.getDuration();
-                }
-                if (bestTime != null && !bestTime.isEmpty()) {
-                    tvTagline.setText(duration != null && !duration.isEmpty()
-                            ? bestTime + " • " + duration
-                            : bestTime);
-                }
-                if (place.getDescription() != null && !place.getDescription().isEmpty()) {
-                    StringBuilder about = new StringBuilder(place.getDescription());
-                    if (place.getProvinceDetail() != null
-                            && place.getProvinceDetail().getDescription() != null
-                            && !place.getProvinceDetail().getDescription().isEmpty()) {
-                        about.append("\n\n").append(province).append(": ")
-                                .append(place.getProvinceDetail().getDescription());
-                    }
-                    tvAboutDescription.setText(about.toString());
-                }
-                if (place.getPrice() != null && !place.getPrice().isEmpty()) {
-                    priceLabel = place.getPrice();
-                    if (priceLabel.toLowerCase(Locale.US).contains("free")) {
-                        btnBookPackage.setText("Free Entry • Plan Visit");
-                    } else {
-                        btnBookPackage.setText("Visit • " + priceLabel);
-                    }
-                }
-                if (place.getLatitude() != 0 || place.getLongitude() != 0) {
-                    latitude = place.getLatitude();
-                    longitude = place.getLongitude();
-                }
-
-                String catName = place.getCategoryName() != null ? place.getCategoryName() : rawCategory;
-                List<String> tags = buildTagsList(catName, province, duration, place.isFeatured(), null);
-                bindDetailTags(chipGroupDetailTags, tags);
-                bindHighlights(llHighlights, buildHighlightsList(bestTime, duration, priceLabel, null));
-
-                List<String> urls = new ArrayList<>();
-                if (place.getImageUrl() != null && !place.getImageUrl().isEmpty()) {
-                    urls.add(place.getImageUrl());
-                }
-                if (place.getGallery() != null) {
-                    for (PlaceDto.GalleryItem item : place.getGallery()) {
-                        if ("image".equalsIgnoreCase(item.getType()) && item.getUrl() != null && !item.getUrl().isEmpty()) {
-                            if (!urls.contains(item.getUrl())) {
-                                urls.add(item.getUrl());
-                            }
-                        }
-                    }
-                }
-                if (!urls.isEmpty()) {
-                    bindGalleryUrls(urls);
-                }
+                DestinationRepository.getInstance().savePlaceDetail(place);
+                applyPlaceDto(place);
                 SkeletonHelper.hideSkeleton(skeletonDetail, contentDetail, true);
             }
 
             @Override
             public void onFailure(@NonNull Call<ApiResponse<PlaceDto>> call, @NonNull Throwable t) {
                 if (isAdded()) {
+                    PlaceDto stale = DestinationRepository.getInstance().getCachedPlaceDetail(placeId, true);
+                    if (stale != null) {
+                        applyPlaceDto(stale);
+                    }
                     SkeletonHelper.hideSkeleton(skeletonDetail, contentDetail, true);
                 }
             }
         });
+    }
+
+    private void applyPlaceDto(@NonNull PlaceDto place) {
+        if (place.getName() != null && !place.getName().isEmpty()) {
+            title = place.getName();
+            tvHeaderTitle.setText(title);
+            tvDetailTitle.setText(title);
+        }
+        if (place.getProvinceName() != null && !place.getProvinceName().isEmpty()) {
+            province = place.getProvinceName();
+        }
+        if (place.getAddress() != null && !place.getAddress().isEmpty()) {
+            address = place.getAddress();
+            tvShortLocation.setText(address);
+        } else {
+            tvShortLocation.setText(province);
+        }
+        if (place.getRating() > 0) {
+            rating = place.getRating();
+            tvDetailRating.setText(String.format(Locale.US, "%.1f", rating));
+        }
+        if (place.getReviewsCount() > 0) {
+            reviewCount = place.getReviewsCount() >= 1000
+                    ? String.format(Locale.US, "%.1fk", place.getReviewsCount() / 1000.0)
+                    : String.valueOf(place.getReviewsCount());
+            tvDetailReviews.setText(getString(R.string.detail_reviews_format, reviewCount));
+        }
+        if (place.getBestTime() != null) {
+            bestTime = place.getBestTime();
+        }
+        if (place.getDuration() != null) {
+            duration = place.getDuration();
+        }
+        if (bestTime != null && !bestTime.isEmpty()) {
+            tvTagline.setText(duration != null && !duration.isEmpty()
+                    ? bestTime + " • " + duration
+                    : bestTime);
+        }
+        if (place.getDescription() != null && !place.getDescription().isEmpty()) {
+            StringBuilder about = new StringBuilder(place.getDescription());
+            if (place.getProvinceDetail() != null
+                    && place.getProvinceDetail().getDescription() != null
+                    && !place.getProvinceDetail().getDescription().isEmpty()) {
+                about.append("\n\n").append(province).append(": ")
+                        .append(place.getProvinceDetail().getDescription());
+            }
+            tvAboutDescription.setText(about.toString());
+        }
+        if (place.getPrice() != null && !place.getPrice().isEmpty()) {
+            priceLabel = place.getPrice();
+            if (priceLabel.toLowerCase(Locale.US).contains("free")) {
+                btnBookPackage.setText("Free Entry • Plan Visit");
+            } else {
+                btnBookPackage.setText("Visit • " + priceLabel);
+            }
+        }
+        if (place.getLatitude() != 0 || place.getLongitude() != 0) {
+            latitude = place.getLatitude();
+            longitude = place.getLongitude();
+        }
+
+        String catName = place.getCategoryName() != null ? place.getCategoryName() : rawCategory;
+        List<String> tags = buildTagsList(catName, province, duration, place.isFeatured(), null);
+        bindDetailTags(chipGroupDetailTags, tags);
+        bindHighlights(llHighlights, buildHighlightsList(bestTime, duration, priceLabel, null));
+
+        List<String> urls = new ArrayList<>();
+        if (place.getImageUrl() != null && !place.getImageUrl().isEmpty()) {
+            urls.add(place.getImageUrl());
+        }
+        if (place.getGallery() != null) {
+            for (PlaceDto.GalleryItem item : place.getGallery()) {
+                if ("image".equalsIgnoreCase(item.getType()) && item.getUrl() != null && !item.getUrl().isEmpty()) {
+                    if (!urls.contains(item.getUrl())) {
+                        urls.add(item.getUrl());
+                    }
+                }
+            }
+        }
+        if (!urls.isEmpty()) {
+            bindGalleryUrls(urls);
+        }
     }
 
     private List<String> buildTagsList(

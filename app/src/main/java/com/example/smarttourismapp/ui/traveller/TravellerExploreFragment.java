@@ -2,6 +2,8 @@ package com.example.smarttourismapp.ui.traveller;
 
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
@@ -11,6 +13,7 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 
@@ -33,8 +36,8 @@ import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.ui.adapters.CategoryAdapter;
 import com.example.smarttourismapp.ui.adapters.DestinationAdapter;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
-import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.example.smarttourismapp.utils.UserUiHelper;
@@ -55,6 +58,8 @@ public class TravellerExploreFragment extends Fragment {
     private static final String STATE_SAVED_ONLY = "state_saved_only";
     private static final String STATE_LOCATION = "state_location";
     private static final String ALL_CAMBODIA = "All Cambodia";
+    private static final long SEARCH_DEBOUNCE_MS = 400L;
+    private static final int SCROLL_LOAD_MORE_THRESHOLD_PX = 320;
 
     private static final int SORT_RECOMMENDED = 0;
     private static final int SORT_RATING = 1;
@@ -62,6 +67,9 @@ public class TravellerExploreFragment extends Fragment {
     private static final int SORT_PRICE_HIGH = 3;
 
     private final List<Destination> filteredDestinations = new ArrayList<>();
+    private final List<Destination> serverFilteredItems = new ArrayList<>();
+    private final Handler searchHandler = new Handler(Looper.getMainLooper());
+    private Runnable pendingSearchRunnable;
 
     private DestinationAdapter destinationAdapter;
     private CategoryAdapter categoryAdapter;
@@ -75,6 +83,9 @@ public class TravellerExploreFragment extends Fragment {
     private ImageButton btnListView;
     private RecyclerView rvDestinations;
     private View layoutEmptyState;
+    private View layoutLoadMore;
+    private ProgressBar progressLoadMore;
+    private TextView tvLoadMoreStatus;
     private View skeletonExplore;
     private View contentExplore;
     private SwipeRefreshLayout swipeRefresh;
@@ -85,7 +96,15 @@ public class TravellerExploreFragment extends Fragment {
     private int sortOption = SORT_RECOMMENDED;
     private boolean savedOnly = false;
     private String selectedLocation = ALL_CAMBODIA;
-    private long lastSyncRequestMs = 0L;
+
+    private boolean suppressSearchTrigger = false;
+    private boolean hasServerFilteredResult = false;
+    private int filteredCurrentPage = 1;
+    private int filteredTotal = 0;
+    private boolean filteredHasMore = false;
+    private boolean isLoadingMore = false;
+    private boolean loadMoreFailed = false;
+    private int filterRequestSeq = 0;
 
     public TravellerExploreFragment() {
     }
@@ -103,6 +122,7 @@ public class TravellerExploreFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        DestinationRepository.init(requireContext());
 
         if (savedInstanceState != null) {
             selectedCategoryKey = savedInstanceState.getString(STATE_CATEGORY, "All");
@@ -122,6 +142,9 @@ public class TravellerExploreFragment extends Fragment {
         btnListView = view.findViewById(R.id.btnListView);
         rvDestinations = view.findViewById(R.id.rvDestinations);
         layoutEmptyState = view.findViewById(R.id.layoutEmptyState);
+        layoutLoadMore = view.findViewById(R.id.layoutLoadMore);
+        progressLoadMore = view.findViewById(R.id.progressLoadMore);
+        tvLoadMoreStatus = view.findViewById(R.id.tvLoadMoreStatus);
         skeletonExplore = view.findViewById(R.id.skeletonExplore);
         contentExplore = view.findViewById(R.id.contentExplore);
         swipeRefresh = view.findViewById(R.id.swipeRefresh);
@@ -129,12 +152,33 @@ public class TravellerExploreFragment extends Fragment {
         if (swipeRefresh != null) {
             swipeRefresh.setOnRefreshListener(() -> {
                 swipeRefresh.setRefreshing(false);
-                loadRemoteData(true);
+                loadInitialData(true);
             });
         }
 
         NestedScrollView nestedScrollView = view.findViewById(R.id.nestedScrollView);
         KeyboardUtils.setupFormKeyboardAvoidance(nestedScrollView);
+        nestedScrollView.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener)
+                (v, scrollX, scrollY, oldX, oldY) -> {
+                    if (scrollY > oldY) {
+                        View child = v.getChildAt(0);
+                        if (child != null) {
+                            int distanceToBottom = child.getBottom() - (v.getHeight() + scrollY);
+                            if (distanceToBottom <= SCROLL_LOAD_MORE_THRESHOLD_PX) {
+                                loadNextPageIfNeeded();
+                            }
+                        }
+                    }
+                });
+
+        if (layoutLoadMore != null) {
+            layoutLoadMore.setOnClickListener(v -> {
+                if (!isLoadingMore && hasMoreForActiveMode()) {
+                    loadMoreFailed = false;
+                    loadNextPageIfNeeded();
+                }
+            });
+        }
 
         btnFilter = view.findViewById(R.id.btnFilter);
         ImageButton btnNotification = view.findViewById(R.id.btnNotification);
@@ -146,7 +190,6 @@ public class TravellerExploreFragment extends Fragment {
         UserUiHelper.bindAvatar(requireContext(), ivAvatar);
         tvLocation.setText(selectedLocation);
 
-        // Category chips
         rvCategories.setLayoutManager(
                 new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         );
@@ -155,7 +198,7 @@ public class TravellerExploreFragment extends Fragment {
                 selectedCategoryKey,
                 category -> {
                     selectedCategoryKey = category.getKey();
-                    applyFilters();
+                    onFilterQueryChanged(true);
                 }
         );
         rvCategories.setAdapter(categoryAdapter);
@@ -200,9 +243,11 @@ public class TravellerExploreFragment extends Fragment {
         btnListView.setOnClickListener(v -> updateViewModeToggle(false));
 
         if (!searchQuery.isEmpty()) {
+            suppressSearchTrigger = true;
             etSearch.setText(searchQuery);
             etSearch.setSelection(searchQuery.length());
             btnClearSearch.setVisibility(View.VISIBLE);
+            suppressSearchTrigger = false;
         }
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override
@@ -211,9 +256,12 @@ public class TravellerExploreFragment extends Fragment {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (suppressSearchTrigger) {
+                    return;
+                }
                 searchQuery = s == null ? "" : s.toString().trim();
                 btnClearSearch.setVisibility(searchQuery.isEmpty() ? View.GONE : View.VISIBLE);
-                applyFilters();
+                onFilterQueryChanged(false);
             }
 
             @Override
@@ -224,11 +272,15 @@ public class TravellerExploreFragment extends Fragment {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 etSearch.clearFocus();
                 KeyboardUtils.hideKeyboard(etSearch);
+                onFilterQueryChanged(true);
                 return true;
             }
             return false;
         });
-        btnClearSearch.setOnClickListener(v -> etSearch.setText(""));
+        btnClearSearch.setOnClickListener(v -> {
+            etSearch.setText("");
+            onFilterQueryChanged(true);
+        });
 
         locationRow.setOnClickListener(v -> showLocationPicker());
         btnNotification.setOnClickListener(v -> openNotifications());
@@ -247,7 +299,7 @@ public class TravellerExploreFragment extends Fragment {
         DestinationRepository.getInstance()
                 .getDestinationsLiveData()
                 .observe(getViewLifecycleOwner(), destinations -> {
-                    if (destinationAdapter != null) {
+                    if (destinationAdapter != null && isDefaultFeedMode()) {
                         applyFilters();
                     }
                 });
@@ -273,11 +325,9 @@ public class TravellerExploreFragment extends Fragment {
                         applyFilters();
                     }
                 });
-        if (DestinationRepository.getInstance().hasLoadedPlacesFromNetwork()) {
-            applyFilters();
-        }
-        boolean firstLoad = !DestinationRepository.getInstance().hasLoadedPlacesFromNetwork();
-        loadRemoteData(firstLoad);
+
+        applyFilters();
+        loadInitialData(false);
     }
 
     @Override
@@ -286,10 +336,13 @@ public class TravellerExploreFragment extends Fragment {
         UserUiHelper.bindAvatar(requireContext(), ivAvatar);
         if (destinationAdapter != null) {
             applyFilters();
-            if (System.currentTimeMillis() - lastSyncRequestMs > 2500L) {
-                loadRemoteData(false);
-            }
         }
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        searchHandler.removeCallbacksAndMessages(null);
     }
 
     @Override
@@ -303,36 +356,174 @@ public class TravellerExploreFragment extends Fragment {
         outState.putString(STATE_LOCATION, selectedLocation);
     }
 
-    private void loadRemoteData(boolean showSkeleton) {
-        lastSyncRequestMs = System.currentTimeMillis();
+    private void loadInitialData(boolean forceRefresh) {
         DestinationRepository repo = DestinationRepository.getInstance();
+        boolean showSkeleton = !repo.hasLoadedPlacesFromNetwork() && !forceRefresh;
         if (showSkeleton) {
             SkeletonHelper.showSkeleton(skeletonExplore, contentExplore);
         }
-        repo.fetchCategories(true, (categories, fromNetwork) -> {
+
+        repo.fetchCategories(forceRefresh, (categories, fromNetwork) -> {
             if (isAdded() && fromNetwork && categoryAdapter != null) {
                 ensureSelectedCategoryValid(categories);
                 categoryAdapter.updateCategories(categories, selectedCategoryKey);
             }
         });
-        repo.fetchPlaces(true, (destinations, fromNetwork) -> {
-            if (!isAdded()) {
-                return;
+
+        repo.fetchProvinces(forceRefresh, null);
+
+        if (isDefaultFeedMode()) {
+            repo.fetchPlacesFirstPage(forceRefresh, (destinations, fromNetwork, hasMore) -> {
+                if (!isAdded()) {
+                    return;
+                }
+                if (swipeRefresh != null && swipeRefresh.isRefreshing()) {
+                    swipeRefresh.setRefreshing(false);
+                }
+                loadMoreFailed = false;
+                applyFilters();
+                SkeletonHelper.hideSkeleton(skeletonExplore, contentExplore, showSkeleton);
+            });
+        } else {
+            if (forceRefresh) {
+                repo.fetchPlacesFirstPage(true, null);
             }
-            if (swipeRefresh != null && swipeRefresh.isRefreshing()) {
-                swipeRefresh.setRefreshing(false);
+            fetchFilteredPage(1, forceRefresh);
+            if (showSkeleton) {
+                SkeletonHelper.hideSkeleton(skeletonExplore, contentExplore, false);
             }
-            applyFilters();
-            SkeletonHelper.hideSkeleton(skeletonExplore, contentExplore, showSkeleton);
-        });
-        repo.fetchProvinces(true, null);
-        if (SessionManager.getInstance(requireContext()).isLoggedIn()) {
+        }
+
+        if (SessionManager.getInstance(requireContext()).isLoggedIn()
+                && (forceRefresh || !SavedRepository.getInstance().hasLoadedFavoritesFromNetwork())) {
             SavedRepository.getInstance().fetchFavorites(requireContext(), (saved, fromNetwork) -> {
                 if (isAdded() && fromNetwork) {
                     applyFilters();
                 }
             });
         }
+    }
+
+    private void onFilterQueryChanged(boolean immediate) {
+        if (pendingSearchRunnable != null) {
+            searchHandler.removeCallbacks(pendingSearchRunnable);
+            pendingSearchRunnable = null;
+        }
+        loadMoreFailed = false;
+
+        if (isDefaultFeedMode()) {
+            hasServerFilteredResult = false;
+            serverFilteredItems.clear();
+            filteredHasMore = false;
+            applyFilters();
+            return;
+        }
+
+        hasServerFilteredResult = false;
+        applyFilters();
+
+        Runnable task = () -> {
+            if (isAdded() && !isDefaultFeedMode()) {
+                fetchFilteredPage(1, false);
+            }
+        };
+        if (immediate) {
+            task.run();
+        } else {
+            pendingSearchRunnable = task;
+            searchHandler.postDelayed(task, SEARCH_DEBOUNCE_MS);
+        }
+    }
+
+    private void fetchFilteredPage(int page, boolean forceRefresh) {
+        final int requestId = ++filterRequestSeq;
+        final Long categoryId = getSelectedCategoryId();
+        final String query = searchQuery;
+
+        if (page > 1) {
+            isLoadingMore = true;
+            loadMoreFailed = false;
+            updateLoadMoreFooter();
+        }
+
+        DestinationRepository.getInstance().fetchFilteredPlaces(
+                page,
+                query,
+                categoryId,
+                forceRefresh,
+                (items, currentPage, lastPage, total, fromNetwork, hasMore) -> {
+                    if (!isAdded() || requestId != filterRequestSeq) {
+                        return;
+                    }
+                    isLoadingMore = false;
+                    if (swipeRefresh != null && swipeRefresh.isRefreshing()) {
+                        swipeRefresh.setRefreshing(false);
+                    }
+                    if (!fromNetwork && items.isEmpty() && page > 1) {
+                        loadMoreFailed = true;
+                        updateLoadMoreFooter();
+                        return;
+                    }
+                    if (fromNetwork || !items.isEmpty()) {
+                        serverFilteredItems.clear();
+                        serverFilteredItems.addAll(items);
+                        hasServerFilteredResult = true;
+                        filteredCurrentPage = currentPage;
+                        filteredTotal = total;
+                        filteredHasMore = hasMore;
+                        loadMoreFailed = false;
+                    } else if (page == 1) {
+                        hasServerFilteredResult = false;
+                        filteredHasMore = false;
+                    }
+                    applyFilters();
+                }
+        );
+    }
+
+    private void loadNextPageIfNeeded() {
+        if (isLoadingMore || !hasMoreForActiveMode()) {
+            return;
+        }
+        if (isDefaultFeedMode()) {
+            isLoadingMore = true;
+            loadMoreFailed = false;
+            updateLoadMoreFooter();
+            DestinationRepository.getInstance().loadNextPlacesPage((destinations, fromNetwork, hasMore) -> {
+                if (!isAdded()) {
+                    return;
+                }
+                isLoadingMore = false;
+                loadMoreFailed = !fromNetwork;
+                applyFilters();
+            });
+        } else {
+            fetchFilteredPage(filteredCurrentPage + 1, false);
+        }
+    }
+
+    private boolean isDefaultFeedMode() {
+        return "All".equals(selectedCategoryKey) && searchQuery.isEmpty();
+    }
+
+    private boolean hasMoreForActiveMode() {
+        if (isDefaultFeedMode()) {
+            return DestinationRepository.getInstance().hasMorePages();
+        }
+        return hasServerFilteredResult && filteredHasMore;
+    }
+
+    @Nullable
+    private Long getSelectedCategoryId() {
+        if ("All".equals(selectedCategoryKey)) {
+            return null;
+        }
+        for (CategoryChip chip : DestinationRepository.getInstance().getCategoryChips()) {
+            if (selectedCategoryKey.equals(chip.getKey()) && chip.getCategoryId() > 0) {
+                return chip.getCategoryId();
+            }
+        }
+        return null;
     }
 
     private void ensureSelectedCategoryValid(@NonNull List<CategoryChip> categories) {
@@ -345,6 +536,7 @@ public class TravellerExploreFragment extends Fragment {
             }
         }
         selectedCategoryKey = "All";
+        hasServerFilteredResult = false;
         applyFilters();
     }
 
@@ -385,17 +577,22 @@ public class TravellerExploreFragment extends Fragment {
     private void applyFilters() {
         filteredDestinations.clear();
         String queryLower = searchQuery.toLowerCase(Locale.US);
-        List<Destination> source = DestinationRepository.getInstance().getDestinations();
+        List<Destination> source = (!isDefaultFeedMode() && hasServerFilteredResult)
+                ? serverFilteredItems
+                : DestinationRepository.getInstance().getDestinations();
 
         for (Destination destination : source) {
-            boolean matchesCategory = "All".equals(selectedCategoryKey)
+            boolean matchesCategory = (!isDefaultFeedMode() && hasServerFilteredResult)
+                    || "All".equals(selectedCategoryKey)
                     || destination.getCategory().equalsIgnoreCase(selectedCategoryKey)
                     || (destination.getRawCategoryName() != null
                     && destination.getRawCategoryName().equalsIgnoreCase(selectedCategoryKey));
             boolean matchesProvince = ALL_CAMBODIA.equals(selectedLocation)
                     || matchesSelectedProvince(destination, selectedLocation);
             boolean matchesSaved = !savedOnly || destination.isBookmarked();
-            boolean matchesQuery = queryLower.isEmpty() || matchesSearchQuery(destination, queryLower);
+            boolean matchesQuery = (!isDefaultFeedMode() && hasServerFilteredResult)
+                    || queryLower.isEmpty()
+                    || matchesSearchQuery(destination, queryLower);
 
             if (matchesCategory && matchesProvince && matchesSaved && matchesQuery) {
                 filteredDestinations.add(destination);
@@ -405,14 +602,59 @@ public class TravellerExploreFragment extends Fragment {
         sortFilteredDestinations();
         destinationAdapter.notifyDataSetChanged();
 
-        int count = filteredDestinations.size();
-        tvPlacesCount.setText(count == 1
+        int badgeCount;
+        if (ALL_CAMBODIA.equals(selectedLocation) && !savedOnly) {
+            if (isDefaultFeedMode()) {
+                badgeCount = Math.max(filteredDestinations.size(), DestinationRepository.getInstance().getTotalPlaces());
+            } else if (hasServerFilteredResult) {
+                badgeCount = Math.max(filteredDestinations.size(), filteredTotal);
+            } else {
+                badgeCount = filteredDestinations.size();
+            }
+        } else {
+            badgeCount = filteredDestinations.size();
+        }
+        tvPlacesCount.setText(badgeCount == 1
                 ? getString(R.string.traveller_place_count_single)
-                : getString(R.string.traveller_places_count_format, count));
+                : getString(R.string.traveller_places_count_format, badgeCount));
 
         boolean isEmpty = filteredDestinations.isEmpty();
         rvDestinations.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
         layoutEmptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+        updateLoadMoreFooter();
+    }
+
+    private void updateLoadMoreFooter() {
+        if (layoutLoadMore == null || progressLoadMore == null || tvLoadMoreStatus == null || getContext() == null) {
+            return;
+        }
+        boolean hasMore = hasMoreForActiveMode();
+        if (isLoadingMore) {
+            layoutLoadMore.setVisibility(View.VISIBLE);
+            progressLoadMore.setVisibility(View.VISIBLE);
+            tvLoadMoreStatus.setText(R.string.traveller_loading_more);
+        } else if (loadMoreFailed && hasMore) {
+            layoutLoadMore.setVisibility(View.VISIBLE);
+            progressLoadMore.setVisibility(View.GONE);
+            tvLoadMoreStatus.setText(R.string.traveller_tap_retry_load_more);
+        } else if (hasMore) {
+            int loadedCount = isDefaultFeedMode()
+                    ? DestinationRepository.getInstance().getDestinations().size()
+                    : serverFilteredItems.size();
+            int totalCount = isDefaultFeedMode()
+                    ? DestinationRepository.getInstance().getTotalPlaces()
+                    : Math.max(filteredTotal, loadedCount);
+            layoutLoadMore.setVisibility(View.VISIBLE);
+            progressLoadMore.setVisibility(View.GONE);
+            tvLoadMoreStatus.setText(getString(R.string.traveller_load_more_format, loadedCount, totalCount));
+        } else if (!filteredDestinations.isEmpty()
+                && filteredDestinations.size() > DestinationRepository.DEFAULT_PAGE_SIZE) {
+            layoutLoadMore.setVisibility(View.VISIBLE);
+            progressLoadMore.setVisibility(View.GONE);
+            tvLoadMoreStatus.setText(R.string.traveller_all_places_loaded);
+        } else {
+            layoutLoadMore.setVisibility(View.GONE);
+        }
     }
 
     private boolean matchesSelectedProvince(Destination destination, String locationLabel) {
@@ -588,14 +830,19 @@ public class TravellerExploreFragment extends Fragment {
         tvLocation.setText(selectedLocation);
         sortOption = SORT_RECOMMENDED;
         savedOnly = false;
+        hasServerFilteredResult = false;
+        serverFilteredItems.clear();
+        filteredHasMore = false;
         updateFilterButtonTint();
         categoryAdapter.setSelectedKey("All");
         if (etSearch.getText() != null && etSearch.getText().length() > 0) {
+            suppressSearchTrigger = true;
             etSearch.setText("");
-        } else {
+            suppressSearchTrigger = false;
             searchQuery = "";
-            applyFilters();
+            btnClearSearch.setVisibility(View.GONE);
         }
+        applyFilters();
     }
 
     private void openNotifications() {
