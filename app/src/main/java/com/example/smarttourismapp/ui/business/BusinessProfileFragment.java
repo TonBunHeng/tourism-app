@@ -160,7 +160,7 @@ public class BusinessProfileFragment extends Fragment {
         View rowSecurityAccess = view.findViewById(R.id.rowSecurityAccess);
         View rowOwnerSupport = view.findViewById(R.id.rowOwnerSupport);
         View rowBizAbout = view.findViewById(R.id.rowBizAbout);
-        View tvSignOut = view.findViewById(R.id.tvSignOut);
+        View cardSignOut = view.findViewById(R.id.cardSignOut);
 
         ivOwnerAvatar.setOnClickListener(v -> showAvatarPicker());
 
@@ -237,33 +237,41 @@ public class BusinessProfileFragment extends Fragment {
             rowBizAbout.setOnClickListener(v -> showAboutDialog());
         }
 
-        tvSignOut.setOnClickListener(v -> {
-            String ownerDisplay = UserUiHelper.getDisplayName(requireContext());
-            BusinessModernDialog.showInfoDialog(
-                    requireContext(),
-                    R.drawable.ic_biz_lock,
-                    getString(R.string.dialog_sign_out_title),
-                    getString(R.string.biz_sign_out),
-                    getString(R.string.biz_dialog_sign_out_msg, ownerDisplay),
-                    null,
-                    getString(R.string.biz_sign_out),
-                    () -> new AuthRepository(requireContext()).logout(() -> {
-                        if (!isAdded()) {
-                            return;
-                        }
-                        Intent intent = new Intent(requireContext(), SignInActivity.class);
-                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                        ActionMessage.putPendingInfo(
-                                intent,
-                                getString(R.string.auth_msg_signed_out_title),
-                                getString(R.string.auth_msg_signed_out_business)
-                        );
-                        startActivity(intent);
-                    }),
-                    getString(R.string.common_cancel),
-                    true
-            );
-        });
+        if (cardSignOut != null) {
+            cardSignOut.setOnClickListener(v -> {
+                if (!SessionManager.getInstance(requireContext()).isLoggedIn()) {
+                    Intent intent = new Intent(requireContext(), SignInActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    return;
+                }
+                String ownerDisplay = UserUiHelper.getDisplayName(requireContext());
+                BusinessModernDialog.showInfoDialog(
+                        requireContext(),
+                        R.drawable.ic_profile_logout,
+                        getString(R.string.dialog_sign_out_title),
+                        getString(R.string.settings_sign_out),
+                        getString(R.string.biz_dialog_sign_out_msg, ownerDisplay),
+                        null,
+                        getString(R.string.settings_sign_out),
+                        () -> new AuthRepository(requireContext()).logout(() -> {
+                            if (!isAdded()) {
+                                return;
+                            }
+                            Intent intent = new Intent(requireContext(), SignInActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                            ActionMessage.putPendingInfo(
+                                    intent,
+                                    getString(R.string.auth_msg_signed_out_title),
+                                    getString(R.string.auth_msg_signed_out_business)
+                            );
+                            startActivity(intent);
+                        }),
+                        getString(R.string.common_cancel),
+                        true
+                );
+            });
+        }
 
         SessionManager.getInstance(requireContext())
                 .getUserLiveData()

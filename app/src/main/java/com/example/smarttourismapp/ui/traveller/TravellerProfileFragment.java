@@ -1,5 +1,6 @@
 package com.example.smarttourismapp.ui.traveller;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,6 +17,7 @@ import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.repository.AuthRepository;
 import com.example.smarttourismapp.model.User;
+import com.example.smarttourismapp.ui.auth.SignInActivity;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
@@ -73,6 +75,7 @@ public class TravellerProfileFragment extends Fragment {
         View rowAppearance = view.findViewById(R.id.rowAppearance);
         View rowHelpSupport = view.findViewById(R.id.rowHelpSupport);
         View rowAbout = view.findViewById(R.id.rowAbout);
+        View cardSignOut = view.findViewById(R.id.cardSignOut);
 
         getParentFragmentManager().setFragmentResultListener(
                 TravellerEditProfileFragment.RESULT_PROFILE_UPDATED,
@@ -94,6 +97,9 @@ public class TravellerProfileFragment extends Fragment {
         rowHelpSupport.setOnClickListener(v -> showHelpSupportDialog());
         rowAbout.setOnClickListener(v -> showAboutDialog());
         btnClearCache.setOnClickListener(v -> handleClearCache());
+        if (cardSignOut != null) {
+            cardSignOut.setOnClickListener(v -> handleSignOut());
+        }
 
         bindProfileData();
         refreshRemoteProfile();
@@ -320,6 +326,39 @@ public class TravellerProfileFragment extends Fragment {
                     bindProfileData();
                     ActionMessage.showSuccess(this, getString(R.string.toast_cache_cleared));
                 },
+                getString(R.string.common_cancel),
+                true
+        );
+    }
+
+    private void handleSignOut() {
+        if (!SessionManager.getInstance(requireContext()).isLoggedIn()) {
+            Intent intent = new Intent(requireContext(), SignInActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            return;
+        }
+        ModernDialog.showInfoDialog(
+                requireContext(),
+                R.drawable.ic_profile_logout,
+                getString(R.string.dialog_sign_out_title),
+                getString(R.string.settings_sign_out),
+                getString(R.string.dialog_sign_out_msg),
+                null,
+                getString(R.string.settings_sign_out),
+                () -> new AuthRepository(requireContext()).logout(() -> {
+                    if (!isAdded()) {
+                        return;
+                    }
+                    Intent intent = new Intent(requireContext(), SignInActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    ActionMessage.putPendingInfo(
+                            intent,
+                            getString(R.string.auth_msg_signed_out_title),
+                            getString(R.string.auth_msg_signed_out_traveller)
+                    );
+                    startActivity(intent);
+                }),
                 getString(R.string.common_cancel),
                 true
         );
