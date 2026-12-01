@@ -63,14 +63,15 @@ public class TravellerNotificationAdapter extends RecyclerView.Adapter<Traveller
         holder.tvNotifBranch.setVisibility(View.GONE);
 
         boolean unread = !item.isRead();
+        holder.viewLeftAccent.setVisibility(View.GONE);
         if (unread) {
             holder.rootNotifCard.setBackgroundResource(R.drawable.bg_notif_card_unread);
-            holder.viewLeftAccent.setVisibility(View.VISIBLE);
             holder.viewUnreadDot.setVisibility(View.VISIBLE);
+            holder.tvNotifTitle.setAlpha(1.0f);
         } else {
             holder.rootNotifCard.setBackgroundResource(R.drawable.bg_notif_card);
-            holder.viewLeftAccent.setVisibility(View.GONE);
             holder.viewUnreadDot.setVisibility(View.GONE);
+            holder.tvNotifTitle.setAlpha(0.88f);
         }
 
         String lowerType = ((item.getCategory() != null ? item.getCategory() : "") + " "
@@ -97,8 +98,9 @@ public class TravellerNotificationAdapter extends RecyclerView.Adapter<Traveller
         }
 
         holder.itemView.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onNotificationClicked(item, holder.getAdapterPosition());
+            int pos = holder.getBindingAdapterPosition();
+            if (listener != null && pos != RecyclerView.NO_POSITION) {
+                listener.onNotificationClicked(item, pos);
             }
         });
     }

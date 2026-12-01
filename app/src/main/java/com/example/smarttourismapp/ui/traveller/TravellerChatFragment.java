@@ -76,8 +76,6 @@ public class TravellerChatFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         ImageButton btnBack = view.findViewById(R.id.btnBack);
-        ImageButton btnMore = view.findViewById(R.id.btnMore);
-        View btnProfile = view.findViewById(R.id.btnProfile);
         View btnReset = view.findViewById(R.id.btnReset);
         ImageButton btnAttach = view.findViewById(R.id.btnAttach);
         ImageButton btnSend = view.findViewById(R.id.btnSend);
@@ -122,17 +120,6 @@ public class TravellerChatFragment extends Fragment {
             requireActivity().getOnBackPressedDispatcher().onBackPressed();
         });
 
-        btnMore.setOnClickListener(this::showMoreMenu);
-
-        btnProfile.setOnClickListener(v -> {
-            KeyboardUtils.hideKeyboard(etMessage);
-            if (getActivity() instanceof TravellerMainActivity) {
-                ((TravellerMainActivity) getActivity()).openProfileTab();
-            } else {
-                ActionMessage.showInfo(this, UserUiHelper.getDisplayName(requireContext()));
-            }
-        });
-
         btnReset.setOnClickListener(v -> {
             KeyboardUtils.hideKeyboard(etMessage);
             resetConversation();
@@ -175,28 +162,6 @@ public class TravellerChatFragment extends Fragment {
                 getString(R.string.chat_just_now)
         ));
         messages.add(ChatMessage.suggestedQueries(new ArrayList<>(quickSuggestions)));
-        adapter.notifyDataSetChanged();
-    }
-
-    private void loadSampleItinerary() {
-        messages.clear();
-        messages.add(ChatMessage.dateDivider(getString(R.string.chat_date_today)));
-        messages.add(ChatMessage.aiText(
-                personalizedWelcome(),
-                getString(R.string.chat_just_now)
-        ));
-        messages.add(ChatMessage.suggestedQueries(new ArrayList<>(quickSuggestions)));
-        messages.add(ChatMessage.userText(
-                getString(R.string.chat_sample_user_query),
-                getCurrentTime()
-        ));
-        messages.add(ChatMessage.aiItinerary(
-                getString(R.string.chat_sample_itinerary_badge),
-                getString(R.string.chat_sample_itinerary_title),
-                getString(R.string.chat_sample_itinerary_duration),
-                getString(R.string.chat_sample_itinerary_body),
-                getCurrentTime()
-        ));
         adapter.notifyDataSetChanged();
     }
 
@@ -358,24 +323,6 @@ public class TravellerChatFragment extends Fragment {
                 "Across Cambodia, I recommend pairing early-morning temple visits in Siem Reap with coastal downtime in Koh Rong or Kampot. Ask me for ferry times, restaurant picks, or a custom multi-day route!",
                 time
         );
-    }
-
-    private void showMoreMenu(View anchor) {
-        PopupMenu menu = new PopupMenu(requireContext(), anchor);
-        menu.getMenu().add(0, 1, 0, "Reset conversation");
-        menu.getMenu().add(0, 2, 1, "Restore sample itinerary");
-        menu.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == 1) {
-                resetConversation();
-                return true;
-            } else if (item.getItemId() == 2) {
-                loadSampleItinerary();
-                rvChatMessages.smoothScrollToPosition(messages.size() - 1);
-                return true;
-            }
-            return false;
-        });
-        menu.show();
     }
 
     private void showQuickPromptsMenu(View anchor) {

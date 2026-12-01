@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -7,16 +8,15 @@
     android:orientation="vertical"
     android:paddingStart="56dp"
     android:paddingEnd="16dp"
-    android:paddingBottom="16dp">
+    android:paddingBottom="14dp">
 
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_chat_bubble_user"
-        android:elevation="1dp"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="14dp">
+        android:paddingHorizontal="15dp"
+        android:paddingVertical="12dp">
 
         <TextView
             android:id="@+id/tvMessage"
@@ -41,18 +41,18 @@
             android:id="@+id/tvTimestamp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-medium"
-            android:textColor="@color/traveller_text_muted"
+            android:textColor="@color/traveller_text_hint"
             android:textSize="11sp"
             tools:text="9:42 AM" />
 
         <ImageView
             android:id="@+id/ivStatusCheck"
-            android:layout_width="15dp"
-            android:layout_height="15dp"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
             android:layout_marginStart="4dp"
             android:contentDescription="@null"
-            android:src="@drawable/ic_double_check" />
+            android:src="@drawable/ic_double_check"
+            app:tint="@color/notif_accent_blue" />
 
     </LinearLayout>
 
