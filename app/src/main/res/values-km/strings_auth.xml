@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="auth_signing_in">កំពុងចូលគណនី…</string>
+    <string name="auth_creating_account">កំពុងបង្កើតគណនី…</string>
+    <string name="auth_sending">កំពុងផ្ញើ…</string>
+    <string name="auth_updating_password">កំពុងធ្វើបច្ចុប្បន្នភាព…</string>
     <string name="auth_msg_welcome_back_title">បានចូលគណនី</string>
     <string name="auth_msg_welcome_back_body">សូមស្វាគមន៍ការត្រឡប់មកវិញ %s!</string>
     <string name="auth_msg_sign_in_failed_title">ការចូលគណនីបរាជ័យ</string>

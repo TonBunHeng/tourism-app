@@ -2,6 +2,7 @@
 <resources>
     <!-- Sign In Screen -->
     <string name="auth_sign_in">Sign In</string>
+    <string name="auth_signing_in">Signing in…</string>
     <string name="auth_sign_guide">Please sign in to your account before using this app!</string>
     <string name="auth_no_account">Don’t have an account?</string>
     <string name="auth_or">or</string>
@@ -10,6 +11,7 @@
     <!-- Sign Up Screen -->
     <string name="auth_sign_up">Sign Up</string>
     <string name="auth_sing_up">Sign Up</string>
+    <string name="auth_creating_account">Creating account…</string>
     <string name="auth_sign_up_des">Create a new account before using this app.</string>
     <string name="auth_already_have_accounts">Already have an account? </string>
 
@@ -19,6 +21,7 @@
     <string name="auth_required_asterisk">*</string>
     <string name="auth_hint_enter_email">Please enter your Email</string>
     <string name="auth_btn_send">Send</string>
+    <string name="auth_sending">Sending…</string>
     <string name="auth_error_email_empty">Please enter your email</string>
     <string name="auth_error_email_invalid">Please enter a valid email address</string>
     <string name="auth_reset_code_sent">Verification code sent to your email</string>
@@ -30,6 +33,7 @@
     <string name="auth_hint_new_password">Please enter your new password</string>
     <string name="auth_hint_confirm_new_password">Please enter your confirm password</string>
     <string name="auth_btn_set_new_password">Set new password</string>
+    <string name="auth_updating_password">Updating…</string>
     <string name="auth_error_password_empty">Please enter your new password</string>
     <string name="auth_error_password_short">Password must be at least 6 characters</string>
     <string name="auth_error_confirm_password_empty">Please enter your confirm password</string>

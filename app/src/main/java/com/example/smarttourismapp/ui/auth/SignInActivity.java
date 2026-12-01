@@ -6,6 +6,7 @@ import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.Patterns;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.CheckBox;
 import android.widget.ScrollView;
@@ -32,11 +33,13 @@ public class SignInActivity extends AppCompatActivity {
     private TextInputLayout emailLayout, passwordLayout;
     private TextInputEditText etEmail, etPassword;
     private CheckBox cbRemember;
-    private MaterialButton btnSignIn, btnForgotPassword, btnSignUp, btnFacebook;
+    private MaterialButton btnSignIn, btnForgotPassword, btnSignUp, btnFacebook, btnGoogle;
+    private View layoutSignInLoading;
 
     private AuthRepository authRepository;
     private SessionManager sessionManager;
     private CharSequence originalSignInText;
+    private boolean isLoading = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,9 +68,10 @@ public class SignInActivity extends AppCompatActivity {
         cbRemember = findViewById(R.id.cbRemember);
         btnForgotPassword = findViewById(R.id.btnForgotPassword);
         btnSignIn = findViewById(R.id.btnSignIn);
+        layoutSignInLoading = findViewById(R.id.layoutSignInLoading);
         btnSignUp = findViewById(R.id.btnSignUp);
         btnFacebook = findViewById(R.id.btnFacebook);
-        MaterialButton btnGoogle = findViewById(R.id.btnGoogle);
+        btnGoogle = findViewById(R.id.btnGoogle);
         originalSignInText = btnSignIn.getText();
 
         etEmail.addTextChangedListener(clearErrorWatcher(emailLayout));
@@ -119,6 +123,9 @@ public class SignInActivity extends AppCompatActivity {
     }
 
     private void attemptSignIn() {
+        if (isLoading) {
+            return;
+        }
         String email = etEmail.getText() != null ? etEmail.getText().toString().trim() : "";
         String password = etPassword.getText() != null ? etPassword.getText().toString() : "";
 
@@ -184,8 +191,21 @@ public class SignInActivity extends AppCompatActivity {
     }
 
     private void setLoading(boolean loading) {
-        btnSignIn.setEnabled(!loading);
-        btnSignIn.setText(loading ? "Signing in..." : originalSignInText);
+        isLoading = loading;
+        btnSignIn.setClickable(!loading);
+        btnSignIn.setFocusable(!loading);
+        btnSignIn.setAlpha(loading ? 0.85f : 1f);
+        btnSignIn.setText(loading ? "" : originalSignInText);
+        if (layoutSignInLoading != null) {
+            layoutSignInLoading.setVisibility(loading ? View.VISIBLE : View.GONE);
+        }
+        etEmail.setEnabled(!loading);
+        etPassword.setEnabled(!loading);
+        cbRemember.setEnabled(!loading);
+        btnForgotPassword.setEnabled(!loading);
+        btnSignUp.setEnabled(!loading);
+        btnFacebook.setEnabled(!loading);
+        btnGoogle.setEnabled(!loading);
     }
 
     private TextWatcher clearErrorWatcher(TextInputLayout layout) {
