@@ -99,7 +99,7 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
         holder.tvTransport.setText(isGridMode ? item.getTransportGridLabel() : item.getTransportListLabel());
 
         holder.btnBookmark.setImageResource(
-                item.isBookmarked() ? R.drawable.ic_bookmark_filled : R.drawable.ic_bookmark_outline
+                item.isBookmarked() ? R.drawable.ic_saved_heart_filled : R.drawable.ic_saved_heart_outline
         );
 
         bindTags(context, holder.chipGroupTags, item);

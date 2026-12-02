@@ -209,9 +209,25 @@ public class TravellerHomeFragment extends Fragment {
             public void onBookmarkToggled(Destination destination, int position) {
                 DestinationRepository.getInstance().toggleFavoriteRemote(requireContext(), destination);
                 if (destination.isBookmarked()) {
-                    ActionMessage.showSuccess(TravellerHomeFragment.this, "Saved " + destination.getTitle());
+                    ActionMessage.showSuccess(TravellerHomeFragment.this, "Saved " + destination.getTitle() + " to favorites");
                 } else {
-                    ActionMessage.showInfo(TravellerHomeFragment.this, "Removed " + destination.getTitle() + " from saved");
+                    ActionMessage.showInfoWithAction(
+                            TravellerHomeFragment.this,
+                            null,
+                            "Removed " + destination.getTitle() + " from saved",
+                            "Undo",
+                            () -> {
+                                destination.setBookmarked(true);
+                                DestinationRepository.getInstance().toggleFavoriteRemote(requireContext(), destination);
+                                if (destinationAdapter != null) {
+                                    destinationAdapter.notifyItemChanged(position);
+                                    if (savedOnly) {
+                                        applyFilters();
+                                    }
+                                }
+                                ActionMessage.showSuccess(TravellerHomeFragment.this, "Restored " + destination.getTitle() + " to saved");
+                            }
+                    );
                 }
                 if (savedOnly && !destination.isBookmarked()) {
                     applyFilters();

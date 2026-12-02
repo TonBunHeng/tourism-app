@@ -52,7 +52,7 @@
                     android:contentDescription="@string/cd_bookmark"
                     android:padding="6dp"
                     android:scaleType="centerInside"
-                    android:src="@drawable/ic_bookmark_outline" />
+                    android:src="@drawable/ic_saved_heart_outline" />
 
                 <!-- Transport Pill Overlay -->
                 <LinearLayout
