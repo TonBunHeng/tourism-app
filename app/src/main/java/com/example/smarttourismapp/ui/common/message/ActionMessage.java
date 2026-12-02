@@ -147,6 +147,40 @@ public final class ActionMessage {
         }
     }
 
+    public static void showInfoWithAction(
+            @Nullable Fragment fragment,
+            @Nullable String title,
+            @NonNull String message,
+            @NonNull String actionLabel,
+            @NonNull Runnable onAction
+    ) {
+        if (fragment != null && fragment.isAdded()) {
+            show(fragment.getActivity(), Type.INFO, title, message, actionLabel, onAction, DURATION_LONG);
+        }
+    }
+
+    public static void showInfoWithAction(
+            @Nullable Activity activity,
+            @Nullable String title,
+            @NonNull String message,
+            @NonNull String actionLabel,
+            @NonNull Runnable onAction
+    ) {
+        show(activity, Type.INFO, title, message, actionLabel, onAction, DURATION_LONG);
+    }
+
+    public static void showSuccessWithAction(
+            @Nullable Fragment fragment,
+            @Nullable String title,
+            @NonNull String message,
+            @NonNull String actionLabel,
+            @NonNull Runnable onAction
+    ) {
+        if (fragment != null && fragment.isAdded()) {
+            show(fragment.getActivity(), Type.SUCCESS, title, message, actionLabel, onAction, DURATION_LONG);
+        }
+    }
+
     // -------------------------------------------------------------------------
     // Context helpers (resolves Activity or falls back to Toast)
     // -------------------------------------------------------------------------

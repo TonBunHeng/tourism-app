@@ -231,9 +231,25 @@ public class TravellerExploreFragment extends Fragment {
                     public void onBookmarkToggled(Destination destination, int position) {
                         DestinationRepository.getInstance().toggleFavoriteRemote(requireContext(), destination);
                         if (destination.isBookmarked()) {
-                            ActionMessage.showSuccess(TravellerExploreFragment.this, "Saved " + destination.getTitle());
+                            ActionMessage.showSuccess(TravellerExploreFragment.this, "Saved " + destination.getTitle() + " to favorites");
                         } else {
-                            ActionMessage.showInfo(TravellerExploreFragment.this, "Removed " + destination.getTitle() + " from saved");
+                            ActionMessage.showInfoWithAction(
+                                    TravellerExploreFragment.this,
+                                    null,
+                                    "Removed " + destination.getTitle() + " from saved",
+                                    "Undo",
+                                    () -> {
+                                        destination.setBookmarked(true);
+                                        DestinationRepository.getInstance().toggleFavoriteRemote(requireContext(), destination);
+                                        if (destinationAdapter != null) {
+                                            destinationAdapter.notifyItemChanged(position);
+                                            if (savedOnly) {
+                                                applyFilters();
+                                            }
+                                        }
+                                        ActionMessage.showSuccess(TravellerExploreFragment.this, "Restored " + destination.getTitle() + " to saved");
+                                    }
+                            );
                         }
                         if (savedOnly && !destination.isBookmarked()) {
                             applyFilters();

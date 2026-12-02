@@ -651,9 +651,15 @@ public class TravellerDestinationDetailFragment extends Fragment {
         getParentFragmentManager().setFragmentResult(RESULT_BOOKMARK_KEY, result);
 
         if (isBookmarked) {
-            ActionMessage.showSuccess(this, "Saved " + title);
+            ActionMessage.showSuccess(this, "Saved " + title + " to favorites");
         } else {
-            ActionMessage.showInfo(this, "Removed " + title + " from saved");
+            ActionMessage.showInfoWithAction(
+                    this,
+                    null,
+                    "Removed " + title + " from saved",
+                    "Undo",
+                    () -> toggleBookmark()
+            );
         }
     }
 
