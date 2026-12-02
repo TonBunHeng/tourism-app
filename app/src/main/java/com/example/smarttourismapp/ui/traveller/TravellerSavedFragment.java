@@ -1,15 +1,11 @@
 package com.example.smarttourismapp.ui.traveller;
 
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.AccelerateInterpolator;
-import android.view.animation.DecelerateInterpolator;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -74,16 +70,7 @@ public class TravellerSavedFragment extends Fragment {
     private View skeletonSaved;
     private View contentSaved;
     private SwipeRefreshLayout swipeRefresh;
-
-    // Floating Unsave Banner & Countdown State
-    private View floatingUnsaveBanner;
-    private TextView tvUnsaveStatus;
-    private TextView tvUndoUnsave;
-    private SavedPlace pendingUnsavePlace = null;
-    private int pendingUnsavePosition = -1;
-    private int countdownSeconds = 5;
-    private final Handler countdownHandler = new Handler(Looper.getMainLooper());
-    private Runnable countdownRunnable;
+    private FavoriteActionHelper favoriteActionHelper;
 
     private String selectedCategoryKey = SavedRepository.CATEGORY_ALL;
     private String selectedLocation = ALL_CAMBODIA;
@@ -124,20 +111,12 @@ public class TravellerSavedFragment extends Fragment {
         skeletonSaved = view.findViewById(R.id.skeletonSaved);
         contentSaved = view.findViewById(R.id.contentSaved);
         swipeRefresh = view.findViewById(R.id.swipeRefresh);
-
-        floatingUnsaveBanner = view.findViewById(R.id.floatingUnsaveBanner);
-        tvUnsaveStatus = view.findViewById(R.id.tvUnsaveStatus);
-        tvUndoUnsave = view.findViewById(R.id.tvUndoUnsave);
-
-        if (tvUndoUnsave != null) {
-            tvUndoUnsave.setOnClickListener(v -> cancelUnsaveAndRestore());
-        }
+        favoriteActionHelper = new FavoriteActionHelper(this, view);
 
         SkeletonHelper.styleSwipeRefresh(swipeRefresh);
         if (swipeRefresh != null) {
             swipeRefresh.setOnRefreshListener(() -> {
                 swipeRefresh.setRefreshing(false);
-                commitPendingUnsave();
                 SkeletonHelper.showSkeleton(skeletonSaved, contentSaved);
                 DestinationRepository.getInstance().fetchProvinces(true, null);
                 if (SessionManager.getInstance(requireContext()).isLoggedIn()) {
@@ -227,24 +206,19 @@ public class TravellerSavedFragment extends Fragment {
         placeAdapter = new SavedPlaceAdapter(filteredPlaces, new SavedPlaceAdapter.OnSavedPlaceListener() {
             @Override
             public void onPlaceClicked(SavedPlace place) {
-                commitPendingUnsave();
+                if (favoriteActionHelper != null) {
+                    favoriteActionHelper.dismiss();
+                }
                 openDestinationDetail(place);
             }
 
             @Override
             public void onHeartToggled(SavedPlace place, int position) {
-                if (place.isSaved()) {
-                    startUnsaveCountdown(place, position);
-                } else {
-                    if (pendingUnsavePlace == place) {
-                        cancelUnsaveAndRestore();
-                    } else {
-                        place.setSaved(true);
-                        SavedRepository.getInstance().toggleSaved(requireContext(), place);
-                        if (placeAdapter != null) {
-                            placeAdapter.notifyItemChanged(position);
-                        }
-                    }
+                boolean wasSaved = place.isSaved();
+                SavedRepository.getInstance().toggleSaved(requireContext(), place);
+                refreshSavedData();
+                if (favoriteActionHelper != null) {
+                    favoriteActionHelper.showLoveBanner(place.getTitle(), !wasSaved);
                 }
             }
         });
@@ -294,117 +268,6 @@ public class TravellerSavedFragment extends Fragment {
         DestinationRepository.getInstance().fetchProvinces(false, null);
     }
 
-    private void startUnsaveCountdown(@NonNull SavedPlace place, int position) {
-        if (pendingUnsavePlace != null && pendingUnsavePlace != place) {
-            commitPendingUnsave();
-        }
-
-        pendingUnsavePlace = place;
-        pendingUnsavePosition = position;
-        countdownSeconds = 5;
-
-        place.setSaved(false);
-        if (placeAdapter != null) {
-            placeAdapter.notifyItemChanged(position);
-        }
-
-        if (floatingUnsaveBanner != null && tvUnsaveStatus != null) {
-            tvUnsaveStatus.setText(String.format(Locale.US, "Removed %s (%ds)", place.getTitle(), countdownSeconds));
-            showFloatingBanner();
-        }
-
-        if (countdownRunnable != null) {
-            countdownHandler.removeCallbacks(countdownRunnable);
-        }
-
-        countdownRunnable = new Runnable() {
-            @Override
-            public void run() {
-                countdownSeconds--;
-                if (countdownSeconds > 0) {
-                    if (tvUnsaveStatus != null && pendingUnsavePlace != null) {
-                        tvUnsaveStatus.setText(String.format(Locale.US, "Removed %s (%ds)", pendingUnsavePlace.getTitle(), countdownSeconds));
-                    }
-                    countdownHandler.postDelayed(this, 1000L);
-                } else {
-                    commitPendingUnsave();
-                }
-            }
-        };
-
-        countdownHandler.postDelayed(countdownRunnable, 1000L);
-    }
-
-    private void cancelUnsaveAndRestore() {
-        if (countdownRunnable != null) {
-            countdownHandler.removeCallbacks(countdownRunnable);
-            countdownRunnable = null;
-        }
-        hideFloatingBanner();
-
-        if (pendingUnsavePlace != null) {
-            pendingUnsavePlace.setSaved(true);
-            if (placeAdapter != null) {
-                placeAdapter.notifyItemChanged(pendingUnsavePosition);
-            }
-            pendingUnsavePlace = null;
-            pendingUnsavePosition = -1;
-        }
-    }
-
-    private void commitPendingUnsave() {
-        if (countdownRunnable != null) {
-            countdownHandler.removeCallbacks(countdownRunnable);
-            countdownRunnable = null;
-        }
-        hideFloatingBanner();
-
-        if (pendingUnsavePlace != null) {
-            SavedPlace placeToCommit = pendingUnsavePlace;
-            pendingUnsavePlace = null;
-            pendingUnsavePosition = -1;
-
-            SavedRepository.getInstance().toggleSaved(requireContext(), placeToCommit);
-            refreshSavedData();
-        }
-    }
-
-    private void showFloatingBanner() {
-        if (floatingUnsaveBanner == null) return;
-        floatingUnsaveBanner.animate().cancel();
-        if (floatingUnsaveBanner.getVisibility() != View.VISIBLE) {
-            floatingUnsaveBanner.setAlpha(0f);
-            floatingUnsaveBanner.setTranslationY(40f * getResources().getDisplayMetrics().density);
-            floatingUnsaveBanner.setVisibility(View.VISIBLE);
-            floatingUnsaveBanner.animate()
-                    .translationY(0f)
-                    .alpha(1f)
-                    .setDuration(240L)
-                    .setInterpolator(new DecelerateInterpolator())
-                    .start();
-        } else {
-            floatingUnsaveBanner.setAlpha(1f);
-            floatingUnsaveBanner.setTranslationY(0f);
-        }
-    }
-
-    private void hideFloatingBanner() {
-        if (floatingUnsaveBanner == null || floatingUnsaveBanner.getVisibility() != View.VISIBLE) return;
-        floatingUnsaveBanner.animate().cancel();
-        float offset = 40f * getResources().getDisplayMetrics().density;
-        floatingUnsaveBanner.animate()
-                .translationY(offset)
-                .alpha(0f)
-                .setDuration(200L)
-                .setInterpolator(new AccelerateInterpolator())
-                .withEndAction(() -> {
-                    floatingUnsaveBanner.setVisibility(View.GONE);
-                    floatingUnsaveBanner.setAlpha(1f);
-                    floatingUnsaveBanner.setTranslationY(0f);
-                })
-                .start();
-    }
-
     @Override
     public void onResume() {
         super.onResume();
@@ -417,7 +280,10 @@ public class TravellerSavedFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        commitPendingUnsave();
+        if (favoriteActionHelper != null) {
+            favoriteActionHelper.destroy();
+            favoriteActionHelper = null;
+        }
         super.onDestroyView();
     }
 

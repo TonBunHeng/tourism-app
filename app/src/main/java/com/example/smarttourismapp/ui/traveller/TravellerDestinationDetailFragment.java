@@ -106,6 +106,7 @@ public class TravellerDestinationDetailFragment extends Fragment {
     private View skeletonDetail;
     private View contentDetail;
     private SwipeRefreshLayout swipeRefresh;
+    private FavoriteActionHelper favoriteActionHelper;
 
     public TravellerDestinationDetailFragment() {
     }
@@ -194,6 +195,7 @@ public class TravellerDestinationDetailFragment extends Fragment {
 
         btnBack.setOnClickListener(v -> navigateBack());
         btnFavorite.setOnClickListener(v -> toggleBookmark());
+        favoriteActionHelper = new FavoriteActionHelper(this, view);
         btnShare.setOnClickListener(v -> shareDestination());
         btnViewOnMap.setOnClickListener(v -> openOnMap());
         btnBookPackage.setOnClickListener(v -> {
@@ -635,8 +637,29 @@ public class TravellerDestinationDetailFragment extends Fragment {
         }
     }
 
+    @Override
+    public void onDestroyView() {
+        if (favoriteActionHelper != null) {
+            favoriteActionHelper.destroy();
+            favoriteActionHelper = null;
+        }
+        super.onDestroyView();
+    }
+
     private void toggleBookmark() {
-        isBookmarked = !isBookmarked;
+        final boolean nextBookmarked = !isBookmarked;
+        applyBookmarkState(nextBookmarked);
+
+        if (favoriteActionHelper != null) {
+            favoriteActionHelper.showLoveBanner(title != null ? title : "", nextBookmarked);
+        }
+    }
+
+    private void applyBookmarkState(boolean bookmarked) {
+        if (!isAdded()) {
+            return;
+        }
+        isBookmarked = bookmarked;
         Destination targetDest = DestinationRepository.getInstance().getDestinationById(destinationId);
         if (targetDest != null) {
             targetDest.setBookmarked(isBookmarked);
@@ -649,18 +672,6 @@ public class TravellerDestinationDetailFragment extends Fragment {
         result.putString(RESULT_DEST_ID, destinationId);
         result.putBoolean(RESULT_BOOKMARKED, isBookmarked);
         getParentFragmentManager().setFragmentResult(RESULT_BOOKMARK_KEY, result);
-
-        if (isBookmarked) {
-            ActionMessage.showSuccess(this, "Saved " + title + " to favorites");
-        } else {
-            ActionMessage.showInfoWithAction(
-                    this,
-                    null,
-                    "Removed " + title + " from saved",
-                    "Undo",
-                    () -> toggleBookmark()
-            );
-        }
     }
 
     private void updateFavoriteIcon() {

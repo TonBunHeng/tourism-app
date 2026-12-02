@@ -377,6 +377,8 @@
 
         <include layout="@layout/layout_floating_feed_pill" />
 
+        <include layout="@layout/layout_floating_favorite_pill" />
+
     </FrameLayout>
 
 </LinearLayout>
