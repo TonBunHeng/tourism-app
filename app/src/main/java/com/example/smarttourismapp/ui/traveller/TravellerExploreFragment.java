@@ -93,6 +93,7 @@ public class TravellerExploreFragment extends Fragment {
     private SwipeRefreshLayout swipeRefresh;
     private NestedScrollView nestedScrollView;
     private View pillNewFeed;
+    private FavoriteActionHelper favoriteActionHelper;
 
     private String selectedCategoryKey = "All";
     private String searchQuery = "";
@@ -218,41 +219,28 @@ public class TravellerExploreFragment extends Fragment {
                 }
         );
 
+        favoriteActionHelper = new FavoriteActionHelper(this, view);
+
         rvDestinations.setLayoutManager(new LinearLayoutManager(requireContext()));
         destinationAdapter = new DestinationAdapter(
                 filteredDestinations,
                 new DestinationAdapter.OnDestinationActionListener() {
                     @Override
                     public void onDestinationClicked(Destination destination) {
+                        if (favoriteActionHelper != null) {
+                            favoriteActionHelper.dismiss();
+                        }
                         openDestinationDetail(destination);
                     }
 
                     @Override
                     public void onBookmarkToggled(Destination destination, int position) {
-                        DestinationRepository.getInstance().toggleFavoriteRemote(requireContext(), destination);
-                        if (destination.isBookmarked()) {
-                            ActionMessage.showSuccess(TravellerExploreFragment.this, "Saved " + destination.getTitle() + " to favorites");
-                        } else {
-                            ActionMessage.showInfoWithAction(
-                                    TravellerExploreFragment.this,
-                                    null,
-                                    "Removed " + destination.getTitle() + " from saved",
-                                    "Undo",
-                                    () -> {
-                                        destination.setBookmarked(true);
-                                        DestinationRepository.getInstance().toggleFavoriteRemote(requireContext(), destination);
-                                        if (destinationAdapter != null) {
-                                            destinationAdapter.notifyItemChanged(position);
-                                            if (savedOnly) {
-                                                applyFilters();
-                                            }
-                                        }
-                                        ActionMessage.showSuccess(TravellerExploreFragment.this, "Restored " + destination.getTitle() + " to saved");
-                                    }
+                        if (favoriteActionHelper != null) {
+                            favoriteActionHelper.handleDestinationLoveToggle(
+                                    destination,
+                                    savedOnly,
+                                    TravellerExploreFragment.this::applyFilters
                             );
-                        }
-                        if (savedOnly && !destination.isBookmarked()) {
-                            applyFilters();
                         }
                     }
                 }
@@ -412,6 +400,10 @@ public class TravellerExploreFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        if (favoriteActionHelper != null) {
+            favoriteActionHelper.destroy();
+            favoriteActionHelper = null;
+        }
         super.onDestroyView();
         searchHandler.removeCallbacksAndMessages(null);
     }
