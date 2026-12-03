@@ -17,7 +17,6 @@ import androidx.annotation.Nullable;
 import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
@@ -26,14 +25,10 @@ import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.repository.DestinationRepository;
 import com.example.smarttourismapp.data.repository.SavedRepository;
 import com.example.smarttourismapp.model.CategoryChip;
-import com.example.smarttourismapp.model.SavedCollection;
 import com.example.smarttourismapp.model.SavedPlace;
-import com.example.smarttourismapp.ui.adapters.SavedCollectionAdapter;
 import com.example.smarttourismapp.ui.adapters.SavedFilterChipAdapter;
 import com.example.smarttourismapp.ui.adapters.SavedPlaceAdapter;
-import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
-import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.example.smarttourismapp.utils.UserUiHelper;
@@ -49,15 +44,12 @@ public class TravellerSavedFragment extends Fragment {
     private static final String STATE_QUERY = "state_saved_query";
     private static final String ALL_CAMBODIA = "All Cambodia";
 
-    private final List<SavedCollection> collections = new ArrayList<>();
     private final List<CategoryChip> categoryChips = new ArrayList<>();
     private final List<SavedPlace> filteredPlaces = new ArrayList<>();
 
-    private SavedCollectionAdapter collectionAdapter;
     private SavedFilterChipAdapter chipAdapter;
     private SavedPlaceAdapter placeAdapter;
 
-    private TextView tvSeeAllCollections;
     private ImageView ivAvatar;
     private EditText etSearch;
     private ImageButton btnClearSearch;
@@ -97,7 +89,6 @@ public class TravellerSavedFragment extends Fragment {
             searchQuery = savedInstanceState.getString(STATE_QUERY, "");
         }
 
-        tvSeeAllCollections = view.findViewById(R.id.tvSeeAllCollections);
         ivAvatar = view.findViewById(R.id.ivAvatar);
         etSearch = view.findViewById(R.id.etSearch);
         btnClearSearch = view.findViewById(R.id.btnClearSearch);
@@ -135,9 +126,7 @@ public class TravellerSavedFragment extends Fragment {
 
         ImageButton btnNotification = view.findViewById(R.id.btnNotification);
         View cardAvatar = view.findViewById(R.id.cardAvatar);
-        TextView btnNewCollection = view.findViewById(R.id.btnNewCollection);
         View btnExploreEmpty = view.findViewById(R.id.btnExploreEmpty);
-        RecyclerView rvCollections = view.findViewById(R.id.rvCollections);
         RecyclerView rvSavedCategories = view.findViewById(R.id.rvSavedCategories);
 
         UserUiHelper.bindAvatar(requireContext(), ivAvatar);
@@ -179,15 +168,6 @@ public class TravellerSavedFragment extends Fragment {
                 (requestKey, bundle) -> refreshSavedData()
         );
 
-        rvCollections.setLayoutManager(
-                new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
-        );
-        new PagerSnapHelper().attachToRecyclerView(rvCollections);
-        collectionAdapter = new SavedCollectionAdapter(collections, collection ->
-                ActionMessage.showInfo(this, collection.getTitle() + " • " + collection.getSpotCount() + " spots")
-        );
-        rvCollections.setAdapter(collectionAdapter);
-
         rvSavedCategories.setLayoutManager(
                 new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         );
@@ -225,8 +205,6 @@ public class TravellerSavedFragment extends Fragment {
                 ((TravellerMainActivity) getActivity()).openProfileTab();
             }
         });
-        btnNewCollection.setOnClickListener(v -> showCreateCollectionDialog());
-        tvSeeAllCollections.setOnClickListener(v -> showAllCollectionsDialog());
         btnExploreEmpty.setOnClickListener(v -> {
             if (getActivity() instanceof TravellerMainActivity) {
                 ((TravellerMainActivity) getActivity()).openExploreTab();
@@ -305,15 +283,6 @@ public class TravellerSavedFragment extends Fragment {
 
     private void refreshSavedData() {
         SavedRepository repository = SavedRepository.getInstance();
-
-        collections.clear();
-        collections.addAll(repository.getCollections());
-        if (collectionAdapter != null) {
-            collectionAdapter.notifyDataSetChanged();
-        }
-        if (tvSeeAllCollections != null) {
-            tvSeeAllCollections.setText(getString(R.string.saved_see_all_format, collections.size()));
-        }
 
         List<SavedPlace> allSaved = repository.getSavedPlaces();
         int totalCount = allSaved.size();
@@ -401,40 +370,6 @@ public class TravellerSavedFragment extends Fragment {
             tvEmptySubtitle.setText(hasQuery ? R.string.saved_search_empty_subtitle : R.string.saved_empty_subtitle);
         }
     }
-
-    private void showCreateCollectionDialog() {
-        ModernDialog.showCreateCollectionSheet(requireContext(), (title, subtitle) -> {
-            SavedRepository.getInstance().addCollection(title, subtitle);
-            refreshSavedData();
-            ActionMessage.showSuccess(this, "Collection Created", "Created \"" + title + "\"");
-        });
-    }
-
-    private void showAllCollectionsDialog() {
-        List<SavedCollection> all = SavedRepository.getInstance().getCollections();
-        String[] titles = new String[all.size()];
-        String[] subtitles = new String[all.size()];
-        for (int i = 0; i < all.size(); i++) {
-            SavedCollection c = all.get(i);
-            titles[i] = c.getTitle();
-            int spots = c.getSpotCount();
-            subtitles[i] = (spots == 1 ? "1 spot" : spots + " spots") + " • " + c.getSubtitle();
-        }
-        ModernDialog.showSingleChoiceSheet(
-                requireContext(),
-                "My Collections (" + all.size() + ")",
-                "Your curated Cambodia travel lists",
-                titles,
-                subtitles,
-                0,
-                index -> {
-                    SavedCollection chosen = all.get(index);
-                    ActionMessage.showInfo(this, chosen.getTitle() + " • " + chosen.getSubtitle());
-                }
-        );
-    }
-
-
 
     private void openNotifications() {
         if (getActivity() != null) {
