@@ -23,7 +23,6 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
-import com.example.smarttourismapp.data.remote.response.ProvinceDto;
 import com.example.smarttourismapp.data.repository.DestinationRepository;
 import com.example.smarttourismapp.data.repository.SavedRepository;
 import com.example.smarttourismapp.model.CategoryChip;
@@ -58,7 +57,6 @@ public class TravellerSavedFragment extends Fragment {
     private SavedFilterChipAdapter chipAdapter;
     private SavedPlaceAdapter placeAdapter;
 
-    private TextView tvLocation;
     private TextView tvSeeAllCollections;
     private ImageView ivAvatar;
     private EditText etSearch;
@@ -99,7 +97,6 @@ public class TravellerSavedFragment extends Fragment {
             searchQuery = savedInstanceState.getString(STATE_QUERY, "");
         }
 
-        tvLocation = view.findViewById(R.id.tvLocation);
         tvSeeAllCollections = view.findViewById(R.id.tvSeeAllCollections);
         ivAvatar = view.findViewById(R.id.ivAvatar);
         etSearch = view.findViewById(R.id.etSearch);
@@ -136,7 +133,6 @@ public class TravellerSavedFragment extends Fragment {
         NestedScrollView nestedScrollView = view.findViewById(R.id.nestedScrollView);
         KeyboardUtils.setupFormKeyboardAvoidance(nestedScrollView);
 
-        View locationRow = view.findViewById(R.id.locationRow);
         ImageButton btnNotification = view.findViewById(R.id.btnNotification);
         View cardAvatar = view.findViewById(R.id.cardAvatar);
         TextView btnNewCollection = view.findViewById(R.id.btnNewCollection);
@@ -145,7 +141,6 @@ public class TravellerSavedFragment extends Fragment {
         RecyclerView rvSavedCategories = view.findViewById(R.id.rvSavedCategories);
 
         UserUiHelper.bindAvatar(requireContext(), ivAvatar);
-        tvLocation.setText(selectedLocation);
 
         if (!searchQuery.isEmpty()) {
             etSearch.setText(searchQuery);
@@ -224,7 +219,6 @@ public class TravellerSavedFragment extends Fragment {
         });
         rvSavedPlaces.setAdapter(placeAdapter);
 
-        locationRow.setOnClickListener(v -> showLocationPicker());
         btnNotification.setOnClickListener(v -> openNotifications());
         cardAvatar.setOnClickListener(v -> {
             if (getActivity() instanceof TravellerMainActivity) {
@@ -440,61 +434,7 @@ public class TravellerSavedFragment extends Fragment {
         );
     }
 
-    private void showLocationPicker() {
-        List<ProvinceDto> provinces = DestinationRepository.getInstance().getProvinces();
-        List<String> titlesList = new ArrayList<>();
-        List<String> subtitlesList = new ArrayList<>();
-        titlesList.add(ALL_CAMBODIA);
-        subtitlesList.add("Show all saved places across Cambodia");
 
-        if (!provinces.isEmpty()) {
-            for (ProvinceDto province : provinces) {
-                if (province.getPlacesCount() > 0 && province.getName() != null) {
-                    titlesList.add(province.getName() + ", Cambodia");
-                    subtitlesList.add(String.format(
-                            Locale.US,
-                            "%d places • %.1f★",
-                            province.getPlacesCount(),
-                            province.getRating() > 0 ? province.getRating() : 4.6
-                    ));
-                }
-            }
-        } else if (!DestinationRepository.getInstance().hasLoadedProvincesFromNetwork()) {
-            titlesList.add("Siem Reap, Cambodia");
-            subtitlesList.add("Angkor Wat, Pub Street & Bayon");
-            titlesList.add("Phnom Penh, Cambodia");
-            subtitlesList.add("Royal Palace, Riverside & Museums");
-            titlesList.add("Preah Sihanouk, Cambodia");
-            subtitlesList.add("Koh Rong, Islands & Coastal Beaches");
-            titlesList.add("Kampot, Cambodia");
-            subtitlesList.add("Bokor Mountain, River & Pepper Farms");
-        }
-
-        String[] locations = titlesList.toArray(new String[0]);
-        String[] subtitles = subtitlesList.toArray(new String[0]);
-        int selectedIndex = 0;
-        for (int i = 0; i < locations.length; i++) {
-            if (locations[i].equals(selectedLocation)) {
-                selectedIndex = i;
-                break;
-            }
-        }
-        ModernDialog.showSingleChoiceSheet(
-                requireContext(),
-                "Select Location",
-                "Filter saved places by province",
-                locations,
-                subtitles,
-                selectedIndex,
-                index -> {
-                    selectedLocation = locations[index];
-                    if (tvLocation != null) {
-                        tvLocation.setText(selectedLocation);
-                    }
-                    applyCategoryFilter();
-                }
-        );
-    }
 
     private void openNotifications() {
         if (getActivity() != null) {

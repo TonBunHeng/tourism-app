@@ -75,7 +75,6 @@ public class TravellerExploreFragment extends Fragment {
 
     private DestinationAdapter destinationAdapter;
     private CategoryAdapter categoryAdapter;
-    private TextView tvLocation;
     private TextView tvPlacesCount;
     private ImageView ivAvatar;
     private EditText etSearch;
@@ -138,7 +137,6 @@ public class TravellerExploreFragment extends Fragment {
             selectedLocation = savedInstanceState.getString(STATE_LOCATION, ALL_CAMBODIA);
         }
 
-        tvLocation = view.findViewById(R.id.tvLocation);
         tvPlacesCount = view.findViewById(R.id.tvPlacesCount);
         ivAvatar = view.findViewById(R.id.ivAvatar);
         etSearch = view.findViewById(R.id.etSearch);
@@ -188,13 +186,11 @@ public class TravellerExploreFragment extends Fragment {
 
         btnFilter = view.findViewById(R.id.btnFilter);
         ImageButton btnNotification = view.findViewById(R.id.btnNotification);
-        View locationRow = view.findViewById(R.id.locationRow);
         View cardAvatar = view.findViewById(R.id.cardAvatar);
         View btnResetEmpty = view.findViewById(R.id.btnResetEmpty);
         RecyclerView rvCategories = view.findViewById(R.id.rvCategories);
 
         UserUiHelper.bindAvatar(requireContext(), ivAvatar);
-        tvLocation.setText(selectedLocation);
 
         rvCategories.setLayoutManager(
                 new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
@@ -291,7 +287,6 @@ public class TravellerExploreFragment extends Fragment {
             onFilterQueryChanged(true);
         });
 
-        locationRow.setOnClickListener(v -> showLocationPicker());
         btnNotification.setOnClickListener(v -> openNotifications());
         cardAvatar.setOnClickListener(v -> {
             if (getActivity() instanceof TravellerMainActivity) {
@@ -615,9 +610,6 @@ public class TravellerExploreFragment extends Fragment {
             }
         }
         selectedLocation = ALL_CAMBODIA;
-        if (tvLocation != null) {
-            tvLocation.setText(selectedLocation);
-        }
         applyFilters();
     }
 
@@ -833,64 +825,11 @@ public class TravellerExploreFragment extends Fragment {
         btnFilter.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), colorRes)));
     }
 
-    private void showLocationPicker() {
-        List<ProvinceDto> provinces = DestinationRepository.getInstance().getProvinces();
-        List<String> titlesList = new ArrayList<>();
-        List<String> subtitlesList = new ArrayList<>();
-        titlesList.add(ALL_CAMBODIA);
-        subtitlesList.add("Show all destinations across Cambodia");
 
-        if (!provinces.isEmpty()) {
-            for (ProvinceDto province : provinces) {
-                if (province.getPlacesCount() > 0 && province.getName() != null) {
-                    titlesList.add(province.getName() + ", Cambodia");
-                    subtitlesList.add(String.format(
-                            Locale.US,
-                            "%d places • %.1f★",
-                            province.getPlacesCount(),
-                            province.getRating() > 0 ? province.getRating() : 4.6
-                    ));
-                }
-            }
-        } else if (!DestinationRepository.getInstance().hasLoadedProvincesFromNetwork()) {
-            titlesList.add("Siem Reap, Cambodia");
-            subtitlesList.add("Angkor Wat, Pub Street & Bayon");
-            titlesList.add("Phnom Penh, Cambodia");
-            subtitlesList.add("Royal Palace, Riverside & Museums");
-            titlesList.add("Preah Sihanouk, Cambodia");
-            subtitlesList.add("Koh Rong, Islands & Coastal Beaches");
-            titlesList.add("Kampot, Cambodia");
-            subtitlesList.add("Bokor Mountain, River & Pepper Farms");
-        }
-
-        String[] locations = titlesList.toArray(new String[0]);
-        String[] subtitles = subtitlesList.toArray(new String[0]);
-        int selectedIndex = 0;
-        for (int i = 0; i < locations.length; i++) {
-            if (locations[i].equals(selectedLocation)) {
-                selectedIndex = i;
-                break;
-            }
-        }
-        ModernDialog.showSingleChoiceSheet(
-                requireContext(),
-                "Select Location",
-                "Filter Cambodia destinations by province",
-                locations,
-                subtitles,
-                selectedIndex,
-                index -> {
-                    selectedLocation = locations[index];
-                    tvLocation.setText(selectedLocation);
-                    applyFilters();
-                }
-        );
-    }
 
     private void resetAllFilters() {
         selectedCategoryKey = "All";
         selectedLocation = ALL_CAMBODIA;
-        tvLocation.setText(selectedLocation);
         sortOption = SORT_RECOMMENDED;
         savedOnly = false;
         hasServerFilteredResult = false;

@@ -31,40 +31,11 @@
             android:src="@drawable/ic_detail_back"
             app:tint="@color/traveller_text_dark" />
 
-        <!-- AI Avatar + Online Indicator -->
-        <FrameLayout
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:layout_marginStart="12dp">
-
-            <FrameLayout
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_gravity="center"
-                android:background="@drawable/bg_chat_header_ai_avatar">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/cd_chat_ai_avatar"
-                    android:src="@drawable/ic_chat_sparkle" />
-
-            </FrameLayout>
-
-            <View
-                android:layout_width="12dp"
-                android:layout_height="12dp"
-                android:layout_gravity="bottom|end"
-                android:background="@drawable/bg_chat_online_dot" />
-
-        </FrameLayout>
-
         <!-- Title & Subtitle -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="11dp"
+            android:layout_marginStart="14dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
