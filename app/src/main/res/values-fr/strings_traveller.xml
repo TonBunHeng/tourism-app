@@ -37,9 +37,9 @@
     <!-- Category Chips -->
     <string name="category_all">Tous</string>
     <string name="category_all_count">Tous (%d)</string>
-    <string name="category_temples_count">&#127963; Temples (%d)</string>
-    <string name="category_beaches_count">&#127958; Plages (%d)</string>
-    <string name="category_activities_count">&#128675; Activités (%d)</string>
+    <string name="category_temples_count">Temples (%d)</string>
+    <string name="category_beaches_count">Plages (%d)</string>
+    <string name="category_activities_count">Activités (%d)</string>
 
     <!-- Bottom Navigation -->
     <string name="nav_home">Accueil</string>

@@ -311,20 +311,20 @@ public class TravellerSavedFragment extends Fragment {
         updatedChips.add(new CategoryChip(
                 SavedRepository.CATEGORY_TEMPLES,
                 String.format(Locale.US, getString(R.string.category_temples_count), templesCount),
-                0,
-                false
+                R.color.traveller_dot_historical,
+                true
         ));
         updatedChips.add(new CategoryChip(
                 SavedRepository.CATEGORY_BEACHES,
                 String.format(Locale.US, getString(R.string.category_beaches_count), beachesCount),
-                0,
-                false
+                R.color.traveller_dot_beaches,
+                true
         ));
         updatedChips.add(new CategoryChip(
                 SavedRepository.CATEGORY_ACTIVITIES,
                 String.format(Locale.US, getString(R.string.category_activities_count), activitiesCount),
-                0,
-                false
+                R.color.traveller_dot_nature,
+                true
         ));
 
         if (chipAdapter != null) {

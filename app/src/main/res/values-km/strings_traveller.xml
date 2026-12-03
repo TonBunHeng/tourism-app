@@ -37,9 +37,9 @@
     <!-- Category Chips -->
     <string name="category_all">ទាំងអស់</string>
     <string name="category_all_count">ទាំងអស់ (%d)</string>
-    <string name="category_temples_count">&#127963; ប្រាសាទ (%d)</string>
-    <string name="category_beaches_count">&#127958; ឆ្នេរសមុទ្រ (%d)</string>
-    <string name="category_activities_count">&#128675; សកម្មភាព (%d)</string>
+    <string name="category_temples_count">ប្រាសាទ (%d)</string>
+    <string name="category_beaches_count">ឆ្នេរសមុទ្រ (%d)</string>
+    <string name="category_activities_count">សកម្មភាព (%d)</string>
 
     <!-- Bottom Navigation -->
     <string name="nav_home">ទំព័រដើម</string>

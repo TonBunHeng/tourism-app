@@ -1,6 +1,7 @@
 package com.example.smarttourismapp.ui.adapters;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.view.LayoutInflater;
@@ -70,6 +71,15 @@ public class SavedFilterChipAdapter extends RecyclerView.Adapter<SavedFilterChip
             holder.tvChipLabel.setTypeface(Typeface.DEFAULT, Typeface.NORMAL);
         }
 
+        if (chip.isShowDot()) {
+            holder.viewDot.setVisibility(View.VISIBLE);
+            holder.viewDot.setBackgroundTintList(
+                    ColorStateList.valueOf(ContextCompat.getColor(context, chip.getDotColorRes()))
+            );
+        } else {
+            holder.viewDot.setVisibility(View.GONE);
+        }
+
         holder.chipContainer.setOnClickListener(v -> {
             if (!chip.getKey().equals(selectedKey)) {
                 selectedKey = chip.getKey();
@@ -88,11 +98,13 @@ public class SavedFilterChipAdapter extends RecyclerView.Adapter<SavedFilterChip
 
     static class ViewHolder extends RecyclerView.ViewHolder {
         final LinearLayout chipContainer;
+        final View viewDot;
         final TextView tvChipLabel;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             chipContainer = itemView.findViewById(R.id.chipContainer);
+            viewDot = itemView.findViewById(R.id.viewDot);
             tvChipLabel = itemView.findViewById(R.id.tvChipLabel);
         }
     }
