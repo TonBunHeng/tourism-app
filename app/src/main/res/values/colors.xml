@@ -65,6 +65,10 @@
     <color name="traveller_screen_bg">#F8FAFC</color>
     <color name="traveller_card_bg">#FFFFFF</color>
     <color name="traveller_card_stroke">#E6ECF3</color>
+    <color name="traveller_card_border">#F1F5F9</color>
+    <color name="traveller_card_pin">#0A468E</color>
+    <color name="traveller_card_action_bg">#E3F2FD</color>
+    <color name="traveller_card_action_text">#0A468E</color>
     <color name="traveller_search_bg">#EFF3F8</color>
     <color name="traveller_chip_bg">#EFF3F8</color>
     <color name="traveller_chip_selected_bg">#081426</color>
@@ -79,8 +83,9 @@
     <color name="traveller_tag_highlight_text">#0284C7</color>
     <color name="traveller_tag_green_bg">#DCFCE7</color>
     <color name="traveller_tag_green_text">#15803D</color>
-    <color name="traveller_rating_bg">#FEF3C7</color>
-    <color name="traveller_rating_text">#B45309</color>
+    <color name="traveller_rating_bg">#FFF8E1</color>
+    <color name="traveller_rating_border">#FFECB3</color>
+    <color name="traveller_rating_text">#1E293B</color>
     <color name="traveller_star">#F59E0B</color>
     <color name="traveller_pin_red">#EF4444</color>
     <color name="traveller_pin_teal">#0EA5E9</color>
