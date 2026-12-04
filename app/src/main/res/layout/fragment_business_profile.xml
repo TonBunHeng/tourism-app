@@ -131,15 +131,15 @@
                     android:orientation="horizontal">
 
                     <FrameLayout
-                        android:layout_width="64dp"
-                        android:layout_height="64dp"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
                         android:background="@drawable/bg_profile_avatar_ring"
-                        android:padding="2.5dp">
+                        android:padding="2dp">
 
                         <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            app:cardCornerRadius="30dp"
+                            app:cardCornerRadius="22dp"
                             app:cardElevation="0dp"
                             app:strokeWidth="0dp">
 

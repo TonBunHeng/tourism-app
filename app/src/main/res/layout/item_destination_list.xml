@@ -9,9 +9,9 @@
     android:clickable="true"
     android:focusable="true"
     app:cardBackgroundColor="@color/traveller_card_bg"
-    app:cardCornerRadius="18dp"
-    app:cardElevation="2dp"
-    app:strokeColor="@color/traveller_card_stroke"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="1dp"
+    app:strokeColor="@color/traveller_card_border"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -19,7 +19,7 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="12dp">
+        android:padding="14dp">
 
         <!-- Left Thumbnail Card -->
         <com.google.android.material.card.MaterialCardView
@@ -114,7 +114,8 @@
                     android:layout_width="12dp"
                     android:layout_height="12dp"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_location_pin" />
+                    android:src="@drawable/ic_location_pin"
+                    app:tint="@color/traveller_card_pin" />
 
                 <TextView
                     android:id="@+id/tvProvince"
@@ -235,7 +236,7 @@
                     android:id="@+id/btnExplore"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_explore_button"
+                    android:background="@drawable/bg_card_action_button"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"
@@ -249,7 +250,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:includeFontPadding="false"
                         android:text="@string/traveller_explore_btn"
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/traveller_card_action_text"
                         android:textSize="12.5sp" />
 
                     <ImageView
@@ -257,7 +258,8 @@
                         android:layout_height="14dp"
                         android:layout_marginStart="2dp"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_chevron_right" />
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="@color/traveller_card_action_text" />
 
                 </LinearLayout>
 

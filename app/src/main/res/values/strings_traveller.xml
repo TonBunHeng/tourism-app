@@ -37,9 +37,29 @@
     <!-- Category Chips -->
     <string name="category_all">All</string>
     <string name="category_all_count">All (%d)</string>
-    <string name="category_temples_count">&#127963; Temples (%d)</string>
-    <string name="category_beaches_count">&#127958; Beaches (%d)</string>
-    <string name="category_activities_count">&#128675; Activities (%d)</string>
+    <string name="category_temples_count">Temples (%d)</string>
+    <string name="category_beaches_count">Beaches (%d)</string>
+    <string name="category_activities_count">Activities (%d)</string>
+    <string name="category_temples">Temples</string>
+    <string name="category_nature">Nature</string>
+    <string name="category_culture">Culture</string>
+    <string name="category_beaches">Beaches</string>
+    <string name="category_food">Food</string>
+    <string name="category_historical">Historical</string>
+    <string name="category_activities">Activities</string>
+    <string name="category_islands">Islands</string>
+    <string name="category_adventure">Adventure</string>
+    <string name="category_wildlife">Wildlife</string>
+    <string name="category_ecotourism">Ecotourism</string>
+    <string name="category_shopping">Shopping</string>
+    <string name="category_entertainment">Entertainment</string>
+    <string name="traveller_must_try_food">Must-Try Siem Reap Food</string>
+    <string name="traveller_must_try_food_desc">Authentic Khmer flavors near Pub Street</string>
+    <string name="traveller_must_try_food_see_all">See All</string>
+    <string name="traveller_food_badge_signature">Signature Dish</string>
+    <string name="traveller_food_badge_morning">Morning Special</string>
+    <string name="traveller_food_badge_local">Local Favorite</string>
+    <string name="traveller_food_directions">Directions</string>
 
     <!-- Bottom Navigation -->
     <string name="nav_home">Home</string>
@@ -68,15 +88,26 @@
     <string name="cd_bookmark">Bookmark destination</string>
 
     <!-- AI Travel Guide Chat -->
-    <string name="chat_title">Ai Travel Guide</string>
-    <string name="chat_subtitle">Always active • Powered by AI</string>
-    <string name="chat_status_online">Online • Instant Travel Helper</string>
+    <string name="chat_title">AngkorVers AI</string>
+    <string name="chat_subtitle">Online</string>
+    <string name="chat_status_online">Online</string>
     <string name="chat_badge_expert">UNESCO Expert</string>
     <string name="chat_reset">Reset</string>
-    <string name="chat_date_today">Today, 9:41 AM</string>
+    <string name="chat_date_today">Today</string>
     <string name="chat_just_now">Just now</string>
-    <string name="chat_suggested_queries_label">SUGGESTED QUERIES</string>
-    <string name="chat_input_hint">Ask anything about Cambodia…</string>
+    <string name="chat_suggested_queries_label">✨ SUGGESTED TOPICS</string>
+    <string name="chat_refresh">Refresh</string>
+    <string name="chat_hero_title">What can I help you explore or solve today?</string>
+    <string name="chat_hero_subtitle">General intelligence, programming, math, translation, and deep Cambodia expertise.</string>
+    <string name="chat_input_hint">Message AngkorVers AI…</string>
+    <string-array name="chat_default_suggestions">
+        <item>🌴 Koh Rong &amp; island paradise getaways</item>
+        <item>💸 Cambodia travel budget &amp; currency tips</item>
+        <item>🏛️ Explore Angkor Wat &amp; sunrise spots</item>
+        <item>🧭 Battambang Bamboo Train &amp; bat caves</item>
+    </string-array>
+    <string name="chat_error_network">Unable to connect to AngkorVers AI backend. Please check your network and try again.</string>
+    <string name="chat_error_general">Sorry, I couldn\'t process your request right now. Please try again.</string>
     <string name="chat_welcome_message">Choum Reap Sour, linart! 🙏 I\'m your Cambodia AI Travel Guide. Whether you need secret temple sunrise reflections, fast Koh Rong speedboats, or curated itineraries across Siem Reap &amp; Phnom Penh, I\'m ready to assist!</string>
     <string name="chat_sample_user_query">Can you recommend the best 1-day itinerary for Angkor temples starting with sunrise?</string>
     <string name="chat_sample_itinerary_badge">Heritage Route</string>
@@ -236,4 +267,5 @@
     <string name="feed_status_error">Could not refresh feed • Tap to retry</string>
     <string name="feed_action_refresh">Refresh</string>
     <string name="feed_action_retry">Retry</string>
+    <string name="traveller_km_unit">km</string>
 </resources>

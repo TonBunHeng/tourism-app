@@ -1,12 +1,17 @@
 package com.example.smarttourismapp.ui.adapters;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.smarttourismapp.R;
@@ -18,6 +23,9 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
 
     public interface OnQueryClickListener {
         void onQueryClicked(String query);
+        default void onRefreshRequested() {}
+        default void onEditUserMessage(int position, String message) {}
+        default void onRegenerateRequested(int position, String message) {}
     }
 
     private final List<ChatMessage> messages;
@@ -68,11 +76,11 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         if (holder instanceof DateDividerViewHolder) {
             ((DateDividerViewHolder) holder).bind(item);
         } else if (holder instanceof AiTextViewHolder) {
-            ((AiTextViewHolder) holder).bind(item);
+            ((AiTextViewHolder) holder).bind(item, queryClickListener);
         } else if (holder instanceof SuggestedQueriesViewHolder) {
             ((SuggestedQueriesViewHolder) holder).bind(item, queryClickListener);
         } else if (holder instanceof UserTextViewHolder) {
-            ((UserTextViewHolder) holder).bind(item);
+            ((UserTextViewHolder) holder).bind(item, queryClickListener);
         } else if (holder instanceof AiItineraryViewHolder) {
             ((AiItineraryViewHolder) holder).bind(item);
         }
@@ -81,6 +89,15 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
     @Override
     public int getItemCount() {
         return messages.size();
+    }
+
+    private static void copyToClipboard(Context context, String label, String text) {
+        ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard != null) {
+            ClipData clip = ClipData.newPlainText(label, text);
+            clipboard.setPrimaryClip(clip);
+            Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show();
+        }
     }
 
     static class DateDividerViewHolder extends RecyclerView.ViewHolder {
@@ -98,41 +115,79 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
 
     static class AiTextViewHolder extends RecyclerView.ViewHolder {
         private final TextView tvMessage;
-        private final TextView tvTimestamp;
+        private final ImageButton btnCopyAiMessage;
+        private final ImageButton btnRegenerateAiMessage;
+        private final ImageButton btnThumbsUp;
+        private final ImageButton btnThumbsDown;
 
         AiTextViewHolder(@NonNull View itemView) {
             super(itemView);
             tvMessage = itemView.findViewById(R.id.tvMessage);
-            tvTimestamp = itemView.findViewById(R.id.tvTimestamp);
+            btnCopyAiMessage = itemView.findViewById(R.id.btnCopyAiMessage);
+            btnRegenerateAiMessage = itemView.findViewById(R.id.btnRegenerateAiMessage);
+            btnThumbsUp = itemView.findViewById(R.id.btnThumbsUp);
+            btnThumbsDown = itemView.findViewById(R.id.btnThumbsDown);
         }
 
-        void bind(ChatMessage item) {
+        void bind(ChatMessage item, OnQueryClickListener listener) {
             tvMessage.setText(item.getMessage());
-            tvTimestamp.setText(item.getTimestamp());
+
+            if (btnCopyAiMessage != null) {
+                btnCopyAiMessage.setOnClickListener(v ->
+                        copyToClipboard(v.getContext(), "AI Message", item.getMessage())
+                );
+            }
+            if (btnRegenerateAiMessage != null) {
+                btnRegenerateAiMessage.setOnClickListener(v -> {
+                    if (listener != null) {
+                        int pos = getBindingAdapterPosition();
+                        if (pos != RecyclerView.NO_POSITION) {
+                            listener.onRegenerateRequested(pos, item.getMessage());
+                        }
+                    }
+                });
+            }
+            if (btnThumbsUp != null) {
+                btnThumbsUp.setOnClickListener(v ->
+                        Toast.makeText(v.getContext(), "Thanks for feedback! 👍", Toast.LENGTH_SHORT).show()
+                );
+            }
+            if (btnThumbsDown != null) {
+                btnThumbsDown.setOnClickListener(v ->
+                        Toast.makeText(v.getContext(), "Feedback recorded 👎", Toast.LENGTH_SHORT).show()
+                );
+            }
         }
     }
 
     static class SuggestedQueriesViewHolder extends RecyclerView.ViewHolder {
         private final RecyclerView rvSuggestedQueries;
+        private final View btnRefreshSuggestions;
 
         SuggestedQueriesViewHolder(@NonNull View itemView) {
             super(itemView);
             rvSuggestedQueries = itemView.findViewById(R.id.rvSuggestedQueries);
-            rvSuggestedQueries.setLayoutManager(
-                    new LinearLayoutManager(itemView.getContext(), LinearLayoutManager.HORIZONTAL, false)
-            );
+            btnRefreshSuggestions = itemView.findViewById(R.id.btnRefreshSuggestions);
+            rvSuggestedQueries.setLayoutManager(new GridLayoutManager(itemView.getContext(), 2));
         }
 
         void bind(ChatMessage item, OnQueryClickListener listener) {
             rvSuggestedQueries.setAdapter(new QueryChipAdapter(item.getSuggestedQueries(), listener));
+            if (btnRefreshSuggestions != null) {
+                btnRefreshSuggestions.setOnClickListener(v -> {
+                    if (listener != null) {
+                        listener.onRefreshRequested();
+                    }
+                });
+            }
         }
     }
 
-    static class QueryChipAdapter extends RecyclerView.Adapter<QueryChipAdapter.ChipViewHolder> {
+    public static class QueryChipAdapter extends RecyclerView.Adapter<QueryChipAdapter.ChipViewHolder> {
         private final List<String> queries;
         private final OnQueryClickListener listener;
 
-        QueryChipAdapter(List<String> queries, OnQueryClickListener listener) {
+        public QueryChipAdapter(List<String> queries, OnQueryClickListener listener) {
             this.queries = queries;
             this.listener = listener;
         }
@@ -149,7 +204,7 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         public void onBindViewHolder(@NonNull ChipViewHolder holder, int position) {
             String query = queries.get(position);
             holder.tvQueryChip.setText(query);
-            holder.tvQueryChip.setOnClickListener(v -> {
+            holder.itemView.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onQueryClicked(query);
                 }
@@ -161,7 +216,7 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             return queries.size();
         }
 
-        static class ChipViewHolder extends RecyclerView.ViewHolder {
+        public static class ChipViewHolder extends RecyclerView.ViewHolder {
             final TextView tvQueryChip;
 
             ChipViewHolder(@NonNull View itemView) {
@@ -173,17 +228,34 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
 
     static class UserTextViewHolder extends RecyclerView.ViewHolder {
         private final TextView tvMessage;
-        private final TextView tvTimestamp;
+        private final ImageButton btnCopyUserMessage;
+        private final ImageButton btnEditUserMessage;
 
         UserTextViewHolder(@NonNull View itemView) {
             super(itemView);
             tvMessage = itemView.findViewById(R.id.tvMessage);
-            tvTimestamp = itemView.findViewById(R.id.tvTimestamp);
+            btnCopyUserMessage = itemView.findViewById(R.id.btnCopyUserMessage);
+            btnEditUserMessage = itemView.findViewById(R.id.btnEditUserMessage);
         }
 
-        void bind(ChatMessage item) {
+        void bind(ChatMessage item, OnQueryClickListener listener) {
             tvMessage.setText(item.getMessage());
-            tvTimestamp.setText(item.getTimestamp());
+
+            if (btnCopyUserMessage != null) {
+                btnCopyUserMessage.setOnClickListener(v ->
+                        copyToClipboard(v.getContext(), "User Message", item.getMessage())
+                );
+            }
+            if (btnEditUserMessage != null) {
+                btnEditUserMessage.setOnClickListener(v -> {
+                    if (listener != null) {
+                        int pos = getBindingAdapterPosition();
+                        if (pos != RecyclerView.NO_POSITION) {
+                            listener.onEditUserMessage(pos, item.getMessage());
+                        }
+                    }
+                });
+            }
         }
     }
 
@@ -192,7 +264,6 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         private final TextView tvCardTitle;
         private final TextView tvDurationBadge;
         private final TextView tvCardBody;
-        private final TextView tvTimestamp;
 
         AiItineraryViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -200,7 +271,6 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             tvCardTitle = itemView.findViewById(R.id.tvCardTitle);
             tvDurationBadge = itemView.findViewById(R.id.tvDurationBadge);
             tvCardBody = itemView.findViewById(R.id.tvCardBody);
-            tvTimestamp = itemView.findViewById(R.id.tvTimestamp);
         }
 
         void bind(ChatMessage item) {
@@ -208,7 +278,6 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             tvCardTitle.setText(item.getTitle());
             tvDurationBadge.setText(item.getDuration());
             tvCardBody.setText(item.getMessage());
-            tvTimestamp.setText(item.getTimestamp());
         }
     }
 }

@@ -1,65 +1,97 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:paddingStart="16dp"
-    android:paddingEnd="32dp"
-    android:paddingBottom="14dp">
+    android:paddingEnd="16dp"
+    android:paddingBottom="16dp">
 
-    <!-- AI Small Avatar -->
-    <FrameLayout
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:layout_marginTop="2dp"
-        android:background="@drawable/bg_chat_ai_avatar">
-
-        <ImageView
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:layout_gravity="center"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_chat_sparkle" />
-
-    </FrameLayout>
-
-    <!-- Bubble + Timestamp -->
-    <LinearLayout
-        android:layout_width="0dp"
+    <!-- Main Message Card -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        app:cardBackgroundColor="@color/traveller_card_bg"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/chat_input_stroke"
+        app:strokeWidth="1dp">
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_chat_bubble_ai"
             android:orientation="vertical"
-            android:paddingHorizontal="15dp"
-            android:paddingVertical="12dp">
+            android:padding="16dp">
 
             <TextView
                 android:id="@+id/tvMessage"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:lineSpacingExtra="3dp"
+                android:lineSpacingExtra="4dp"
                 android:textColor="@color/traveller_text_dark"
                 android:textSize="14.5sp"
-                tools:text="Choum Reap Sour, linart! 🙏 I'm your Cambodia AI Travel Guide." />
+                tools:text="Hello! 👋 I am AngkorVers AI Assistant KH..." />
 
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvTimestamp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Bottom Action Bar (Copy, Regenerate, Thumbs Up, Thumbs Down) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/btnCopyAiMessage"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_chat_menu"
+            android:padding="6dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_chat_copy"
+            app:tint="@color/traveller_text_hint" />
+
+        <ImageButton
+            android:id="@+id/btnRegenerateAiMessage"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             android:layout_marginStart="4dp"
-            android:layout_marginTop="5dp"
-            android:textColor="@color/traveller_text_hint"
-            android:textSize="11sp"
-            tools:text="Just now" />
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/chat_reset"
+            android:padding="6dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_chat_refresh"
+            app:tint="@color/traveller_text_hint" />
+
+        <ImageButton
+            android:id="@+id/btnThumbsUp"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_chat_menu"
+            android:padding="6dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_chat_thumbs_up"
+            app:tint="@color/traveller_text_hint" />
+
+        <ImageButton
+            android:id="@+id/btnThumbsDown"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_chat_menu"
+            android:padding="6dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_chat_thumbs_down"
+            app:tint="@color/traveller_text_hint" />
 
     </LinearLayout>
 

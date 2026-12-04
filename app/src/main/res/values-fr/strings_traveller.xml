@@ -37,9 +37,29 @@
     <!-- Category Chips -->
     <string name="category_all">Tous</string>
     <string name="category_all_count">Tous (%d)</string>
-    <string name="category_temples_count">&#127963; Temples (%d)</string>
-    <string name="category_beaches_count">&#127958; Plages (%d)</string>
-    <string name="category_activities_count">&#128675; Activités (%d)</string>
+    <string name="category_temples_count">Temples (%d)</string>
+    <string name="category_beaches_count">Plages (%d)</string>
+    <string name="category_activities_count">Activités (%d)</string>
+    <string name="category_temples">Temples</string>
+    <string name="category_nature">Nature</string>
+    <string name="category_culture">Culture</string>
+    <string name="category_beaches">Plages</string>
+    <string name="category_food">Cuisine</string>
+    <string name="category_historical">Historique</string>
+    <string name="category_activities">Activités</string>
+    <string name="category_islands">Îles</string>
+    <string name="category_adventure">Aventure</string>
+    <string name="category_wildlife">Faune sauvage</string>
+    <string name="category_ecotourism">Écotourisme</string>
+    <string name="category_shopping">Achats</string>
+    <string name="category_entertainment">Divertissement</string>
+    <string name="traveller_must_try_food">Cuisine incontournable de Siem Reap</string>
+    <string name="traveller_must_try_food_desc">Saveurs khmères authentiques près de Pub Street</string>
+    <string name="traveller_must_try_food_see_all">Voir tout</string>
+    <string name="traveller_food_badge_signature">Plat signature</string>
+    <string name="traveller_food_badge_morning">Spécial matin</string>
+    <string name="traveller_food_badge_local">Préféré des locaux</string>
+    <string name="traveller_food_directions">Itinéraire</string>
 
     <!-- Bottom Navigation -->
     <string name="nav_home">Accueil</string>
@@ -68,15 +88,26 @@
     <string name="cd_bookmark">Marquer la destination</string>
 
     <!-- AI Travel Guide Chat -->
-    <string name="chat_title">Guide de voyage IA</string>
-    <string name="chat_subtitle">Toujours actif • Alimenté par l\'IA</string>
-    <string name="chat_status_online">En ligne • Assistant voyage instantané</string>
+    <string name="chat_title">AngkorVers AI</string>
+    <string name="chat_subtitle">En ligne</string>
+    <string name="chat_status_online">En ligne</string>
     <string name="chat_badge_expert">Expert UNESCO</string>
     <string name="chat_reset">Réinitialiser</string>
-    <string name="chat_date_today">Aujourd\'hui, 9h41</string>
+    <string name="chat_date_today">Aujourd\'hui</string>
     <string name="chat_just_now">À l\'instant</string>
-    <string name="chat_suggested_queries_label">SUGGESTIONS DE RECHERCHE</string>
-    <string name="chat_input_hint">Posez vos questions sur le Cambodge…</string>
+    <string name="chat_suggested_queries_label">✨ SUJETS SUGGÉRÉS</string>
+    <string name="chat_refresh">Actualiser</string>
+    <string name="chat_hero_title">Que puis-je vous aider à explorer ou résoudre aujourd\'hui ?</string>
+    <string name="chat_hero_subtitle">Intelligence générale, programmation, mathématiques, traduction et expertise approfondie du Cambodge.</string>
+    <string name="chat_input_hint">Envoyer un message à AngkorVers AI…</string>
+    <string name="chat_error_network">Impossible de se connecter au serveur AngkorVers AI. Veuillez vérifier votre réseau et réessayer.</string>
+    <string name="chat_error_general">Désolé, impossible de traiter votre demande pour le moment. Veuillez réessayer.</string>
+    <string-array name="chat_default_suggestions">
+        <item>🌴 Évasions paradisiaques à Koh Rong</item>
+        <item>💸 Budget voyage au Cambodge et conseils de devise</item>
+        <item>🏛️ Explorer Angkor Wat et les spots de lever de soleil</item>
+        <item>🧭 Train de bambou et grottes de chauves-souris à Battambang</item>
+    </string-array>
     <string name="chat_welcome_message">Choum Reap Sour, linart ! 🙏 Je suis votre guide de voyage IA pour le Cambodge. Que vous souhaitiez admirer le lever du soleil sur les temples, réserver un bateau rapide pour Koh Rong ou planifier un itinéraire à Siem Reap et Phnom Penh, je suis là pour vous aider !</string>
     <string name="chat_sample_user_query">Pouvez-vous recommander le meilleur itinéraire d\'une journée aux temples d\'Angkor au lever du soleil ?</string>
     <string name="chat_sample_itinerary_badge">Route du Patrimoine</string>
@@ -246,4 +277,5 @@
     <string name="feed_status_error">Impossible d\'actualiser • Appuyez pour réessayer</string>
     <string name="feed_action_refresh">Actualiser</string>
     <string name="feed_action_retry">Réessayer</string>
+    <string name="traveller_km_unit">km</string>
 </resources>

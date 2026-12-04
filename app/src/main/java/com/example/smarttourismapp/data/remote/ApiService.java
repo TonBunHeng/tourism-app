@@ -1,13 +1,10 @@
 package com.example.smarttourismapp.data.remote;
 
-import com.example.smarttourismapp.data.remote.requests.AiChatRequest;
 import com.example.smarttourismapp.data.remote.requests.ContactRequest;
 import com.example.smarttourismapp.data.remote.requests.LoginRequest;
 import com.example.smarttourismapp.data.remote.requests.RegisterRequest;
 import com.example.smarttourismapp.data.remote.requests.UpdatePasswordRequest;
 import com.example.smarttourismapp.data.remote.requests.UpdateProfileRequest;
-import com.example.smarttourismapp.data.remote.response.AiChatResponseData;
-import com.example.smarttourismapp.data.remote.response.AiSuggestionsResponse;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.AuthData;
 import com.example.smarttourismapp.data.remote.response.BusinessBookingStatsDto;
@@ -118,13 +115,6 @@ public interface ApiService {
     // ==================== Support / Contact ====================
     @POST("travel/contact")
     Call<ApiResponse<SupportTicketDto>> submitContactMessage(@Body ContactRequest request);
-
-    // ==================== AI Travel Assistant ====================
-    @POST("travel/ai/chat")
-    Call<ApiResponse<AiChatResponseData>> sendAiChat(@Body AiChatRequest request);
-
-    @GET("travel/ai/suggestions")
-    Call<AiSuggestionsResponse> getAiSuggestions();
 
     // ==================== Business Owner ====================
     @GET("business/profile")

@@ -100,7 +100,7 @@ public class ProfilePreferences {
     }
 
     public String getAppearance() {
-        return prefs.getString(KEY_APPEARANCE, "Light");
+        return prefs.getString(KEY_APPEARANCE, ThemeManager.MODE_SYSTEM);
     }
 
     public void setAppearance(String appearance) {

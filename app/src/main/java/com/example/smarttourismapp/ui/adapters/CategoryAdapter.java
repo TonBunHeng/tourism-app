@@ -10,6 +10,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -17,6 +19,7 @@ import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.model.CategoryChip;
 
 import java.util.List;
+import java.util.Locale;
 
 public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHolder> {
 
@@ -100,13 +103,71 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
     }
 
     public static String getLocalizedCategoryLabel(@NonNull Context context, String key, String defaultLabel) {
-        if ("All".equals(key)) {
-            return context.getString(R.string.category_all);
+        int labelRes = resolveCategoryLabelRes(key != null ? key : defaultLabel);
+        if (labelRes != 0) {
+            return context.getString(labelRes);
         }
-        if (defaultLabel != null) {
+        if (defaultLabel != null && !defaultLabel.trim().isEmpty()) {
             return defaultLabel;
         }
         return key != null ? key : "";
+    }
+
+    /**
+     * Maps a category key coming from the API (or the seeded defaults) to its localized label.
+     * Returns 0 when the category is unknown so the server-provided name is kept as-is.
+     */
+    @StringRes
+    private static int resolveCategoryLabelRes(@Nullable String rawCategory) {
+        if (rawCategory == null) {
+            return 0;
+        }
+        String key = rawCategory.trim().toLowerCase(Locale.US);
+        if (key.isEmpty()) {
+            return 0;
+        }
+        if (key.equals("all") || key.equals("all cambodia") || key.equals("all destinations")) {
+            return R.string.category_all;
+        }
+        if (key.contains("temple") || key.contains("pagoda")) {
+            return R.string.category_temples;
+        }
+        if (key.contains("historical") || key.contains("historic") || key.contains("heritage")) {
+            return R.string.category_historical;
+        }
+        if (key.contains("beach") || key.contains("coast")) {
+            return R.string.category_beaches;
+        }
+        if (key.contains("island")) {
+            return R.string.category_islands;
+        }
+        if (key.contains("nature") || key.contains("eco") || key.contains("waterfall")
+                || key.contains("mountain") || key.contains("park")) {
+            return R.string.category_nature;
+        }
+        if (key.contains("culture") || key.contains("museum")) {
+            return R.string.category_culture;
+        }
+        if (key.contains("food") || key.contains("cuisine") || key.contains("dining")
+                || key.contains("restaurant")) {
+            return R.string.category_food;
+        }
+        if (key.contains("wildlife") || key.contains("animal") || key.contains("bird")) {
+            return R.string.category_wildlife;
+        }
+        if (key.contains("shopping") || key.contains("market")) {
+            return R.string.category_shopping;
+        }
+        if (key.contains("entertainment") || key.contains("nightlife") || key.contains("show")) {
+            return R.string.category_entertainment;
+        }
+        if (key.contains("adventure") || key.contains("trek") || key.contains("hike")) {
+            return R.string.category_adventure;
+        }
+        if (key.contains("activity") || key.contains("activities") || key.contains("tour")) {
+            return R.string.category_activities;
+        }
+        return 0;
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
