@@ -253,7 +253,7 @@ public class TravellerChatFragment extends Fragment {
     }
 
     private void fetchAiSuggestions() {
-        ApiClient.getApiService().getAiSuggestions().enqueue(new Callback<AiSuggestionsResponse>() {
+        ApiClient.getAiApiService().getAiSuggestions().enqueue(new Callback<AiSuggestionsResponse>() {
             @Override
             public void onResponse(
                     @NonNull Call<AiSuggestionsResponse> call,
@@ -353,7 +353,7 @@ public class TravellerChatFragment extends Fragment {
     }
 
     private void sendAiChatApi(String userText, int targetAiIndex) {
-        ApiClient.getApiService()
+        ApiClient.getAiApiService()
                 .sendAiChat(new AiChatRequest(userText, aiSessionId))
                 .enqueue(new Callback<ApiResponse<AiChatResponseData>>() {
                     @Override

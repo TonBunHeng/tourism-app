@@ -41,16 +41,19 @@ public final class ApiClient {
      * - Physical device via USB (`adb reverse tcp:8000 tcp:8000`): http://127.0.0.1:8000/api/
      * Set AI API https://aichat-backend-pi.vercel.app
      */
-    private static final String CUSTOM_BASE_URL = "https://aichat-backend-pi.vercel.app/";
+    private static final String CUSTOM_BASE_URL = null;
     private static final String EMULATOR_BASE_URL = "http://10.0.2.2:8000/api/";
     private static final String LOCAL_LOOPBACK_URL = "http://127.0.0.1:8000/api/";
 
     public static final String REVERB_APP_KEY = "xkzgm2uqbfwzfzmwucs0";
     public static final int REVERB_PORT = 8080;
+    private static final String AI_BASE_URL = "https://aichat-backend-pi.vercel.app/";
     private static final long HTTP_CACHE_SIZE_BYTES = 10L * 1024L * 1024L; // 10 MB
 
     private static volatile Retrofit retrofit;
     private static volatile ApiService apiService;
+    private static volatile Retrofit aiRetrofit;
+    private static volatile AiApiService aiApiService;
     private static Context appContext;
     private static final Gson gson = new GsonBuilder().create();
 
@@ -231,6 +234,42 @@ public final class ApiClient {
             }
         }
         return apiService;
+    }
+
+    public static Retrofit getAiRetrofit() {
+        if (aiRetrofit == null) {
+            synchronized (ApiClient.class) {
+                if (aiRetrofit == null) {
+                    HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
+                    logging.setLevel(HttpLoggingInterceptor.Level.BASIC);
+
+                    OkHttpClient client = new OkHttpClient.Builder()
+                            .connectTimeout(15, TimeUnit.SECONDS)
+                            .readTimeout(25, TimeUnit.SECONDS)
+                            .writeTimeout(25, TimeUnit.SECONDS)
+                            .addInterceptor(logging)
+                            .build();
+
+                    aiRetrofit = new Retrofit.Builder()
+                            .baseUrl(AI_BASE_URL)
+                            .client(client)
+                            .addConverterFactory(GsonConverterFactory.create(gson))
+                            .build();
+                }
+            }
+        }
+        return aiRetrofit;
+    }
+
+    public static AiApiService getAiApiService() {
+        if (aiApiService == null) {
+            synchronized (ApiClient.class) {
+                if (aiApiService == null) {
+                    aiApiService = getAiRetrofit().create(AiApiService.class);
+                }
+            }
+        }
+        return aiApiService;
     }
 
     public static String parseErrorMessage(Response<?> response, String fallback) {
