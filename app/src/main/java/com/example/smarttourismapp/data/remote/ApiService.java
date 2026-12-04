@@ -120,10 +120,10 @@ public interface ApiService {
     Call<ApiResponse<SupportTicketDto>> submitContactMessage(@Body ContactRequest request);
 
     // ==================== AI Travel Assistant ====================
-    @POST("travel/ai/chat")
+    @POST("api/chat")
     Call<ApiResponse<AiChatResponseData>> sendAiChat(@Body AiChatRequest request);
 
-    @GET("travel/ai/suggestions")
+    @GET("api/suggestions")
     Call<AiSuggestionsResponse> getAiSuggestions();
 
     // ==================== Business Owner ====================
