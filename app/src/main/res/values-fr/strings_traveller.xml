@@ -40,6 +40,26 @@
     <string name="category_temples_count">Temples (%d)</string>
     <string name="category_beaches_count">Plages (%d)</string>
     <string name="category_activities_count">Activités (%d)</string>
+    <string name="category_temples">Temples</string>
+    <string name="category_nature">Nature</string>
+    <string name="category_culture">Culture</string>
+    <string name="category_beaches">Plages</string>
+    <string name="category_food">Cuisine</string>
+    <string name="category_historical">Historique</string>
+    <string name="category_activities">Activités</string>
+    <string name="category_islands">Îles</string>
+    <string name="category_adventure">Aventure</string>
+    <string name="category_wildlife">Faune sauvage</string>
+    <string name="category_ecotourism">Écotourisme</string>
+    <string name="category_shopping">Achats</string>
+    <string name="category_entertainment">Divertissement</string>
+    <string name="traveller_must_try_food">Cuisine incontournable de Siem Reap</string>
+    <string name="traveller_must_try_food_desc">Saveurs khmères authentiques près de Pub Street</string>
+    <string name="traveller_must_try_food_see_all">Voir tout</string>
+    <string name="traveller_food_badge_signature">Plat signature</string>
+    <string name="traveller_food_badge_morning">Spécial matin</string>
+    <string name="traveller_food_badge_local">Préféré des locaux</string>
+    <string name="traveller_food_directions">Itinéraire</string>
 
     <!-- Bottom Navigation -->
     <string name="nav_home">Accueil</string>
@@ -257,4 +277,5 @@
     <string name="feed_status_error">Impossible d\'actualiser • Appuyez pour réessayer</string>
     <string name="feed_action_refresh">Actualiser</string>
     <string name="feed_action_retry">Réessayer</string>
+    <string name="traveller_km_unit">km</string>
 </resources>

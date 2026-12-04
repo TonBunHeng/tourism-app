@@ -40,6 +40,26 @@
     <string name="category_temples_count">Temples (%d)</string>
     <string name="category_beaches_count">Beaches (%d)</string>
     <string name="category_activities_count">Activities (%d)</string>
+    <string name="category_temples">Temples</string>
+    <string name="category_nature">Nature</string>
+    <string name="category_culture">Culture</string>
+    <string name="category_beaches">Beaches</string>
+    <string name="category_food">Food</string>
+    <string name="category_historical">Historical</string>
+    <string name="category_activities">Activities</string>
+    <string name="category_islands">Islands</string>
+    <string name="category_adventure">Adventure</string>
+    <string name="category_wildlife">Wildlife</string>
+    <string name="category_ecotourism">Ecotourism</string>
+    <string name="category_shopping">Shopping</string>
+    <string name="category_entertainment">Entertainment</string>
+    <string name="traveller_must_try_food">Must-Try Siem Reap Food</string>
+    <string name="traveller_must_try_food_desc">Authentic Khmer flavors near Pub Street</string>
+    <string name="traveller_must_try_food_see_all">See All</string>
+    <string name="traveller_food_badge_signature">Signature Dish</string>
+    <string name="traveller_food_badge_morning">Morning Special</string>
+    <string name="traveller_food_badge_local">Local Favorite</string>
+    <string name="traveller_food_directions">Directions</string>
 
     <!-- Bottom Navigation -->
     <string name="nav_home">Home</string>
@@ -247,4 +267,5 @@
     <string name="feed_status_error">Could not refresh feed • Tap to retry</string>
     <string name="feed_action_refresh">Refresh</string>
     <string name="feed_action_retry">Retry</string>
+    <string name="traveller_km_unit">km</string>
 </resources>

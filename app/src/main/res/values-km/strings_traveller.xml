@@ -40,6 +40,26 @@
     <string name="category_temples_count">ប្រាសាទ (%d)</string>
     <string name="category_beaches_count">ឆ្នេរសមុទ្រ (%d)</string>
     <string name="category_activities_count">សកម្មភាព (%d)</string>
+    <string name="category_temples">ប្រាសាទ</string>
+    <string name="category_nature">ធម្មជាតិ</string>
+    <string name="category_culture">វប្បធម៌</string>
+    <string name="category_beaches">ឆ្នេរសមុទ្រ</string>
+    <string name="category_food">ម្ហូបអាហារ</string>
+    <string name="category_historical">ប្រាសាទបុរាណ</string>
+    <string name="category_activities">សកម្មភាព</string>
+    <string name="category_islands">កោះ</string>
+    <string name="category_adventure">ផ្សងព្រេង</string>
+    <string name="category_wildlife">សត្វព្រៃ</string>
+    <string name="category_ecotourism">ទេសចរណ៍ធម្មជាតិ</string>
+    <string name="category_shopping">ទិញទំនិញ</string>
+    <string name="category_entertainment">កម្សាន្ត</string>
+    <string name="traveller_must_try_food">ម្ហូបអាហារសៀមរាបដែលត្រូវសាកល្បង</string>
+    <string name="traveller_must_try_food_desc">រសជាតិខ្មែរពិតៗក្បែរផាប់ស្រ៊ីត (Pub Street)</string>
+    <string name="traveller_must_try_food_see_all">មើលទាំងអស់</string>
+    <string name="traveller_food_badge_signature">មុខម្ហូបពិសេស</string>
+    <string name="traveller_food_badge_morning">ពិសេសពេលព្រឹក</string>
+    <string name="traveller_food_badge_local">ម្ហូបដែលអ្នកស្រុកចូលចិត្ត</string>
+    <string name="traveller_food_directions">ទិសដៅ</string>
 
     <!-- Bottom Navigation -->
     <string name="nav_home">ទំព័រដើម</string>
@@ -257,4 +277,5 @@
     <string name="feed_status_error">មិនអាចធ្វើបច្ចុប្បន្នភាព • ចុចដើម្បីសាកល្បង</string>
     <string name="feed_action_refresh">ផ្ទុកឡើងវិញ</string>
     <string name="feed_action_retry">សាកល្បង</string>
+    <string name="traveller_km_unit">គ.ម.</string>
 </resources>

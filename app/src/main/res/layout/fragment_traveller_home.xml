@@ -502,7 +502,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
-                            android:text="Must-Try Siem Reap Food"
+                            android:text="@string/traveller_must_try_food"
                             android:textColor="@color/traveller_text_dark"
                             android:textSize="18sp"
                             android:textStyle="bold" />
@@ -511,7 +511,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Authentic Khmer flavors near Pub Street"
+                            android:text="@string/traveller_must_try_food_desc"
                             android:textColor="@color/traveller_text_muted"
                             android:textSize="12sp" />
 
@@ -525,7 +525,7 @@
                         android:focusable="true"
                         android:fontFamily="sans-serif-medium"
                         android:padding="4dp"
-                        android:text="See All"
+                        android:text="@string/traveller_must_try_food_see_all"
                         android:textColor="@color/primary"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -581,7 +581,7 @@
                                         android:fontFamily="sans-serif-medium"
                                         android:paddingHorizontal="8dp"
                                         android:paddingVertical="3dp"
-                                        android:text="Signature Dish"
+                                        android:text="@string/traveller_food_badge_signature"
                                         android:textColor="#FFFFFF"
                                         android:textSize="9.5sp"
                                         android:textStyle="bold" />
@@ -671,7 +671,7 @@
                                             android:fontFamily="sans-serif-medium"
                                             android:paddingHorizontal="10dp"
                                             android:paddingVertical="5dp"
-                                            android:text="Directions"
+                                            android:text="@string/traveller_food_directions"
                                             android:textColor="@color/primary"
                                             android:textSize="10.5sp" />
 
@@ -719,7 +719,7 @@
                                         android:fontFamily="sans-serif-medium"
                                         android:paddingHorizontal="8dp"
                                         android:paddingVertical="3dp"
-                                        android:text="Morning Special"
+                                        android:text="@string/traveller_food_badge_morning"
                                         android:textColor="#FFFFFF"
                                         android:textSize="9.5sp"
                                         android:textStyle="bold" />
@@ -809,7 +809,7 @@
                                             android:fontFamily="sans-serif-medium"
                                             android:paddingHorizontal="10dp"
                                             android:paddingVertical="5dp"
-                                            android:text="Directions"
+                                            android:text="@string/traveller_food_directions"
                                             android:textColor="@color/primary"
                                             android:textSize="10.5sp" />
 
@@ -857,7 +857,7 @@
                                         android:fontFamily="sans-serif-medium"
                                         android:paddingHorizontal="8dp"
                                         android:paddingVertical="3dp"
-                                        android:text="Local Favorite"
+                                        android:text="@string/traveller_food_badge_local"
                                         android:textColor="#FFFFFF"
                                         android:textSize="9.5sp"
                                         android:textStyle="bold" />
@@ -947,7 +947,7 @@
                                             android:fontFamily="sans-serif-medium"
                                             android:paddingHorizontal="10dp"
                                             android:paddingVertical="5dp"
-                                            android:text="Directions"
+                                            android:text="@string/traveller_food_directions"
                                             android:textColor="@color/primary"
                                             android:textSize="10.5sp" />
 

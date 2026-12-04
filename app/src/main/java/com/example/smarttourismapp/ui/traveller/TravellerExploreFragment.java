@@ -86,7 +86,6 @@ public class TravellerExploreFragment extends Fragment {
     private View layoutEmptyState;
     private View layoutLoadMore;
     private ProgressBar progressLoadMore;
-    private TextView tvLoadMoreStatus;
     private View skeletonExplore;
     private View contentExplore;
     private SwipeRefreshLayout swipeRefresh;
@@ -107,7 +106,6 @@ public class TravellerExploreFragment extends Fragment {
     private int filteredTotal = 0;
     private boolean filteredHasMore = false;
     private boolean isLoadingMore = false;
-    private boolean loadMoreFailed = false;
     private int filterRequestSeq = 0;
 
     public TravellerExploreFragment() {
@@ -147,7 +145,6 @@ public class TravellerExploreFragment extends Fragment {
         layoutEmptyState = view.findViewById(R.id.layoutEmptyState);
         layoutLoadMore = view.findViewById(R.id.layoutLoadMore);
         progressLoadMore = view.findViewById(R.id.progressLoadMore);
-        tvLoadMoreStatus = view.findViewById(R.id.tvLoadMoreStatus);
         skeletonExplore = view.findViewById(R.id.skeletonExplore);
         contentExplore = view.findViewById(R.id.contentExplore);
         swipeRefresh = view.findViewById(R.id.swipeRefresh);
@@ -178,7 +175,6 @@ public class TravellerExploreFragment extends Fragment {
         if (layoutLoadMore != null) {
             layoutLoadMore.setOnClickListener(v -> {
                 if (!isLoadingMore && hasMoreForActiveMode()) {
-                    loadMoreFailed = false;
                     loadNextPageIfNeeded();
                 }
             });
@@ -438,7 +434,6 @@ public class TravellerExploreFragment extends Fragment {
                 if (swipeRefresh != null && swipeRefresh.isRefreshing()) {
                     swipeRefresh.setRefreshing(false);
                 }
-                loadMoreFailed = false;
                 applyFilters();
                 SkeletonHelper.hideSkeleton(skeletonExplore, contentExplore, showSkeleton);
             });
@@ -467,7 +462,6 @@ public class TravellerExploreFragment extends Fragment {
             searchHandler.removeCallbacks(pendingSearchRunnable);
             pendingSearchRunnable = null;
         }
-        loadMoreFailed = false;
 
         if (isDefaultFeedMode()) {
             hasServerFilteredResult = false;
@@ -500,7 +494,6 @@ public class TravellerExploreFragment extends Fragment {
 
         if (page > 1) {
             isLoadingMore = true;
-            loadMoreFailed = false;
             updateLoadMoreFooter();
         }
 
@@ -518,7 +511,6 @@ public class TravellerExploreFragment extends Fragment {
                         swipeRefresh.setRefreshing(false);
                     }
                     if (!fromNetwork && items.isEmpty() && page > 1) {
-                        loadMoreFailed = true;
                         updateLoadMoreFooter();
                         return;
                     }
@@ -529,7 +521,6 @@ public class TravellerExploreFragment extends Fragment {
                         filteredCurrentPage = currentPage;
                         filteredTotal = total;
                         filteredHasMore = hasMore;
-                        loadMoreFailed = false;
                     } else if (page == 1) {
                         hasServerFilteredResult = false;
                         filteredHasMore = false;
@@ -545,14 +536,12 @@ public class TravellerExploreFragment extends Fragment {
         }
         if (isDefaultFeedMode()) {
             isLoadingMore = true;
-            loadMoreFailed = false;
             updateLoadMoreFooter();
             DestinationRepository.getInstance().loadNextPlacesPage((destinations, fromNetwork, hasMore) -> {
                 if (!isAdded()) {
                     return;
                 }
                 isLoadingMore = false;
-                loadMoreFailed = !fromNetwork;
                 applyFilters();
             });
         } else {
@@ -680,35 +669,15 @@ public class TravellerExploreFragment extends Fragment {
     }
 
     private void updateLoadMoreFooter() {
-        if (layoutLoadMore == null || progressLoadMore == null || tvLoadMoreStatus == null || getContext() == null) {
+        if (layoutLoadMore == null || progressLoadMore == null || getContext() == null) {
             return;
         }
-        boolean hasMore = hasMoreForActiveMode();
         if (isLoadingMore) {
             layoutLoadMore.setVisibility(View.VISIBLE);
             progressLoadMore.setVisibility(View.VISIBLE);
-            tvLoadMoreStatus.setText(R.string.traveller_loading_more);
-        } else if (loadMoreFailed && hasMore) {
-            layoutLoadMore.setVisibility(View.VISIBLE);
-            progressLoadMore.setVisibility(View.GONE);
-            tvLoadMoreStatus.setText(R.string.traveller_tap_retry_load_more);
-        } else if (hasMore) {
-            int loadedCount = isDefaultFeedMode()
-                    ? DestinationRepository.getInstance().getDestinations().size()
-                    : serverFilteredItems.size();
-            int totalCount = isDefaultFeedMode()
-                    ? DestinationRepository.getInstance().getTotalPlaces()
-                    : Math.max(filteredTotal, loadedCount);
-            layoutLoadMore.setVisibility(View.VISIBLE);
-            progressLoadMore.setVisibility(View.GONE);
-            tvLoadMoreStatus.setText(getString(R.string.traveller_load_more_format, loadedCount, totalCount));
-        } else if (!filteredDestinations.isEmpty()
-                && filteredDestinations.size() > DestinationRepository.DEFAULT_PAGE_SIZE) {
-            layoutLoadMore.setVisibility(View.VISIBLE);
-            progressLoadMore.setVisibility(View.GONE);
-            tvLoadMoreStatus.setText(R.string.traveller_all_places_loaded);
         } else {
             layoutLoadMore.setVisibility(View.GONE);
+            progressLoadMore.setVisibility(View.GONE);
         }
     }
 

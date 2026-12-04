@@ -248,7 +248,7 @@
                 tools:itemCount="3"
                 tools:listitem="@layout/item_destination_grid" />
 
-            <!-- Pagination Footer -->
+            <!-- Pagination Footer (Loading Animation Only, No Text) -->
             <LinearLayout
                 android:id="@+id/layoutLoadMore"
                 android:layout_width="match_parent"
@@ -256,32 +256,17 @@
                 android:layout_marginHorizontal="20dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="4dp"
-                android:background="@drawable/bg_chip_unselected"
-                android:clickable="true"
-                android:focusable="true"
                 android:gravity="center"
                 android:orientation="horizontal"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="11dp"
+                android:paddingVertical="8dp"
                 android:visibility="gone">
 
                 <ProgressBar
                     android:id="@+id/progressLoadMore"
                     style="?android:attr/progressBarStyleSmall"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="8dp"
-                    android:indeterminateTint="@color/app_dialog_accent"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/tvLoadMoreStatus"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="@string/traveller_loading_more"
-                    android:textColor="@color/traveller_text_muted"
-                    android:textSize="12.5sp" />
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:indeterminateTint="@color/app_dialog_accent" />
 
             </LinearLayout>
 
