@@ -110,6 +110,7 @@ public class TravellerChatFragment extends Fragment {
                 etMessage.setText(message);
                 etMessage.setSelection(message.length());
                 etMessage.requestFocus();
+                KeyboardUtils.showKeyboard(etMessage);
                 ActionMessage.showInfo(TravellerChatFragment.this, "Editing message...");
             }
 

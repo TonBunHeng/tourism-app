@@ -33,6 +33,18 @@ public final class KeyboardUtils {
         }
     }
 
+    public static void showKeyboard(@Nullable View view) {
+        if (view == null) {
+            return;
+        }
+        Context context = view.getContext();
+        InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) {
+            view.requestFocus();
+            imm.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT);
+        }
+    }
+
     public static void setupFormKeyboardAvoidance(@NonNull ViewGroup scrollView) {
         if (!(scrollView instanceof NestedScrollView) && !(scrollView instanceof ScrollView)) {
             return;
