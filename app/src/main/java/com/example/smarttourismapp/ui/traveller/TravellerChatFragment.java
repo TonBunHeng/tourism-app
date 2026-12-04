@@ -17,6 +17,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsAnimationCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -30,11 +31,11 @@ import com.example.smarttourismapp.model.ChatMessage;
 import com.example.smarttourismapp.ui.adapters.ChatMessageAdapter;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.utils.KeyboardUtils;
-import com.example.smarttourismapp.utils.UserUiHelper;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -46,17 +47,16 @@ import retrofit2.Response;
 public class TravellerChatFragment extends Fragment {
 
     private final List<ChatMessage> messages = new ArrayList<>();
-    private final List<String> quickSuggestions = new ArrayList<>(Arrays.asList(
-            "\uD83C\uDF05 Best sunrise at Angkor Wat",
-            "\uD83D\uDEA4 Koh Rong boat schedule",
-            "\uD83C\uDFDB\uFE0F Siem Reap food & night market"
-    ));
+    private final List<String> quickSuggestions = new ArrayList<>();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private ChatMessageAdapter adapter;
+    private ChatMessageAdapter.QueryChipAdapter emptySuggestedAdapter;
     private RecyclerView rvChatMessages;
+    private View layoutEmptyState;
     private EditText etMessage;
     private String aiSessionId = null;
+    private int editingUserMsgIndex = -1;
 
     public TravellerChatFragment() {
     }
@@ -81,13 +81,68 @@ public class TravellerChatFragment extends Fragment {
         ImageButton btnSend = view.findViewById(R.id.btnSend);
         etMessage = view.findViewById(R.id.etMessage);
         rvChatMessages = view.findViewById(R.id.rvChatMessages);
+        layoutEmptyState = view.findViewById(R.id.layoutEmptyState);
+        RecyclerView rvEmptySuggestedTopics = view.findViewById(R.id.rvEmptySuggestedTopics);
+        View btnRefreshEmptySuggestions = view.findViewById(R.id.btnRefreshEmptySuggestions);
+
+        if (quickSuggestions.isEmpty()) {
+            String[] defaultSuggestions = getResources().getStringArray(R.array.chat_default_suggestions);
+            quickSuggestions.addAll(Arrays.asList(defaultSuggestions));
+        }
 
         rvChatMessages.setLayoutManager(new LinearLayoutManager(requireContext()));
-        adapter = new ChatMessageAdapter(messages, this::handleSuggestedQueryClick);
+        adapter = new ChatMessageAdapter(messages, new ChatMessageAdapter.OnQueryClickListener() {
+            @Override
+            public void onQueryClicked(String query) {
+                handleSuggestedQueryClick(query);
+            }
+
+            @Override
+            public void onRefreshRequested() {
+                Collections.shuffle(quickSuggestions);
+                updateSuggestedQueriesInFeed();
+                fetchAiSuggestions();
+            }
+
+            @Override
+            public void onEditUserMessage(int position, String message) {
+                editingUserMsgIndex = position;
+                etMessage.setText(message);
+                etMessage.setSelection(message.length());
+                etMessage.requestFocus();
+                ActionMessage.showInfo(TravellerChatFragment.this, "Editing message...");
+            }
+
+            @Override
+            public void onRegenerateRequested(int position, String message) {
+                handleRegenerateAtPosition(position);
+            }
+        });
         rvChatMessages.setAdapter(adapter);
+
+        if (rvEmptySuggestedTopics != null) {
+            rvEmptySuggestedTopics.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+            emptySuggestedAdapter = new ChatMessageAdapter.QueryChipAdapter(
+                    quickSuggestions,
+                    this::handleSuggestedQueryClick
+            );
+            rvEmptySuggestedTopics.setAdapter(emptySuggestedAdapter);
+        }
+
+        if (btnRefreshEmptySuggestions != null) {
+            btnRefreshEmptySuggestions.setOnClickListener(v -> {
+                Collections.shuffle(quickSuggestions);
+                if (emptySuggestedAdapter != null) {
+                    emptySuggestedAdapter.notifyDataSetChanged();
+                }
+                fetchAiSuggestions();
+            });
+        }
 
         if (messages.isEmpty()) {
             loadInitialConversation();
+        } else {
+            updateEmptyStateVisibility();
         }
         fetchAiSuggestions();
 
@@ -147,31 +202,53 @@ public class TravellerChatFragment extends Fragment {
         mainHandler.removeCallbacksAndMessages(null);
     }
 
-    private String personalizedWelcome() {
-        String name = UserUiHelper.getDisplayName(requireContext());
-        return getString(R.string.chat_welcome_message)
-                .replace("linart", name)
-                .replace("Traveller", name);
+    private void updateEmptyStateVisibility() {
+        if (messages.isEmpty()) {
+            if (layoutEmptyState != null) {
+                layoutEmptyState.setVisibility(View.VISIBLE);
+            }
+            if (rvChatMessages != null) {
+                rvChatMessages.setVisibility(View.GONE);
+            }
+        } else {
+            if (layoutEmptyState != null) {
+                layoutEmptyState.setVisibility(View.GONE);
+            }
+            if (rvChatMessages != null) {
+                rvChatMessages.setVisibility(View.VISIBLE);
+            }
+        }
     }
 
     private void loadInitialConversation() {
         messages.clear();
-        messages.add(ChatMessage.dateDivider("Today, " + getCurrentTime()));
-        messages.add(ChatMessage.aiText(
-                personalizedWelcome(),
-                getString(R.string.chat_just_now)
-        ));
-        messages.add(ChatMessage.suggestedQueries(new ArrayList<>(quickSuggestions)));
+        editingUserMsgIndex = -1;
         adapter.notifyDataSetChanged();
+        updateEmptyStateVisibility();
     }
 
     private void resetConversation() {
         mainHandler.removeCallbacksAndMessages(null);
         aiSessionId = null;
-        loadInitialConversation();
-        rvChatMessages.scrollToPosition(0);
+        editingUserMsgIndex = -1;
+        messages.clear();
+        adapter.notifyDataSetChanged();
+        updateEmptyStateVisibility();
         fetchAiSuggestions();
         ActionMessage.showInfo(this, "Conversation reset");
+    }
+
+    private void updateSuggestedQueriesInFeed() {
+        if (emptySuggestedAdapter != null) {
+            emptySuggestedAdapter.notifyDataSetChanged();
+        }
+        for (int i = 0; i < messages.size(); i++) {
+            if (messages.get(i).getType() == ChatMessage.TYPE_SUGGESTED_QUERIES) {
+                messages.set(i, ChatMessage.suggestedQueries(new ArrayList<>(quickSuggestions)));
+                adapter.notifyItemChanged(i);
+                break;
+            }
+        }
     }
 
     private void fetchAiSuggestions() {
@@ -188,19 +265,13 @@ public class TravellerChatFragment extends Fragment {
                 if (apiSuggestions != null && !apiSuggestions.isEmpty()) {
                     quickSuggestions.clear();
                     quickSuggestions.addAll(apiSuggestions);
-                    for (int i = 0; i < messages.size(); i++) {
-                        if (messages.get(i).getType() == ChatMessage.TYPE_SUGGESTED_QUERIES) {
-                            messages.set(i, ChatMessage.suggestedQueries(new ArrayList<>(quickSuggestions)));
-                            adapter.notifyItemChanged(i);
-                            break;
-                        }
-                    }
+                    updateSuggestedQueriesInFeed();
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<AiSuggestionsResponse> call, @NonNull Throwable t) {
-                // Keep default fallback suggestions when offline
+                // Keep default suggestions when offline
             }
         });
     }
@@ -219,9 +290,55 @@ public class TravellerChatFragment extends Fragment {
         sendUserMessage(text);
     }
 
+    private void handleRegenerateAtPosition(int position) {
+        if (position < 0 || position >= messages.size()) {
+            return;
+        }
+        String userQuery = null;
+        for (int i = position - 1; i >= 0; i--) {
+            if (messages.get(i).getType() == ChatMessage.TYPE_USER_TEXT) {
+                userQuery = messages.get(i).getMessage();
+                break;
+            }
+        }
+        if (userQuery == null || userQuery.isEmpty()) {
+            return;
+        }
+
+        messages.set(position, ChatMessage.aiText("Thinking...", getString(R.string.chat_just_now)));
+        adapter.notifyItemChanged(position);
+        sendAiChatApi(userQuery, position);
+    }
+
     private void sendUserMessage(String userText) {
         String now = getCurrentTime();
+
+        if (editingUserMsgIndex >= 0 && editingUserMsgIndex < messages.size()) {
+            // In-place editing of an existing user message
+            int userPos = editingUserMsgIndex;
+            messages.set(userPos, ChatMessage.userText(userText, now));
+            adapter.notifyItemChanged(userPos);
+            editingUserMsgIndex = -1;
+
+            int aiTargetIndex = userPos + 1;
+            if (aiTargetIndex < messages.size() &&
+                    (messages.get(aiTargetIndex).getType() == ChatMessage.TYPE_AI_TEXT ||
+                     messages.get(aiTargetIndex).getType() == ChatMessage.TYPE_AI_ITINERARY)) {
+                messages.set(aiTargetIndex, ChatMessage.aiText("Thinking...", getString(R.string.chat_just_now)));
+                adapter.notifyItemChanged(aiTargetIndex);
+                sendAiChatApi(userText, aiTargetIndex);
+            } else {
+                ChatMessage typingMsg = ChatMessage.aiText("Thinking...", getString(R.string.chat_just_now));
+                messages.add(userPos + 1, typingMsg);
+                adapter.notifyItemInserted(userPos + 1);
+                sendAiChatApi(userText, userPos + 1);
+            }
+            return;
+        }
+
+        // New message submission
         messages.add(ChatMessage.userText(userText, now));
+        updateEmptyStateVisibility();
         int userPos = messages.size() - 1;
         adapter.notifyItemInserted(userPos);
 
@@ -231,6 +348,10 @@ public class TravellerChatFragment extends Fragment {
         adapter.notifyItemInserted(typingPos);
         rvChatMessages.smoothScrollToPosition(typingPos);
 
+        sendAiChatApi(userText, typingPos);
+    }
+
+    private void sendAiChatApi(String userText, int targetAiIndex) {
         ApiClient.getApiService()
                 .sendAiChat(new AiChatRequest(userText, aiSessionId))
                 .enqueue(new Callback<ApiResponse<AiChatResponseData>>() {
@@ -252,11 +373,12 @@ public class TravellerChatFragment extends Fragment {
                             }
                             String replyText = data.getBestReplyText();
                             if (!replyText.isEmpty()) {
-                                replaceTypingMessage(typingMsg, ChatMessage.aiText(replyText, getCurrentTime()));
+                                updateAiMessageAtIndex(targetAiIndex, ChatMessage.aiText(replyText, getCurrentTime()));
                                 return;
                             }
                         }
-                        replaceTypingMessage(typingMsg, buildSmartReply(userText, getCurrentTime()));
+                        String errorMsg = getString(R.string.chat_error_general);
+                        updateAiMessageAtIndex(targetAiIndex, ChatMessage.aiText(errorMsg, getCurrentTime()));
                     }
 
                     @Override
@@ -267,62 +389,23 @@ public class TravellerChatFragment extends Fragment {
                         if (!isAdded()) {
                             return;
                         }
-                        replaceTypingMessage(typingMsg, buildSmartReply(userText, getCurrentTime()));
+                        String errorMsg = getString(R.string.chat_error_network);
+                        updateAiMessageAtIndex(targetAiIndex, ChatMessage.aiText(errorMsg, getCurrentTime()));
                     }
                 });
     }
 
-    private void replaceTypingMessage(ChatMessage typingMsg, ChatMessage replacement) {
-        int idx = messages.indexOf(typingMsg);
-        if (idx >= 0) {
-            messages.set(idx, replacement);
-            adapter.notifyItemChanged(idx);
-            rvChatMessages.smoothScrollToPosition(idx);
+    private void updateAiMessageAtIndex(int targetIndex, ChatMessage replacement) {
+        if (targetIndex >= 0 && targetIndex < messages.size()) {
+            messages.set(targetIndex, replacement);
+            adapter.notifyItemChanged(targetIndex);
+            rvChatMessages.smoothScrollToPosition(targetIndex);
         } else {
             messages.add(replacement);
             int pos = messages.size() - 1;
             adapter.notifyItemInserted(pos);
             rvChatMessages.smoothScrollToPosition(pos);
         }
-    }
-
-    private ChatMessage buildSmartReply(String query, String time) {
-        String lower = query.toLowerCase(Locale.US);
-
-        if (lower.contains("sunrise") || lower.contains("angkor")) {
-            return ChatMessage.aiItinerary(
-                    "Sunrise Spot",
-                    "Angkor Wat Reflection Guide",
-                    "5:00 - 7:30\nAM",
-                    "Arrive at the West Causeway by 5:00 AM and walk to the left (northern) reflection pond for the classic five-tower silhouette.\n\nTip: Bring a valid Angkor Pass purchased the evening before and carry a small flashlight.",
-                    time
-            );
-        }
-
-        if (lower.contains("koh rong") || lower.contains("boat") || lower.contains("ferry") || lower.contains("beach")) {
-            return ChatMessage.aiItinerary(
-                    "Island Ferry",
-                    "Sihanoukville to Koh Rong",
-                    "45 mins\nspeedboat",
-                    "High-speed ferries depart Serendipity Pier daily at 8:00 AM, 11:00 AM, 2:00 PM, and 4:00 PM (~$25 round trip).\n\nStop at Koh Touch for lively cafés or Long Set Beach for calm turquoise waters.",
-                    time
-            );
-        }
-
-        if (lower.contains("phnom penh") || lower.contains("palace") || lower.contains("food") || lower.contains("market")) {
-            return ChatMessage.aiItinerary(
-                    "City & Food",
-                    "Phnom Penh Cultural & Culinary Walk",
-                    "Half Day • ~4\nhrs",
-                    "Start at the Royal Palace & Silver Pagoda in the morning, enjoy Nom Banh Chok near Central Market, and finish with sunset cocktails along Sisowath Quay.",
-                    time
-            );
-        }
-
-        return ChatMessage.aiText(
-                "Across Cambodia, I recommend pairing early-morning temple visits in Siem Reap with coastal downtime in Koh Rong or Kampot. Ask me for ferry times, restaurant picks, or a custom multi-day route!",
-                time
-        );
     }
 
     private void showQuickPromptsMenu(View anchor) {

@@ -68,15 +68,26 @@
     <string name="cd_bookmark">Marquer la destination</string>
 
     <!-- AI Travel Guide Chat -->
-    <string name="chat_title">Guide de voyage IA</string>
-    <string name="chat_subtitle">Toujours actif • Alimenté par l\'IA</string>
-    <string name="chat_status_online">En ligne • Assistant voyage instantané</string>
+    <string name="chat_title">AngkorVers AI</string>
+    <string name="chat_subtitle">En ligne</string>
+    <string name="chat_status_online">En ligne</string>
     <string name="chat_badge_expert">Expert UNESCO</string>
     <string name="chat_reset">Réinitialiser</string>
-    <string name="chat_date_today">Aujourd\'hui, 9h41</string>
+    <string name="chat_date_today">Aujourd\'hui</string>
     <string name="chat_just_now">À l\'instant</string>
-    <string name="chat_suggested_queries_label">SUGGESTIONS DE RECHERCHE</string>
-    <string name="chat_input_hint">Posez vos questions sur le Cambodge…</string>
+    <string name="chat_suggested_queries_label">✨ SUJETS SUGGÉRÉS</string>
+    <string name="chat_refresh">Actualiser</string>
+    <string name="chat_hero_title">Que puis-je vous aider à explorer ou résoudre aujourd\'hui ?</string>
+    <string name="chat_hero_subtitle">Intelligence générale, programmation, mathématiques, traduction et expertise approfondie du Cambodge.</string>
+    <string name="chat_input_hint">Envoyer un message à AngkorVers AI…</string>
+    <string name="chat_error_network">Impossible de se connecter au serveur AngkorVers AI. Veuillez vérifier votre réseau et réessayer.</string>
+    <string name="chat_error_general">Désolé, impossible de traiter votre demande pour le moment. Veuillez réessayer.</string>
+    <string-array name="chat_default_suggestions">
+        <item>🌴 Évasions paradisiaques à Koh Rong</item>
+        <item>💸 Budget voyage au Cambodge et conseils de devise</item>
+        <item>🏛️ Explorer Angkor Wat et les spots de lever de soleil</item>
+        <item>🧭 Train de bambou et grottes de chauves-souris à Battambang</item>
+    </string-array>
     <string name="chat_welcome_message">Choum Reap Sour, linart ! 🙏 Je suis votre guide de voyage IA pour le Cambodge. Que vous souhaitiez admirer le lever du soleil sur les temples, réserver un bateau rapide pour Koh Rong ou planifier un itinéraire à Siem Reap et Phnom Penh, je suis là pour vous aider !</string>
     <string name="chat_sample_user_query">Pouvez-vous recommander le meilleur itinéraire d\'une journée aux temples d\'Angkor au lever du soleil ?</string>
     <string name="chat_sample_itinerary_badge">Route du Patrimoine</string>

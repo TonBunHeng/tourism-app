@@ -1,17 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/tvQueryChip"
-    android:layout_width="wrap_content"
+    android:id="@+id/cardQueryChip"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginEnd="8dp"
-    android:background="@drawable/bg_chat_query_chip"
+    android:layout_margin="4dp"
     android:clickable="true"
     android:focusable="true"
-    android:fontFamily="sans-serif-medium"
     android:foreground="?attr/selectableItemBackground"
-    android:paddingHorizontal="14dp"
-    android:paddingVertical="9dp"
-    android:textColor="@color/traveller_text_dark"
-    android:textSize="12.5sp"
-    tools:text="🌅 Best sunrise at Angkor Wat" />
+    app:cardBackgroundColor="@color/traveller_card_bg"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/chat_input_stroke"
+    app:strokeWidth="1dp">
+
+    <TextView
+        android:id="@+id/tvQueryChip"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
+        android:maxLines="2"
+        android:minHeight="54dp"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="12dp"
+        android:textColor="@color/traveller_text_dark"
+        android:textSize="13sp"
+        tools:text="📅 3-day itinerary for visiting Siem Reap" />
+
+</com.google.android.material.card.MaterialCardView>
