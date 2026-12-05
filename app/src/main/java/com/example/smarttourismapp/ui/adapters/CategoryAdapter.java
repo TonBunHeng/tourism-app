@@ -148,6 +148,9 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         if (key.contains("culture") || key.contains("museum")) {
             return R.string.category_culture;
         }
+        if (key.contains("palace")) {
+            return R.string.category_palace;
+        }
         if (key.contains("food") || key.contains("cuisine") || key.contains("dining")
                 || key.contains("restaurant")) {
             return R.string.category_food;
