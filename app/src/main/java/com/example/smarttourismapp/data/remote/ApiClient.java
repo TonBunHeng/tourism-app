@@ -244,9 +244,12 @@ public final class ApiClient {
                     logging.setLevel(HttpLoggingInterceptor.Level.BASIC);
 
                     OkHttpClient client = new OkHttpClient.Builder()
+                            // Gemini replies regularly take 15-25s (an itinerary probe measured
+                            // 19s), so the old 25s read timeout cut off slow-but-valid answers.
                             .connectTimeout(15, TimeUnit.SECONDS)
-                            .readTimeout(25, TimeUnit.SECONDS)
-                            .writeTimeout(25, TimeUnit.SECONDS)
+                            .readTimeout(60, TimeUnit.SECONDS)
+                            .writeTimeout(30, TimeUnit.SECONDS)
+                            .retryOnConnectionFailure(true)
                             .addInterceptor(logging)
                             .build();
 
