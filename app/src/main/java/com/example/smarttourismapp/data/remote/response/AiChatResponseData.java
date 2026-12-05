@@ -2,6 +2,9 @@ package com.example.smarttourismapp.data.remote.response;
 
 import com.google.gson.annotations.SerializedName;
 
+import java.util.Collections;
+import java.util.List;
+
 public class AiChatResponseData {
     @SerializedName("response")
     private String response;
@@ -14,6 +17,21 @@ public class AiChatResponseData {
 
     @SerializedName("session_id")
     private String sessionId;
+
+    /** Follow-up questions rendered as action chips under the reply. */
+    @SerializedName("suggestions")
+    private List<String> suggestions;
+
+    /** Destination cards attached to the reply. */
+    @SerializedName("recommendations")
+    private List<AiPlaceSuggestion> recommendations;
+
+    @SerializedName("related_places")
+    private List<AiPlaceSuggestion> relatedPlaces;
+
+    /** Structured day-by-day plan, present for itinerary requests. */
+    @SerializedName("itinerary")
+    private AiItineraryData itinerary;
 
     public String getBestReplyText() {
         if (reply != null && !reply.trim().isEmpty()) {
@@ -30,5 +48,23 @@ public class AiChatResponseData {
 
     public String getSessionId() {
         return sessionId;
+    }
+
+    public List<String> getSuggestions() {
+        return suggestions != null ? suggestions : Collections.emptyList();
+    }
+
+    /**
+     * Cards to render: recommendations first, related places as a fallback.
+     */
+    public List<AiPlaceSuggestion> getPlaceSuggestions() {
+        if (recommendations != null && !recommendations.isEmpty()) {
+            return recommendations;
+        }
+        return relatedPlaces != null ? relatedPlaces : Collections.emptyList();
+    }
+
+    public AiItineraryData getItinerary() {
+        return itinerary;
     }
 }

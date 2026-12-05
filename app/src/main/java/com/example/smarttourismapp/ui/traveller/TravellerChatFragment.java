@@ -22,15 +22,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.smarttourismapp.R;
-import com.example.smarttourismapp.data.remote.ApiClient;
-import com.example.smarttourismapp.data.remote.requests.AiChatRequest;
-import com.example.smarttourismapp.data.remote.response.AiChatResponseData;
-import com.example.smarttourismapp.data.remote.response.AiSuggestionsResponse;
-import com.example.smarttourismapp.data.remote.response.ApiResponse;
+import com.example.smarttourismapp.data.remote.response.AiItineraryData;
+import com.example.smarttourismapp.data.remote.response.AiPlaceSuggestion;
+import com.example.smarttourismapp.data.repository.AiChatRepository;
 import com.example.smarttourismapp.model.ChatMessage;
 import com.example.smarttourismapp.ui.adapters.ChatMessageAdapter;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.utils.KeyboardUtils;
+import com.example.smarttourismapp.utils.LocaleHelper;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -40,11 +39,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
-
 public class TravellerChatFragment extends Fragment {
+
+    /** Placeholder bubble shown while a request is in flight or queued for a retry. */
+    private static final String THINKING_PLACEHOLDER = "Thinking...";
 
     private final List<ChatMessage> messages = new ArrayList<>();
     private final List<String> quickSuggestions = new ArrayList<>();
@@ -57,6 +55,14 @@ public class TravellerChatFragment extends Fragment {
     private EditText etMessage;
     private String aiSessionId = null;
     private int editingUserMsgIndex = -1;
+    private String lastUserMessage;
+    private String lastAnswer;
+
+    @Nullable
+    private AiChatRepository.Request activeChatRequest;
+
+    @Nullable
+    private AiChatRepository.Request activeSuggestionsRequest;
 
     public TravellerChatFragment() {
     }
@@ -74,6 +80,9 @@ public class TravellerChatFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        // Gives the repository the app context it needs to resolve the active language.
+        AiChatRepository.init(requireContext());
 
         ImageButton btnBack = view.findViewById(R.id.btnBack);
         View btnReset = view.findViewById(R.id.btnReset);
@@ -98,10 +107,8 @@ public class TravellerChatFragment extends Fragment {
             }
 
             @Override
-            public void onRefreshRequested() {
-                Collections.shuffle(quickSuggestions);
-                updateSuggestedQueriesInFeed();
-                fetchAiSuggestions();
+            public void onRefreshRequested(int position) {
+                refreshSuggestionsAt(position);
             }
 
             @Override
@@ -118,8 +125,15 @@ public class TravellerChatFragment extends Fragment {
             public void onRegenerateRequested(int position, String message) {
                 handleRegenerateAtPosition(position);
             }
+
+            @Override
+            public void onPlaceSuggestionClicked(AiPlaceSuggestion place) {
+                handlePlaceCardClick(place);
+            }
         });
         rvChatMessages.setAdapter(adapter);
+        // A request cancelled by leaving the screen must not leave a stuck placeholder behind.
+        resolveAbandonedPlaceholders();
 
         if (rvEmptySuggestedTopics != null) {
             rvEmptySuggestedTopics.setLayoutManager(new GridLayoutManager(requireContext(), 2));
@@ -136,7 +150,7 @@ public class TravellerChatFragment extends Fragment {
                 if (emptySuggestedAdapter != null) {
                     emptySuggestedAdapter.notifyDataSetChanged();
                 }
-                fetchAiSuggestions();
+                fetchAiSuggestions(true);
             });
         }
 
@@ -145,7 +159,7 @@ public class TravellerChatFragment extends Fragment {
         } else {
             updateEmptyStateVisibility();
         }
-        fetchAiSuggestions();
+        fetchAiSuggestions(false);
 
         ViewCompat.setWindowInsetsAnimationCallback(
                 rvChatMessages,
@@ -200,7 +214,41 @@ public class TravellerChatFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        // Detach the in-flight AI calls from a view that is about to disappear; the repository
+        // stops retrying and drops the callback instead of delivering into a dead fragment.
+        cancelActiveRequests();
         mainHandler.removeCallbacksAndMessages(null);
+    }
+
+    private void cancelActiveRequests() {
+        if (activeChatRequest != null) {
+            activeChatRequest.cancel();
+            activeChatRequest = null;
+        }
+        if (activeSuggestionsRequest != null) {
+            activeSuggestionsRequest.cancel();
+            activeSuggestionsRequest = null;
+        }
+    }
+
+    /**
+     * Replaces any placeholder left by a request that was cancelled while the chat screen was
+     * closed, so the conversation never keeps an eternal "Thinking..." bubble.
+     */
+    private void resolveAbandonedPlaceholders() {
+        if (activeChatRequest != null) {
+            return;
+        }
+        String notice = getString(R.string.chat_error_general)
+                + "\n\n" + getString(R.string.chat_retry_hint);
+        for (int i = 0; i < messages.size(); i++) {
+            ChatMessage message = messages.get(i);
+            if (message.getType() == ChatMessage.TYPE_AI_TEXT
+                    && THINKING_PLACEHOLDER.equals(message.getMessage())) {
+                messages.set(i, ChatMessage.aiText(notice, message.getTimestamp()));
+                adapter.notifyItemChanged(i);
+            }
+        }
     }
 
     private void updateEmptyStateVisibility() {
@@ -229,13 +277,16 @@ public class TravellerChatFragment extends Fragment {
     }
 
     private void resetConversation() {
+        cancelActiveRequests();
         mainHandler.removeCallbacksAndMessages(null);
         aiSessionId = null;
+        lastUserMessage = null;
+        lastAnswer = null;
         editingUserMsgIndex = -1;
         messages.clear();
         adapter.notifyDataSetChanged();
         updateEmptyStateVisibility();
-        fetchAiSuggestions();
+        fetchAiSuggestions(false);
         ActionMessage.showInfo(this, "Conversation reset");
     }
 
@@ -243,38 +294,101 @@ public class TravellerChatFragment extends Fragment {
         if (emptySuggestedAdapter != null) {
             emptySuggestedAdapter.notifyDataSetChanged();
         }
-        for (int i = 0; i < messages.size(); i++) {
+        // Only the newest chip row is refreshed: earlier answers keep their own follow-up chips.
+        for (int i = messages.size() - 1; i >= 0; i--) {
             if (messages.get(i).getType() == ChatMessage.TYPE_SUGGESTED_QUERIES) {
                 messages.set(i, ChatMessage.suggestedQueries(new ArrayList<>(quickSuggestions)));
                 adapter.notifyItemChanged(i);
-                break;
+                return;
             }
         }
     }
 
-    private void fetchAiSuggestions() {
-        ApiClient.getAiApiService().getAiSuggestions().enqueue(new Callback<AiSuggestionsResponse>() {
-            @Override
-            public void onResponse(
-                    @NonNull Call<AiSuggestionsResponse> call,
-                    @NonNull Response<AiSuggestionsResponse> response
-            ) {
-                if (!isAdded() || !response.isSuccessful() || response.body() == null) {
-                    return;
-                }
-                List<String> apiSuggestions = response.body().getSuggestions();
-                if (apiSuggestions != null && !apiSuggestions.isEmpty()) {
+    /**
+     * Loads follow-up chips from {@code POST api/chat/suggestions}. Failures are silent by design:
+     * the default questions from {@code chat_default_suggestions} stay visible.
+     */
+    private void fetchAiSuggestions(boolean forceRefresh) {
+        if (activeSuggestionsRequest != null) {
+            activeSuggestionsRequest.cancel();
+        }
+        activeSuggestionsRequest = AiChatRepository.getInstance().fetchSuggestions(
+                lastUserMessage,
+                lastAnswer,
+                aiSessionId,
+                forceRefresh,
+                new ArrayList<>(quickSuggestions),
+                suggestions -> {
+                    if (!isAdded() || getView() == null) {
+                        return;
+                    }
+                    if (suggestions.isEmpty()) {
+                        if (forceRefresh) {
+                            // Backend unreachable: still give the tap some visible feedback.
+                            Collections.shuffle(quickSuggestions);
+                            updateSuggestedQueriesInFeed();
+                        }
+                        return;
+                    }
                     quickSuggestions.clear();
-                    quickSuggestions.addAll(apiSuggestions);
+                    quickSuggestions.addAll(suggestions);
                     updateSuggestedQueriesInFeed();
-                }
-            }
+                });
+    }
 
-            @Override
-            public void onFailure(@NonNull Call<AiSuggestionsResponse> call, @NonNull Throwable t) {
-                // Keep default suggestions when offline
-            }
-        });
+    /**
+     * Refresh tapped on a chip row: asks the backend for a different set, excludes the chips that
+     * are already visible in that exact row and replaces them in place.
+     */
+    private void refreshSuggestionsAt(int position) {
+        if (position < 0 || position >= messages.size()) {
+            return;
+        }
+        ChatMessage row = messages.get(position);
+        if (row.getType() != ChatMessage.TYPE_SUGGESTED_QUERIES) {
+            return;
+        }
+        List<String> currentChips = new ArrayList<>(row.getSuggestedQueries());
+        if (activeSuggestionsRequest != null) {
+            activeSuggestionsRequest.cancel();
+        }
+        activeSuggestionsRequest = AiChatRepository.getInstance().fetchSuggestions(
+                lastUserMessage,
+                lastAnswer,
+                aiSessionId,
+                true,
+                currentChips,
+                suggestions -> {
+                    if (!isAdded() || getView() == null) {
+                        return;
+                    }
+                    if (suggestions.isEmpty()) {
+                        // Never leave the tap without feedback.
+                        ActionMessage.showInfo(TravellerChatFragment.this,
+                                getString(R.string.chat_suggestions_refresh_failed));
+                        return;
+                    }
+                    if (position >= messages.size()
+                            || messages.get(position).getType() != ChatMessage.TYPE_SUGGESTED_QUERIES) {
+                        return;
+                    }
+                    messages.set(position,
+                            ChatMessage.suggestedQueries(new ArrayList<>(suggestions)));
+                    adapter.notifyItemChanged(position);
+                });
+    }
+
+    private void handlePlaceCardClick(AiPlaceSuggestion place) {
+        if (place == null) {
+            return;
+        }
+        // Use the same localized name the user just tapped.
+        String name = place.getDisplayName(LocaleHelper.isKhmer(requireContext()));
+        if (name == null) {
+            return;
+        }
+        KeyboardUtils.hideKeyboard(etMessage);
+        sendUserMessage(getString(R.string.chat_card_ask_about, name));
     }
 
     private void handleSuggestedQueryClick(String query) {
@@ -306,7 +420,7 @@ public class TravellerChatFragment extends Fragment {
             return;
         }
 
-        messages.set(position, ChatMessage.aiText("Thinking...", getString(R.string.chat_just_now)));
+        messages.set(position, ChatMessage.aiText(THINKING_PLACEHOLDER, getString(R.string.chat_just_now)));
         adapter.notifyItemChanged(position);
         sendAiChatApi(userQuery, position);
     }
@@ -325,11 +439,11 @@ public class TravellerChatFragment extends Fragment {
             if (aiTargetIndex < messages.size() &&
                     (messages.get(aiTargetIndex).getType() == ChatMessage.TYPE_AI_TEXT ||
                      messages.get(aiTargetIndex).getType() == ChatMessage.TYPE_AI_ITINERARY)) {
-                messages.set(aiTargetIndex, ChatMessage.aiText("Thinking...", getString(R.string.chat_just_now)));
+                messages.set(aiTargetIndex, ChatMessage.aiText(THINKING_PLACEHOLDER, getString(R.string.chat_just_now)));
                 adapter.notifyItemChanged(aiTargetIndex);
                 sendAiChatApi(userText, aiTargetIndex);
             } else {
-                ChatMessage typingMsg = ChatMessage.aiText("Thinking...", getString(R.string.chat_just_now));
+                ChatMessage typingMsg = ChatMessage.aiText(THINKING_PLACEHOLDER, getString(R.string.chat_just_now));
                 messages.add(userPos + 1, typingMsg);
                 adapter.notifyItemInserted(userPos + 1);
                 sendAiChatApi(userText, userPos + 1);
@@ -343,7 +457,7 @@ public class TravellerChatFragment extends Fragment {
         int userPos = messages.size() - 1;
         adapter.notifyItemInserted(userPos);
 
-        ChatMessage typingMsg = ChatMessage.aiText("Thinking...", getString(R.string.chat_just_now));
+        ChatMessage typingMsg = ChatMessage.aiText(THINKING_PLACEHOLDER, getString(R.string.chat_just_now));
         messages.add(typingMsg);
         int typingPos = messages.size() - 1;
         adapter.notifyItemInserted(typingPos);
@@ -353,60 +467,130 @@ public class TravellerChatFragment extends Fragment {
     }
 
     private void sendAiChatApi(String userText, int targetAiIndex) {
-        ApiClient.getAiApiService()
-                .sendAiChat(new AiChatRequest(userText, aiSessionId))
-                .enqueue(new Callback<ApiResponse<AiChatResponseData>>() {
-                    @Override
-                    public void onResponse(
-                            @NonNull Call<ApiResponse<AiChatResponseData>> call,
-                            @NonNull Response<ApiResponse<AiChatResponseData>> response
-                    ) {
-                        if (!isAdded()) {
-                            return;
-                        }
-                        if (response.isSuccessful()
-                                && response.body() != null
-                                && response.body().isSuccess()
-                                && response.body().getData() != null) {
-                            AiChatResponseData data = response.body().getData();
-                            if (data.getSessionId() != null) {
-                                aiSessionId = data.getSessionId();
-                            }
-                            String replyText = data.getBestReplyText();
-                            if (!replyText.isEmpty()) {
-                                updateAiMessageAtIndex(targetAiIndex, ChatMessage.aiText(replyText, getCurrentTime()));
-                                return;
-                            }
-                        }
-                        String errorMsg = getString(R.string.chat_error_general);
-                        updateAiMessageAtIndex(targetAiIndex, ChatMessage.aiText(errorMsg, getCurrentTime()));
-                    }
+        if (activeChatRequest != null) {
+            activeChatRequest.cancel();
+        }
+        lastUserMessage = userText;
+        // AiChatRepository retries timeouts/5xx twice with backoff and drops a rejected session.
+        activeChatRequest = AiChatRepository.getInstance().sendMessage(
+                userText,
+                aiSessionId,
+                reply -> renderAiReply(targetAiIndex, reply)
+        );
+    }
 
-                    @Override
-                    public void onFailure(
-                            @NonNull Call<ApiResponse<AiChatResponseData>> call,
-                            @NonNull Throwable t
-                    ) {
-                        if (!isAdded()) {
-                            return;
-                        }
-                        String errorMsg = getString(R.string.chat_error_network);
-                        updateAiMessageAtIndex(targetAiIndex, ChatMessage.aiText(errorMsg, getCurrentTime()));
-                    }
-                });
+    /**
+     * Renders a structured reply: answer bubble, itinerary card, destination card row and follow-up
+     * chips. A reply that only carries an itinerary or place cards is still shown - only a reply
+     * with no usable content at all falls back to the error bubble.
+     */
+    private void renderAiReply(int targetIndex, @NonNull AiChatRepository.AiReply reply) {
+        if (!isAdded() || getView() == null) {
+            return;
+        }
+        String timestamp = getCurrentTime();
+        if (!reply.isSuccess()) {
+            int errorRes = reply.isNetworkError()
+                    ? R.string.chat_error_network
+                    : R.string.chat_error_general;
+            updateAiMessageAtIndex(targetIndex, ChatMessage.aiText(
+                    getString(errorRes) + "\n\n" + getString(R.string.chat_retry_hint),
+                    timestamp));
+            return;
+        }
+
+        if (reply.getSessionId() != null) {
+            aiSessionId = reply.getSessionId();
+        }
+
+        String answer = reply.getAnswer() != null ? reply.getAnswer().trim() : "";
+        AiItineraryData itinerary = reply.getItinerary();
+        boolean hasItinerary = itinerary != null && !itinerary.buildBody().isEmpty();
+        List<AiPlaceSuggestion> places = reply.getPlaces();
+        List<String> chips = reply.getSuggestions();
+
+        if (answer.isEmpty() && !hasItinerary && places.isEmpty()) {
+            updateAiMessageAtIndex(targetIndex,
+                    ChatMessage.aiText(getString(R.string.chat_error_general), timestamp));
+            return;
+        }
+        lastAnswer = answer;
+
+        ChatMessage primary;
+        if (!answer.isEmpty()) {
+            primary = ChatMessage.aiText(answer, timestamp);
+        } else if (hasItinerary) {
+            primary = buildItineraryMessage(itinerary, timestamp);
+        } else {
+            // Only destination cards came back: the card row itself replaces the placeholder.
+            primary = ChatMessage.aiPlaces(new ArrayList<>(places));
+        }
+        int primaryIndex = setMessageAt(targetIndex, primary);
+
+        List<ChatMessage> extras = new ArrayList<>();
+        if (!answer.isEmpty() && hasItinerary) {
+            extras.add(buildItineraryMessage(itinerary, timestamp));
+        }
+        if (!places.isEmpty() && primary.getType() != ChatMessage.TYPE_AI_PLACES) {
+            extras.add(ChatMessage.aiPlaces(new ArrayList<>(places)));
+        }
+        if (!chips.isEmpty()) {
+            extras.add(ChatMessage.suggestedQueries(new ArrayList<>(chips)));
+        }
+        insertReplyExtras(primaryIndex + 1, extras);
+
+        if (!extras.isEmpty()) {
+            rvChatMessages.smoothScrollToPosition(primaryIndex + extras.size());
+        }
+    }
+
+    private ChatMessage buildItineraryMessage(@NonNull AiItineraryData itinerary, String timestamp) {
+        return ChatMessage.aiItinerary(
+                itinerary.getBadge(),
+                itinerary.getDisplayTitle(),
+                itinerary.getDurationLabel(),
+                itinerary.buildBody(),
+                timestamp
+        );
+    }
+
+    /**
+     * Drops the cards left behind by a previous answer (regenerate/edit) and inserts the new ones
+     * directly under the answer bubble, notifying the adapter index by index.
+     */
+    private void insertReplyExtras(int insertAt, @NonNull List<ChatMessage> extras) {
+        while (insertAt < messages.size() && isReplyExtra(messages.get(insertAt))) {
+            messages.remove(insertAt);
+            adapter.notifyItemRemoved(insertAt);
+        }
+        for (int i = 0; i < extras.size(); i++) {
+            messages.add(insertAt + i, extras.get(i));
+            adapter.notifyItemInserted(insertAt + i);
+        }
+    }
+
+    private static boolean isReplyExtra(ChatMessage message) {
+        int type = message.getType();
+        return type == ChatMessage.TYPE_AI_ITINERARY
+                || type == ChatMessage.TYPE_AI_PLACES
+                || type == ChatMessage.TYPE_SUGGESTED_QUERIES;
+    }
+
+    private int setMessageAt(int index, ChatMessage replacement) {
+        if (index >= 0 && index < messages.size()) {
+            messages.set(index, replacement);
+            adapter.notifyItemChanged(index);
+            return index;
+        }
+        messages.add(replacement);
+        int pos = messages.size() - 1;
+        adapter.notifyItemInserted(pos);
+        return pos;
     }
 
     private void updateAiMessageAtIndex(int targetIndex, ChatMessage replacement) {
-        if (targetIndex >= 0 && targetIndex < messages.size()) {
-            messages.set(targetIndex, replacement);
-            adapter.notifyItemChanged(targetIndex);
-            rvChatMessages.smoothScrollToPosition(targetIndex);
-        } else {
-            messages.add(replacement);
-            int pos = messages.size() - 1;
-            adapter.notifyItemInserted(pos);
-            rvChatMessages.smoothScrollToPosition(pos);
-        }
+        int index = setMessageAt(targetIndex, replacement);
+        rvChatMessages.smoothScrollToPosition(index);
     }
 
     private void showQuickPromptsMenu(View anchor) {

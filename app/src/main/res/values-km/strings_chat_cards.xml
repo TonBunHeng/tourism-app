@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AI chat structured reply cards -->
+    <string name="chat_card_places_label">បានណែនាំសម្រាប់អ្នក</string>
+    <string name="chat_card_ask_about">ប្រាប់ខ្ញុំបន្ថែមអំពី %1$s</string>
+    <string name="chat_card_rating">★ %1$s</string>
+    <string name="chat_retry_hint">ចុច ↻ លើសារនេះដើម្បីព្យាយាមម្តងទៀត។</string>
+    <string name="chat_suggestions_refresh_failed">មិនអាចទាញយកសំណួរថ្មីបានទេ។ សូមព្យាយាមម្តងទៀត។</string>
+</resources>

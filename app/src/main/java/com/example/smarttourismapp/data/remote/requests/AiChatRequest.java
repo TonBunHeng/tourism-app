@@ -1,5 +1,7 @@
 package com.example.smarttourismapp.data.remote.requests;
 
+import androidx.annotation.Nullable;
+
 import com.google.gson.annotations.SerializedName;
 
 public class AiChatRequest {
@@ -9,9 +11,14 @@ public class AiChatRequest {
     @SerializedName("session_id")
     private final String sessionId;
 
-    public AiChatRequest(String message, String sessionId) {
+    /** Active app language ("en"/"km") so answers, itineraries and places come back localized. */
+    @SerializedName("language")
+    private final String language;
+
+    public AiChatRequest(String message, String sessionId, @Nullable String language) {
         this.message = message;
         this.sessionId = sessionId;
+        this.language = language;
     }
 
     public String getMessage() {
@@ -20,5 +27,9 @@ public class AiChatRequest {
 
     public String getSessionId() {
         return sessionId;
+    }
+
+    public String getLanguage() {
+        return language;
     }
 }

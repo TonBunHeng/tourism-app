@@ -12,20 +12,26 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.remote.response.AiPlaceSuggestion;
 import com.example.smarttourismapp.model.ChatMessage;
+import com.example.smarttourismapp.utils.LocaleHelper;
 
 import java.util.List;
+import java.util.Locale;
 
 public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     public interface OnQueryClickListener {
         void onQueryClicked(String query);
-        default void onRefreshRequested() {}
+        /** @param position adapter position of the chip row whose refresh button was tapped */
+        default void onRefreshRequested(int position) {}
         default void onEditUserMessage(int position, String message) {}
         default void onRegenerateRequested(int position, String message) {}
+        default void onPlaceSuggestionClicked(AiPlaceSuggestion place) {}
     }
 
     private final List<ChatMessage> messages;
@@ -62,6 +68,10 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
                 return new AiItineraryViewHolder(
                         inflater.inflate(R.layout.item_chat_ai_itinerary, parent, false)
                 );
+            case ChatMessage.TYPE_AI_PLACES:
+                return new AiPlacesViewHolder(
+                        inflater.inflate(R.layout.item_chat_ai_places, parent, false)
+                );
             case ChatMessage.TYPE_AI_TEXT:
             default:
                 return new AiTextViewHolder(
@@ -83,6 +93,8 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             ((UserTextViewHolder) holder).bind(item, queryClickListener);
         } else if (holder instanceof AiItineraryViewHolder) {
             ((AiItineraryViewHolder) holder).bind(item);
+        } else if (holder instanceof AiPlacesViewHolder) {
+            ((AiPlacesViewHolder) holder).bind(item, queryClickListener);
         }
     }
 
@@ -175,8 +187,12 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             rvSuggestedQueries.setAdapter(new QueryChipAdapter(item.getSuggestedQueries(), listener));
             if (btnRefreshSuggestions != null) {
                 btnRefreshSuggestions.setOnClickListener(v -> {
-                    if (listener != null) {
-                        listener.onRefreshRequested();
+                    if (listener == null) {
+                        return;
+                    }
+                    int pos = getBindingAdapterPosition();
+                    if (pos != RecyclerView.NO_POSITION) {
+                        listener.onRefreshRequested(pos);
                     }
                 });
             }
@@ -278,6 +294,107 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             tvCardTitle.setText(item.getTitle());
             tvDurationBadge.setText(item.getDuration());
             tvCardBody.setText(item.getMessage());
+        }
+    }
+
+    /**
+     * Horizontal destination card row attached to an AI reply (data.recommendations).
+     */
+    static class AiPlacesViewHolder extends RecyclerView.ViewHolder {
+        private final RecyclerView rvAiPlaceCards;
+
+        AiPlacesViewHolder(@NonNull View itemView) {
+            super(itemView);
+            rvAiPlaceCards = itemView.findViewById(R.id.rvAiPlaceCards);
+            rvAiPlaceCards.setLayoutManager(
+                    new LinearLayoutManager(itemView.getContext(),
+                            LinearLayoutManager.HORIZONTAL, false));
+        }
+
+        void bind(ChatMessage item, OnQueryClickListener listener) {
+            rvAiPlaceCards.setAdapter(new AiPlaceCardAdapter(item.getPlaceSuggestions(), listener));
+        }
+    }
+
+    public static class AiPlaceCardAdapter
+            extends RecyclerView.Adapter<AiPlaceCardAdapter.PlaceViewHolder> {
+
+        private final List<AiPlaceSuggestion> places;
+        private final OnQueryClickListener listener;
+
+        public AiPlaceCardAdapter(List<AiPlaceSuggestion> places, OnQueryClickListener listener) {
+            this.places = places;
+            this.listener = listener;
+        }
+
+        @NonNull
+        @Override
+        public PlaceViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View view = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_chat_ai_place_card, parent, false);
+            return new PlaceViewHolder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull PlaceViewHolder holder, int position) {
+            holder.bind(places.get(position), listener);
+        }
+
+        @Override
+        public int getItemCount() {
+            return places != null ? places.size() : 0;
+        }
+
+        public static class PlaceViewHolder extends RecyclerView.ViewHolder {
+            private final TextView tvPlaceName;
+            private final TextView tvPlaceMeta;
+            private final TextView tvPlaceRating;
+            private final TextView tvPlaceDescription;
+            private final TextView tvPlacePrice;
+
+            PlaceViewHolder(@NonNull View itemView) {
+                super(itemView);
+                tvPlaceName = itemView.findViewById(R.id.tvPlaceName);
+                tvPlaceMeta = itemView.findViewById(R.id.tvPlaceMeta);
+                tvPlaceRating = itemView.findViewById(R.id.tvPlaceRating);
+                tvPlaceDescription = itemView.findViewById(R.id.tvPlaceDescription);
+                tvPlacePrice = itemView.findViewById(R.id.tvPlacePrice);
+            }
+
+            void bind(AiPlaceSuggestion place, OnQueryClickListener listener) {
+                boolean khmer = LocaleHelper.isKhmer(itemView.getContext());
+                String name = place.getDisplayName(khmer);
+                tvPlaceName.setText(name != null ? name : "");
+                tvPlaceName.setVisibility(name != null ? View.VISIBLE : View.GONE);
+
+                String meta = place.getMetaLine(khmer);
+                tvPlaceMeta.setText(meta != null ? meta : "");
+                tvPlaceMeta.setVisibility(meta != null ? View.VISIBLE : View.GONE);
+
+                if (place.hasRating()) {
+                    tvPlaceRating.setText(itemView.getContext().getString(
+                            R.string.chat_card_rating,
+                            String.format(Locale.US, "%.1f", place.getRating())));
+                    tvPlaceRating.setVisibility(View.VISIBLE);
+                } else {
+                    tvPlaceRating.setVisibility(View.GONE);
+                }
+
+                String description = place.getDescription(khmer);
+                boolean hasDescription = description != null && !description.trim().isEmpty();
+                tvPlaceDescription.setText(hasDescription ? description.trim() : "");
+                tvPlaceDescription.setVisibility(hasDescription ? View.VISIBLE : View.GONE);
+
+                String price = place.getPriceLine();
+                tvPlacePrice.setText(price != null ? price : "");
+                tvPlacePrice.setVisibility(price != null ? View.VISIBLE : View.GONE);
+
+                itemView.setOnClickListener(v -> {
+                    if (listener != null) {
+                        listener.onPlaceSuggestionClicked(place);
+                    }
+                });
+            }
         }
     }
 }
