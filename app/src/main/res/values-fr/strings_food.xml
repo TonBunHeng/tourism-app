@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Must-Try Food section states -->
+    <string name="traveller_must_try_food_empty">Aucune adresse gourmande à afficher</string>
+    <string name="traveller_must_try_food_error">Impossible de charger les adresses gourmandes. Touchez pour réessayer.</string>
+</resources>

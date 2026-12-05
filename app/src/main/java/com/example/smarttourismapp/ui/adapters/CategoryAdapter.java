@@ -49,6 +49,22 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         notifyDataSetChanged();
     }
 
+    /**
+     * Returns the adapter position of the chip carrying the given key, or -1 when absent.
+     * Used to scroll the chip strip to the selected category.
+     */
+    public int indexOfKey(@Nullable String key) {
+        if (key == null) {
+            return -1;
+        }
+        for (int i = 0; i < categories.size(); i++) {
+            if (key.equals(categories.get(i).getKey())) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -114,6 +130,14 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
     }
 
     /**
+     * True when the raw category name maps to the localized "Food" chip, so callers can
+     * resolve the exact server key (for example "Culinary") instead of a hard-coded name.
+     */
+    public static boolean isFoodCategory(@Nullable String rawCategory) {
+        return resolveCategoryLabelRes(rawCategory) == R.string.category_food;
+    }
+
+    /**
      * Maps a category key coming from the API (or the seeded defaults) to its localized label.
      * Returns 0 when the category is unknown so the server-provided name is kept as-is.
      */
@@ -147,6 +171,9 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         }
         if (key.contains("culture") || key.contains("museum")) {
             return R.string.category_culture;
+        }
+        if (key.contains("palace")) {
+            return R.string.category_palace;
         }
         if (key.contains("food") || key.contains("cuisine") || key.contains("dining")
                 || key.contains("restaurant")) {

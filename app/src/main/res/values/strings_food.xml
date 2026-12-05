@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Must-Try Food section states -->
+    <string name="traveller_must_try_food_empty">No food spots to show yet</string>
+    <string name="traveller_must_try_food_error">Couldn\'t load food spots. Tap to retry.</string>
+</resources>

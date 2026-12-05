@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Unread notification count badge on the Home header bell -->
+    <string name="traveller_notification_badge_overflow">99+</string>
+</resources>

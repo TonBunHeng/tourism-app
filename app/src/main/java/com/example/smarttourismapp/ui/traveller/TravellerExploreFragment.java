@@ -83,6 +83,7 @@ public class TravellerExploreFragment extends Fragment {
     private ImageButton btnGridView;
     private ImageButton btnListView;
     private RecyclerView rvDestinations;
+    private RecyclerView rvCategories;
     private View layoutEmptyState;
     private View layoutLoadMore;
     private ProgressBar progressLoadMore;
@@ -107,6 +108,10 @@ public class TravellerExploreFragment extends Fragment {
     private boolean filteredHasMore = false;
     private boolean isLoadingMore = false;
     private int filterRequestSeq = 0;
+
+    /** Category requested before the view existed (e.g. Home's "See All" food button). */
+    @Nullable
+    private String pendingCategoryKey;
 
     public TravellerExploreFragment() {
     }
@@ -184,7 +189,7 @@ public class TravellerExploreFragment extends Fragment {
         ImageButton btnNotification = view.findViewById(R.id.btnNotification);
         View cardAvatar = view.findViewById(R.id.cardAvatar);
         View btnResetEmpty = view.findViewById(R.id.btnResetEmpty);
-        RecyclerView rvCategories = view.findViewById(R.id.rvCategories);
+        rvCategories = view.findViewById(R.id.rvCategories);
 
         UserUiHelper.bindAvatar(requireContext(), ivAvatar);
 
@@ -353,8 +358,84 @@ public class TravellerExploreFragment extends Fragment {
                     }
                 });
 
+        applyPendingCategorySelection(false);
         applyFilters();
         loadInitialData(false);
+    }
+
+    /**
+     * Selects the given category chip. Safe to call before this fragment's view exists: the
+     * request is stored and applied as soon as the view is created (see onViewCreated).
+     */
+    public void selectCategory(@Nullable String categoryKey) {
+        if (categoryKey == null || categoryKey.trim().isEmpty()) {
+            return;
+        }
+        pendingCategoryKey = categoryKey;
+        if (isAdded() && getView() != null && categoryAdapter != null) {
+            applyPendingCategorySelection(true);
+        }
+    }
+
+    /**
+     * Applies a queued category selection and highlights its chip. When {@code reload} is false
+     * the caller is about to run its own initial load, so no extra request is issued here.
+     */
+    private void applyPendingCategorySelection(boolean reload) {
+        if (pendingCategoryKey == null) {
+            return;
+        }
+        String categoryKey = pendingCategoryKey;
+        pendingCategoryKey = null;
+        if (categoryAdapter == null) {
+            return;
+        }
+
+        selectedCategoryKey = categoryKey;
+        // Search, location and saved-only filters would hide the category content requested.
+        searchQuery = "";
+        savedOnly = false;
+        selectedLocation = ALL_CAMBODIA;
+        suppressSearchTrigger = true;
+        etSearch.setText("");
+        suppressSearchTrigger = false;
+        btnClearSearch.setVisibility(View.GONE);
+        hasServerFilteredResult = false;
+        serverFilteredItems.clear();
+        filteredHasMore = false;
+        updateFilterButtonTint();
+        categoryAdapter.setSelectedKey(categoryKey);
+        scrollToSelectedCategory(categoryKey);
+
+        if (reload) {
+            onFilterQueryChanged(true);
+        }
+    }
+
+    /**
+     * Brings the selected chip into view and returns the feed to the top so the freshly
+     * filtered results are visible right after the tab switch.
+     */
+    private void scrollToSelectedCategory(@NonNull String categoryKey) {
+        if (nestedScrollView != null) {
+            nestedScrollView.smoothScrollTo(0, 0);
+        }
+        if (rvCategories == null || categoryAdapter == null) {
+            return;
+        }
+        final int position = categoryAdapter.indexOfKey(categoryKey);
+        if (position < 0) {
+            return;
+        }
+        rvCategories.post(() -> {
+            RecyclerView.LayoutManager manager = rvCategories.getLayoutManager();
+            if (manager instanceof LinearLayoutManager) {
+                int edgeOffset = Math.round(24 * getResources().getDisplayMetrics().density);
+                ((LinearLayoutManager) manager).scrollToPositionWithOffset(position, edgeOffset);
+            } else {
+                rvCategories.scrollToPosition(position);
+            }
+        });
     }
 
     private void renderFeedStatus(@Nullable DestinationRepository.FeedState feedState) {
@@ -492,6 +573,17 @@ public class TravellerExploreFragment extends Fragment {
         final Long categoryId = getSelectedCategoryId();
         final String query = searchQuery;
 
+        // Chips without a server id (offline seed data) cannot be filtered by the API, which
+        // would return every place under a category highlight, so filter the cache locally.
+        if (categoryId == null && !"All".equals(selectedCategoryKey)) {
+            isLoadingMore = false;
+            hasServerFilteredResult = false;
+            filteredHasMore = false;
+            serverFilteredItems.clear();
+            applyFilters();
+            return;
+        }
+
         if (page > 1) {
             isLoadingMore = true;
             updateLoadMoreFooter();
@@ -580,6 +672,20 @@ public class TravellerExploreFragment extends Fragment {
         for (CategoryChip chip : categories) {
             if (selectedCategoryKey.equals(chip.getKey())) {
                 return;
+            }
+        }
+        // A queued request (e.g. Home's "See All" food button) may name the category
+        // differently than the server chip, so remap by meaning before dropping the filter.
+        if (CategoryAdapter.isFoodCategory(selectedCategoryKey)) {
+            for (CategoryChip chip : categories) {
+                if (CategoryAdapter.isFoodCategory(chip.getKey())) {
+                    selectedCategoryKey = chip.getKey();
+                    if (categoryAdapter != null) {
+                        categoryAdapter.setSelectedKey(selectedCategoryKey);
+                    }
+                    onFilterQueryChanged(true);
+                    return;
+                }
             }
         }
         selectedCategoryKey = "All";
