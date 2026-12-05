@@ -13,6 +13,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.SystemBarStyle;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -143,6 +144,18 @@ public class TravellerMainActivity extends AppCompatActivity {
 
     public void openExploreTab() {
         switchTab(TAB_EXPLORE, exploreFragment, "EXPLORE");
+    }
+
+    /**
+     * Opens Explore with a category already selected (e.g. "See All" in the Must-Try Food
+     * section). The request is queued on the Explore fragment, so it still applies when the
+     * fragment view is created after the tab switch or restored from the back stack.
+     */
+    public void openExploreTabWithCategory(@Nullable String categoryKey) {
+        if (exploreFragment instanceof TravellerExploreFragment) {
+            ((TravellerExploreFragment) exploreFragment).selectCategory(categoryKey);
+        }
+        openExploreTab();
     }
 
     private void bindViews() {

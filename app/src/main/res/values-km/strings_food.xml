@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Must-Try Food section states -->
+    <string name="traveller_must_try_food_empty">មិនមានកន្លែងអាហារត្រូវបង្ហាញនៅឡើយទេ</string>
+    <string name="traveller_must_try_food_error">មិនអាចផ្ទុកកន្លែងអាហារបានទេ។ សូមប៉ះដើម្បីព្យាយាមម្តងទៀត។</string>
+</resources>

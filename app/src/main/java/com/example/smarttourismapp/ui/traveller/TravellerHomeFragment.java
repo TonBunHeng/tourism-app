@@ -1,6 +1,9 @@
 package com.example.smarttourismapp.ui.traveller;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -36,7 +39,9 @@ import com.example.smarttourismapp.model.CategoryChip;
 import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.ui.adapters.CategoryAdapter;
 import com.example.smarttourismapp.ui.adapters.DestinationAdapter;
+import com.example.smarttourismapp.ui.adapters.FoodHighlightAdapter;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
+import com.example.smarttourismapp.ui.common.loading.ShimmerLayout;
 import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.common.network.FeedStatusUiHelper;
@@ -60,12 +65,29 @@ public class TravellerHomeFragment extends Fragment {
     private static final String STATE_SAVED_ONLY = "state_home_saved_only";
     private static final String STATE_LOCATION = "state_home_location";
     private static final String ALL_CAMBODIA = "All Cambodia";
+    /**
+     * Server category names are English (e.g. "Food"), so the fallback key stays untranslated
+     * even when the UI locale is Khmer or French.
+     */
+    private static final String FALLBACK_FOOD_CATEGORY_KEY = "Food";
     private static final long SEARCH_DEBOUNCE_MS = 400L;
 
     /**
      * Home only surfaces a small curated set per category. Explore keeps the full list.
      */
     private static final int HOME_FEATURED_LIMIT = 3;
+
+    /**
+     * The Must-Try Food row shows more than the curated destination list, but still only a
+     * single API page worth of spots.
+     */
+    private static final int HOME_FOOD_LIMIT = 10;
+
+    /**
+     * Same rating-first ordering the Explore screen uses, so the best food spots lead the row.
+     */
+    private static final Comparator<Destination> FOOD_RATING_COMPARATOR =
+            (a, b) -> Double.compare(b.getRating(), a.getRating());
 
     /**
      * Picks the "best" destinations: highest rating first, then the most reviewed
@@ -109,6 +131,13 @@ public class TravellerHomeFragment extends Fragment {
     private NestedScrollView nestedScrollView;
     private View pillNewFeed;
     private FavoriteActionHelper favoriteActionHelper;
+
+    private final List<Destination> foodHighlights = new ArrayList<>();
+    private FoodHighlightAdapter foodAdapter;
+    private RecyclerView rvFoodHighlights;
+    private View layoutFoodLoading;
+    private TextView tvFoodState;
+    private int foodRequestSeq = 0;
 
     private String selectedCategoryKey = "All";
     private String searchQuery = "";
@@ -179,6 +208,7 @@ public class TravellerHomeFragment extends Fragment {
         View btnViewMapSpots = view.findViewById(R.id.btnViewMapSpots);
         View cardExploreMap = view.findViewById(R.id.cardExploreMap);
         View btnResetEmpty = view.findViewById(R.id.btnResetEmpty);
+        TextView tvSeeAllFood = view.findViewById(R.id.tvSeeAllFood);
         RecyclerView rvCategories = view.findViewById(R.id.rvCategories);
 
         bindUserHeader();
@@ -231,6 +261,36 @@ public class TravellerHomeFragment extends Fragment {
             }
         });
         rvDestinations.setAdapter(destinationAdapter);
+
+        rvFoodHighlights = view.findViewById(R.id.rvFoodHighlights);
+        layoutFoodLoading = view.findViewById(R.id.layoutFoodLoading);
+        tvFoodState = view.findViewById(R.id.tvFoodState);
+        rvFoodHighlights.setLayoutManager(
+                new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+        );
+        foodAdapter = new FoodHighlightAdapter(
+                foodHighlights,
+                new FoodHighlightAdapter.OnFoodActionListener() {
+                    @Override
+                    public void onFoodClicked(Destination food) {
+                        if (favoriteActionHelper != null) {
+                            favoriteActionHelper.dismiss();
+                        }
+                        openDestinationDetail(food);
+                    }
+
+                    @Override
+                    public void onDirectionsClicked(Destination food) {
+                        openDirections(food);
+                    }
+                }
+        );
+        rvFoodHighlights.setAdapter(foodAdapter);
+        tvFoodState.setOnClickListener(v -> {
+            if (foodHighlights.isEmpty()) {
+                loadFoodHighlights(true);
+            }
+        });
 
         updateViewModeToggle(isGridMode);
         btnGridView.setOnClickListener(v -> updateViewModeToggle(true));
@@ -296,6 +356,7 @@ public class TravellerHomeFragment extends Fragment {
         };
         btnViewMapSpots.setOnClickListener(mapClick);
         cardExploreMap.setOnClickListener(mapClick);
+        tvSeeAllFood.setOnClickListener(v -> openFoodCategoryInExplore());
 
         updateFilterButtonTint();
         SessionManager.getInstance(requireContext())
@@ -475,6 +536,8 @@ public class TravellerHomeFragment extends Fragment {
                 }
             });
         }
+
+        loadFoodHighlights(forceRefresh);
     }
 
     private void onFilterQueryChanged(boolean immediate) {
@@ -843,6 +906,198 @@ public class TravellerHomeFragment extends Fragment {
             btnClearSearch.setVisibility(View.GONE);
         }
         applyFilters();
+    }
+
+    /**
+     * "See All" in the Must-Try Food section hands the user over to Explore with the food
+     * category pre-selected, so the full food list is visible immediately.
+     */
+    private void openFoodCategoryInExplore() {
+        if (getActivity() instanceof TravellerMainActivity) {
+            ((TravellerMainActivity) getActivity())
+                    .openExploreTabWithCategory(resolveFoodCategoryKey());
+        }
+    }
+
+    /**
+     * Prefers the exact chip key already cached from the API so the chip highlights correctly;
+     * falls back to the English category name when no categories are cached yet.
+     */
+    @NonNull
+    private String resolveFoodCategoryKey() {
+        for (CategoryChip chip : DestinationRepository.getInstance().getCategoryChips()) {
+            if (CategoryAdapter.isFoodCategory(chip.getKey())) {
+                return chip.getKey();
+            }
+        }
+        return FALLBACK_FOOD_CATEGORY_KEY;
+    }
+
+    /**
+     * Loads the Must-Try Food row from the API: places of the food category, highest rated
+     * first. Falls back to cached food places when the category id or the network is missing.
+     */
+    private void loadFoodHighlights(boolean forceRefresh) {
+        final int requestId = ++foodRequestSeq;
+        Long foodCategoryId = resolveFoodCategoryId();
+        if (foodCategoryId != null) {
+            fetchFoodPlaces(foodCategoryId, forceRefresh, requestId);
+            return;
+        }
+
+        // Categories are not cached yet: refresh them once to learn the food category id.
+        if (foodHighlights.isEmpty()) {
+            setFoodLoading(true);
+        }
+        DestinationRepository.getInstance().fetchCategories(forceRefresh, (categories, fromNetwork) -> {
+            if (!isAdded() || requestId != foodRequestSeq) {
+                return;
+            }
+            Long resolvedId = resolveFoodCategoryId();
+            if (resolvedId != null) {
+                fetchFoodPlaces(resolvedId, false, requestId);
+            } else {
+                renderFoodHighlights(collectCachedFoodPlaces());
+            }
+        });
+    }
+
+    private void fetchFoodPlaces(long categoryId, boolean forceRefresh, int requestId) {
+        if (foodHighlights.isEmpty()) {
+            setFoodLoading(true);
+        }
+        DestinationRepository.getInstance().fetchFilteredPlaces(
+                1,
+                null,
+                categoryId,
+                forceRefresh,
+                (items, currentPage, lastPage, total, fromNetwork, hasMore) -> {
+                    if (!isAdded() || requestId != foodRequestSeq) {
+                        return;
+                    }
+                    if (!fromNetwork && items.isEmpty()) {
+                        // Request failed: keep what is on screen, else fall back to the cache.
+                        List<Destination> cached = collectCachedFoodPlaces();
+                        if (cached.isEmpty()) {
+                            showFoodError();
+                        } else {
+                            renderFoodHighlights(cached);
+                        }
+                        return;
+                    }
+                    renderFoodHighlights(items);
+                }
+        );
+    }
+
+    private void renderFoodHighlights(@NonNull List<Destination> items) {
+        List<Destination> sorted = new ArrayList<>(items);
+        sorted.sort(FOOD_RATING_COMPARATOR);
+        if (sorted.size() > HOME_FOOD_LIMIT) {
+            sorted = new ArrayList<>(sorted.subList(0, HOME_FOOD_LIMIT));
+        }
+
+        foodHighlights.clear();
+        foodHighlights.addAll(sorted);
+        if (foodAdapter != null) {
+            foodAdapter.notifyDataSetChanged();
+        }
+        setFoodLoading(false);
+
+        boolean isEmpty = foodHighlights.isEmpty();
+        if (rvFoodHighlights != null) {
+            rvFoodHighlights.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        }
+        if (tvFoodState != null) {
+            tvFoodState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+            tvFoodState.setClickable(false);
+            tvFoodState.setFocusable(false);
+            tvFoodState.setText(R.string.traveller_must_try_food_empty);
+        }
+    }
+
+    private void showFoodError() {
+        foodHighlights.clear();
+        if (foodAdapter != null) {
+            foodAdapter.notifyDataSetChanged();
+        }
+        setFoodLoading(false);
+        if (rvFoodHighlights != null) {
+            rvFoodHighlights.setVisibility(View.GONE);
+        }
+        if (tvFoodState != null) {
+            tvFoodState.setVisibility(View.VISIBLE);
+            tvFoodState.setClickable(true);
+            tvFoodState.setFocusable(true);
+            tvFoodState.setText(R.string.traveller_must_try_food_error);
+        }
+    }
+
+    private void setFoodLoading(boolean loading) {
+        if (layoutFoodLoading == null) {
+            return;
+        }
+        layoutFoodLoading.setVisibility(loading ? View.VISIBLE : View.GONE);
+        if (layoutFoodLoading instanceof ShimmerLayout) {
+            if (loading) {
+                ((ShimmerLayout) layoutFoodLoading).startShimmer();
+            } else {
+                ((ShimmerLayout) layoutFoodLoading).stopShimmer();
+            }
+        }
+        if (loading) {
+            if (rvFoodHighlights != null) {
+                rvFoodHighlights.setVisibility(View.GONE);
+            }
+            if (tvFoodState != null) {
+                tvFoodState.setVisibility(View.GONE);
+            }
+        }
+    }
+
+    @Nullable
+    private Long resolveFoodCategoryId() {
+        for (CategoryChip chip : DestinationRepository.getInstance().getCategoryChips()) {
+            if (chip.getCategoryId() > 0 && CategoryAdapter.isFoodCategory(chip.getKey())) {
+                return chip.getCategoryId();
+            }
+        }
+        return null;
+    }
+
+    @NonNull
+    private List<Destination> collectCachedFoodPlaces() {
+        List<Destination> matches = new ArrayList<>();
+        for (Destination destination : DestinationRepository.getInstance().getDestinations()) {
+            if (CategoryAdapter.isFoodCategory(destination.getCategory())
+                    || CategoryAdapter.isFoodCategory(destination.getRawCategoryName())) {
+                matches.add(destination);
+            }
+        }
+        return matches;
+    }
+
+    private void openDirections(@NonNull Destination destination) {
+        String uri;
+        if (destination.getLatitude() != 0.0 || destination.getLongitude() != 0.0) {
+            uri = String.format(
+                    Locale.US,
+                    "geo:%f,%f?q=%f,%f(%s)",
+                    destination.getLatitude(),
+                    destination.getLongitude(),
+                    destination.getLatitude(),
+                    destination.getLongitude(),
+                    Uri.encode(destination.getTitle())
+            );
+        } else {
+            uri = "geo:0,0?q=" + Uri.encode(
+                    destination.getTitle() + ", " + destination.getProvince() + ", Cambodia");
+        }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(uri)));
+        } catch (ActivityNotFoundException e) {
+            openDestinationDetail(destination);
+        }
     }
 
     private void openNotifications() {
