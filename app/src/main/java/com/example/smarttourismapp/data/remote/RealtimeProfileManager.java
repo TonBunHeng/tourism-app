@@ -7,8 +7,8 @@ import androidx.annotation.NonNull;
 
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
-import com.example.smarttourismapp.data.remote.response.NotificationDto;
 import com.example.smarttourismapp.data.remote.response.SyncPulseResponse;
+import com.example.smarttourismapp.data.repository.NotificationRepository;
 import com.example.smarttourismapp.data.repository.SavedRepository;
 import com.example.smarttourismapp.model.User;
 import com.google.gson.Gson;
@@ -187,6 +187,8 @@ public final class RealtimeProfileManager {
         Log.i(TAG, "Session invalidated (401); resetting private realtime state");
         resetPrivateStamps();
         disconnect();
+        NotificationRepository.init(appContext);
+        NotificationRepository.getInstance().clear();
     }
 
     private void resetPrivateStamps() {
@@ -424,37 +426,9 @@ public final class RealtimeProfileManager {
     }
 
     public void refreshUnreadNotificationsCount() {
-        SessionManager session = SessionManager.getInstance(appContext);
-        if (!session.isLoggedIn()) {
-            RealtimeSyncBus.getInstance().setUnreadNotificationsCount(0);
-            return;
-        }
-        ApiClient.init(appContext);
-        ApiClient.getApiService().getNotifications().enqueue(new Callback<>() {
-            @Override
-            public void onResponse(
-                    @NonNull Call<ApiResponse<java.util.List<NotificationDto>>> call,
-                    @NonNull Response<ApiResponse<java.util.List<NotificationDto>>> response
-            ) {
-                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                    int unread = 0;
-                    if (response.body().getMeta() != null) {
-                        unread = response.body().getMeta().getUnreadCount();
-                    } else if (response.body().getData() != null) {
-                        for (NotificationDto dto : response.body().getData()) {
-                            if (!dto.isRead()) {
-                                unread++;
-                            }
-                        }
-                    }
-                    RealtimeSyncBus.getInstance().setUnreadNotificationsCount(unread);
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<ApiResponse<java.util.List<NotificationDto>>> call, @NonNull Throwable t) {
-            }
-        });
+        // Keep a single implementation: the repository owns the request, cache and bus mirror.
+        NotificationRepository.init(appContext);
+        NotificationRepository.getInstance().fetchUnreadCount(true, null);
     }
 
     public synchronized void disconnect() {

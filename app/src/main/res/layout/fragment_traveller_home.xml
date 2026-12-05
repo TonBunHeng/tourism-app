@@ -37,15 +37,42 @@
 
         </LinearLayout>
 
-        <ImageButton
-            android:id="@+id/btnNotification"
+        <!-- Bell + unread count badge (badge hidden when there is nothing unread) -->
+        <FrameLayout
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:layout_marginEnd="10dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cd_notifications"
-            android:padding="8dp"
-            android:src="@drawable/ic_bell" />
+            android:layout_marginEnd="10dp">
+
+            <ImageButton
+                android:id="@+id/btnNotification"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_notifications"
+                android:padding="8dp"
+                android:src="@drawable/ic_bell" />
+
+            <!-- bg_biz_badge_count uses @color/primary, which equals the navy header in light
+                 mode, so the tint keeps the count readable on the header. -->
+            <TextView
+                android:id="@+id/tvNotificationBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="16dp"
+                android:layout_gravity="top|end"
+                android:background="@drawable/bg_biz_badge_count"
+                android:backgroundTint="@color/notif_accent_orange"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:includeFontPadding="false"
+                android:minWidth="16dp"
+                android:paddingHorizontal="4dp"
+                android:textColor="@color/notif_badge_new_text"
+                android:textSize="9sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="3" />
+
+        </FrameLayout>
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardAvatar"

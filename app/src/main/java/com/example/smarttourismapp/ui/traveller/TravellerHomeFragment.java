@@ -32,8 +32,10 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.NetworkStatusMonitor;
+import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
 import com.example.smarttourismapp.data.remote.response.ProvinceDto;
 import com.example.smarttourismapp.data.repository.DestinationRepository;
+import com.example.smarttourismapp.data.repository.NotificationRepository;
 import com.example.smarttourismapp.data.repository.SavedRepository;
 import com.example.smarttourismapp.model.CategoryChip;
 import com.example.smarttourismapp.model.Destination;
@@ -122,6 +124,7 @@ public class TravellerHomeFragment extends Fragment {
     private ImageButton btnGridView;
     private ImageButton btnListView;
     private RecyclerView rvDestinations;
+    private TextView tvNotificationBadge;
     private View layoutEmptyState;
     private View layoutLoadMore;
     private ProgressBar progressLoadMore;
@@ -169,6 +172,7 @@ public class TravellerHomeFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         DestinationRepository.init(requireContext());
+        NotificationRepository.init(requireContext());
 
         if (savedInstanceState != null) {
             selectedCategoryKey = savedInstanceState.getString(STATE_CATEGORY, "All");
@@ -193,6 +197,7 @@ public class TravellerHomeFragment extends Fragment {
         progressLoadMore = view.findViewById(R.id.progressLoadMore);
         skeletonHome = view.findViewById(R.id.skeletonHome);
         contentHome = view.findViewById(R.id.contentHome);
+        tvNotificationBadge = view.findViewById(R.id.tvNotificationBadge);
         swipeRefresh = view.findViewById(R.id.swipeRefresh);
         pillNewFeed = view.findViewById(R.id.pillNewFeed);
         SkeletonHelper.styleSwipeRefresh(swipeRefresh);
@@ -392,6 +397,13 @@ public class TravellerHomeFragment extends Fragment {
                     }
                 });
 
+        // Unread count is published by NotificationRepository / the notifications screen,
+        // so the bell stays in sync while this screen is visible.
+        RealtimeSyncBus.getInstance()
+                .getUnreadNotificationsCount()
+                .observe(getViewLifecycleOwner(), count ->
+                        updateNotificationBadge(count != null ? count : 0));
+
         View.OnClickListener refreshFeedListener = v -> {
             if (!NetworkStatusMonitor.getInstance(requireContext()).isConnected()) {
                 ActionMessage.showWarning(this, getString(R.string.network_status_still_offline));
@@ -453,6 +465,7 @@ public class TravellerHomeFragment extends Fragment {
         }
         renderFeedStatus(DestinationRepository.getInstance().getCurrentFeedState());
         DestinationRepository.getInstance().checkForNewFeed(false);
+        refreshNotificationBadge(true);
     }
 
     @Override
@@ -461,6 +474,7 @@ public class TravellerHomeFragment extends Fragment {
             favoriteActionHelper.destroy();
             favoriteActionHelper = null;
         }
+        tvNotificationBadge = null;
         super.onDestroyView();
         searchHandler.removeCallbacksAndMessages(null);
     }
@@ -538,6 +552,11 @@ public class TravellerHomeFragment extends Fragment {
         }
 
         loadFoodHighlights(forceRefresh);
+        if (forceRefresh) {
+            // Pull-to-refresh. The first visit is covered by onResume() so only one
+            // notification request is issued per visit.
+            refreshNotificationBadge(true);
+        }
     }
 
     private void onFilterQueryChanged(boolean immediate) {
@@ -1098,6 +1117,33 @@ public class TravellerHomeFragment extends Fragment {
         } catch (ActivityNotFoundException e) {
             openDestinationDetail(destination);
         }
+    }
+
+    /**
+     * Refreshes the bell badge from the backend. The count is also mirrored on
+     * {@link RealtimeSyncBus}, which keeps the badge in sync with the notifications screen and
+     * the real-time layer without this fragment owning the data.
+     */
+    private void refreshNotificationBadge(boolean forceRefresh) {
+        NotificationRepository.getInstance().fetchUnreadCount(forceRefresh, this::updateNotificationBadge);
+    }
+
+    /**
+     * @param unreadCount unread notifications, or {@link NotificationRepository#UNKNOWN_UNREAD_COUNT}
+     *                    when the count could not be loaded (signed out / offline / error).
+     */
+    private void updateNotificationBadge(int unreadCount) {
+        if (!isAdded() || getView() == null || tvNotificationBadge == null) {
+            return;
+        }
+        if (unreadCount <= 0) {
+            tvNotificationBadge.setVisibility(View.GONE);
+            return;
+        }
+        tvNotificationBadge.setText(unreadCount > 99
+                ? getString(R.string.traveller_notification_badge_overflow)
+                : String.valueOf(unreadCount));
+        tvNotificationBadge.setVisibility(View.VISIBLE);
     }
 
     private void openNotifications() {
