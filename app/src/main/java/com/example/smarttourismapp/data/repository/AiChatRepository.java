@@ -6,6 +6,7 @@ import android.os.Looper;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.VisibleForTesting;
 import androidx.annotation.Nullable;
 
 import com.example.smarttourismapp.data.remote.AiApiService;
@@ -183,8 +184,21 @@ public final class AiChatRepository {
             @Nullable String sessionId,
             @NonNull OnAiReplyListener listener
     ) {
+        return sendMessage(message, sessionId, null, listener);
+    }
+
+    /**
+     * Sends a chat message together with the previous turns of the conversation (role/content),
+     * matching the web client's {@code history} payload.
+     */
+    public Request sendMessage(
+            @NonNull String message,
+            @Nullable String sessionId,
+            @Nullable List<AiChatRequest.HistoryItem> history,
+            @NonNull OnAiReplyListener listener
+    ) {
         RequestHandle handle = new RequestHandle();
-        attemptChat(handle, message, sessionId, true, 1, listener);
+        attemptChat(handle, message, sessionId, history, true, 1, listener);
         return handle;
     }
 
@@ -211,6 +225,7 @@ public final class AiChatRepository {
             @NonNull RequestHandle handle,
             @NonNull String message,
             @Nullable String sessionId,
+            @Nullable List<AiChatRequest.HistoryItem> history,
             boolean sessionResetAllowed,
             int attempt,
             @NonNull OnAiReplyListener listener
@@ -220,7 +235,7 @@ public final class AiChatRepository {
         }
         AiApiService service = ApiClient.getAiApiService();
         Call<ApiResponse<AiChatResponseData>> call =
-                service.sendAiChat(new AiChatRequest(message, sessionId, currentLanguage()));
+                service.sendAiChat(new AiChatRequest(message, sessionId, currentLanguage(), history));
         handle.track(call);
         final int currentAttempt = attempt;
         Log.d(TAG, "chat attempt " + currentAttempt + "/" + MAX_ATTEMPTS
@@ -247,12 +262,12 @@ public final class AiChatRepository {
                 if (sessionResetAllowed && sessionId != null && isSessionRejected(code)) {
                     // The server forgot/refused the conversation: continue as a fresh session.
                     Log.w(TAG, "session rejected with HTTP " + code + ", retrying without session");
-                    attemptChat(handle, message, null, false, currentAttempt, listener);
+                    attemptChat(handle, message, null, history, false, currentAttempt, listener);
                     return;
                 }
                 if (isRetryableStatus(code) && currentAttempt < MAX_ATTEMPTS) {
                     scheduleRetry(handle, currentAttempt, retryAfterMs(response), () ->
-                            attemptChat(handle, message, sessionId, sessionResetAllowed,
+                            attemptChat(handle, message, sessionId, history, sessionResetAllowed,
                                     currentAttempt + 1, listener)
                     );
                     return;
@@ -273,7 +288,7 @@ public final class AiChatRepository {
                 if (transientFailure && currentAttempt < MAX_ATTEMPTS) {
                     Log.w(TAG, "chat attempt " + currentAttempt + " failed: " + t.getMessage());
                     scheduleRetry(handle, currentAttempt, -1L, () ->
-                            attemptChat(handle, message, sessionId, sessionResetAllowed,
+                            attemptChat(handle, message, sessionId, history, sessionResetAllowed,
                                     currentAttempt + 1, listener)
                     );
                     return;
@@ -367,13 +382,19 @@ public final class AiChatRepository {
         mainHandler.postDelayed(task, delayMs);
     }
 
-    private long backoffDelayMs(int attempt) {
+    @VisibleForTesting
+    static long backoffDelayMs(int attempt) {
         long delay = BASE_RETRY_DELAY_MS * (1L << Math.max(0, attempt - 1));
         return Math.min(delay, MAX_RETRY_DELAY_MS);
     }
 
     private long retryAfterMs(@NonNull Response<?> response) {
-        String header = response.headers().get("Retry-After");
+        return parseRetryAfterMs(response.headers().get("Retry-After"));
+    }
+
+    /** Converts a Retry-After header (in seconds) to a capped delay, or -1 when absent/invalid. */
+    @VisibleForTesting
+    static long parseRetryAfterMs(@Nullable String header) {
         if (header == null) {
             return -1L;
         }
@@ -385,14 +406,16 @@ public final class AiChatRepository {
         }
     }
 
-    private static boolean isRetryableStatus(int code) {
+    @VisibleForTesting
+    static boolean isRetryableStatus(int code) {
         return code == 408 || code == 429 || code >= 500;
     }
 
     /**
      * 4xx responses that mean "this session_id is no longer usable".
      */
-    private static boolean isSessionRejected(int code) {
+    @VisibleForTesting
+    static boolean isSessionRejected(int code) {
         return code == 400 || code == 404 || code == 409 || code == 410;
     }
 

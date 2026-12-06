@@ -1,34 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Chat screen + left history drawer (the mobile form of the web chat sidebar). -->
+<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/drawerChat"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".ui.traveller.TravellerChatFragment">
+
+<LinearLayout
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/chat_screen_bg"
-    android:orientation="vertical"
-    tools:context=".ui.traveller.TravellerChatFragment">
+    android:orientation="vertical">
 
-    <!-- Top Navy App Bar -->
+    <!-- Top App Bar -->
     <LinearLayout
         android:id="@+id/layoutTopBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/traveller_navy"
+        android:minHeight="74dp"
+        android:background="@color/traveller_screen_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="14dp">
+        android:paddingHorizontal="18dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="16dp">
 
         <ImageButton
             android:id="@+id/btnBack"
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:background="@drawable/bg_circle_white"
+            android:background="@drawable/bg_header_btn"
             android:contentDescription="@string/cd_back"
             android:padding="9dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_detail_back"
+            app:tint="@color/traveller_text_dark" />
+
+        <!-- Opens the chat history drawer (web: sidebar toggle) -->
+        <ImageButton
+            android:id="@+id/btnHistory"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_header_btn"
+            android:contentDescription="@string/cd_chat_history"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_chat_panel_left"
             app:tint="@color/traveller_text_dark" />
 
         <!-- Title & Subtitle -->
@@ -44,11 +64,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
                 android:text="@string/chat_title"
-                android:textColor="#FFFFFF"
-                android:textSize="18sp"
+                android:textColor="@color/traveller_text_dark"
+                android:textSize="19sp"
                 android:textStyle="bold" />
 
             <LinearLayout
@@ -71,16 +90,16 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="@string/chat_status_online"
-                    android:textColor="#B8D0EC"
+                    android:textColor="@color/traveller_text_muted"
                     android:textSize="12sp" />
 
             </LinearLayout>
 
         </LinearLayout>
 
-        <!-- Reset Button -->
+        <!-- New Chat Button: archives the current chat in history and starts a fresh one -->
         <LinearLayout
-            android:id="@+id/btnReset"
+            android:id="@+id/btnNewChat"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_biz_chip_unselected"
@@ -95,7 +114,7 @@
                 android:layout_width="13dp"
                 android:layout_height="13dp"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_chat_reset"
+                android:src="@drawable/ic_chat_new_plus"
                 app:tint="@color/app_text_secondary" />
 
             <TextView
@@ -103,7 +122,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
                 android:fontFamily="sans-serif-medium"
-                android:text="@string/chat_reset"
+                android:text="@string/chat_new_chat"
                 android:textColor="@color/app_text_secondary"
                 android:textSize="11.5sp" />
 
@@ -319,3 +338,7 @@
     </LinearLayout>
 
 </LinearLayout>
+
+    <include layout="@layout/layout_chat_history_drawer" />
+
+</androidx.drawerlayout.widget.DrawerLayout>

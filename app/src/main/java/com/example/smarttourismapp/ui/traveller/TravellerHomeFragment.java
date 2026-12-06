@@ -1,5 +1,15 @@
 package com.example.smarttourismapp.ui.traveller;
 
+import com.example.smarttourismapp.ui.traveller.account.AchievementsFragment;
+import com.example.smarttourismapp.ui.traveller.account.HelpCenterFragment;
+import com.example.smarttourismapp.ui.traveller.base.TravellerNav;
+import com.example.smarttourismapp.ui.traveller.booking.BookingsFragment;
+import com.example.smarttourismapp.ui.traveller.discover.BusinessDetailFragment;
+import com.example.smarttourismapp.ui.traveller.discover.DiscoverListFragment;
+import com.example.smarttourismapp.ui.traveller.discover.EventDetailFragment;
+import com.example.smarttourismapp.ui.traveller.discover.PlanAndBookFragment;
+import com.example.smarttourismapp.ui.traveller.discover.TourDetailFragment;
+import com.example.smarttourismapp.ui.traveller.trips.TripsFragment;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -16,6 +26,7 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RadioGroup;
 import android.widget.TextView;
@@ -31,6 +42,8 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
+import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.JsonCall;
 import com.example.smarttourismapp.data.remote.NetworkStatusMonitor;
 import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
 import com.example.smarttourismapp.data.remote.response.ProvinceDto;
@@ -42,21 +55,28 @@ import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.ui.adapters.CategoryAdapter;
 import com.example.smarttourismapp.ui.adapters.DestinationAdapter;
 import com.example.smarttourismapp.ui.adapters.FoodHighlightAdapter;
+import com.example.smarttourismapp.ui.adapters.HomeShowcaseAdapter;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.common.loading.ShimmerLayout;
 import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.common.network.FeedStatusUiHelper;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
+import com.example.smarttourismapp.utils.Json;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.example.smarttourismapp.utils.UserUiHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.gson.JsonObject;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class TravellerHomeFragment extends Fragment {
 
@@ -73,15 +93,10 @@ public class TravellerHomeFragment extends Fragment {
      */
     private static final String FALLBACK_FOOD_CATEGORY_KEY = "Food";
     private static final long SEARCH_DEBOUNCE_MS = 400L;
+    private static final int SCROLL_LOAD_MORE_THRESHOLD_PX = 320;
 
     /**
-     * Home only surfaces a small curated set per category. Explore keeps the full list.
-     */
-    private static final int HOME_FEATURED_LIMIT = 3;
-
-    /**
-     * The Must-Try Food row shows more than the curated destination list, but still only a
-     * single API page worth of spots.
+     * The Must-Try Food row shows a single API page worth of spots.
      */
     private static final int HOME_FOOD_LIMIT = 10;
 
@@ -90,18 +105,6 @@ public class TravellerHomeFragment extends Fragment {
      */
     private static final Comparator<Destination> FOOD_RATING_COMPARATOR =
             (a, b) -> Double.compare(b.getRating(), a.getRating());
-
-    /**
-     * Picks the "best" destinations: highest rating first, then the most reviewed
-     * (used as the popularity signal) so ties still surface the better known places.
-     */
-    private static final Comparator<Destination> FEATURED_COMPARATOR = (a, b) -> {
-        int byRating = Double.compare(b.getRating(), a.getRating());
-        if (byRating != 0) {
-            return byRating;
-        }
-        return Integer.compare(parsePopularity(b.getReviewCount()), parsePopularity(a.getReviewCount()));
-    };
 
     private static final int SORT_RECOMMENDED = 0;
     private static final int SORT_RATING = 1;
@@ -142,6 +145,19 @@ public class TravellerHomeFragment extends Fragment {
     private TextView tvFoodState;
     private int foodRequestSeq = 0;
 
+    private View layoutWebsiteSections;
+    private View sectionHomeTours;
+    private final List<HomeShowcaseAdapter.ShowcaseItem> tourShowcaseItems = new ArrayList<>();
+    private HomeShowcaseAdapter tourShowcaseAdapter;
+    private View sectionHomeEvents;
+    private LinearLayout layoutHomeEventsContainer;
+    private final List<JsonObject> homeEventObjects = new ArrayList<>();
+    private View sectionHomeBusinesses;
+    private final List<HomeShowcaseAdapter.ShowcaseItem> businessShowcaseItems = new ArrayList<>();
+    private HomeShowcaseAdapter businessShowcaseAdapter;
+    private boolean hasLoadedWebsiteSections = false;
+    private int websiteSectionsSeq = 0;
+
     private String selectedCategoryKey = "All";
     private String searchQuery = "";
     private boolean isGridMode = false;
@@ -151,7 +167,9 @@ public class TravellerHomeFragment extends Fragment {
 
     private boolean suppressSearchTrigger = false;
     private boolean hasServerFilteredResult = false;
+    private int filteredCurrentPage = 1;
     private int filteredTotal = 0;
+    private boolean filteredHasMore = false;
     private boolean isLoadingMore = false;
     private int filterRequestSeq = 0;
 
@@ -303,6 +321,25 @@ public class TravellerHomeFragment extends Fragment {
 
         nestedScrollView = view.findViewById(R.id.nestedScrollView);
         KeyboardUtils.setupFormKeyboardAvoidance(nestedScrollView);
+        nestedScrollView.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener)
+                (v, scrollX, scrollY, oldX, oldY) -> {
+                    if (scrollY > oldY) {
+                        View child = v.getChildAt(0);
+                        if (child != null) {
+                            int distanceToBottom = child.getBottom() - (v.getHeight() + scrollY);
+                            if (distanceToBottom <= SCROLL_LOAD_MORE_THRESHOLD_PX) {
+                                loadNextPageIfNeeded();
+                            }
+                        }
+                    }
+                });
+        if (layoutLoadMore != null) {
+            layoutLoadMore.setOnClickListener(v -> {
+                if (!isLoadingMore && hasMoreForActiveMode()) {
+                    loadNextPageIfNeeded();
+                }
+            });
+        }
         if (!searchQuery.isEmpty()) {
             suppressSearchTrigger = true;
             etSearch.setText(searchQuery);
@@ -362,6 +399,8 @@ public class TravellerHomeFragment extends Fragment {
         btnViewMapSpots.setOnClickListener(mapClick);
         cardExploreMap.setOnClickListener(mapClick);
         tvSeeAllFood.setOnClickListener(v -> openFoodCategoryInExplore());
+        bindDiscoverShortcuts(view);
+        setupWebsiteSections(view);
 
         updateFilterButtonTint();
         SessionManager.getInstance(requireContext())
@@ -475,6 +514,11 @@ public class TravellerHomeFragment extends Fragment {
             favoriteActionHelper = null;
         }
         tvNotificationBadge = null;
+        layoutWebsiteSections = null;
+        sectionHomeTours = null;
+        sectionHomeEvents = null;
+        layoutHomeEventsContainer = null;
+        sectionHomeBusinesses = null;
         super.onDestroyView();
         searchHandler.removeCallbacksAndMessages(null);
     }
@@ -552,6 +596,7 @@ public class TravellerHomeFragment extends Fragment {
         }
 
         loadFoodHighlights(forceRefresh);
+        loadWebsiteSections(forceRefresh);
         if (forceRefresh) {
             // Pull-to-refresh. The first visit is covered by onResume() so only one
             // notification request is issued per visit.
@@ -568,6 +613,7 @@ public class TravellerHomeFragment extends Fragment {
         if (isDefaultFeedMode()) {
             hasServerFilteredResult = false;
             serverFilteredItems.clear();
+            filteredHasMore = false;
             applyFilters();
             return;
         }
@@ -599,6 +645,7 @@ public class TravellerHomeFragment extends Fragment {
         if (categoryId == null && !"All".equals(selectedCategoryKey)) {
             isLoadingMore = false;
             hasServerFilteredResult = false;
+            filteredHasMore = false;
             serverFilteredItems.clear();
             applyFilters();
             return;
@@ -630,38 +677,46 @@ public class TravellerHomeFragment extends Fragment {
                         serverFilteredItems.clear();
                         serverFilteredItems.addAll(items);
                         hasServerFilteredResult = true;
+                        filteredCurrentPage = currentPage;
                         filteredTotal = total;
+                        filteredHasMore = hasMore;
                     } else if (page == 1) {
                         hasServerFilteredResult = false;
+                        filteredHasMore = false;
                     }
                     applyFilters();
                 }
         );
     }
 
+    private void loadNextPageIfNeeded() {
+        if (isLoadingMore || !hasMoreForActiveMode()) {
+            return;
+        }
+        if (isDefaultFeedMode()) {
+            isLoadingMore = true;
+            updateLoadMoreFooter();
+            DestinationRepository.getInstance().loadNextPlacesPage((destinations, fromNetwork, hasMore) -> {
+                if (!isAdded()) {
+                    return;
+                }
+                isLoadingMore = false;
+                applyFilters();
+            });
+        } else {
+            fetchFilteredPage(filteredCurrentPage + 1, false);
+        }
+    }
+
     private boolean isDefaultFeedMode() {
         return "All".equals(selectedCategoryKey) && searchQuery.isEmpty();
     }
 
-    /**
-     * Parses review counts such as "8.1k", "1,234" or "96" into a comparable number
-     * so the featured ranking can prefer the more popular destination on rating ties.
-     */
-    private static int parsePopularity(@Nullable String reviewCount) {
-        if (reviewCount == null || reviewCount.trim().isEmpty()) {
-            return 0;
+    private boolean hasMoreForActiveMode() {
+        if (isDefaultFeedMode()) {
+            return DestinationRepository.getInstance().hasMorePages();
         }
-        String value = reviewCount.trim().toLowerCase(Locale.US).replace(",", "");
-        boolean thousands = value.endsWith("k");
-        if (thousands) {
-            value = value.substring(0, value.length() - 1).trim();
-        }
-        try {
-            double parsed = Double.parseDouble(value);
-            return (int) Math.round(thousands ? parsed * 1000d : parsed);
-        } catch (NumberFormatException e) {
-            return 0;
-        }
+        return hasServerFilteredResult && filteredHasMore;
     }
 
     @Nullable
@@ -748,14 +803,6 @@ public class TravellerHomeFragment extends Fragment {
         }
 
         sortFilteredDestinations();
-        if (isDefaultFeedMode() || sortOption == SORT_RECOMMENDED) {
-            filteredDestinations.sort(FEATURED_COMPARATOR);
-        }
-        if (filteredDestinations.size() > HOME_FEATURED_LIMIT) {
-            List<Destination> featured = new ArrayList<>(filteredDestinations.subList(0, HOME_FEATURED_LIMIT));
-            filteredDestinations.clear();
-            filteredDestinations.addAll(featured);
-        }
         destinationAdapter.notifyDataSetChanged();
 
         int badgeCount;
@@ -777,6 +824,12 @@ public class TravellerHomeFragment extends Fragment {
         boolean isEmpty = filteredDestinations.isEmpty();
         rvDestinations.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
         layoutEmptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+        if (layoutWebsiteSections != null) {
+            boolean showWebsiteSections = isDefaultFeedMode()
+                    && !savedOnly
+                    && ALL_CAMBODIA.equals(selectedLocation);
+            layoutWebsiteSections.setVisibility(showWebsiteSections ? View.VISIBLE : View.GONE);
+        }
         updateLoadMoreFooter();
     }
 
@@ -784,7 +837,7 @@ public class TravellerHomeFragment extends Fragment {
         if (layoutLoadMore == null || progressLoadMore == null || getContext() == null) {
             return;
         }
-        if (isLoadingMore && !isDefaultFeedMode()) {
+        if (isLoadingMore) {
             layoutLoadMore.setVisibility(View.VISIBLE);
             progressLoadMore.setVisibility(View.VISIBLE);
         } else {
@@ -915,6 +968,7 @@ public class TravellerHomeFragment extends Fragment {
         savedOnly = false;
         hasServerFilteredResult = false;
         serverFilteredItems.clear();
+        filteredHasMore = false;
         updateFilterButtonTint();
         categoryAdapter.setSelectedKey("All");
         if (etSearch.getText() != null && etSearch.getText().length() > 0) {
@@ -1160,5 +1214,361 @@ public class TravellerHomeFragment extends Fragment {
                 .replace(R.id.navHostFragment, TravellerDestinationDetailFragment.newInstance(destination), "DETAIL")
                 .addToBackStack("DETAIL")
                 .commit();
+    }
+
+    /** Shortcut tiles and "Show all" navigation to the Plan & book screen. */
+    private void bindDiscoverShortcuts(@NonNull View root) {
+        root.findViewById(R.id.tileTours).setOnClickListener(v ->
+                TravellerNav.push(this, DiscoverListFragment.newInstance(DiscoverListFragment.KIND_TOURS)));
+        root.findViewById(R.id.tileGuides).setOnClickListener(v ->
+                TravellerNav.push(this, DiscoverListFragment.newInstance(DiscoverListFragment.KIND_GUIDES)));
+        root.findViewById(R.id.tileEvents).setOnClickListener(v ->
+                TravellerNav.push(this, DiscoverListFragment.newInstance(DiscoverListFragment.KIND_EVENTS)));
+        root.findViewById(R.id.tileBusinesses).setOnClickListener(v ->
+                TravellerNav.push(this, DiscoverListFragment.newInstance(DiscoverListFragment.KIND_BUSINESSES)));
+        root.findViewById(R.id.tileGallery).setOnClickListener(v ->
+                TravellerNav.push(this, DiscoverListFragment.newInstance(DiscoverListFragment.KIND_GALLERIES)));
+        root.findViewById(R.id.tileTrips).setOnClickListener(v ->
+                TravellerNav.pushSignedIn(this, new TripsFragment()));
+        root.findViewById(R.id.tileBookings).setOnClickListener(v ->
+                TravellerNav.pushSignedIn(this, new BookingsFragment()));
+
+        View tvShowAllPlanBook = root.findViewById(R.id.tvTogglePlanBook);
+        if (tvShowAllPlanBook != null) {
+            tvShowAllPlanBook.setOnClickListener(v ->
+                    TravellerNav.push(this, PlanAndBookFragment.newInstance()));
+        }
+    }
+
+    private void setupWebsiteSections(@NonNull View root) {
+        layoutWebsiteSections = root.findViewById(R.id.layoutWebsiteSections);
+        sectionHomeTours = root.findViewById(R.id.sectionHomeTours);
+        sectionHomeEvents = root.findViewById(R.id.sectionHomeEvents);
+        layoutHomeEventsContainer = root.findViewById(R.id.layoutHomeEventsContainer);
+        sectionHomeBusinesses = root.findViewById(R.id.sectionHomeBusinesses);
+
+        RecyclerView rvHomeTours = root.findViewById(R.id.rvHomeTours);
+        if (rvHomeTours != null) {
+            rvHomeTours.setLayoutManager(
+                    new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
+            tourShowcaseAdapter = new HomeShowcaseAdapter(tourShowcaseItems, item -> {
+                if (favoriteActionHelper != null) {
+                    favoriteActionHelper.dismiss();
+                }
+                TravellerNav.push(this, TourDetailFragment.newInstance(item.id));
+            });
+            rvHomeTours.setAdapter(tourShowcaseAdapter);
+        }
+
+        View tvSeeAllTours = root.findViewById(R.id.tvSeeAllTours);
+        if (tvSeeAllTours != null) {
+            tvSeeAllTours.setOnClickListener(v ->
+                    TravellerNav.push(this, DiscoverListFragment.newInstance(DiscoverListFragment.KIND_TOURS)));
+        }
+
+        View tvSeeAllEvents = root.findViewById(R.id.tvSeeAllEvents);
+        if (tvSeeAllEvents != null) {
+            tvSeeAllEvents.setOnClickListener(v ->
+                    TravellerNav.push(this, DiscoverListFragment.newInstance(DiscoverListFragment.KIND_EVENTS)));
+        }
+
+        RecyclerView rvHomeBusinesses = root.findViewById(R.id.rvHomeBusinesses);
+        if (rvHomeBusinesses != null) {
+            rvHomeBusinesses.setLayoutManager(
+                    new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
+            businessShowcaseAdapter = new HomeShowcaseAdapter(businessShowcaseItems, item -> {
+                if (favoriteActionHelper != null) {
+                    favoriteActionHelper.dismiss();
+                }
+                TravellerNav.push(this, BusinessDetailFragment.newInstance(item.id));
+            });
+            rvHomeBusinesses.setAdapter(businessShowcaseAdapter);
+        }
+
+        View tvSeeAllBusinesses = root.findViewById(R.id.tvSeeAllBusinesses);
+        if (tvSeeAllBusinesses != null) {
+            tvSeeAllBusinesses.setOnClickListener(v ->
+                    TravellerNav.push(this, DiscoverListFragment.newInstance(DiscoverListFragment.KIND_BUSINESSES)));
+        }
+
+        View.OnClickListener openAiChat = v -> {
+            if (getActivity() instanceof TravellerMainActivity) {
+                ((TravellerMainActivity) getActivity()).openChatTab();
+            }
+        };
+        View cardAi = root.findViewById(R.id.cardHomeAiAssistant);
+        View btnAi = root.findViewById(R.id.btnHomeAiChat);
+        if (cardAi != null) {
+            cardAi.setOnClickListener(openAiChat);
+        }
+        if (btnAi != null) {
+            btnAi.setOnClickListener(openAiChat);
+        }
+
+        View cardTrips = root.findViewById(R.id.cardHomeTripPlanner);
+        if (cardTrips != null) {
+            cardTrips.setOnClickListener(v -> TravellerNav.pushSignedIn(this, new TripsFragment()));
+        }
+        View cardBadges = root.findViewById(R.id.cardHomeBadges);
+        if (cardBadges != null) {
+            cardBadges.setOnClickListener(v -> TravellerNav.pushSignedIn(this, new AchievementsFragment()));
+        }
+
+        View btnSupport = root.findViewById(R.id.btnHomeTipsSupport);
+        if (btnSupport != null) {
+            btnSupport.setOnClickListener(v -> TravellerNav.push(this, HelpCenterFragment.newInstance()));
+        }
+
+        View rowTouristPolice = root.findViewById(R.id.rowHotlineTouristPolice);
+        if (rowTouristPolice != null) {
+            rowTouristPolice.setOnClickListener(v -> dialHotline("+855313222117"));
+        }
+        View rowPolice = root.findViewById(R.id.rowHotlinePolice);
+        if (rowPolice != null) {
+            rowPolice.setOnClickListener(v -> dialHotline("117"));
+        }
+        View rowAmbulance = root.findViewById(R.id.rowHotlineAmbulance);
+        if (rowAmbulance != null) {
+            rowAmbulance.setOnClickListener(v -> dialHotline("119"));
+        }
+    }
+
+    private void loadWebsiteSections(boolean forceRefresh) {
+        if (!forceRefresh && hasLoadedWebsiteSections
+                && (!tourShowcaseItems.isEmpty() || !homeEventObjects.isEmpty() || !businessShowcaseItems.isEmpty())) {
+            renderHomeTours();
+            renderHomeEvents();
+            renderHomeBusinesses();
+            return;
+        }
+        final int requestId = ++websiteSectionsSeq;
+        hasLoadedWebsiteSections = true;
+
+        Map<String, String> toursQuery = new HashMap<>();
+        toursQuery.put("per_page", "6");
+        JsonCall.enqueue(this, ApiClient.getTravelApi().getTours(toursQuery), new JsonCall.Result() {
+            @Override
+            public void onSuccess(@NonNull JsonObject body) {
+                if (!isAdded() || requestId != websiteSectionsSeq) {
+                    return;
+                }
+                tourShowcaseItems.clear();
+                for (JsonObject o : Json.list(JsonCall.data(body), "tours", "data", "items")) {
+                    long id = Json.id(o);
+                    if (id <= 0) {
+                        continue;
+                    }
+                    String duration = Json.str(o, "duration");
+                    if (duration.isEmpty()) {
+                        int days = Json.integer(o, "durationDays", "duration_days");
+                        if (days > 0) {
+                            duration = days + " Days";
+                        }
+                    }
+                    String location = Json.str(o, "province", "destination");
+                    if (location.isEmpty()) {
+                        location = "Cambodia";
+                    }
+                    String desc = Json.str(o, "description");
+                    if (desc.isEmpty()) {
+                        desc = getString(R.string.home_tour_default_desc);
+                    }
+                    double price = Json.num(o, "price");
+                    String priceLabel = price > 0
+                            ? Json.money(price, Json.str(o, "currency")) + " " + getString(R.string.home_per_person)
+                            : getString(R.string.home_event_free);
+                    tourShowcaseItems.add(new HomeShowcaseAdapter.ShowcaseItem(
+                            id,
+                            Json.str(o, "title", "name"),
+                            location,
+                            desc,
+                            duration,
+                            Json.num(o, "rating"),
+                            priceLabel,
+                            getString(R.string.home_tour_view),
+                            Json.str(o, "image", "image_url")
+                    ));
+                }
+                renderHomeTours();
+            }
+
+            @Override
+            public void onError(@NonNull String message) {
+                if (isAdded() && requestId == websiteSectionsSeq) {
+                    renderHomeTours();
+                }
+            }
+        });
+
+        Map<String, String> eventsQuery = new HashMap<>();
+        eventsQuery.put("per_page", "4");
+        JsonCall.enqueue(this, ApiClient.getTravelApi().getEvents(eventsQuery), new JsonCall.Result() {
+            @Override
+            public void onSuccess(@NonNull JsonObject body) {
+                if (!isAdded() || requestId != websiteSectionsSeq) {
+                    return;
+                }
+                List<JsonObject> raw = Json.list(JsonCall.data(body), "events", "data", "items");
+                raw.sort((a, b) -> {
+                    boolean aPhare = Json.str(a, "title").toLowerCase(Locale.US).contains("phare circus");
+                    boolean bPhare = Json.str(b, "title").toLowerCase(Locale.US).contains("phare circus");
+                    return Boolean.compare(bPhare, aPhare);
+                });
+                homeEventObjects.clear();
+                for (int i = 0; i < raw.size() && i < 2; i++) {
+                    homeEventObjects.add(raw.get(i));
+                }
+                renderHomeEvents();
+            }
+
+            @Override
+            public void onError(@NonNull String message) {
+                if (isAdded() && requestId == websiteSectionsSeq) {
+                    renderHomeEvents();
+                }
+            }
+        });
+
+        Map<String, String> bizQuery = new HashMap<>();
+        bizQuery.put("per_page", "6");
+        JsonCall.enqueue(this, ApiClient.getTravelApi().getBusinesses(bizQuery), new JsonCall.Result() {
+            @Override
+            public void onSuccess(@NonNull JsonObject body) {
+                if (!isAdded() || requestId != websiteSectionsSeq) {
+                    return;
+                }
+                businessShowcaseItems.clear();
+                for (JsonObject o : Json.list(JsonCall.data(body), "businesses", "data", "items")) {
+                    long id = Json.id(o);
+                    if (id <= 0) {
+                        continue;
+                    }
+                    String location = Json.str(o, "province", "address");
+                    if (location.isEmpty()) {
+                        location = "Cambodia";
+                    }
+                    String desc = Json.str(o, "description");
+                    if (desc.isEmpty()) {
+                        desc = getString(R.string.home_business_default_desc);
+                    }
+                    String priceRange = Json.str(o, "price_range");
+                    if (priceRange.isEmpty()) {
+                        priceRange = "$$";
+                    }
+                    businessShowcaseItems.add(new HomeShowcaseAdapter.ShowcaseItem(
+                            id,
+                            Json.str(o, "name", "title"),
+                            location,
+                            desc,
+                            Json.str(o, "category"),
+                            Json.num(o, "rating"),
+                            priceRange,
+                            getString(R.string.home_business_details),
+                            Json.str(o, "cover_image_url", "image_url", "image")
+                    ));
+                }
+                renderHomeBusinesses();
+            }
+
+            @Override
+            public void onError(@NonNull String message) {
+                if (isAdded() && requestId == websiteSectionsSeq) {
+                    renderHomeBusinesses();
+                }
+            }
+        });
+    }
+
+    private void renderHomeTours() {
+        if (sectionHomeTours == null || tourShowcaseAdapter == null) {
+            return;
+        }
+        tourShowcaseAdapter.notifyDataSetChanged();
+        sectionHomeTours.setVisibility(tourShowcaseItems.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    private void renderHomeBusinesses() {
+        if (sectionHomeBusinesses == null || businessShowcaseAdapter == null) {
+            return;
+        }
+        businessShowcaseAdapter.notifyDataSetChanged();
+        sectionHomeBusinesses.setVisibility(businessShowcaseItems.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    private void renderHomeEvents() {
+        if (sectionHomeEvents == null || layoutHomeEventsContainer == null || !isAdded()) {
+            return;
+        }
+        layoutHomeEventsContainer.removeAllViews();
+        if (homeEventObjects.isEmpty()) {
+            sectionHomeEvents.setVisibility(View.GONE);
+            return;
+        }
+        sectionHomeEvents.setVisibility(View.VISIBLE);
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        for (JsonObject event : homeEventObjects) {
+            View card = inflater.inflate(R.layout.item_home_event_card, layoutHomeEventsContainer, false);
+            TextView tvMonth = card.findViewById(R.id.tvEventMonth);
+            TextView tvDay = card.findViewById(R.id.tvEventDay);
+            TextView tvTitle = card.findViewById(R.id.tvEventTitle);
+            TextView tvCategory = card.findViewById(R.id.tvEventCategory);
+            TextView tvLocation = card.findViewById(R.id.tvEventLocation);
+            TextView tvDesc = card.findViewById(R.id.tvEventDesc);
+            TextView tvPrice = card.findViewById(R.id.tvEventPrice);
+
+            String[] dateParts = formatEventDateBadge(Json.str(event, "start_date", "date"));
+            tvMonth.setText(dateParts[0]);
+            tvDay.setText(dateParts[1]);
+            tvTitle.setText(Json.str(event, "title", "name"));
+
+            String cat = Json.str(event, "category");
+            tvCategory.setText(cat.isEmpty() ? getString(R.string.home_event_default_category) : cat);
+
+            String location = Json.str(event, "location", "province");
+            tvLocation.setText(location.isEmpty() ? "Cambodia" : location);
+
+            String desc = Json.str(event, "description");
+            tvDesc.setText(desc.isEmpty() ? getString(R.string.home_event_default_desc) : desc);
+
+            double price = Json.num(event, "price");
+            tvPrice.setText(price > 0
+                    ? Json.money(price, Json.str(event, "currency"))
+                    : getString(R.string.home_event_free));
+
+            long eventId = Json.id(event);
+            card.setOnClickListener(v -> {
+                if (eventId > 0) {
+                    TravellerNav.push(this, EventDetailFragment.newInstance(eventId));
+                } else {
+                    TravellerNav.push(this, DiscoverListFragment.newInstance(DiscoverListFragment.KIND_EVENTS));
+                }
+            });
+            layoutHomeEventsContainer.addView(card);
+        }
+    }
+
+    @NonNull
+    private String[] formatEventDateBadge(@NonNull String rawDate) {
+        String iso = Json.date(rawDate);
+        if (iso.length() == 10) {
+            try {
+                SimpleDateFormat parser = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+                Date parsed = parser.parse(iso);
+                if (parsed != null) {
+                    String month = new SimpleDateFormat("MMM", Locale.US).format(parsed).toUpperCase(Locale.US);
+                    String day = new SimpleDateFormat("d", Locale.US).format(parsed);
+                    return new String[]{month, day};
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return new String[]{"TBA", "--"};
+    }
+
+    private void dialHotline(@NonNull String number) {
+        try {
+            startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + number)));
+        } catch (ActivityNotFoundException ignored) {
+        }
     }
 }

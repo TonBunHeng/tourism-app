@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="40dp"
+    android:layout_marginVertical="1dp"
+    android:background="@drawable/bg_chat_session_item"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="10dp"
+    android:paddingEnd="2dp">
+
+    <ImageView
+        android:id="@+id/ivSessionIcon"
+        android:layout_width="15dp"
+        android:layout_height="15dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_chat_message_square"
+        app:tint="@color/chat_sidebar_text_muted" />
+
+    <TextView
+        android:id="@+id/tvSessionTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="9dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
+        android:maxLines="1"
+        android:textColor="@color/chat_sidebar_text_muted"
+        android:textSize="13sp" />
+
+    <ImageButton
+        android:id="@+id/btnSessionMore"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/cd_chat_session_more"
+        android:padding="8dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_chat_more_vert"
+        app:tint="@color/chat_sidebar_text_muted" />
+
+</LinearLayout>

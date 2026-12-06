@@ -269,4 +269,57 @@
     <string name="feed_action_refresh">Refresh</string>
     <string name="feed_action_retry">Retry</string>
     <string name="traveller_km_unit">km</string>
+
+    <!-- Website-Parity Home Sections -->
+    <string name="home_see_all">See All</string>
+    <string name="home_tours_eyebrow">GUIDED JOURNEYS</string>
+    <string name="home_tours_title">Curated Tour Packages</string>
+    <string name="home_tours_desc">Multi-day guided temple expeditions &amp; island escapes</string>
+    <string name="home_tour_view">View Tour</string>
+    <string name="home_per_person">/ person</string>
+    <string name="home_tour_default_desc">All-inclusive guided tour covering major highlights and local guides.</string>
+
+    <string name="home_events_eyebrow">CULTURAL CALENDAR</string>
+    <string name="home_events_title">Upcoming Festivals &amp; Events</string>
+    <string name="home_events_desc">Traditional Khmer ceremonies, festivals &amp; live shows</string>
+    <string name="home_event_details">Details</string>
+    <string name="home_event_free">Free Admission</string>
+    <string name="home_event_default_category">Cultural Festival</string>
+    <string name="home_event_default_desc">Experience traditional Khmer arts, festivities, and local culture.</string>
+
+    <string name="home_ai_badge">Grounded Tourism AI Assistant</string>
+    <string name="home_ai_title">Plan Your Dream Trip with AI</string>
+    <string name="home_ai_desc">Get instant answers on Angkor dress codes, sunrise spots, Tuk-Tuk rates, USD/KHR currency &amp; custom itineraries.</string>
+    <string name="home_ai_cta">Chat with AI Assistant</string>
+
+    <string name="home_businesses_eyebrow">HOSPITALITY &amp; SERVICES</string>
+    <string name="home_businesses_title">Verified Local Businesses</string>
+    <string name="home_businesses_desc">Trusted hotels, Khmer dining, transport &amp; artisan shops</string>
+    <string name="home_business_details">Details</string>
+    <string name="home_business_default_desc">Verified local business welcoming travelers across Cambodia.</string>
+
+    <string name="home_spotlight_trip_tag">ITINERARIES</string>
+    <string name="home_spotlight_trip_title">Trip Planner</string>
+    <string name="home_spotlight_trip_desc">Organize stops &amp; daily budgets</string>
+    <string name="home_spotlight_badge_tag">REWARDS</string>
+    <string name="home_spotlight_badge_title">Explorer Badges</string>
+    <string name="home_spotlight_badge_desc">Unlock achievements &amp; points</string>
+
+    <string name="home_tips_eyebrow">OFFICIAL TRAVELER ADVISORY</string>
+    <string name="home_tips_title">Travel Guidelines &amp; Hotlines</string>
+    <string name="home_tips_support_btn">Support</string>
+    <string name="home_tips_emergency_title">Emergency Numbers</string>
+    <string name="home_tips_tourist_police">Tourist Police</string>
+    <string name="home_tips_tourist_police_num">+855 31 322 2117</string>
+    <string name="home_tips_national_police">National Police</string>
+    <string name="home_tips_national_police_num">117</string>
+    <string name="home_tips_ambulance">Ambulance</string>
+    <string name="home_tips_ambulance_num">119</string>
+    <string name="home_tips_currency_title">Currency &amp; Cash</string>
+    <string name="home_tips_currency_desc">USD &amp; KHR accepted (~4,100 KHR = $1). Bakong KHQR is widely supported.</string>
+    <string name="home_tips_etiquette_title">Temple Etiquette</string>
+    <string name="home_tips_etiquette_desc">Cover shoulders &amp; knees inside Angkor Wat &amp; Royal Palace; remove hats inside pagodas.</string>
+
+    <string name="home_all_places_eyebrow">VISITOR FAVORITES</string>
+    <string name="home_all_places_title">Most Visited Attractions</string>
 </resources>

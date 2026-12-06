@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AI chat structured reply cards -->
+    <string name="chat_card_places_label">Recommandé pour vous</string>
+    <string name="chat_card_ask_about">Dites-m\'en plus sur %1$s</string>
+    <string name="chat_card_rating">★ %1$s</string>
+    <string name="chat_retry_hint">Touchez ↻ sur ce message pour réessayer.</string>
+    <string name="chat_suggestions_refresh_failed">Impossible de charger de nouvelles suggestions. Veuillez réessayer.</string>
+</resources>

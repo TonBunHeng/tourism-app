@@ -1,5 +1,10 @@
 package com.example.smarttourismapp.ui.notifications;
 
+import com.example.smarttourismapp.data.remote.JsonCall;
+import com.example.smarttourismapp.data.repository.NotificationRepository;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
+import com.example.smarttourismapp.ui.traveller.base.Pickers;
+import com.google.gson.JsonObject;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -120,25 +125,65 @@ public class NotificationsFragment extends Fragment {
         tabUnread = view.findViewById(R.id.tabUnread);
         btnMarkAllRead = view.findViewById(R.id.btnMarkAllRead);
 
-        adapter = new TravellerNotificationAdapter((notification, position) -> {
-            if (!notification.isRead()) {
-                markSingleRead(notification);
+        adapter = new TravellerNotificationAdapter(new TravellerNotificationAdapter.OnNotificationClickListener() {
+            @Override
+            public void onNotificationClicked(NotificationDto notification, int position) {
+                openNotification(notification);
             }
-            ModernDialog.showInfoDialog(
-                    requireContext(),
-                    R.drawable.ic_bell,
-                    (notification.getCategory() != null ? notification.getCategory() : "Notification").toUpperCase(Locale.US),
-                    notification.getTitle() != null ? notification.getTitle() : "Update",
-                    notification.getDescription() != null ? notification.getDescription() : "",
-                    null,
-                    getString(R.string.common_ok),
-                    null,
-                    null,
-                    false
-            );
+
+            @Override
+            public void onNotificationDeleteRequested(NotificationDto notification, int position) {
+                confirmDelete(notification);
+            }
         });
         rvNotifications.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvNotifications.setAdapter(adapter);
+        bindRest(view);
+    }
+
+    private void openNotification(NotificationDto notification) {
+        if (!notification.isRead()) {
+            markSingleRead(notification);
+        }
+        ModernDialog.showInfoDialog(
+                requireContext(),
+                R.drawable.ic_bell,
+                (notification.getCategory() != null ? notification.getCategory() : "Notification").toUpperCase(Locale.US),
+                notification.getTitle() != null ? notification.getTitle() : "Update",
+                notification.getDescription() != null ? notification.getDescription() : "",
+                null,
+                getString(R.string.common_ok),
+                null,
+                null,
+                false
+        );
+    }
+
+    /** Asks before deleting a notification (web: Notifications → delete). */
+    private void confirmDelete(NotificationDto notification) {
+        Pickers.confirm(requireContext(), getString(R.string.notif_delete_title),
+                notification.getTitle() != null ? notification.getTitle() : "",
+                getString(R.string.dc_delete), true, () -> deleteNotification(notification));
+    }
+
+    private void deleteNotification(NotificationDto notification) {
+        JsonCall.enqueue(this, ApiClient.getTravelApi().deleteNotification(notification.getId()), new JsonCall.Result() {
+            @Override
+            public void onSuccess(@NonNull JsonObject body) {
+                allNotifications.remove(notification);
+                applyFilter();
+                NotificationRepository.getInstance().fetchUnreadCount(true, null);
+                ActionMessage.showSuccess(NotificationsFragment.this, getString(R.string.notif_deleted));
+            }
+
+            @Override
+            public void onError(@NonNull String message) {
+                ActionMessage.showError(NotificationsFragment.this, message);
+            }
+        });
+    }
+
+    private void bindRest(@NonNull View view) {
 
         view.findViewById(R.id.ivBack).setOnClickListener(v ->
                 requireActivity().getOnBackPressedDispatcher().onBackPressed()

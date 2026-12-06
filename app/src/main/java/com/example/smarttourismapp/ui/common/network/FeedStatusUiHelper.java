@@ -2,7 +2,6 @@ package com.example.smarttourismapp.ui.common.network;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -73,9 +72,11 @@ public final class FeedStatusUiHelper {
         switch (state.getStatus()) {
             case NEW_FEED_AVAILABLE:
                 styleFloatingPill(
+                        context,
                         cardPill,
                         ContextCompat.getColor(context, R.color.floating_pill_feed_bg),
                         ContextCompat.getColor(context, R.color.floating_pill_feed_stroke),
+                        ContextCompat.getColor(context, R.color.msg_info_accent),
                         ivIcon,
                         progress,
                         tvPill,
@@ -91,9 +92,11 @@ public final class FeedStatusUiHelper {
                         || prevStatus == DestinationRepository.FeedStatus.NEW_FEED_AVAILABLE
                         || prevStatus == DestinationRepository.FeedStatus.ERROR) {
                     styleFloatingPill(
+                            context,
                             cardPill,
                             ContextCompat.getColor(context, R.color.floating_pill_dark_bg),
                             ContextCompat.getColor(context, R.color.floating_pill_dark_stroke),
+                            ContextCompat.getColor(context, R.color.msg_info_accent),
                             ivIcon,
                             progress,
                             tvPill,
@@ -113,9 +116,11 @@ public final class FeedStatusUiHelper {
                             ? context.getString(R.string.feed_status_updated_new_count, state.getNewCountHint())
                             : context.getString(R.string.feed_status_updated_now);
                     styleFloatingPill(
+                            context,
                             cardPill,
                             ContextCompat.getColor(context, R.color.floating_pill_online_bg),
                             ContextCompat.getColor(context, R.color.floating_pill_online_stroke),
+                            ContextCompat.getColor(context, R.color.msg_success_accent),
                             ivIcon,
                             progress,
                             tvPill,
@@ -134,9 +139,11 @@ public final class FeedStatusUiHelper {
 
             case ERROR:
                 styleFloatingPill(
+                        context,
                         cardPill,
                         ContextCompat.getColor(context, R.color.floating_pill_error_bg),
                         ContextCompat.getColor(context, R.color.floating_pill_error_stroke),
+                        ContextCompat.getColor(context, R.color.msg_error_accent),
                         ivIcon,
                         progress,
                         tvPill,
@@ -156,9 +163,11 @@ public final class FeedStatusUiHelper {
     }
 
     private static void styleFloatingPill(
+            @NonNull Context context,
             @Nullable MaterialCardView cardPill,
             int bgColor,
             int strokeColor,
+            int accentColor,
             @Nullable ImageView ivIcon,
             @Nullable ProgressBar progress,
             @Nullable TextView tvPill,
@@ -172,19 +181,20 @@ public final class FeedStatusUiHelper {
         }
         if (progress != null) {
             progress.setVisibility(showProgress ? View.VISIBLE : View.GONE);
+            progress.setIndeterminateTintList(ColorStateList.valueOf(accentColor));
         }
         if (ivIcon != null) {
             if (!showProgress && iconRes != 0) {
                 ivIcon.setVisibility(View.VISIBLE);
                 ivIcon.setImageResource(iconRes);
-                ivIcon.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+                ivIcon.setImageTintList(ColorStateList.valueOf(accentColor));
             } else {
                 ivIcon.setVisibility(View.GONE);
             }
         }
         if (tvPill != null) {
             tvPill.setText(text);
-            tvPill.setTextColor(Color.WHITE);
+            tvPill.setTextColor(ContextCompat.getColor(context, R.color.traveller_text_dark));
         }
     }
 

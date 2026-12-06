@@ -8,24 +8,27 @@
     android:orientation="vertical"
     tools:context=".ui.business.BusinessProfileFragment">
 
-    <!-- Top Navy Header (Balanced with TravellerProfileFragment) -->
+    <!-- Top Header (Balanced with TravellerProfileFragment) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/traveller_navy"
+        android:minHeight="76dp"
+        android:background="@color/traveller_screen_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
-        android:paddingTop="18dp"
+        android:paddingTop="14dp"
         android:paddingBottom="18dp">
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="@string/biz_account_title"
-            android:textColor="#FFFFFF"
-            android:textSize="24sp"
+            android:textColor="@color/traveller_text_dark"
+            android:textSize="21sp"
             android:textStyle="bold" />
 
         <FrameLayout
@@ -42,7 +45,8 @@
                 android:layout_height="22dp"
                 android:layout_gravity="center"
                 android:contentDescription="@string/cd_notifications"
-                android:src="@drawable/ic_bell" />
+                android:src="@drawable/ic_bell"
+                app:tint="@color/traveller_text_dark" />
 
             <View
                 android:id="@+id/viewProfileNotifDot"
@@ -64,7 +68,7 @@
             android:padding="9dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_profile_settings"
-            app:tint="#FFFFFF" />
+            app:tint="@color/traveller_text_dark" />
 
     </LinearLayout>
 

@@ -57,10 +57,12 @@ public class TravellerMainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        int screenBg = ContextCompat.getColor(this, R.color.traveller_screen_bg);
+        int navyColor = ContextCompat.getColor(this, R.color.traveller_navy);
         EdgeToEdge.enable(
                 this,
-                SystemBarStyle.dark(ContextCompat.getColor(this, R.color.traveller_navy)),
-                SystemBarStyle.dark(ContextCompat.getColor(this, R.color.traveller_navy))
+                SystemBarStyle.auto(screenBg, screenBg),
+                SystemBarStyle.dark(navyColor)
         );
         setContentView(R.layout.activity_traveller_main);
 
@@ -144,6 +146,10 @@ public class TravellerMainActivity extends AppCompatActivity {
 
     public void openExploreTab() {
         switchTab(TAB_EXPLORE, exploreFragment, "EXPLORE");
+    }
+
+    public void openChatTab() {
+        switchTab(TAB_CHAT, chatFragment, "CHAT");
     }
 
     /**

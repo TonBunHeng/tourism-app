@@ -8,11 +8,12 @@
     android:orientation="vertical"
     tools:context=".ui.business.BusinessSupportFragment">
 
-    <!-- Top Navy Header -->
+    <!-- Top Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/traveller_navy"
+        android:minHeight="74dp"
+        android:background="@color/traveller_screen_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="18dp"
@@ -23,7 +24,7 @@
             android:id="@+id/btnBack"
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:background="@drawable/bg_circle_white"
+            android:background="@drawable/bg_header_btn"
             android:contentDescription="@string/cd_back"
             android:padding="9dp"
             android:scaleType="centerInside"
@@ -43,7 +44,7 @@
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.06"
                 android:text="BUSINESS / HELP DESK"
-                android:textColor="#94B8E0"
+                android:textColor="@color/app_dialog_accent"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -52,8 +53,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="Owner Support"
-                android:textColor="#FFFFFF"
-                android:textSize="20sp"
+                android:textColor="@color/traveller_text_dark"
+                android:textSize="19sp"
                 android:textStyle="bold" />
 
         </LinearLayout>

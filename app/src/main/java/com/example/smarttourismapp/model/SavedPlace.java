@@ -22,6 +22,9 @@ public class SavedPlace {
     private final int imageResId;
     private final String imageUrl;
     private boolean saved;
+    /** Server favorite id (0 for local-only saves); needed to toggle "visited". */
+    private long favoriteId;
+    private boolean visited;
 
     public SavedPlace(
             String id,
@@ -170,5 +173,21 @@ public class SavedPlace {
                 null,
                 saved
         );
+    }
+
+    public long getFavoriteId() {
+        return favoriteId;
+    }
+
+    public void setFavoriteId(long favoriteId) {
+        this.favoriteId = favoriteId;
+    }
+
+    public boolean isVisited() {
+        return visited;
+    }
+
+    public void setVisited(boolean visited) {
+        this.visited = visited;
     }
 }

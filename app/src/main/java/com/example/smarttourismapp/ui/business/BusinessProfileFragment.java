@@ -365,16 +365,25 @@ public class BusinessProfileFragment extends Fragment {
         if (uri == null || getContext() == null) {
             return;
         }
-        File compressed = MultipartImageHelper.prepareCompressedImageFile(
+        MultipartImageHelper.prepareCompressedImageFileAsync(
                 requireContext(),
                 uri,
                 "owner_avatar.jpg",
-                true
+                true,
+                compressed -> {
+                    if (!isAdded() || getView() == null) {
+                        return;
+                    }
+                    if (compressed == null) {
+                        Toast.makeText(requireContext(), "Could not load selected image", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    applySelectedAvatar(compressed);
+                }
         );
-        if (compressed == null) {
-            Toast.makeText(requireContext(), "Could not load selected image", Toast.LENGTH_SHORT).show();
-            return;
-        }
+    }
+
+    private void applySelectedAvatar(@NonNull File compressed) {
         new ProfilePreferences(requireContext()).setPhotoUri(compressed.getAbsolutePath());
         ivOwnerAvatar.setImageURI(null);
         ivOwnerAvatar.setImageURI(Uri.fromFile(compressed));

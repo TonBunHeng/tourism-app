@@ -65,6 +65,7 @@
     <!-- Bottom Navigation -->
     <string name="nav_home">Accueil</string>
     <string name="nav_explore">Explorer</string>
+    <string name="nav_chat">Discussion</string>
     <string name="nav_saved">Enregistré</string>
     <string name="nav_profile">Profil</string>
 
@@ -246,4 +247,89 @@
     <string name="feed_action_refresh">Actualiser</string>
     <string name="feed_action_retry">Réessayer</string>
     <string name="traveller_km_unit">km</string>
+
+    <!-- AI chat -->
+    <string name="chat_title">AngkorVers AI</string>
+    <string name="chat_subtitle">En ligne</string>
+    <string name="chat_status_online">En ligne</string>
+    <string name="chat_badge_expert">Expert UNESCO</string>
+    <string name="chat_reset">Réinitialiser</string>
+    <string name="chat_date_today">Aujourd\'hui</string>
+    <string name="chat_just_now">À l\'instant</string>
+    <string name="chat_suggested_queries_label">✨ SUJETS SUGGÉRÉS</string>
+    <string name="chat_refresh">Actualiser</string>
+    <string name="chat_hero_title">Que puis-je vous aider à explorer ou à résoudre aujourd\'hui ?</string>
+    <string name="chat_hero_subtitle">Culture générale, programmation, mathématiques, traduction et expertise approfondie du Cambodge.</string>
+    <string name="chat_input_hint">Écrire à AngkorVers AI…</string>
+    <string-array name="chat_default_suggestions">
+        <item>🌴 Koh Rong &amp; escapades sur les îles paradisiaques</item>
+        <item>💸 Budget de voyage &amp; conseils sur la monnaie au Cambodge</item>
+        <item>🏛️ Explorer Angkor Wat &amp; les meilleurs spots au lever du soleil</item>
+        <item>🧭 Train de bambou de Battambang &amp; grottes aux chauves-souris</item>
+    </string-array>
+    <string name="chat_error_network">Impossible de se connecter au serveur AngkorVers AI. Vérifiez votre connexion et réessayez.</string>
+    <string name="chat_error_general">Désolé, je ne peux pas traiter votre demande pour le moment. Veuillez réessayer.</string>
+    <string name="chat_welcome_message">Choum Reap Sour, linart ! 🙏 Je suis votre guide de voyage IA au Cambodge. Que vous cherchiez des reflets secrets de temples au lever du soleil, des bateaux rapides pour Koh Rong ou des itinéraires sur mesure entre Siem Reap &amp; Phnom Penh, je suis prêt à vous aider !</string>
+    <string name="chat_sample_user_query">Pouvez-vous me recommander le meilleur itinéraire d\'une journée aux temples d\'Angkor en commençant par le lever du soleil ?</string>
+    <string name="chat_sample_itinerary_badge">Route du patrimoine</string>
+    <string name="chat_sample_itinerary_title">Merveilles d\'Angkor en 1 jour</string>
+    <string name="chat_sample_itinerary_duration">Journée • ~8\nh</string>
+    <string name="chat_sample_itinerary_body">Voici l\'ordre idéal pour éviter la foule, admirer les reflets des temples et découvrir les merveilles classées à l\'UNESCO :\n\n• 5h00 — Lever du soleil sur Angkor Wat, au bassin nord\n• 7h30 — Porte sud d\'Angkor Thom &amp; visages souriants du Bayon\n• 10h00 — Ta Prohm (temple de la jungle) avant la chaleur de midi\n• 16h30 — Coucher du soleil panoramique au Phnom Bakheng</string>
+    <string name="cd_chat_menu">Plus d\'options</string>
+    <string name="cd_chat_attach">Suggestions rapides</string>
+    <string name="cd_chat_send">Envoyer le message</string>
+    <string name="cd_chat_ai_avatar">Avatar du guide de voyage IA</string>
+
+    <!-- Website-Parity Home Sections -->
+    <string name="home_see_all">Tout voir</string>
+    <string name="home_tours_eyebrow">CIRCUITS GUIDÉS</string>
+    <string name="home_tours_title">Circuits &amp; forfaits organisés</string>
+    <string name="home_tours_desc">Expéditions guidées aux temples &amp; escapades insulaires</string>
+    <string name="home_tour_view">Voir le circuit</string>
+    <string name="home_per_person">/ pers.</string>
+    <string name="home_tour_default_desc">Circuit guidé tout compris couvrant les sites majeurs avec guide local.</string>
+
+    <string name="home_events_eyebrow">AGENDA CULTUREL</string>
+    <string name="home_events_title">Festivals &amp; événements à venir</string>
+    <string name="home_events_desc">Cérémonies khmères traditionnelles, festivals &amp; spectacles</string>
+    <string name="home_event_details">Détails</string>
+    <string name="home_event_free">Entrée gratuite</string>
+    <string name="home_event_default_category">Festival culturel</string>
+    <string name="home_event_default_desc">Découvrez les arts traditionnels khmers, les festivités et la culture locale.</string>
+
+    <string name="home_ai_badge">Assistant de voyage IA</string>
+    <string name="home_ai_title">Planifiez votre voyage au Cambodge avec l\'IA</string>
+    <string name="home_ai_desc">Obtenez des réponses sur les codes vestimentaires d\'Angkor, les levers de soleil, les tarifs tuk-tuk, la devise USD/KHR &amp; des itinéraires.</string>
+    <string name="home_ai_cta">Discuter avec l\'assistant IA</string>
+
+    <string name="home_businesses_eyebrow">HOSPITALITÉ &amp; SERVICES</string>
+    <string name="home_businesses_title">Partenaires locaux vérifiés</string>
+    <string name="home_businesses_desc">Hôtels de charme, cuisine khmère, transports &amp; boutiques artisanales</string>
+    <string name="home_business_details">Détails</string>
+    <string name="home_business_default_desc">Établissement local vérifié accueillant les voyageurs au Cambodge.</string>
+
+    <string name="home_spotlight_trip_tag">ITINÉRAIRES</string>
+    <string name="home_spotlight_trip_title">Planificateur</string>
+    <string name="home_spotlight_trip_desc">Organisez vos étapes &amp; budgets</string>
+    <string name="home_spotlight_badge_tag">RÉCOMPENSES</string>
+    <string name="home_spotlight_badge_title">Badges explorateur</string>
+    <string name="home_spotlight_badge_desc">Débloquez badges &amp; points</string>
+
+    <string name="home_tips_eyebrow">CONSEILS AUX VOYAGEURS</string>
+    <string name="home_tips_title">Conseils &amp; numéros d\'urgence</string>
+    <string name="home_tips_support_btn">Support</string>
+    <string name="home_tips_emergency_title">Numéros d\'urgence</string>
+    <string name="home_tips_tourist_police">Police touristique</string>
+    <string name="home_tips_tourist_police_num">+855 31 322 2117</string>
+    <string name="home_tips_national_police">Police nationale</string>
+    <string name="home_tips_national_police_num">117</string>
+    <string name="home_tips_ambulance">Ambulance</string>
+    <string name="home_tips_ambulance_num">119</string>
+    <string name="home_tips_currency_title">Devise &amp; paiements</string>
+    <string name="home_tips_currency_desc">USD et Riel (KHR) acceptés (~4 100 KHR = 1 $). Bakong KHQR très répandu.</string>
+    <string name="home_tips_etiquette_title">Étiquette des temples</string>
+    <string name="home_tips_etiquette_desc">Couvrez épaules et genoux à Angkor Wat &amp; au Palais Royal ; retirez votre chapeau dans les pagodes.</string>
+
+    <string name="home_all_places_eyebrow">FAVORIS DES VISITEURS</string>
+    <string name="home_all_places_title">Attractions les plus visitées</string>
 </resources>

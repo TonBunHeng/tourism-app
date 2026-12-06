@@ -52,6 +52,7 @@ public final class ApiClient {
 
     private static volatile Retrofit retrofit;
     private static volatile ApiService apiService;
+    private static volatile TravelApi travelApi;
     private static volatile Retrofit aiRetrofit;
     private static volatile AiApiService aiApiService;
     private static Context appContext;
@@ -234,6 +235,17 @@ public final class ApiClient {
             }
         }
         return apiService;
+    }
+
+    public static TravelApi getTravelApi() {
+        if (travelApi == null) {
+            synchronized (ApiClient.class) {
+                if (travelApi == null) {
+                    travelApi = getRetrofit().create(TravelApi.class);
+                }
+            }
+        }
+        return travelApi;
     }
 
     public static Retrofit getAiRetrofit() {

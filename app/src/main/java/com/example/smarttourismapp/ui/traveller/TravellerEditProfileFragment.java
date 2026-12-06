@@ -363,19 +363,24 @@ public class TravellerEditProfileFragment extends Fragment {
         if (uri == null || getContext() == null) {
             return;
         }
-        File outFile = MultipartImageHelper.prepareCompressedImageFile(
+        MultipartImageHelper.prepareCompressedImageFileAsync(
                 requireContext(),
                 uri,
                 "profile_avatar.jpg",
-                true
+                true,
+                outFile -> {
+                    if (!isAdded() || getView() == null) {
+                        return;
+                    }
+                    if (outFile == null) {
+                        showToast("Could not load selected image");
+                        return;
+                    }
+                    pendingPhotoUri = outFile.getAbsolutePath();
+                    hasPendingPhotoUpload = true;
+                    updateAvatarPreview();
+                }
         );
-        if (outFile == null) {
-            showToast("Could not load selected image");
-            return;
-        }
-        pendingPhotoUri = outFile.getAbsolutePath();
-        hasPendingPhotoUpload = true;
-        updateAvatarPreview();
     }
 
     private void showDobPicker() {

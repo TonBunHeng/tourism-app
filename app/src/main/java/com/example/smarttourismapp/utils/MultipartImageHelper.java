@@ -6,15 +6,22 @@ import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
 import android.media.ExifInterface;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 
+import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
+import androidx.annotation.WorkerThread;
 import androidx.core.content.FileProvider;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
@@ -26,6 +33,20 @@ public final class MultipartImageHelper {
     private static final int JPEG_QUALITY = 85;
     private static final MediaType MEDIA_TYPE_JPEG = MediaType.parse("image/jpeg");
     private static final MediaType MEDIA_TYPE_TEXT = MediaType.parse("text/plain");
+
+    /** Decoding and compressing photos is too slow for the main thread, so it runs here. */
+    private static final ExecutorService IMAGE_EXECUTOR = Executors.newSingleThreadExecutor();
+
+    /** Created on first use so plain JVM unit tests can load this class. */
+    private static final class MainHandlerHolder {
+        static final Handler INSTANCE = new Handler(Looper.getMainLooper());
+    }
+
+    /** Receives the compressed file (or {@code null} on failure) on the main thread. */
+    public interface ImageReadyCallback {
+        @MainThread
+        void onImageReady(@Nullable File compressedFile);
+    }
 
     private MultipartImageHelper() {
     }
@@ -44,6 +65,26 @@ public final class MultipartImageHelper {
         );
     }
 
+    /**
+     * Compresses the image on a background thread and delivers the result on the main thread.
+     * Callers must check that their fragment is still attached before touching views.
+     */
+    @MainThread
+    public static void prepareCompressedImageFileAsync(
+            @NonNull Context context,
+            @NonNull Uri sourceUri,
+            @NonNull String targetFileName,
+            boolean storeInFilesDir,
+            @NonNull ImageReadyCallback callback
+    ) {
+        Context appContext = context.getApplicationContext();
+        IMAGE_EXECUTOR.execute(() -> {
+            File result = prepareCompressedImageFile(appContext, sourceUri, targetFileName, storeInFilesDir);
+            MainHandlerHolder.INSTANCE.post(() -> callback.onImageReady(result));
+        });
+    }
+
+    @WorkerThread
     @Nullable
     public static File prepareCompressedImageFile(
             @NonNull Context context,
@@ -65,14 +106,9 @@ public final class MultipartImageHelper {
                 return null;
             }
 
-            int sampleSize = 1;
-            while ((boundsOptions.outWidth / sampleSize) > MAX_IMAGE_DIMENSION
-                    || (boundsOptions.outHeight / sampleSize) > MAX_IMAGE_DIMENSION) {
-                sampleSize *= 2;
-            }
-
             BitmapFactory.Options decodeOptions = new BitmapFactory.Options();
-            decodeOptions.inSampleSize = sampleSize;
+            decodeOptions.inSampleSize = calculateInSampleSize(
+                    boundsOptions.outWidth, boundsOptions.outHeight, MAX_IMAGE_DIMENSION);
 
             Bitmap bitmap;
             try (InputStream decodeStream = context.getContentResolver().openInputStream(sourceUri)) {
@@ -173,20 +209,44 @@ public final class MultipartImageHelper {
         }
     }
 
+    /**
+     * Smallest power-of-two sample size that brings both sides down to {@code maxDimension} or less.
+     */
+    @VisibleForTesting
+    static int calculateInSampleSize(int width, int height, int maxDimension) {
+        int sampleSize = 1;
+        while ((width / sampleSize) > maxDimension || (height / sampleSize) > maxDimension) {
+            sampleSize *= 2;
+        }
+        return sampleSize;
+    }
+
+    /**
+     * Target {width, height} that fits inside {@code maxDimension} while keeping the aspect ratio.
+     * Returns the original size when it already fits.
+     */
+    @VisibleForTesting
+    @NonNull
+    static int[] calculateScaledSize(int width, int height, int maxDimension) {
+        if (width <= maxDimension && height <= maxDimension) {
+            return new int[]{width, height};
+        }
+        float ratio = Math.min((float) maxDimension / width, (float) maxDimension / height);
+        return new int[]{
+                Math.max(1, Math.round(width * ratio)),
+                Math.max(1, Math.round(height * ratio))
+        };
+    }
+
     @NonNull
     private static Bitmap scaleDownIfNeeded(@NonNull Bitmap source) {
         int width = source.getWidth();
         int height = source.getHeight();
-        if (width <= MAX_IMAGE_DIMENSION && height <= MAX_IMAGE_DIMENSION) {
+        int[] target = calculateScaledSize(width, height, MAX_IMAGE_DIMENSION);
+        if (target[0] == width && target[1] == height) {
             return source;
         }
-        float ratio = Math.min(
-                (float) MAX_IMAGE_DIMENSION / width,
-                (float) MAX_IMAGE_DIMENSION / height
-        );
-        int targetWidth = Math.max(1, Math.round(width * ratio));
-        int targetHeight = Math.max(1, Math.round(height * ratio));
-        Bitmap scaled = Bitmap.createScaledBitmap(source, targetWidth, targetHeight, true);
+        Bitmap scaled = Bitmap.createScaledBitmap(source, target[0], target[1], true);
         if (scaled != source) {
             source.recycle();
         }

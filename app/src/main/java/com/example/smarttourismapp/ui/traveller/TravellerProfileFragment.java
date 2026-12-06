@@ -1,5 +1,12 @@
 package com.example.smarttourismapp.ui.traveller;
 
+import com.example.smarttourismapp.ui.traveller.account.AchievementsFragment;
+import com.example.smarttourismapp.ui.traveller.account.DeletionRequestFragment;
+import com.example.smarttourismapp.ui.traveller.account.HelpCenterFragment;
+import com.example.smarttourismapp.ui.traveller.base.TravellerNav;
+import com.example.smarttourismapp.ui.traveller.booking.BookingsFragment;
+import com.example.smarttourismapp.ui.traveller.booking.PaymentsFragment;
+import com.example.smarttourismapp.ui.traveller.trips.TripsFragment;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -94,7 +101,12 @@ public class TravellerProfileFragment extends Fragment {
         rowNotifications.setOnClickListener(v -> openNotifications());
         rowLanguage.setOnClickListener(v -> showLanguagePicker());
         rowAppearance.setOnClickListener(v -> showAppearancePicker());
-        rowHelpSupport.setOnClickListener(v -> showHelpSupportDialog());
+        rowHelpSupport.setOnClickListener(v -> TravellerNav.push(this, HelpCenterFragment.newInstance()));
+        view.findViewById(R.id.rowMyBookings).setOnClickListener(v -> TravellerNav.pushSignedIn(this, new BookingsFragment()));
+        view.findViewById(R.id.rowMyTrips).setOnClickListener(v -> TravellerNav.pushSignedIn(this, new TripsFragment()));
+        view.findViewById(R.id.rowPaymentHistory).setOnClickListener(v -> TravellerNav.pushSignedIn(this, new PaymentsFragment()));
+        view.findViewById(R.id.rowAchievements).setOnClickListener(v -> TravellerNav.pushSignedIn(this, new AchievementsFragment()));
+        view.findViewById(R.id.rowDeleteAccount).setOnClickListener(v -> TravellerNav.pushSignedIn(this, DeletionRequestFragment.newInstance()));
         rowAbout.setOnClickListener(v -> showAboutDialog());
         btnClearCache.setOnClickListener(v -> handleClearCache());
         if (cardSignOut != null) {
@@ -268,24 +280,6 @@ public class TravellerProfileFragment extends Fragment {
                 getString(R.string.common_open_settings),
                 this::openSettings,
                 getString(R.string.common_close),
-                false
-        );
-    }
-
-    private void showHelpSupportDialog() {
-        ModernDialog.showInfoDialog(
-                requireContext(),
-                R.drawable.ic_profile_support,
-                getString(R.string.dialog_support_title),
-                getString(R.string.profile_menu_help_title),
-                getString(R.string.dialog_support_msg),
-                new String[]{
-                        "Email: support@smarttourism.kh",
-                        "Hours: Daily 8:00 AM – 8:00 PM ICT"
-                },
-                getString(R.string.common_got_it),
-                null,
-                null,
                 false
         );
     }

@@ -17,6 +17,8 @@ import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.remote.ApiClient;
 import com.example.smarttourismapp.model.SavedPlace;
 
+import com.example.smarttourismapp.ui.traveller.base.UiKit;
+
 import java.util.List;
 import java.util.Locale;
 
@@ -25,6 +27,10 @@ public class SavedPlaceAdapter extends RecyclerView.Adapter<SavedPlaceAdapter.Vi
     public interface OnSavedPlaceListener {
         void onPlaceClicked(SavedPlace place);
         void onHeartToggled(SavedPlace place, int position);
+
+        /** Marks a server-synced favorite as visited / not visited. */
+        default void onVisitedToggled(SavedPlace place, int position) {
+        }
     }
 
     private final List<SavedPlace> places;
@@ -88,6 +94,22 @@ public class SavedPlaceAdapter extends RecyclerView.Adapter<SavedPlaceAdapter.Vi
             }
         });
 
+        if (item.getFavoriteId() > 0) {
+            holder.btnVisited.setVisibility(View.VISIBLE);
+            holder.btnVisited.setText(item.isVisited()
+                    ? R.string.saved_visited : R.string.saved_mark_visited);
+            UiKit.stylePill(holder.btnVisited, item.isVisited() ? UiKit.Tone.SUCCESS : UiKit.Tone.NEUTRAL);
+            holder.btnVisited.setOnClickListener(v -> {
+                int pos = holder.getBindingAdapterPosition();
+                if (pos != RecyclerView.NO_POSITION && listener != null) {
+                    listener.onVisitedToggled(item, pos);
+                }
+            });
+        } else {
+            holder.btnVisited.setVisibility(View.GONE);
+            holder.btnVisited.setOnClickListener(null);
+        }
+
         View.OnClickListener openDetail = v -> {
             if (listener != null) {
                 listener.onPlaceClicked(item);
@@ -108,6 +130,7 @@ public class SavedPlaceAdapter extends RecyclerView.Adapter<SavedPlaceAdapter.Vi
         final TextView tvPlaceTitle;
         final ImageButton btnHeart;
         final TextView tvPlaceLocation;
+        final TextView btnVisited;
         final TextView tvRating;
         final TextView tvReviewCount;
         final TextView tvCategoryTag;
@@ -122,6 +145,7 @@ public class SavedPlaceAdapter extends RecyclerView.Adapter<SavedPlaceAdapter.Vi
             tvPlaceTitle = itemView.findViewById(R.id.tvPlaceTitle);
             btnHeart = itemView.findViewById(R.id.btnHeart);
             tvPlaceLocation = itemView.findViewById(R.id.tvPlaceLocation);
+            btnVisited = itemView.findViewById(R.id.btnVisited);
             tvRating = itemView.findViewById(R.id.tvRating);
             tvReviewCount = itemView.findViewById(R.id.tvReviewCount);
             tvCategoryTag = itemView.findViewById(R.id.tvCategoryTag);

@@ -7,6 +7,8 @@
         <item name="colorOnSurface">@color/traveller_text_dark</item>
         <item name="colorSurfaceContainerHigh">@color/traveller_card_bg</item>
         <item name="colorOutline">@color/app_border</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="elevationOverlayColor">@android:color/transparent</item>
         <item name="android:colorBackground">@color/background</item>
         <item name="android:windowBackground">@color/background</item>
     </style>

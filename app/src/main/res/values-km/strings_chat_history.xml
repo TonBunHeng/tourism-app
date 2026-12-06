@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_new_chat">កិច្ចសន្ទនាថ្មី</string>
+    <string name="chat_history_title">ប្រវត្តិសន្ទនា</string>
+    <string name="chat_search_hint">ស្វែងរកកិច្ចសន្ទនា...</string>
+    <string name="chat_history_empty">មិនមានប្រវត្តិសន្ទនាទេ</string>
+    <string name="chat_rename">ប្តូរឈ្មោះ</string>
+    <string name="chat_delete">លុបកិច្ចសន្ទនា</string>
+    <string name="chat_rename_title">ប្តូរឈ្មោះកិច្ចសន្ទនា</string>
+    <string name="chat_delete_confirm">តើអ្នកប្រាកដជាចង់លុបកិច្ចសន្ទនានេះមែនទេ?</string>
+    <string name="chat_dialog_cancel">បោះបង់</string>
+    <string name="chat_dialog_save">រក្សាទុក</string>
+    <string name="chat_deleted">បានលុបកិច្ចសន្ទនា</string>
+    <string name="chat_new_started">បានចាប់ផ្តើមកិច្ចសន្ទនាថ្មី</string>
+    <string name="chat_editing_message">កំពុងកែសារ…</string>
+    <string name="chat_account_tourist">គណនីទេសចរណ៍</string>
+    <string name="chat_account_business">ម្ចាស់អាជីវកម្ម</string>
+    <string name="chat_account_guest">ភ្ញៀវ · រក្សាទុកលើឧបករណ៍នេះ</string>
+    <string name="chat_guest_name">អ្នកធ្វើដំណើរ</string>
+    <string name="cd_chat_history">បើកប្រវត្តិសន្ទនា</string>
+    <string name="cd_chat_session_more">ជម្រើសកិច្ចសន្ទនា</string>
+    <string name="cd_chat_clear_search">សម្អាតការស្វែងរក</string>
+</resources>

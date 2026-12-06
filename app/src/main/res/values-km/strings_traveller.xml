@@ -279,4 +279,57 @@
     <string name="feed_action_refresh">ផ្ទុកឡើងវិញ</string>
     <string name="feed_action_retry">សាកល្បង</string>
     <string name="traveller_km_unit">គ.ម.</string>
+
+    <!-- Website-Parity Home Sections -->
+    <string name="home_see_all">មើលទាំងអស់</string>
+    <string name="home_tours_eyebrow">ដំណើរកម្សាន្តមានមគ្គុទ្ទេសក៍</string>
+    <string name="home_tours_title">កញ្ចប់ទេសចរណ៍ពិសេស</string>
+    <string name="home_tours_desc">ដំណើរទស្សនាប្រាសាទ និងកោះជាមួយមគ្គុទ្ទេសក៍</string>
+    <string name="home_tour_view">មើលកញ្ចប់</string>
+    <string name="home_per_person">/ ម្នាក់</string>
+    <string name="home_tour_default_desc">កញ្ចប់ដំណើរកម្សាន្តពេញលេញជាមួយមគ្គុទ្ទេសក៍ក្នុងស្រុក។</string>
+
+    <string name="home_events_eyebrow">ប្រតិទិនវប្បធម៌</string>
+    <string name="home_events_title">ពិធីបុណ្យ និងព្រឹត្តិការណ៍នាពេលខាងមុខ</string>
+    <string name="home_events_desc">ពិធីបុណ្យប្រពៃណីខ្មែរ និងកម្មវិធីសម្តែងផ្សេងៗ</string>
+    <string name="home_event_details">ព័ត៌មានលម្អិត</string>
+    <string name="home_event_free">ចូលទស្សនាដោយឥតគិតថ្លៃ</string>
+    <string name="home_event_default_category">ពិធីបុណ្យវប្បធម៌</string>
+    <string name="home_event_default_desc">ទទួលយកបទពិសោធន៍សិល្បៈ និងវប្បធម៌ប្រពៃណីខ្មែរ។</string>
+
+    <string name="home_ai_badge">ជំនួយការទេសចរណ៍ AI</string>
+    <string name="home_ai_title">រៀបចំផែនការធ្វើដំណើរជាមួយ AI</string>
+    <string name="home_ai_desc">សួរអំពីការស្លៀកពាក់នៅអង្គរ កន្លែងមើលថ្ងៃរះ តម្លៃតុតុ រូបិយប័ណ្ណ USD/KHR និងគម្រោងដំណើរ។</string>
+    <string name="home_ai_cta">ជជែកជាមួយជំនួយការ AI</string>
+
+    <string name="home_businesses_eyebrow">បដិសណ្ឋារកិច្ច និងសេវាកម្ម</string>
+    <string name="home_businesses_title">អាជីវកម្មក្នុងស្រុកដែលបានផ្ទៀងផ្ទាត់</string>
+    <string name="home_businesses_desc">សណ្ឋាគារ ភោជនីយដ្ឋានខ្មែរ ការដឹកជញ្ជូន និងហាងសិប្បកម្ម</string>
+    <string name="home_business_details">ព័ត៌មានលម្អិត</string>
+    <string name="home_business_default_desc">អាជីវកម្មក្នុងស្រុកដែលទទួលស្វាគមន៍ភ្ញៀវទេសចរ។</string>
+
+    <string name="home_spotlight_trip_tag">គម្រោងដំណើរ</string>
+    <string name="home_spotlight_trip_title">រៀបចំដំណើរ</string>
+    <string name="home_spotlight_trip_desc">រៀបចំកន្លែងឈប់ និងថវិកា</string>
+    <string name="home_spotlight_badge_tag">រង្វាន់</string>
+    <string name="home_spotlight_badge_title">ផ្លាកសញ្ញាអ្នករុករក</string>
+    <string name="home_spotlight_badge_desc">ទទួលបានសមិទ្ធផល និងពិន្ទុ</string>
+
+    <string name="home_tips_eyebrow">ព័ត៌មានណែនាំផ្លូវការ</string>
+    <string name="home_tips_title">គន្លឹះធ្វើដំណើរ និងលេខទូរស័ព្ទបន្ទាន់</string>
+    <string name="home_tips_support_btn">ជំនួយ</string>
+    <string name="home_tips_emergency_title">លេខទូរស័ព្ទបន្ទាន់</string>
+    <string name="home_tips_tourist_police">នគរបាលទេសចរណ៍</string>
+    <string name="home_tips_tourist_police_num">+855 31 322 2117</string>
+    <string name="home_tips_national_police">នគរបាលជាតិ</string>
+    <string name="home_tips_national_police_num">117</string>
+    <string name="home_tips_ambulance">រថយន្តសង្គ្រោះ</string>
+    <string name="home_tips_ambulance_num">119</string>
+    <string name="home_tips_currency_title">រូបិយប័ណ្ណ និងសាច់ប្រាក់</string>
+    <string name="home_tips_currency_desc">ប្រើប្រាស់បានទាំង USD និងប្រាក់រៀល (~4,100 រៀល = $1)។ Bakong KHQR ប្រើប្រាស់បានទូលំទូលាយ។</string>
+    <string name="home_tips_etiquette_title">សីលធម៌ក្នុងប្រាសាទ</string>
+    <string name="home_tips_etiquette_desc">ស្លៀកពាក់បិទបាំងស្មា និងជង្គង់នៅអង្គរវត្ត និងព្រះបរមរាជវាំង ហើយដោះមួកក្នុងវត្ត។</string>
+
+    <string name="home_all_places_eyebrow">ទីកន្លែងពេញនិយម</string>
+    <string name="home_all_places_title">កន្លែងទាក់ទាញដែលមានអ្នកទស្សនាច្រើនបំផុត</string>
 </resources>

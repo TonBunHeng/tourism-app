@@ -8,11 +8,12 @@
     android:orientation="vertical"
     tools:context=".ui.traveller.TravellerEditProfileFragment">
 
-    <!-- Top Navy Header -->
+    <!-- Top Header -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/traveller_navy"
+        android:minHeight="74dp"
+        android:background="@color/traveller_screen_bg"
         android:paddingHorizontal="18dp"
         android:paddingTop="14dp"
         android:paddingBottom="16dp">
@@ -21,7 +22,7 @@
             android:id="@+id/btnBack"
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:background="@drawable/bg_circle_white"
+            android:background="@drawable/bg_header_btn"
             android:contentDescription="@string/cd_back"
             android:padding="9dp"
             android:scaleType="centerInside"
@@ -46,8 +47,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/edit_profile_title"
-                android:textColor="#FFFFFF"
-                android:textSize="18sp"
+                android:textColor="@color/traveller_text_dark"
+                android:textSize="19sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -55,7 +56,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="@string/edit_profile_subtitle"
-                android:textColor="#B8D0EC"
+                android:textColor="@color/traveller_text_muted"
                 android:textSize="12sp" />
 
         </LinearLayout>
@@ -71,7 +72,7 @@
             android:paddingHorizontal="8dp"
             android:paddingVertical="6dp"
             android:text="@string/edit_profile_save"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/app_dialog_accent"
             android:textSize="15sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="parent"

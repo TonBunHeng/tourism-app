@@ -63,6 +63,9 @@ dependencies {
     // Pull to Refresh
     implementation libs.swiperefreshlayout
 
+    // QR codes for KHQR payments and booking vouchers
+    implementation 'com.google.zxing:core:3.3.3'
+
     // Real-time WebSockets (Laravel Reverb / Pusher protocol)
     implementation libs.pusher.java.client
 }

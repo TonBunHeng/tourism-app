@@ -1,5 +1,10 @@
 package com.example.smarttourismapp.ui.traveller;
 
+import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
+import com.example.smarttourismapp.data.remote.JsonCall;
+import com.example.smarttourismapp.utils.Json;
+import com.google.gson.JsonObject;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -195,6 +200,11 @@ public class TravellerSavedFragment extends Fragment {
                 if (favoriteActionHelper != null) {
                     favoriteActionHelper.showLoveBanner(place.getTitle(), !wasSaved);
                 }
+            }
+
+            @Override
+            public void onVisitedToggled(SavedPlace place, int position) {
+                toggleVisited(place, position);
             }
         });
         rvSavedPlaces.setAdapter(placeAdapter);
@@ -405,5 +415,27 @@ public class TravellerSavedFragment extends Fragment {
                     .addToBackStack(null)
                     .commit();
         }
+    }
+
+    /** PATCH /favorites/{id}/toggle-visited, then refresh the card (web: Favorites "Visited"). */
+    private void toggleVisited(SavedPlace place, int position) {
+        JsonCall.enqueue(this, ApiClient.getTravelApi().toggleFavoriteVisited(place.getFavoriteId()), new JsonCall.Result() {
+            @Override
+            public void onSuccess(@NonNull JsonObject body) {
+                JsonObject data = JsonCall.dataObject(body);
+                boolean visited = Json.has(data, "visited") ? Json.bool(data, "visited") : !place.isVisited();
+                place.setVisited(visited);
+                if (placeAdapter != null) {
+                    placeAdapter.notifyItemChanged(position);
+                }
+                ActionMessage.showSuccess(TravellerSavedFragment.this, getString(visited
+                        ? R.string.saved_marked_visited : R.string.saved_marked_not_visited, place.getTitle()));
+            }
+
+            @Override
+            public void onError(@NonNull String message) {
+                ActionMessage.showError(TravellerSavedFragment.this, message);
+            }
+        });
     }
 }

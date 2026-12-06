@@ -165,13 +165,23 @@
     <color name="msg_info_bg">#1E3A5F</color>
     <color name="msg_info_stroke">#2B4F7E</color>
 
-    <!-- Floating Facebook-Style Status Pill Tokens -->
-    <color name="floating_pill_dark_bg">#1E293B</color>
-    <color name="floating_pill_dark_stroke">#334155</color>
-    <color name="floating_pill_online_bg">#166534</color>
-    <color name="floating_pill_online_stroke">#22C55E</color>
-    <color name="floating_pill_feed_bg">#2563EB</color>
-    <color name="floating_pill_feed_stroke">#60A5FA</color>
-    <color name="floating_pill_error_bg">#991B1B</color>
-    <color name="floating_pill_error_stroke">#F87171</color>
+    <!-- Floating Status Pill Tokens -->
+    <color name="floating_pill_dark_bg">#141E30</color>
+    <color name="floating_pill_dark_stroke">#2B3B55</color>
+    <color name="floating_pill_online_bg">#141E30</color>
+    <color name="floating_pill_online_stroke">#1F513D</color>
+    <color name="floating_pill_feed_bg">#141E30</color>
+    <color name="floating_pill_feed_stroke">#2B4F7E</color>
+    <color name="floating_pill_error_bg">#141E30</color>
+    <color name="floating_pill_error_stroke">#632632</color>
+
+    <!-- AI chat history drawer -->
+    <color name="chat_sidebar_bg">#111A2B</color>
+    <color name="chat_sidebar_divider">#24324A</color>
+    <color name="chat_sidebar_item_selected">#1E2A40</color>
+    <color name="chat_sidebar_search_bg">#0B1220</color>
+    <color name="chat_sidebar_button_bg">#18233A</color>
+    <color name="chat_sidebar_avatar_bg">#2563EB</color>
+    <color name="chat_sidebar_text">#E4E4E7</color>
+    <color name="chat_sidebar_text_muted">#94A3B8</color>
 </resources>

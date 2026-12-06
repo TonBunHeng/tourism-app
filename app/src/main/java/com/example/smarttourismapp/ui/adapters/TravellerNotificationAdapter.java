@@ -27,6 +27,10 @@ public class TravellerNotificationAdapter extends RecyclerView.Adapter<Traveller
 
     public interface OnNotificationClickListener {
         void onNotificationClicked(NotificationDto notification, int position);
+
+        /** Long-press (or the accessibility "Delete" action) asks to delete the notification. */
+        default void onNotificationDeleteRequested(NotificationDto notification, int position) {
+        }
     }
 
     private final List<NotificationDto> items = new ArrayList<>();
@@ -103,6 +107,23 @@ public class TravellerNotificationAdapter extends RecyclerView.Adapter<Traveller
                 listener.onNotificationClicked(item, pos);
             }
         });
+        holder.itemView.setOnLongClickListener(v -> requestDelete(holder, item));
+        androidx.core.view.ViewCompat.removeAccessibilityAction(holder.itemView, R.id.action_notification_delete);
+        androidx.core.view.ViewCompat.replaceAccessibilityAction(holder.itemView,
+                new androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat(
+                        R.id.action_notification_delete,
+                        holder.itemView.getContext().getString(R.string.notif_delete_action)),
+                holder.itemView.getContext().getString(R.string.notif_delete_action),
+                (view, args) -> requestDelete(holder, item));
+    }
+
+    private boolean requestDelete(ViewHolder holder, NotificationDto item) {
+        int pos = holder.getBindingAdapterPosition();
+        if (listener == null || pos == RecyclerView.NO_POSITION) {
+            return false;
+        }
+        listener.onNotificationDeleteRequested(item, pos);
+        return true;
     }
 
     @Override

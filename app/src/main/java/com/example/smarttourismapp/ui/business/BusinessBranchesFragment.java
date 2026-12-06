@@ -294,19 +294,28 @@ public class BusinessBranchesFragment extends Fragment {
         if (uri == null || getContext() == null || pendingUploadBranch == null) {
             return;
         }
-        File compressed = MultipartImageHelper.prepareCompressedImageFile(
+        BusinessBranchDto targetBranch = pendingUploadBranch;
+        progressBar.setVisibility(View.VISIBLE);
+        MultipartImageHelper.prepareCompressedImageFileAsync(
                 requireContext(),
                 uri,
-                "branch_" + pendingUploadBranch.getId() + ".jpg",
-                false
+                "branch_" + targetBranch.getId() + ".jpg",
+                false,
+                compressed -> {
+                    if (!isAdded() || getView() == null) {
+                        return;
+                    }
+                    if (compressed == null) {
+                        progressBar.setVisibility(View.GONE);
+                        Toast.makeText(requireContext(), "Could not prepare selected image", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    uploadBranchImage(targetBranch, compressed);
+                }
         );
-        if (compressed == null) {
-            Toast.makeText(requireContext(), "Could not prepare selected image", Toast.LENGTH_SHORT).show();
-            return;
-        }
+    }
 
-        progressBar.setVisibility(View.VISIBLE);
-        BusinessBranchDto targetBranch = pendingUploadBranch;
+    private void uploadBranchImage(@NonNull BusinessBranchDto targetBranch, @NonNull File compressed) {
         BusinessRepository.getInstance().uploadBranchImage(
                 requireContext(),
                 targetBranch.getId(),

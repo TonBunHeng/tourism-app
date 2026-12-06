@@ -8,17 +8,18 @@
     android:orientation="vertical"
     tools:context=".ui.business.BusinessDashboardFragment">
 
-    <!-- Top Navy Header -->
+    <!-- Top Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/traveller_navy"
+        android:minHeight="76dp"
+        android:background="@color/traveller_screen_bg"
         android:baselineAligned="false"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
         android:paddingTop="14dp"
-        android:paddingBottom="16dp">
+        android:paddingBottom="18dp">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -30,8 +31,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/biz_dashboard_title"
-                android:textColor="#FFFFFF"
-                android:textSize="22sp"
+                android:textColor="@color/traveller_text_dark"
+                android:textSize="21sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -39,7 +40,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="@string/biz_dashboard_subtitle"
-                android:textColor="#B8D0EC"
+                android:textColor="@color/traveller_text_muted"
                 android:textSize="12.5sp" />
 
         </LinearLayout>
@@ -48,7 +49,7 @@
             android:id="@+id/btnDashboardFilter"
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:background="@drawable/bg_circle_white"
+            android:background="@drawable/bg_header_btn"
             android:clickable="true"
             android:focusable="true">
 

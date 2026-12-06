@@ -1,5 +1,9 @@
 package com.example.smarttourismapp.ui.traveller;
 
+import com.example.smarttourismapp.ui.traveller.account.PlaceReviewsFragment;
+import com.example.smarttourismapp.ui.traveller.base.TravellerNav;
+import com.example.smarttourismapp.ui.traveller.booking.BookingFormFragment;
+import com.example.smarttourismapp.ui.traveller.trips.AddToTrip;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -198,10 +202,19 @@ public class TravellerDestinationDetailFragment extends Fragment {
         favoriteActionHelper = new FavoriteActionHelper(this, view);
         btnShare.setOnClickListener(v -> shareDestination());
         btnViewOnMap.setOnClickListener(v -> openOnMap());
-        btnBookPackage.setOnClickListener(v -> {
-            String cost = priceLabel != null && !priceLabel.isEmpty() ? priceLabel : "$" + pricePerDay;
-            ActionMessage.showSuccess(this, "Booking Started", "Booking " + title + " (" + cost + ")");
+        btnBookPackage.setOnClickListener(v -> openBooking());
+        view.findViewById(R.id.btnAddToTrip).setOnClickListener(v -> {
+            if (remoteId > 0) {
+                AddToTrip.start(this, remoteId, title);
+            }
         });
+        View.OnClickListener openReviews = v -> {
+            if (remoteId > 0) {
+                TravellerNav.push(this, PlaceReviewsFragment.newInstance(remoteId, title));
+            }
+        };
+        view.findViewById(R.id.btnReviews).setOnClickListener(openReviews);
+        tvDetailReviews.setOnClickListener(openReviews);
 
         if (remoteId > 0) {
             PlaceDto cachedDetail = DestinationRepository.getInstance().getCachedPlaceDetail(remoteId, false);
@@ -676,6 +689,12 @@ public class TravellerDestinationDetailFragment extends Fragment {
 
     private void updateFavoriteIcon() {
         btnFavorite.setImageResource(isBookmarked ? R.drawable.ic_detail_heart_filled : R.drawable.ic_nav_saved);
+        if (isBookmarked) {
+            btnFavorite.setImageTintList(null);
+        } else if (getContext() != null) {
+            btnFavorite.setImageTintList(android.content.res.ColorStateList.valueOf(
+                    ContextCompat.getColor(requireContext(), R.color.traveller_text_dark)));
+        }
     }
 
     private void shareDestination() {
@@ -690,5 +709,20 @@ public class TravellerDestinationDetailFragment extends Fragment {
 
     private int dpToPx(int dp) {
         return Math.round(dp * getResources().getDisplayMetrics().density);
+    }
+
+    /** Opens the booking form (web: BookingEngineModal in destination mode). */
+    private void openBooking() {
+        if (remoteId <= 0) {
+            return;
+        }
+        double entryFee = pricePerDay;
+        if (entryFee <= 0 && priceLabel != null) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+(?:\\.\\d+)?)").matcher(priceLabel);
+            if (m.find()) {
+                entryFee = Double.parseDouble(m.group(1));
+            }
+        }
+        TravellerNav.pushSignedIn(this, BookingFormFragment.forPlace(remoteId, title, entryFee, imageUrl));
     }
 }

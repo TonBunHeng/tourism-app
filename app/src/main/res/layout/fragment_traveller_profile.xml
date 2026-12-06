@@ -8,25 +8,29 @@
     android:orientation="vertical"
     tools:context=".ui.traveller.TravellerProfileFragment">
 
-    <!-- Top Navy Header (Changed from Settings to Profile) -->
+    <!-- Top Header -->
     <LinearLayout
+        android:id="@+id/headerContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/traveller_navy"
+        android:minHeight="74dp"
+        android:background="@color/traveller_screen_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
-        android:paddingTop="18dp"
-        android:paddingBottom="18dp">
+        android:paddingTop="14dp"
+        android:paddingBottom="16dp">
 
         <TextView
             android:id="@+id/tvHeaderTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="@string/profile_header_title"
-            android:textColor="#FFFFFF"
-            android:textSize="24sp"
+            android:textColor="@color/traveller_text_dark"
+            android:textSize="21sp"
             android:textStyle="bold" />
 
         <ImageButton
@@ -36,7 +40,8 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_notifications"
             android:padding="8dp"
-            android:src="@drawable/ic_bell" />
+            android:src="@drawable/ic_bell"
+            app:tint="@color/traveller_text_dark" />
 
     </LinearLayout>
 
@@ -153,6 +158,8 @@
                 </LinearLayout>
 
             </LinearLayout>
+
+            <include layout="@layout/layout_profile_travel_menu" />
 
             <!-- Menu List Card -->
             <LinearLayout
@@ -799,6 +806,9 @@
             </LinearLayout>
 
             <!-- Sign Out Card -->
+
+            <include layout="@layout/layout_profile_delete_account" />
+
             <LinearLayout
                 android:id="@+id/cardSignOut"
                 android:layout_width="match_parent"

@@ -3,33 +3,52 @@ package com.example.smarttourismapp.ui.traveller;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.PopupMenu;
+import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.GravityCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsAnimationCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.data.local.preferences.AiChatHistoryStore;
+import com.example.smarttourismapp.data.local.preferences.SessionManager;
+import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.requests.AiChatRequest;
 import com.example.smarttourismapp.data.remote.response.AiItineraryData;
 import com.example.smarttourismapp.data.remote.response.AiPlaceSuggestion;
+import com.example.smarttourismapp.data.repository.AiChatHistoryRepository;
 import com.example.smarttourismapp.data.repository.AiChatRepository;
+import com.example.smarttourismapp.model.AiChatSession;
 import com.example.smarttourismapp.model.ChatMessage;
+import com.example.smarttourismapp.model.User;
 import com.example.smarttourismapp.ui.adapters.ChatMessageAdapter;
+import com.example.smarttourismapp.ui.adapters.ChatSessionAdapter;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.example.smarttourismapp.utils.LocaleHelper;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -39,10 +58,18 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * AngkorVers AI chat. Conversations are kept as sessions, like the web chat:
+ * every chat is saved on the device ({@link AiChatHistoryStore}), synced with the account's
+ * server history when signed in, and listed in a left drawer (New Chat, search, rename, delete).
+ */
 public class TravellerChatFragment extends Fragment {
 
     /** Placeholder bubble shown while a request is in flight or queued for a retry. */
     private static final String THINKING_PLACEHOLDER = "Thinking...";
+
+    /** Number of previous turns sent with each question (same as the web client). */
+    private static final int HISTORY_TURNS = 10;
 
     private final List<ChatMessage> messages = new ArrayList<>();
     private final List<String> quickSuggestions = new ArrayList<>();
@@ -53,7 +80,22 @@ public class TravellerChatFragment extends Fragment {
     private RecyclerView rvChatMessages;
     private View layoutEmptyState;
     private EditText etMessage;
+    /** History key of the open conversation (web: currentSessionId). */
+    @Nullable
+    private String currentSessionId;
+    /** session_id sent to the AI backend; starts equal to {@link #currentSessionId}. */
     private String aiSessionId = null;
+
+    private AiChatHistoryRepository historyRepository;
+    private AiChatHistoryStore historyStore;
+    @Nullable
+    private DrawerLayout drawerLayout;
+    @Nullable
+    private ChatSessionAdapter sessionAdapter;
+    @Nullable
+    private View layoutSessionsEmpty;
+    @Nullable
+    private OnBackPressedCallback closeDrawerCallback;
     private int editingUserMsgIndex = -1;
     private String lastUserMessage;
     private String lastAnswer;
@@ -83,9 +125,12 @@ public class TravellerChatFragment extends Fragment {
 
         // Gives the repository the app context it needs to resolve the active language.
         AiChatRepository.init(requireContext());
+        historyRepository = new AiChatHistoryRepository(requireContext());
+        historyStore = historyRepository.getStore();
 
         ImageButton btnBack = view.findViewById(R.id.btnBack);
-        View btnReset = view.findViewById(R.id.btnReset);
+        View btnHistory = view.findViewById(R.id.btnHistory);
+        View btnNewChat = view.findViewById(R.id.btnNewChat);
         ImageButton btnAttach = view.findViewById(R.id.btnAttach);
         ImageButton btnSend = view.findViewById(R.id.btnSend);
         etMessage = view.findViewById(R.id.etMessage);
@@ -118,7 +163,8 @@ public class TravellerChatFragment extends Fragment {
                 etMessage.setSelection(message.length());
                 etMessage.requestFocus();
                 KeyboardUtils.showKeyboard(etMessage);
-                ActionMessage.showInfo(TravellerChatFragment.this, "Editing message...");
+                ActionMessage.showInfo(TravellerChatFragment.this,
+                        getString(R.string.chat_editing_message));
             }
 
             @Override
@@ -154,10 +200,15 @@ public class TravellerChatFragment extends Fragment {
             });
         }
 
-        if (messages.isEmpty()) {
+        setupHistoryDrawer(view);
+
+        if (currentSessionId == null) {
             loadInitialConversation();
         } else {
             updateEmptyStateVisibility();
+            if (!messages.isEmpty()) {
+                rvChatMessages.scrollToPosition(messages.size() - 1);
+            }
         }
         fetchAiSuggestions(false);
 
@@ -190,9 +241,11 @@ public class TravellerChatFragment extends Fragment {
             requireActivity().getOnBackPressedDispatcher().onBackPressed();
         });
 
-        btnReset.setOnClickListener(v -> {
+        btnHistory.setOnClickListener(v -> openHistoryDrawer());
+
+        btnNewChat.setOnClickListener(v -> {
             KeyboardUtils.hideKeyboard(etMessage);
-            resetConversation();
+            startNewChat(true);
         });
 
         btnAttach.setOnClickListener(v -> {
@@ -218,6 +271,12 @@ public class TravellerChatFragment extends Fragment {
         // stops retrying and drops the callback instead of delivering into a dead fragment.
         cancelActiveRequests();
         mainHandler.removeCallbacksAndMessages(null);
+        // Placeholders are skipped, so this only flushes finished bubbles.
+        persistConversation();
+        drawerLayout = null;
+        sessionAdapter = null;
+        layoutSessionsEmpty = null;
+        closeDrawerCallback = null;
     }
 
     private void cancelActiveRequests() {
@@ -269,25 +328,325 @@ public class TravellerChatFragment extends Fragment {
         }
     }
 
+    /** Reopens the last active conversation (as the web does) or starts a fresh one. */
     private void loadInitialConversation() {
-        messages.clear();
-        editingUserMsgIndex = -1;
-        adapter.notifyDataSetChanged();
-        updateEmptyStateVisibility();
+        String lastId = historyStore.getLastActiveSessionId();
+        AiChatSession last = historyStore.getSession(lastId);
+        if (last != null) {
+            showSession(last);
+        } else {
+            startNewChat(false);
+        }
     }
 
-    private void resetConversation() {
+    /**
+     * Web "New Chat": the current conversation stays in the history list and an empty one with
+     * a new session id is opened.
+     */
+    private void startNewChat(boolean announce) {
         cancelActiveRequests();
         mainHandler.removeCallbacksAndMessages(null);
-        aiSessionId = null;
+        persistConversation();
+        currentSessionId = historyStore.newSessionId();
+        aiSessionId = currentSessionId;
+        historyStore.setLastActiveSessionId(null);
         lastUserMessage = null;
         lastAnswer = null;
         editingUserMsgIndex = -1;
         messages.clear();
         adapter.notifyDataSetChanged();
         updateEmptyStateVisibility();
-        fetchAiSuggestions(false);
-        ActionMessage.showInfo(this, "Conversation reset");
+        if (sessionAdapter != null) {
+            sessionAdapter.setSelectedSessionId(currentSessionId);
+        }
+        if (announce) {
+            fetchAiSuggestions(false);
+            ActionMessage.showInfo(this, getString(R.string.chat_new_started));
+        }
+    }
+
+    /** Opens a saved conversation: local copy first, server copy when the phone has none. */
+    private void showSession(@NonNull AiChatSession session) {
+        cancelActiveRequests();
+        mainHandler.removeCallbacksAndMessages(null);
+        final String sessionId = session.getSessionId();
+        currentSessionId = sessionId;
+        aiSessionId = session.getAiSessionId() != null ? session.getAiSessionId() : sessionId;
+        historyStore.setLastActiveSessionId(sessionId);
+        editingUserMsgIndex = -1;
+        lastUserMessage = null;
+        lastAnswer = null;
+        messages.clear();
+        adapter.notifyDataSetChanged();
+        if (sessionAdapter != null) {
+            sessionAdapter.setSelectedSessionId(sessionId);
+        }
+
+        historyRepository.loadMessages(sessionId, loaded -> {
+            if (!isAdded() || getView() == null || !sessionId.equals(currentSessionId)) {
+                return;
+            }
+            messages.clear();
+            messages.addAll(loaded);
+            restoreLastTurn();
+            adapter.notifyDataSetChanged();
+            updateEmptyStateVisibility();
+            if (!messages.isEmpty()) {
+                rvChatMessages.scrollToPosition(messages.size() - 1);
+            }
+        });
+        updateEmptyStateVisibility();
+    }
+
+    /** Restores the context used for follow-up suggestions after reopening a conversation. */
+    private void restoreLastTurn() {
+        for (int i = messages.size() - 1; i >= 0; i--) {
+            ChatMessage m = messages.get(i);
+            if (lastAnswer == null && m.getType() == ChatMessage.TYPE_AI_TEXT) {
+                lastAnswer = m.getMessage();
+            }
+            if (m.getType() == ChatMessage.TYPE_USER_TEXT) {
+                lastUserMessage = m.getMessage();
+                return;
+            }
+        }
+    }
+
+    /** Saves the open conversation and refreshes the drawer list. */
+    private void persistConversation() {
+        if (currentSessionId == null || historyStore == null || messages.isEmpty()) {
+            return;
+        }
+        historyStore.saveMessages(currentSessionId, new ArrayList<>(messages), aiSessionId,
+                THINKING_PLACEHOLDER);
+        if (sessionAdapter != null) {
+            sessionAdapter.setSessions(historyStore.getSessions());
+            updateSessionsEmptyState();
+        }
+    }
+
+    // ------------------------------------------------------------------ history drawer
+
+    private void setupHistoryDrawer(@NonNull View root) {
+        drawerLayout = root.findViewById(R.id.drawerChat);
+        layoutSessionsEmpty = root.findViewById(R.id.layoutSessionsEmpty);
+        RecyclerView rvSessions = root.findViewById(R.id.rvChatSessions);
+        EditText etSearch = root.findViewById(R.id.etSearchSessions);
+        View btnClearSearch = root.findViewById(R.id.btnClearSessionSearch);
+        View btnDrawerNewChat = root.findViewById(R.id.btnDrawerNewChat);
+
+        sessionAdapter = new ChatSessionAdapter(new ChatSessionAdapter.Listener() {
+            @Override
+            public void onSessionClicked(@NonNull AiChatSession session) {
+                closeHistoryDrawer();
+                if (!session.getSessionId().equals(currentSessionId)) {
+                    persistConversation();
+                    showSession(session);
+                }
+            }
+
+            @Override
+            public void onSessionMenu(@NonNull View anchor, @NonNull AiChatSession session) {
+                showSessionMenu(anchor, session);
+            }
+        });
+        sessionAdapter.setSelectedSessionId(currentSessionId);
+        rvSessions.setLayoutManager(new LinearLayoutManager(requireContext()));
+        rvSessions.setAdapter(sessionAdapter);
+
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                btnClearSearch.setVisibility(s.length() > 0 ? View.VISIBLE : View.GONE);
+                if (sessionAdapter != null) {
+                    sessionAdapter.setQuery(s.toString());
+                    updateSessionsEmptyState();
+                }
+            }
+        });
+        btnClearSearch.setOnClickListener(v -> etSearch.setText(""));
+
+        btnDrawerNewChat.setOnClickListener(v -> {
+            closeHistoryDrawer();
+            startNewChat(true);
+        });
+
+        closeDrawerCallback = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                closeHistoryDrawer();
+            }
+        };
+        requireActivity().getOnBackPressedDispatcher()
+                .addCallback(getViewLifecycleOwner(), closeDrawerCallback);
+
+        drawerLayout.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
+            @Override
+            public void onDrawerOpened(@NonNull View drawerView) {
+                if (closeDrawerCallback != null) {
+                    closeDrawerCallback.setEnabled(true);
+                }
+            }
+
+            @Override
+            public void onDrawerClosed(@NonNull View drawerView) {
+                if (closeDrawerCallback != null) {
+                    closeDrawerCallback.setEnabled(false);
+                }
+                KeyboardUtils.hideKeyboard(etSearch);
+            }
+
+            @Override
+            public void onDrawerStateChanged(int newState) {
+                if (newState == DrawerLayout.STATE_DRAGGING) {
+                    // Swiped open from the edge: make sure the list is fresh.
+                    refreshSessions();
+                    bindDrawerAccount(root);
+                }
+            }
+        });
+
+        bindDrawerAccount(root);
+        refreshSessions();
+    }
+
+    private void openHistoryDrawer() {
+        if (drawerLayout == null || getView() == null) {
+            return;
+        }
+        KeyboardUtils.hideKeyboard(etMessage);
+        persistConversation();
+        refreshSessions();
+        bindDrawerAccount(getView());
+        drawerLayout.openDrawer(GravityCompat.START);
+    }
+
+    private void closeHistoryDrawer() {
+        if (drawerLayout != null) {
+            drawerLayout.closeDrawer(GravityCompat.START);
+        }
+    }
+
+    /** Local list right away, then the merged server list for signed-in users. */
+    private void refreshSessions() {
+        historyRepository.loadSessions(sessions -> {
+            if (sessionAdapter == null || !isAdded()) {
+                return;
+            }
+            sessionAdapter.setSessions(sessions);
+            sessionAdapter.setSelectedSessionId(currentSessionId);
+            updateSessionsEmptyState();
+        });
+    }
+
+    private void updateSessionsEmptyState() {
+        if (layoutSessionsEmpty != null && sessionAdapter != null) {
+            layoutSessionsEmpty.setVisibility(sessionAdapter.isEmpty() ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    /** Footer of the drawer: avatar/initial, name and account type, like the web sidebar. */
+    private void bindDrawerAccount(@NonNull View root) {
+        TextView tvInitial = root.findViewById(R.id.tvDrawerAvatarInitial);
+        ImageView ivAvatar = root.findViewById(R.id.ivDrawerAvatar);
+        TextView tvName = root.findViewById(R.id.tvDrawerUserName);
+        TextView tvType = root.findViewById(R.id.tvDrawerAccountType);
+
+        SessionManager session = SessionManager.getInstance(requireContext());
+        User user = session.isLoggedIn() ? session.getUser() : null;
+        String name = user != null && user.getName() != null && !user.getName().trim().isEmpty()
+                ? user.getName().trim()
+                : getString(R.string.chat_guest_name);
+        tvName.setText(name);
+        tvInitial.setText(name.substring(0, 1).toUpperCase(Locale.getDefault()));
+        if (user == null) {
+            tvType.setText(R.string.chat_account_guest);
+        } else if (session.isBusinessOwner()) {
+            tvType.setText(R.string.chat_account_business);
+        } else {
+            tvType.setText(R.string.chat_account_tourist);
+        }
+
+        String avatarUrl = user != null ? ApiClient.resolveMediaUrl(user.getAvatar()) : null;
+        if (avatarUrl != null) {
+            ivAvatar.setVisibility(View.VISIBLE);
+            Glide.with(this).load(avatarUrl).circleCrop().into(ivAvatar);
+        } else {
+            ivAvatar.setVisibility(View.GONE);
+        }
+    }
+
+    private void showSessionMenu(@NonNull View anchor, @NonNull AiChatSession session) {
+        PopupMenu menu = new PopupMenu(requireContext(), anchor);
+        menu.getMenu().add(0, 1, 0, R.string.chat_rename);
+        menu.getMenu().add(0, 2, 1, R.string.chat_delete);
+        menu.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == 1) {
+                showRenameDialog(session);
+            } else if (item.getItemId() == 2) {
+                confirmDeleteSession(session);
+            }
+            return true;
+        });
+        menu.show();
+    }
+
+    private void showRenameDialog(@NonNull AiChatSession session) {
+        EditText input = new EditText(requireContext());
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        input.setSingleLine(true);
+        input.setText(session.getTitle());
+        input.setSelectAllOnFocus(true);
+        FrameLayout container = new FrameLayout(requireContext());
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        container.setPadding(pad, pad / 2, pad, 0);
+        container.addView(input);
+
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.chat_rename_title)
+                .setView(container)
+                .setNegativeButton(R.string.chat_dialog_cancel, null)
+                .setPositiveButton(R.string.chat_dialog_save, (dialog, which) -> {
+                    String title = input.getText() == null ? "" : input.getText().toString().trim();
+                    if (title.isEmpty()) {
+                        return;
+                    }
+                    historyRepository.renameSession(session.getSessionId(), title);
+                    refreshSessions();
+                })
+                .show();
+        input.requestFocus();
+    }
+
+    private void confirmDeleteSession(@NonNull AiChatSession session) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.chat_delete_confirm)
+                .setMessage(session.getTitle())
+                .setNegativeButton(R.string.chat_dialog_cancel, null)
+                .setPositiveButton(R.string.chat_delete, (dialog, which) -> {
+                    boolean wasOpen = session.getSessionId().equals(currentSessionId);
+                    if (wasOpen) {
+                        // Nothing may write the deleted chat back to storage.
+                        cancelActiveRequests();
+                        messages.clear();
+                    }
+                    historyRepository.deleteSession(session.getSessionId());
+                    if (wasOpen) {
+                        startNewChat(false);
+                        fetchAiSuggestions(false);
+                    }
+                    refreshSessions();
+                    ActionMessage.showInfo(this, getString(R.string.chat_deleted));
+                })
+                .show();
     }
 
     private void updateSuggestedQueriesInFeed() {
@@ -375,6 +734,7 @@ public class TravellerChatFragment extends Fragment {
                     messages.set(position,
                             ChatMessage.suggestedQueries(new ArrayList<>(suggestions)));
                     adapter.notifyItemChanged(position);
+                    persistConversation();
                 });
     }
 
@@ -464,6 +824,8 @@ public class TravellerChatFragment extends Fragment {
         rvChatMessages.smoothScrollToPosition(typingPos);
 
         sendAiChatApi(userText, typingPos);
+        // The question is in history right away; the answer is added when it arrives.
+        persistConversation();
     }
 
     private void sendAiChatApi(String userText, int targetAiIndex) {
@@ -475,8 +837,48 @@ public class TravellerChatFragment extends Fragment {
         activeChatRequest = AiChatRepository.getInstance().sendMessage(
                 userText,
                 aiSessionId,
+                buildHistoryPayload(targetAiIndex, userText),
                 reply -> renderAiReply(targetAiIndex, reply)
         );
+    }
+
+    /**
+     * Previous turns (role/content) before the bubble being answered, last
+     * {@value #HISTORY_TURNS} only, without placeholders, error notices or the question itself -
+     * the same payload the web client sends.
+     */
+    @NonNull
+    private List<AiChatRequest.HistoryItem> buildHistoryPayload(int targetAiIndex, String userText) {
+        String networkError = getString(R.string.chat_error_network);
+        String generalError = getString(R.string.chat_error_general);
+        List<AiChatRequest.HistoryItem> history = new ArrayList<>();
+        int end = Math.min(targetAiIndex, messages.size());
+        for (int i = 0; i < end; i++) {
+            ChatMessage m = messages.get(i);
+            String text = m.getMessage() == null ? "" : m.getMessage().trim();
+            if (text.isEmpty()) {
+                continue;
+            }
+            if (m.getType() == ChatMessage.TYPE_USER_TEXT) {
+                history.add(new AiChatRequest.HistoryItem("user", text));
+            } else if (m.getType() == ChatMessage.TYPE_AI_TEXT
+                    || m.getType() == ChatMessage.TYPE_AI_ITINERARY) {
+                if (THINKING_PLACEHOLDER.equals(text)
+                        || text.startsWith(networkError) || text.startsWith(generalError)) {
+                    continue;
+                }
+                history.add(new AiChatRequest.HistoryItem("assistant", text));
+            }
+        }
+        if (!history.isEmpty()) {
+            AiChatRequest.HistoryItem last = history.get(history.size() - 1);
+            if ("user".equals(last.getRole()) && last.getContent().equals(userText.trim())) {
+                history.remove(history.size() - 1);
+            }
+        }
+        return history.size() > HISTORY_TURNS
+                ? new ArrayList<>(history.subList(history.size() - HISTORY_TURNS, history.size()))
+                : history;
     }
 
     /**
@@ -496,6 +898,7 @@ public class TravellerChatFragment extends Fragment {
             updateAiMessageAtIndex(targetIndex, ChatMessage.aiText(
                     getString(errorRes) + "\n\n" + getString(R.string.chat_retry_hint),
                     timestamp));
+            persistConversation();
             return;
         }
 
@@ -512,6 +915,7 @@ public class TravellerChatFragment extends Fragment {
         if (answer.isEmpty() && !hasItinerary && places.isEmpty()) {
             updateAiMessageAtIndex(targetIndex,
                     ChatMessage.aiText(getString(R.string.chat_error_general), timestamp));
+            persistConversation();
             return;
         }
         lastAnswer = answer;
@@ -542,6 +946,7 @@ public class TravellerChatFragment extends Fragment {
         if (!extras.isEmpty()) {
             rvChatMessages.smoothScrollToPosition(primaryIndex + extras.size());
         }
+        persistConversation();
     }
 
     private ChatMessage buildItineraryMessage(@NonNull AiItineraryData itinerary, String timestamp) {

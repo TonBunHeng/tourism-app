@@ -127,7 +127,7 @@
     <string name="biz_kpi_customers_value">1 240</string>
     <string name="biz_kpi_customers_label">Clients ce mois-ci</string>
     <string name="biz_chart_title">Croissance des revenus</string>
-    <string name="biz_chart_growth">↑ 12% ce mois-ci</string>
+    <string name="biz_chart_growth" formatted="false">↑ 12 % ce mois-ci</string>
     <string name="biz_chart_insight">Ventes maximales le samedi. Ajuster le marketing week-end.</string>
     <string name="biz_section_transactions">Transactions récentes</string>
     <string name="biz_tx_1_title">Fournitures de bureau</string>

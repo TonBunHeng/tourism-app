@@ -306,7 +306,7 @@ public final class SavedRepository {
         String priceUnit = price > 0 ? "/ day" : "Free Entry";
         String reviews = formatReviewCount(place.getReviewsCount());
 
-        return new SavedPlace(
+        SavedPlace saved = new SavedPlace(
                 "fav_" + fav.getId(),
                 String.valueOf(place.getId()),
                 place.getName(),
@@ -322,6 +322,9 @@ public final class SavedRepository {
                 place.getImageUrl(),
                 true
         );
+        saved.setFavoriteId(fav.getId());
+        saved.setVisited(fav.isVisited());
+        return saved;
     }
 
     private SavedPlace findByDestinationId(String destinationId) {

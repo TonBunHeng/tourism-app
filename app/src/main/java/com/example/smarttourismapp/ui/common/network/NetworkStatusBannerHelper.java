@@ -1,7 +1,6 @@
 package com.example.smarttourismapp.ui.common.network;
 
 import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -117,7 +116,8 @@ public final class NetworkStatusBannerHelper {
                         int bg = ContextCompat.getColor(activity, R.color.floating_pill_dark_bg);
                         int stroke = ContextCompat.getColor(activity, R.color.floating_pill_dark_stroke);
                         int iconTint = ContextCompat.getColor(activity, R.color.msg_warning_accent);
-                        int retryTint = ContextCompat.getColor(activity, R.color.floating_pill_feed_stroke);
+                        int retryTint = ContextCompat.getColor(activity, R.color.app_dialog_accent);
+                        int textColor = ContextCompat.getColor(activity, R.color.traveller_text_dark);
 
                         if (cardPill != null) {
                             cardPill.setCardBackgroundColor(bg);
@@ -129,7 +129,7 @@ public final class NetworkStatusBannerHelper {
                         }
                         if (tvStatus != null) {
                             tvStatus.setText(R.string.network_status_offline);
-                            tvStatus.setTextColor(Color.WHITE);
+                            tvStatus.setTextColor(textColor);
                         }
                         if (tvRetry != null) {
                             tvRetry.setVisibility(View.VISIBLE);
@@ -141,6 +141,8 @@ public final class NetworkStatusBannerHelper {
                         wasOfflineBannerShown[0] = false;
                         int bg = ContextCompat.getColor(activity, R.color.floating_pill_online_bg);
                         int stroke = ContextCompat.getColor(activity, R.color.floating_pill_online_stroke);
+                        int iconTint = ContextCompat.getColor(activity, R.color.msg_success_accent);
+                        int textColor = ContextCompat.getColor(activity, R.color.traveller_text_dark);
 
                         if (cardPill != null) {
                             cardPill.setCardBackgroundColor(bg);
@@ -148,7 +150,7 @@ public final class NetworkStatusBannerHelper {
                         }
                         if (ivIcon != null) {
                             ivIcon.setImageResource(R.drawable.ic_wifi_on);
-                            ivIcon.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+                            ivIcon.setImageTintList(ColorStateList.valueOf(iconTint));
                         }
                         if (tvStatus != null) {
                             int textRes;
@@ -160,7 +162,7 @@ public final class NetworkStatusBannerHelper {
                                 textRes = R.string.network_status_online;
                             }
                             tvStatus.setText(textRes);
-                            tvStatus.setTextColor(Color.WHITE);
+                            tvStatus.setTextColor(textColor);
                         }
                         if (tvRetry != null) {
                             tvRetry.setVisibility(View.GONE);

@@ -32,14 +32,14 @@
             android:layout_height="15dp"
             android:contentDescription="@null"
             android:src="@drawable/ic_arrow_up"
-            app:tint="#FFFFFF" />
+            app:tint="@color/msg_info_accent" />
 
         <ProgressBar
             android:id="@+id/progressNewFeedPill"
             style="?android:attr/progressBarStyleSmall"
             android:layout_width="15dp"
             android:layout_height="15dp"
-            android:indeterminateTint="#FFFFFF"
+            android:indeterminateTint="@color/msg_info_accent"
             android:visibility="gone" />
 
         <TextView
@@ -52,7 +52,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="@string/feed_status_new_pill"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/traveller_text_dark"
             android:textSize="13sp"
             android:textStyle="bold" />
 

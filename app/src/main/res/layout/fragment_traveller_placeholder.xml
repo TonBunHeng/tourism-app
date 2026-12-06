@@ -9,15 +9,20 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/traveller_navy"
+        android:minHeight="74dp"
+        android:background="@color/traveller_screen_bg"
+        android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/spacing_20"
-        android:paddingVertical="@dimen/spacing_18">
+        android:paddingTop="14dp"
+        android:paddingBottom="16dp">
 
         <TextView
             android:id="@+id/tvHeaderTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFF"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/traveller_text_dark"
             android:textSize="@dimen/title_header"
             android:textStyle="bold"
             tools:text="Explore" />

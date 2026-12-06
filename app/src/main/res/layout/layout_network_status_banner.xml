@@ -51,7 +51,7 @@
                 android:maxWidth="240dp"
                 android:maxLines="1"
                 android:text="@string/network_status_offline"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/traveller_text_dark"
                 android:textSize="12.5sp" />
 
             <TextView
@@ -67,7 +67,7 @@
                 android:paddingHorizontal="6dp"
                 android:paddingVertical="2dp"
                 android:text="@string/network_status_retry"
-                android:textColor="@color/floating_pill_feed_stroke"
+                android:textColor="@color/app_dialog_accent"
                 android:textSize="12.5sp"
                 android:textStyle="bold" />
 

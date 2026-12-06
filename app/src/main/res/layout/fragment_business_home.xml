@@ -8,12 +8,13 @@
     android:orientation="vertical"
     tools:context=".ui.business.BusinessHomeFragment">
 
-    <!-- Top Navy Header (Balanced with TravellerHomeFragment) -->
+    <!-- Top Header (Balanced with TravellerHomeFragment) -->
     <LinearLayout
         android:id="@+id/headerContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/traveller_navy"
+        android:minHeight="76dp"
+        android:background="@color/traveller_screen_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
@@ -31,7 +32,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/biz_home_greeting"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/traveller_text_dark"
                 android:textSize="21sp"
                 android:textStyle="bold" />
 
@@ -41,7 +42,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="@string/biz_eyebrow_daily_ops"
-                android:textColor="#E2E8F0"
+                android:textColor="@color/traveller_text_muted"
                 android:textSize="13sp" />
 
         </LinearLayout>
@@ -60,7 +61,8 @@
                 android:layout_height="22dp"
                 android:layout_gravity="center"
                 android:contentDescription="@string/cd_notifications"
-                android:src="@drawable/ic_bell" />
+                android:src="@drawable/ic_bell"
+                app:tint="@color/traveller_text_dark" />
 
             <View
                 android:id="@+id/viewNotifDot"

@@ -183,14 +183,15 @@ public class BusinessMainActivity extends AppCompatActivity {
 //    }
 
     private void applyNavyTopBarStyle() {
+        int screenBg = ContextCompat.getColor(this, R.color.traveller_screen_bg);
         int navyColor = ContextCompat.getColor(this, R.color.traveller_navy);
         EdgeToEdge.enable(
                 this,
-                SystemBarStyle.dark(navyColor),
+                SystemBarStyle.auto(screenBg, screenBg),
                 SystemBarStyle.dark(navyColor)
         );
         if (rootMain != null) {
-            rootMain.setBackgroundColor(navyColor);
+            rootMain.setBackgroundColor(screenBg);
         }
     }
 
