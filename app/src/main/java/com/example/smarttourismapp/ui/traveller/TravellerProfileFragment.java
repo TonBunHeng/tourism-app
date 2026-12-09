@@ -1,7 +1,6 @@
 package com.example.smarttourismapp.ui.traveller;
 
 import com.example.smarttourismapp.ui.traveller.account.AchievementsFragment;
-import com.example.smarttourismapp.ui.traveller.account.DeletionRequestFragment;
 import com.example.smarttourismapp.ui.traveller.account.PrivacySecurityFragment;
 import com.example.smarttourismapp.ui.traveller.account.HelpCenterFragment;
 import com.example.smarttourismapp.ui.traveller.base.TravellerNav;
@@ -22,6 +21,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.ui.traveller.map.MapTileCache;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.repository.AuthRepository;
 import com.example.smarttourismapp.model.User;
@@ -41,11 +41,17 @@ public class TravellerProfileFragment extends Fragment {
     private ImageView ivProfileAvatar;
     private TextView tvProfileName;
     private TextView tvProfileEmail;
-    private TextView tvProfileStatus;
     private TextView tvLanguageValue;
     private TextView tvAppearanceValue;
     private TextView tvCacheSize;
-    private TextView btnClearCache;
+    private TextView tvSignOut;
+    private long cacheBytes = -1;
+    /**
+     * Shared and never shut down: the tab bar re-attaches this same fragment instance, so a
+     * per-instance executor stopped in onDestroy would reject work when the tab is reopened.
+     */
+    private static final java.util.concurrent.ExecutorService CACHE_EXECUTOR =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
 
     public TravellerProfileFragment() {
     }
@@ -68,17 +74,16 @@ public class TravellerProfileFragment extends Fragment {
         ivProfileAvatar = view.findViewById(R.id.ivProfileAvatar);
         tvProfileName = view.findViewById(R.id.tvProfileName);
         tvProfileEmail = view.findViewById(R.id.tvProfileEmail);
-        tvProfileStatus = view.findViewById(R.id.tvProfileStatus);
         tvLanguageValue = view.findViewById(R.id.tvLanguageValue);
         tvAppearanceValue = view.findViewById(R.id.tvAppearanceValue);
         tvCacheSize = view.findViewById(R.id.tvCacheSize);
-        btnClearCache = view.findViewById(R.id.btnClearCache);
+        tvSignOut = view.findViewById(R.id.tvSignOut);
+        ((TextView) view.findViewById(R.id.tvAppVersion)).setText(getString(R.string.ix_app_version, appVersion()));
 
         ImageButton btnNotification = view.findViewById(R.id.btnNotification);
         View rowAccountInfo = view.findViewById(R.id.rowAccountInfo);
         View rowSettings = view.findViewById(R.id.rowSettings);
         View rowPrivacySecurity = view.findViewById(R.id.rowPrivacySecurity);
-        View rowNotifications = view.findViewById(R.id.rowNotifications);
         View rowLanguage = view.findViewById(R.id.rowLanguage);
         View rowAppearance = view.findViewById(R.id.rowAppearance);
         View rowHelpSupport = view.findViewById(R.id.rowHelpSupport);
@@ -97,9 +102,9 @@ public class TravellerProfileFragment extends Fragment {
 
         btnNotification.setOnClickListener(v -> openNotifications());
         rowAccountInfo.setOnClickListener(v -> openEditProfile());
+        view.findViewById(R.id.cardProfileSummary).setOnClickListener(v -> openEditProfile());
         rowSettings.setOnClickListener(v -> openSettings());
         rowPrivacySecurity.setOnClickListener(v -> TravellerNav.push(this, PrivacySecurityFragment.newInstance()));
-        rowNotifications.setOnClickListener(v -> openNotifications());
         rowLanguage.setOnClickListener(v -> showLanguagePicker());
         rowAppearance.setOnClickListener(v -> showAppearancePicker());
         rowHelpSupport.setOnClickListener(v -> TravellerNav.push(this, HelpCenterFragment.newInstance()));
@@ -115,9 +120,8 @@ public class TravellerProfileFragment extends Fragment {
                 new com.example.smarttourismapp.ui.traveller.tools.TravelToolsFragment()));
         view.findViewById(R.id.rowNotifSettings).setOnClickListener(v -> TravellerNav.pushSignedIn(this,
                 new com.example.smarttourismapp.ui.notifications.NotificationSettingsFragment()));
-        view.findViewById(R.id.rowDeleteAccount).setOnClickListener(v -> TravellerNav.pushSignedIn(this, DeletionRequestFragment.newInstance()));
         rowAbout.setOnClickListener(v -> showAboutDialog());
-        btnClearCache.setOnClickListener(v -> handleClearCache());
+        view.findViewById(R.id.rowOfflineMaps).setOnClickListener(v -> handleClearCache());
         if (cardSignOut != null) {
             cardSignOut.setOnClickListener(v -> handleSignOut());
         }
@@ -165,21 +169,47 @@ public class TravellerProfileFragment extends Fragment {
                 ? user.getEmail()
                 : profilePrefs.getEmail();
         tvProfileEmail.setText(email);
-        if (tvProfileStatus != null) {
-            if (user != null && user.getOnlineStatus() != null && !user.getOnlineStatus().isEmpty()) {
-                tvProfileStatus.setText(user.getOnlineStatus());
-            } else {
-                tvProfileStatus.setText(R.string.profile_status_available);
-            }
-        }
         tvLanguageValue.setText(profilePrefs.getLanguage());
-        tvAppearanceValue.setText(profilePrefs.getAppearance());
+        tvAppearanceValue.setText(appearanceLabel(profilePrefs.getAppearance()));
+        boolean signedIn = SessionManager.getInstance(requireContext()).isLoggedIn();
+        if (tvSignOut != null) {
+            tvSignOut.setText(signedIn ? R.string.settings_sign_out : R.string.common_btn_sign_in);
+        }
 
         UserUiHelper.bindAvatar(requireContext(), ivProfileAvatar);
 
-        boolean cleared = profilePrefs.isCacheCleared();
-        tvCacheSize.setText(cleared ? "0 MB" : "1.2 GB");
-        btnClearCache.setVisibility(cleared ? View.GONE : View.VISIBLE);
+        refreshCacheSize();
+    }
+
+    /** Reads the real size of the map tile cache off the main thread. */
+    private void refreshCacheSize() {
+        android.content.Context app = requireContext().getApplicationContext();
+        CACHE_EXECUTOR.execute(() -> {
+            long bytes = MapTileCache.sizeBytes(app);
+            if (tvCacheSize != null) {
+                tvCacheSize.post(() -> {
+                    if (!isAdded()) return;
+                    cacheBytes = bytes;
+                    tvCacheSize.setText(android.text.format.Formatter.formatShortFileSize(requireContext(), bytes));
+                });
+            }
+        });
+    }
+
+    private String appVersion() {
+        try {
+            String name = requireContext().getPackageManager()
+                    .getPackageInfo(requireContext().getPackageName(), 0).versionName;
+            return name != null ? name : "";
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return "";
+        }
+    }
+
+    private String appearanceLabel(String mode) {
+        if (ThemeManager.MODE_DARK.equalsIgnoreCase(mode)) return getString(R.string.ix_theme_dark);
+        if (ThemeManager.MODE_LIGHT.equalsIgnoreCase(mode)) return getString(R.string.ix_theme_light);
+        return getString(R.string.ix_theme_system);
     }
 
     private void openEditProfile() {
@@ -209,8 +239,8 @@ public class TravellerProfileFragment extends Fragment {
     private void showLanguagePicker() {
         final String[] languages = new String[]{"English", "ភាសាខ្មែរ"};
         final String[] subtitles = new String[]{
-                "International English interface",
-                "Khmer script & Cambodia localization"
+                getString(R.string.ix_lang_en_sub),
+                getString(R.string.ix_lang_km_sub)
         };
         String current = profilePrefs.getLanguage();
         int checkedIndex = 0;
@@ -244,10 +274,15 @@ public class TravellerProfileFragment extends Fragment {
                 ThemeManager.MODE_DARK,
                 ThemeManager.MODE_SYSTEM
         };
+        final String[] labels = new String[]{
+                getString(R.string.ix_theme_light),
+                getString(R.string.ix_theme_dark),
+                getString(R.string.ix_theme_system)
+        };
         final String[] subtitles = new String[]{
-                "Crisp bright surfaces for daytime travel",
-                "Easy on eyes in low-light environments",
-                "Automatically match device theme"
+                getString(R.string.ix_theme_light_sub),
+                getString(R.string.ix_theme_dark_sub),
+                getString(R.string.ix_theme_system_sub)
         };
         String current = profilePrefs.getAppearance();
         int checkedIndex = 0;
@@ -262,14 +297,14 @@ public class TravellerProfileFragment extends Fragment {
                 requireContext(),
                 getString(R.string.profile_menu_appearance_title),
                 getString(R.string.profile_menu_appearance_subtitle),
-                modes,
+                labels,
                 subtitles,
                 checkedIndex,
                 index -> {
                     String chosen = modes[index];
-                    tvAppearanceValue.setText(chosen);
+                    tvAppearanceValue.setText(labels[index]);
                     ThemeManager.setThemeMode(requireContext(), chosen);
-                    ActionMessage.showSuccess(this, getString(R.string.toast_appearance_set, chosen));
+                    ActionMessage.showSuccess(this, getString(R.string.toast_appearance_set, labels[index]));
                 }
         );
     }
@@ -282,8 +317,8 @@ public class TravellerProfileFragment extends Fragment {
                 getString(R.string.profile_menu_about_title),
                 getString(R.string.dialog_about_msg),
                 new String[]{
-                        "Smart Tourism Cambodia",
-                        "Version 1.0.0"
+                        getString(R.string.app_name),
+                        getString(R.string.ix_app_version, appVersion())
                 },
                 getString(R.string.common_ok),
                 null,
@@ -293,20 +328,31 @@ public class TravellerProfileFragment extends Fragment {
     }
 
     private void handleClearCache() {
+        if (cacheBytes <= 0) {
+            ActionMessage.showInfo(this, getString(R.string.ix_cache_empty));
+            return;
+        }
+        String size = android.text.format.Formatter.formatShortFileSize(requireContext(), cacheBytes);
         ModernDialog.showInfoDialog(
                 requireContext(),
                 R.drawable.ic_profile_map,
                 getString(R.string.dialog_offline_storage_title),
                 getString(R.string.profile_cache_title),
-                getString(R.string.dialog_offline_storage_msg),
-                new String[]{
-                        getString(R.string.dialog_offline_storage_detail)
-                },
+                getString(R.string.ix_cache_clear_msg, size),
+                null,
                 getString(R.string.profile_cache_clear),
                 () -> {
-                    profilePrefs.setCacheCleared(true);
-                    bindProfileData();
-                    ActionMessage.showSuccess(this, getString(R.string.toast_cache_cleared));
+                    android.content.Context app = requireContext().getApplicationContext();
+                    CACHE_EXECUTOR.execute(() -> {
+                        MapTileCache.clear(app);
+                        if (tvCacheSize != null) {
+                            tvCacheSize.post(() -> {
+                                if (!isAdded()) return;
+                                refreshCacheSize();
+                                ActionMessage.showSuccess(this, getString(R.string.toast_cache_cleared));
+                            });
+                        }
+                    });
                 },
                 getString(R.string.common_cancel),
                 true

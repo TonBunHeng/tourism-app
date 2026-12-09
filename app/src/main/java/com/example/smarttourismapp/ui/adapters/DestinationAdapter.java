@@ -13,6 +13,8 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
@@ -95,14 +97,19 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
         holder.tvRating.setText(String.format(Locale.US, "%.1f (%s)", item.getRating(), item.getReviewCount()));
         holder.tvPrice.setText(item.getPricePerDay() > 0
                 ? String.format(Locale.US, "$%d", item.getPricePerDay())
-                : "Free");
-        holder.tvTransport.setText(isGridMode ? item.getTransportGridLabel() : item.getTransportListLabel());
+                : context.getString(R.string.ix_free));
+        // The compact grid card has no transport pill, tags or details button.
+        if (holder.tvTransport != null) {
+            holder.tvTransport.setText(isGridMode ? item.getTransportGridLabel() : item.getTransportListLabel());
+        }
 
         holder.btnBookmark.setImageResource(
                 item.isBookmarked() ? R.drawable.ic_saved_heart_filled : R.drawable.ic_saved_heart_outline
         );
 
-        bindTags(context, holder.chipGroupTags, item);
+        if (holder.chipGroupTags != null) {
+            bindTags(context, holder.chipGroupTags, item);
+        }
 
         holder.btnBookmark.setOnClickListener(v -> {
             int pos = holder.getBindingAdapterPosition();
@@ -122,7 +129,26 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
             }
         };
         holder.itemView.setOnClickListener(openClick);
-        holder.btnExplore.setOnClickListener(openClick);
+        if (holder.btnExplore != null) {
+            holder.btnExplore.setOnClickListener(openClick);
+        }
+    }
+
+    /**
+     * Two columns in grid mode, one in list mode. The grid card has a 6dp side margin, so the
+     * list padding shrinks by the same amount to keep the cards on the screen's 20dp edge.
+     */
+    public static void applyLayout(@NonNull RecyclerView recyclerView, boolean gridMode) {
+        Context context = recyclerView.getContext();
+        RecyclerView.LayoutManager current = recyclerView.getLayoutManager();
+        boolean isGrid = current instanceof GridLayoutManager;
+        if (current == null || isGrid != gridMode) {
+            recyclerView.setLayoutManager(gridMode
+                    ? new GridLayoutManager(context, 2)
+                    : new LinearLayoutManager(context));
+        }
+        int padH = Math.round((gridMode ? 14 : 20) * context.getResources().getDisplayMetrics().density);
+        recyclerView.setPadding(padH, recyclerView.getPaddingTop(), padH, recyclerView.getPaddingBottom());
     }
 
     private void bindTags(Context context, ChipGroup chipGroup, Destination item) {

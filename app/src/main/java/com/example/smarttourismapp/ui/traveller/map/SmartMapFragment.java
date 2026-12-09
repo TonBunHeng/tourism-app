@@ -7,6 +7,7 @@ import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -50,6 +51,7 @@ import com.google.gson.JsonObject;
 import org.osmdroid.config.Configuration;
 import org.osmdroid.tileprovider.tilesource.ITileSource;
 import org.osmdroid.tileprovider.tilesource.XYTileSource;
+import org.osmdroid.util.BoundingBox;
 import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.CustomZoomButtonsController;
 import org.osmdroid.views.MapView;
@@ -82,6 +84,25 @@ public class SmartMapFragment extends Fragment {
     static final String FILTER_OTHER = "other";
 
     private static final GeoPoint CAMBODIA = new GeoPoint(12.5657, 104.9910);
+    /** Cambodia's extent (north, east, south, west). */
+    private static final double KH_NORTH = 14.70, KH_EAST = 107.65, KH_SOUTH = 10.40, KH_WEST = 102.30;
+
+    /**
+     * Frames the whole country in the part of the map the bottom panel leaves visible. osmdroid has
+     * no map padding, so the box is stretched south by the share of the map the panel covers.
+     */
+    private void fitCambodia(int mapHeight, int panelHeight) {
+        if (map == null || mapHeight <= 0) {
+            return;
+        }
+        double covered = Math.max(0, Math.min(0.6, panelHeight / (double) mapHeight));
+        double south = KH_SOUTH - (KH_NORTH - KH_SOUTH) * covered / (1 - covered);
+        map.zoomToBoundingBox(new BoundingBox(KH_NORTH, KH_EAST, south, KH_WEST), false, UiKit.dp(requireContext(), 16));
+        // osmdroid only rebuilds its projection on layout; without this the first frame keeps the
+        // old camera until something else (like the panel resizing) triggers a layout pass.
+        map.requestLayout();
+        map.invalidate();
+    }
     /**
      * OpenStreetMap's standard tiles, used under its tile usage policy
      * (https://operations.osmfoundation.org/policies/tiles/): the app identifies itself with
@@ -203,13 +224,15 @@ public class SmartMapFragment extends Fragment {
                 lp.height = max;
                 panelScroll.setLayoutParams(lp);
             }
+            fitCambodia(root.getHeight(), Math.min(panelScroll.getHeight(), max > 0 ? max : panelScroll.getHeight()));
         });
 
         FloatingActionButton locate = new FloatingActionButton(c);
-        locate.setImageResource(R.drawable.ic_compass);
+        locate.setImageResource(R.drawable.ic_my_location);
         locate.setContentDescription(getString(R.string.ix_map_my_location));
         locate.setBackgroundTintList(ColorStateList.valueOf(Color.WHITE));
         locate.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, R.color.traveller_navy)));
+        locate.setCompatElevation(UiKit.dp(c, 3));
         locate.setOnClickListener(v -> onLocateClicked());
         FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.TOP);
@@ -253,6 +276,17 @@ public class SmartMapFragment extends Fragment {
 
     private void addFilter(Context c, LinearLayout row, String key, int label) {
         TextView chip = UiKit.chip(c, getString(label), key.equals(filter));
+        if (!FILTER_ALL.equals(key)) {
+            // The dot matches the pins of this kind, so the chip row is also the map legend.
+            GradientDrawable dot = new GradientDrawable();
+            dot.setShape(GradientDrawable.OVAL);
+            dot.setColor(kindColor(c, key));
+            dot.setStroke(UiKit.dp(c, 1.5f), Color.WHITE);
+            int size = UiKit.dp(c, 10);
+            dot.setBounds(0, 0, size, size);
+            chip.setCompoundDrawablesRelative(dot, null, null, null);
+            chip.setCompoundDrawablePadding(UiKit.dp(c, 6));
+        }
         chip.setOnClickListener(v -> {
             filter = key;
             for (TextView t : filterChips) {
@@ -390,9 +424,8 @@ public class SmartMapFragment extends Fragment {
             }
             Marker m = new Marker(map);
             m.setPosition(new GeoPoint(s.lat, s.lng));
-            m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
             m.setTitle(s.name);
-            m.setIcon(pin(s.kind));
+            styleMarker(m, s, s == selected);
             m.setInfoWindow(null);
             m.setOnMarkerClickListener((marker, mapView) -> {
                 select(s, false);
@@ -401,31 +434,83 @@ public class SmartMapFragment extends Fragment {
             markers.put(s, m);
             map.getOverlays().add(m);
         }
+        bringSelectedToFront();
         map.invalidate();
     }
 
-    private Drawable pin(String kind) {
-        Drawable d = ContextCompat.getDrawable(requireContext(), R.drawable.ic_location_pin);
-        if (d == null) {
-            return null;
+    private void styleMarker(@NonNull Marker m, @NonNull Spot s, boolean isSelected) {
+        if (isSelected) {
+            m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+            m.setIcon(selectedPin(s.kind));
+        } else {
+            m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
+            m.setIcon(dot(s.kind));
         }
-        d = DrawableCompat.wrap(d.mutate());
-        int color;
+    }
+
+    private void bringSelectedToFront() {
+        Marker m = selected == null ? null : markers.get(selected);
+        if (m != null) {
+            map.getOverlays().remove(m);
+            map.getOverlays().add(m);
+        }
+    }
+
+    /** Pin colour per kind; the filter chips show the same colours as a legend. */
+    static int kindColor(@NonNull Context c, @NonNull String kind) {
         switch (kind) {
-            case FILTER_HOTELS: color = 0xFFD97706; break;
-            case FILTER_RESTAURANTS: color = 0xFFDC2626; break;
-            case FILTER_TRANSPORT: color = 0xFF0D9488; break;
-            case FILTER_OTHER: color = 0xFF64748B; break;
-            default: color = ContextCompat.getColor(requireContext(), R.color.traveller_navy); break;
+            case FILTER_HOTELS: return 0xFFD97706;
+            case FILTER_RESTAURANTS: return 0xFFDC2626;
+            case FILTER_TRANSPORT: return 0xFF0D9488;
+            case FILTER_OTHER: return 0xFF64748B;
+            default: return ContextCompat.getColor(c, R.color.traveller_navy);
         }
-        DrawableCompat.setTint(d, color);
-        int size = UiKit.dp(requireContext(), 34);
+    }
+
+    /** Small dot with a white ring: readable even where many spots overlap. */
+    private Drawable dot(String kind) {
+        Context c = requireContext();
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.OVAL);
+        d.setColor(kindColor(c, kind));
+        d.setStroke(UiKit.dp(c, 2.5f), Color.WHITE);
+        int size = UiKit.dp(c, 18);
+        d.setSize(size, size);
         d.setBounds(0, 0, size, size);
         return d;
     }
 
+    private Drawable selectedPin(String kind) {
+        Drawable d = ContextCompat.getDrawable(requireContext(), R.drawable.ic_location_pin);
+        if (d == null) {
+            return dot(kind);
+        }
+        d = DrawableCompat.wrap(d.mutate());
+        DrawableCompat.setTint(d, kindColor(requireContext(), kind));
+        // osmdroid sizes markers by the icon's intrinsic size, so draw the vector at 44dp.
+        int size = UiKit.dp(requireContext(), 44);
+        android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(bitmap);
+        d.setBounds(0, 0, size, size);
+        d.draw(canvas);
+        return new android.graphics.drawable.BitmapDrawable(getResources(), bitmap);
+    }
+
     private void select(@Nullable Spot s, boolean moveCamera) {
+        Spot previous = selected;
         selected = s;
+        if (map != null) {
+            Marker old = previous == null ? null : markers.get(previous);
+            if (old != null) {
+                styleMarker(old, previous, false);
+            }
+            Marker now = s == null ? null : markers.get(s);
+            if (now != null) {
+                styleMarker(now, s, true);
+                bringSelectedToFront();
+            }
+            map.invalidate();
+        }
         if (s != null && moveCamera) {
             map.getController().animateTo(new GeoPoint(s.lat, s.lng));
         }
@@ -573,7 +658,7 @@ public class SmartMapFragment extends Fragment {
             return;
         }
         if (me == null) {
-            panel.addView(UiKit.sectionTitle(c, getString(R.string.ix_map_nearby)));
+            panel.addView(panelTitle(c));
             int hint = !hasLocationPermission() ? R.string.ix_map_location_hint
                     : myLocation() != null ? R.string.ix_map_outside_area : R.string.ix_map_locating;
             panel.addView(UiKit.body(c, getString(hint)));
@@ -582,11 +667,10 @@ public class SmartMapFragment extends Fragment {
                 allow.setOnClickListener(v -> requestLocation());
                 panel.addView(allow);
             }
-            panel.addView(UiKit.caption(c, getString(R.string.ix_map_count, countVisible())));
             return;
         }
         List<Spot> nearby = nearest(me.getLatitude(), me.getLongitude(), filter, NEARBY_SHOWN);
-        panel.addView(UiKit.sectionTitle(c, getString(R.string.ix_map_nearby)));
+        panel.addView(panelTitle(c));
         if (nearby.isEmpty()) {
             panel.addView(UiKit.body(c, getString(R.string.ix_map_nothing_here)));
         }
@@ -597,6 +681,22 @@ public class SmartMapFragment extends Fragment {
             row.setOnClickListener(v -> select(s, true));
             panel.addView(row);
         }
+    }
+
+    /** "Near you" with the number of spots on the map at the right. */
+    private View panelTitle(Context c) {
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = UiKit.text(c, getString(R.string.ix_map_nearby), 16f, R.color.traveller_text_dark, true);
+        row.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView count = UiKit.text(c, getString(R.string.ix_map_count, countVisible()), 12f, R.color.traveller_text_muted, false);
+        row.addView(count);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = UiKit.dp(c, 6);
+        row.setLayoutParams(lp);
+        return row;
     }
 
     private int countVisible() {
@@ -630,11 +730,17 @@ public class SmartMapFragment extends Fragment {
         TextView name = UiKit.text(c, s.name, 16f, R.color.traveller_text_dark, true);
         name.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         top.addView(name);
-        TextView close = UiKit.text(c, "✕", 16f, R.color.traveller_text_hint, true);
-        close.setPadding(UiKit.dp(c, 12), 0, 0, 0);
+        android.widget.ImageView close = new android.widget.ImageView(c);
+        close.setImageResource(R.drawable.ic_msg_close);
+        close.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, R.color.traveller_text_muted)));
+        close.setBackgroundResource(R.drawable.bg_header_btn);
+        int pad = UiKit.dp(c, 8);
+        close.setPadding(pad, pad, pad, pad);
         close.setContentDescription(getString(R.string.common_cancel));
         close.setOnClickListener(v -> select(null, false));
-        top.addView(close);
+        LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(UiKit.dp(c, 32), UiKit.dp(c, 32));
+        closeLp.setMarginStart(UiKit.dp(c, 12));
+        top.addView(close, closeLp);
         panel.addView(top);
         panel.addView(UiKit.caption(c, DiscoverListFragment.join(s.subtitle,
                 s.rating > 0 ? String.format(Locale.US, "★ %.1f", s.rating) : "")));

@@ -67,10 +67,10 @@ public class TripDetailFragment extends JsonDetailFragment {
         LinearLayout main = UiKit.card(c);
         String status = Json.str(t, "status");
         LinearLayout pills = UiKit.pillRow(c);
-        UiKit.addPill(pills, Json.humanize(status), UiKit.toneFor(status));
+        UiKit.addPill(pills, TripUi.statusLabel(c, status), UiKit.toneFor(status));
         main.addView(pills);
         main.addView(UiKit.title(c, Json.str(t, "title")));
-        main.addView(UiKit.caption(c, TripUi.dateRange(t)));
+        main.addView(UiKit.caption(c, TripUi.dateRange(c, t)));
         main.addView(UiKit.caption(c, TripUi.summary(c, t)));
         double budget = Json.num(t, "budget");
         double planned = plannedCost(t);

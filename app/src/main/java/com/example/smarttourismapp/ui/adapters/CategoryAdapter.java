@@ -79,7 +79,7 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         Context context = holder.itemView.getContext();
         boolean isSelected = chip.getKey().equals(selectedKey);
 
-        holder.tvChipLabel.setText(getLocalizedCategoryLabel(context, chip.getKey(), chip.getLabel()));
+        holder.tvChipLabel.setText(displayLabel(context, position));
 
         if (isSelected) {
             holder.chipContainer.setBackgroundResource(R.drawable.bg_chip_selected);
@@ -118,6 +118,23 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         return categories.size();
     }
 
+    /**
+     * Localized label for the chip at {@code position}. Different server categories can share a
+     * localized label (for example two kinds of park); a later chip then keeps its server name
+     * so the row never shows two identical chips.
+     */
+    private String displayLabel(@NonNull Context context, int position) {
+        CategoryChip chip = categories.get(position);
+        String label = getLocalizedCategoryLabel(context, chip.getKey(), chip.getLabel());
+        for (int i = 0; i < position; i++) {
+            CategoryChip earlier = categories.get(i);
+            if (label.equalsIgnoreCase(getLocalizedCategoryLabel(context, earlier.getKey(), earlier.getLabel()))) {
+                return chip.getLabel() != null && !chip.getLabel().trim().isEmpty() ? chip.getLabel() : label;
+            }
+        }
+        return label;
+    }
+
     public static String getLocalizedCategoryLabel(@NonNull Context context, String key, String defaultLabel) {
         int labelRes = resolveCategoryLabelRes(key != null ? key : defaultLabel);
         if (labelRes != 0) {
@@ -142,7 +159,7 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
      * Returns 0 when the category is unknown so the server-provided name is kept as-is.
      */
     @StringRes
-    private static int resolveCategoryLabelRes(@Nullable String rawCategory) {
+    static int resolveCategoryLabelRes(@Nullable String rawCategory) {
         if (rawCategory == null) {
             return 0;
         }
@@ -156,6 +173,13 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         if (key.contains("temple") || key.contains("pagoda")) {
             return R.string.category_temples;
         }
+        // Before "historical": the server's "Cultural & Heritage" is a culture category.
+        if (key.contains("cultur")) {
+            return R.string.category_culture;
+        }
+        if (key.contains("museum")) {
+            return R.string.category_museum;
+        }
         if (key.contains("historical") || key.contains("historic") || key.contains("heritage")) {
             return R.string.category_historical;
         }
@@ -165,12 +189,13 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         if (key.contains("island")) {
             return R.string.category_islands;
         }
-        if (key.contains("nature") || key.contains("eco") || key.contains("waterfall")
+        // Before "nature": "Eco-Tourism & Wildlife" is its own category on the server.
+        if (key.startsWith("eco") || key.contains(" eco")) {
+            return R.string.category_ecotourism;
+        }
+        if (key.contains("nature") || key.contains("waterfall")
                 || key.contains("mountain") || key.contains("park")) {
             return R.string.category_nature;
-        }
-        if (key.contains("culture") || key.contains("museum")) {
-            return R.string.category_culture;
         }
         if (key.contains("palace")) {
             return R.string.category_palace;

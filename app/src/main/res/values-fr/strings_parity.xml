@@ -249,7 +249,7 @@
     <!-- Trips -->
     <string name="tp_list_title">Mes voyages</string>
     <string name="tp_list_subtitle">Planifiez jours, étapes et budget</string>
-    <string name="tp_list_empty">Aucun voyage. Appuyez sur Nouveau pour planifier le premier.</string>
+    <string name="tp_list_empty">Aucun voyage pour l\'instant. Planifiez le premier pour réunir jours, étapes et budget.</string>
     <string name="tp_new">Nouveau</string>
     <string name="tp_new_title">Nouveau voyage</string>
     <string name="tp_edit_title">Modifier le voyage</string>

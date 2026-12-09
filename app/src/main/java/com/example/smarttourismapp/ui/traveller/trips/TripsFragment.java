@@ -40,7 +40,16 @@ public class TripsFragment extends BaseListFragment {
 
     @Override
     protected void configureHeaderAction(@NonNull TextView action) {
-        action.setText(getString(R.string.tp_new));
+        action.setText(getString(R.string.ix_new_trip));
+        android.graphics.drawable.Drawable plus = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.ic_add);
+        if (plus != null) {
+            int size = Math.round(16 * getResources().getDisplayMetrics().density);
+            plus = plus.mutate();
+            plus.setBounds(0, 0, size, size);
+            plus.setTint(action.getCurrentTextColor());
+            action.setCompoundDrawablesRelative(plus, null, null, null);
+            action.setCompoundDrawablePadding(Math.round(4 * getResources().getDisplayMetrics().density));
+        }
         action.setVisibility(View.VISIBLE);
         action.setOnClickListener(v -> TravellerNav.pushSignedIn(this, TripFormFragment.create()));
     }
@@ -99,10 +108,10 @@ public class TripsFragment extends BaseListFragment {
             String status = Json.str(t, "status");
             out.add(CardItem.of(Json.id(t), t)
                     .title(Json.str(t, "title"))
-                    .subtitle(TripUi.dateRange(t))
+                    .subtitle(TripUi.dateRange(requireContext(), t))
                     .meta(TripUi.summary(requireContext(), t))
                     .value(Json.num(t, "budget") > 0 ? Json.money(Json.num(t, "budget"), Json.str(t, "currency")) : "")
-                    .badge(Json.humanize(status), UiKit.toneFor(status))
+                    .badge(TripUi.statusLabel(requireContext(), status), UiKit.toneFor(status))
                     .image(Json.str(t, "cover_image"))
                     .build());
         }
@@ -112,7 +121,25 @@ public class TripsFragment extends BaseListFragment {
     @NonNull
     @Override
     protected String emptyMessage() {
-        return getString(R.string.tp_list_empty);
+        String filter = currentFilterKey();
+        return getString(filter == null || filter.isEmpty()
+                ? R.string.tp_list_empty : R.string.ix_trips_empty_filtered);
+    }
+
+    @Override
+    protected int emptyIcon() {
+        return R.drawable.ic_profile_map;
+    }
+
+    @Nullable
+    @Override
+    protected String emptyActionLabel() {
+        return getString(R.string.ix_new_trip);
+    }
+
+    @Override
+    protected void onEmptyAction() {
+        TravellerNav.pushSignedIn(this, TripFormFragment.create());
     }
 
     @Override

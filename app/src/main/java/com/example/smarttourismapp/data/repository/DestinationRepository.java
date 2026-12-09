@@ -982,7 +982,13 @@ public final class DestinationRepository {
 
         List<CategoryChip> chips = new ArrayList<>();
         chips.add(new CategoryChip(0L, "All", "All", 0, false));
+        // Chip keys are names, so two categories with the same name would show twice and select
+        // together. Keep one chip per name: the one with the most places (list is sorted by count).
+        Set<String> seenNames = new HashSet<>();
         for (CategoryDto dto : active) {
+            if (!seenNames.add(dto.getName().trim().toLowerCase(Locale.ROOT))) {
+                continue;
+            }
             chips.add(new CategoryChip(
                     dto.getId(),
                     dto.getName(),

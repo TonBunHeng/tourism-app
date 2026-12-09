@@ -1,6 +1,5 @@
 package com.example.smarttourismapp.ui.traveller;
 
-import com.example.smarttourismapp.ui.traveller.account.AchievementsFragment;
 import com.example.smarttourismapp.ui.traveller.account.HelpCenterFragment;
 import com.example.smarttourismapp.ui.traveller.base.TravellerNav;
 import com.example.smarttourismapp.ui.traveller.booking.BookingsFragment;
@@ -25,7 +24,6 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RadioGroup;
@@ -94,6 +92,8 @@ public class TravellerHomeFragment extends Fragment {
     private static final String FALLBACK_FOOD_CATEGORY_KEY = "Food";
     private static final long SEARCH_DEBOUNCE_MS = 400L;
     private static final int SCROLL_LOAD_MORE_THRESHOLD_PX = 320;
+    /** Places shown on the default Home; "See all" opens Explore with the full list. */
+    private static final int HOME_PREVIEW_COUNT = 6;
 
     /**
      * The Must-Try Food row shows a single API page worth of spots.
@@ -120,7 +120,6 @@ public class TravellerHomeFragment extends Fragment {
     private CategoryAdapter categoryAdapter;
     private TextView tvGreeting;
     private TextView tvPlacesCount;
-    private ImageView ivAvatar;
     private EditText etSearch;
     private ImageButton btnClearSearch;
     private ImageButton btnFilter;
@@ -130,6 +129,7 @@ public class TravellerHomeFragment extends Fragment {
     private TextView tvNotificationBadge;
     private View layoutEmptyState;
     private View layoutLoadMore;
+    private com.google.android.material.button.MaterialButton btnSeeAllPlaces;
     private ProgressBar progressLoadMore;
     private View skeletonHome;
     private View contentHome;
@@ -146,6 +146,9 @@ public class TravellerHomeFragment extends Fragment {
     private int foodRequestSeq = 0;
 
     private View layoutWebsiteSections;
+    /** Shortcuts and map card: hidden while a search or filter is active so results sit under the chips. */
+    private View layoutDiscoverShortcuts;
+    private View cardExploreMapView;
     private View sectionHomeTours;
     private final List<HomeShowcaseAdapter.ShowcaseItem> tourShowcaseItems = new ArrayList<>();
     private HomeShowcaseAdapter tourShowcaseAdapter;
@@ -203,7 +206,6 @@ public class TravellerHomeFragment extends Fragment {
 
         tvGreeting = view.findViewById(R.id.tvGreeting);
         tvPlacesCount = view.findViewById(R.id.tvPlacesCount);
-        ivAvatar = view.findViewById(R.id.ivAvatar);
         etSearch = view.findViewById(R.id.etSearch);
         btnClearSearch = view.findViewById(R.id.btnClearSearch);
         btnFilter = view.findViewById(R.id.btnFilter);
@@ -212,6 +214,12 @@ public class TravellerHomeFragment extends Fragment {
         rvDestinations = view.findViewById(R.id.rvDestinations);
         layoutEmptyState = view.findViewById(R.id.layoutEmptyState);
         layoutLoadMore = view.findViewById(R.id.layoutLoadMore);
+        btnSeeAllPlaces = view.findViewById(R.id.btnSeeAllPlaces);
+        btnSeeAllPlaces.setOnClickListener(v -> {
+            if (getActivity() instanceof TravellerMainActivity) {
+                ((TravellerMainActivity) getActivity()).openExploreTab();
+            }
+        });
         progressLoadMore = view.findViewById(R.id.progressLoadMore);
         skeletonHome = view.findViewById(R.id.skeletonHome);
         contentHome = view.findViewById(R.id.contentHome);
@@ -227,7 +235,6 @@ public class TravellerHomeFragment extends Fragment {
         }
 
         ImageButton btnNotification = view.findViewById(R.id.btnNotification);
-        View cardAvatar = view.findViewById(R.id.cardAvatar);
         View btnViewMapSpots = view.findViewById(R.id.btnViewMapSpots);
         View cardExploreMap = view.findViewById(R.id.cardExploreMap);
         View btnResetEmpty = view.findViewById(R.id.btnResetEmpty);
@@ -381,19 +388,12 @@ public class TravellerHomeFragment extends Fragment {
         });
 
         btnNotification.setOnClickListener(v -> openNotifications());
-        if (cardAvatar != null) {
-            cardAvatar.setOnClickListener(v -> {
-                if (getActivity() instanceof TravellerMainActivity) {
-                    ((TravellerMainActivity) getActivity()).openProfileTab();
-                }
-            });
-        }
         btnFilter.setOnClickListener(v -> showFilterBottomSheet());
         btnResetEmpty.setOnClickListener(v -> resetAllFilters());
 
         View.OnClickListener mapClick = v -> {
             if (getActivity() instanceof TravellerMainActivity) {
-                ((TravellerMainActivity) getActivity()).openExploreTab();
+                ((TravellerMainActivity) getActivity()).openMapTab();
             }
         };
         btnViewMapSpots.setOnClickListener(mapClick);
@@ -515,6 +515,8 @@ public class TravellerHomeFragment extends Fragment {
         }
         tvNotificationBadge = null;
         layoutWebsiteSections = null;
+        layoutDiscoverShortcuts = null;
+        cardExploreMapView = null;
         sectionHomeTours = null;
         sectionHomeEvents = null;
         layoutHomeEventsContainer = null;
@@ -546,7 +548,6 @@ public class TravellerHomeFragment extends Fragment {
                             .replace("Traveller", displayName)
             );
         }
-        UserUiHelper.bindAvatar(requireContext(), ivAvatar);
     }
 
     private void loadInitialData(boolean forceRefresh) {
@@ -690,7 +691,8 @@ public class TravellerHomeFragment extends Fragment {
     }
 
     private void loadNextPageIfNeeded() {
-        if (isLoadingMore || !hasMoreForActiveMode()) {
+        // The Home preview shows a fixed few places; paging belongs to Explore.
+        if (isLoadingMore || isHomePreview() || !hasMoreForActiveMode()) {
             return;
         }
         if (isDefaultFeedMode()) {
@@ -710,6 +712,11 @@ public class TravellerHomeFragment extends Fragment {
 
     private boolean isDefaultFeedMode() {
         return "All".equals(selectedCategoryKey) && searchQuery.isEmpty();
+    }
+
+    /** The plain Home (no search, chip, province or saved filter): a short preview of places. */
+    private boolean isHomePreview() {
+        return isDefaultFeedMode() && !savedOnly && ALL_CAMBODIA.equals(selectedLocation);
     }
 
     private boolean hasMoreForActiveMode() {
@@ -764,6 +771,7 @@ public class TravellerHomeFragment extends Fragment {
     private void updateViewModeToggle(boolean gridMode) {
         isGridMode = gridMode;
         destinationAdapter.setGridMode(gridMode);
+        DestinationAdapter.applyLayout(rvDestinations, gridMode);
         if (gridMode) {
             btnGridView.setBackgroundResource(R.drawable.bg_view_toggle_active);
             btnListView.setBackground(null);
@@ -803,12 +811,17 @@ public class TravellerHomeFragment extends Fragment {
         }
 
         sortFilteredDestinations();
+        int matchCount = filteredDestinations.size();
+        boolean preview = isHomePreview();
+        if (preview && filteredDestinations.size() > HOME_PREVIEW_COUNT) {
+            filteredDestinations.subList(HOME_PREVIEW_COUNT, filteredDestinations.size()).clear();
+        }
         destinationAdapter.notifyDataSetChanged();
 
         int badgeCount;
         if (ALL_CAMBODIA.equals(selectedLocation) && !savedOnly) {
             if (isDefaultFeedMode()) {
-                badgeCount = Math.max(filteredDestinations.size(), DestinationRepository.getInstance().getTotalPlaces());
+                badgeCount = Math.max(matchCount, DestinationRepository.getInstance().getTotalPlaces());
             } else if (hasServerFilteredResult) {
                 badgeCount = Math.max(filteredDestinations.size(), filteredTotal);
             } else {
@@ -821,6 +834,12 @@ public class TravellerHomeFragment extends Fragment {
                 ? getString(R.string.traveller_place_count_single)
                 : getString(R.string.traveller_places_count_format, badgeCount));
 
+        boolean showSeeAll = preview && badgeCount > filteredDestinations.size();
+        btnSeeAllPlaces.setVisibility(showSeeAll ? View.VISIBLE : View.GONE);
+        if (showSeeAll) {
+            btnSeeAllPlaces.setText(getString(R.string.ix_home_see_all_places, badgeCount));
+        }
+
         boolean isEmpty = filteredDestinations.isEmpty();
         rvDestinations.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
         layoutEmptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
@@ -829,6 +848,9 @@ public class TravellerHomeFragment extends Fragment {
                     && !savedOnly
                     && ALL_CAMBODIA.equals(selectedLocation);
             layoutWebsiteSections.setVisibility(showWebsiteSections ? View.VISIBLE : View.GONE);
+            int discoverVisibility = showWebsiteSections ? View.VISIBLE : View.GONE;
+            if (layoutDiscoverShortcuts != null) layoutDiscoverShortcuts.setVisibility(discoverVisibility);
+            if (cardExploreMapView != null) cardExploreMapView.setVisibility(discoverVisibility);
         }
         updateLoadMoreFooter();
     }
@@ -1233,11 +1255,10 @@ public class TravellerHomeFragment extends Fragment {
         root.findViewById(R.id.tileBookings).setOnClickListener(v ->
                 TravellerNav.pushSignedIn(this, new BookingsFragment()));
 
-        View tvShowAllPlanBook = root.findViewById(R.id.tvTogglePlanBook);
-        if (tvShowAllPlanBook != null) {
-            tvShowAllPlanBook.setOnClickListener(v ->
-                    TravellerNav.push(this, PlanAndBookFragment.newInstance()));
-        }
+        root.findViewById(R.id.tileMore).setOnClickListener(v ->
+                TravellerNav.push(this, PlanAndBookFragment.newInstance()));
+        layoutDiscoverShortcuts = root.findViewById(R.id.layoutDiscoverShortcuts);
+        cardExploreMapView = root.findViewById(R.id.cardExploreMap);
     }
 
     private void setupWebsiteSections(@NonNull View root) {
@@ -1303,15 +1324,6 @@ public class TravellerHomeFragment extends Fragment {
         }
         if (btnAi != null) {
             btnAi.setOnClickListener(openAiChat);
-        }
-
-        View cardTrips = root.findViewById(R.id.cardHomeTripPlanner);
-        if (cardTrips != null) {
-            cardTrips.setOnClickListener(v -> TravellerNav.pushSignedIn(this, new TripsFragment()));
-        }
-        View cardBadges = root.findViewById(R.id.cardHomeBadges);
-        if (cardBadges != null) {
-            cardBadges.setOnClickListener(v -> TravellerNav.pushSignedIn(this, new AchievementsFragment()));
         }
 
         View btnSupport = root.findViewById(R.id.btnHomeTipsSupport);

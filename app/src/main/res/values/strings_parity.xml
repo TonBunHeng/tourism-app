@@ -249,7 +249,7 @@
     <!-- Trips -->
     <string name="tp_list_title">My trips</string>
     <string name="tp_list_subtitle">Plan days, stops and budgets</string>
-    <string name="tp_list_empty">No trips yet. Tap New to plan your first trip.</string>
+    <string name="tp_list_empty">No trips yet. Plan your first one to keep your days, stops and budget in one place.</string>
     <string name="tp_new">New</string>
     <string name="tp_new_title">New trip</string>
     <string name="tp_edit_title">Edit trip</string>

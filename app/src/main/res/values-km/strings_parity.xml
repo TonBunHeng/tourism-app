@@ -247,7 +247,7 @@
     <!-- Trips -->
     <string name="tp_list_title">ដំណើររបស់ខ្ញុំ</string>
     <string name="tp_list_subtitle">រៀបចំថ្ងៃ កន្លែងឈប់ និងថវិកា</string>
-    <string name="tp_list_empty">មិនទាន់មានដំណើរទេ។ ចុច ថ្មី ដើម្បីរៀបចំដំណើរដំបូងរបស់អ្នក។</string>
+    <string name="tp_list_empty">មិនទាន់មានដំណើរទេ។ រៀបចំដំណើរដំបូងរបស់អ្នក ដើម្បីរក្សាថ្ងៃ កន្លែងឈប់ និងថវិកានៅកន្លែងតែមួយ។</string>
     <string name="tp_new">ថ្មី</string>
     <string name="tp_new_title">ដំណើរថ្មី</string>
     <string name="tp_edit_title">កែសម្រួលដំណើរ</string>

@@ -12,7 +12,6 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.RadioGroup;
 import android.widget.TextView;
@@ -42,7 +41,6 @@ import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.common.network.FeedStatusUiHelper;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.KeyboardUtils;
-import com.example.smarttourismapp.utils.UserUiHelper;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
@@ -76,7 +74,6 @@ public class TravellerExploreFragment extends Fragment {
     private DestinationAdapter destinationAdapter;
     private CategoryAdapter categoryAdapter;
     private TextView tvPlacesCount;
-    private ImageView ivAvatar;
     private EditText etSearch;
     private ImageButton btnClearSearch;
     private ImageButton btnFilter;
@@ -141,7 +138,6 @@ public class TravellerExploreFragment extends Fragment {
         }
 
         tvPlacesCount = view.findViewById(R.id.tvPlacesCount);
-        ivAvatar = view.findViewById(R.id.ivAvatar);
         etSearch = view.findViewById(R.id.etSearch);
         btnClearSearch = view.findViewById(R.id.btnClearSearch);
         btnGridView = view.findViewById(R.id.btnGridView);
@@ -187,11 +183,9 @@ public class TravellerExploreFragment extends Fragment {
 
         btnFilter = view.findViewById(R.id.btnFilter);
         ImageButton btnNotification = view.findViewById(R.id.btnNotification);
-        View cardAvatar = view.findViewById(R.id.cardAvatar);
         View btnResetEmpty = view.findViewById(R.id.btnResetEmpty);
         rvCategories = view.findViewById(R.id.rvCategories);
 
-        UserUiHelper.bindAvatar(requireContext(), ivAvatar);
 
         rvCategories.setLayoutManager(
                 new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
@@ -289,18 +283,10 @@ public class TravellerExploreFragment extends Fragment {
         });
 
         btnNotification.setOnClickListener(v -> openNotifications());
-        cardAvatar.setOnClickListener(v -> {
-            if (getActivity() instanceof TravellerMainActivity) {
-                ((TravellerMainActivity) getActivity()).openProfileTab();
-            }
-        });
         btnFilter.setOnClickListener(v -> showFilterBottomSheet());
         btnResetEmpty.setOnClickListener(v -> resetAllFilters());
 
         updateFilterButtonTint();
-        SessionManager.getInstance(requireContext())
-                .getUserLiveData()
-                .observe(getViewLifecycleOwner(), user -> UserUiHelper.bindAvatar(requireContext(), ivAvatar));
         DestinationRepository.getInstance()
                 .getDestinationsLiveData()
                 .observe(getViewLifecycleOwner(), destinations -> {
@@ -462,7 +448,6 @@ public class TravellerExploreFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        UserUiHelper.bindAvatar(requireContext(), ivAvatar);
         if (destinationAdapter != null) {
             applyFilters();
         }
@@ -711,6 +696,7 @@ public class TravellerExploreFragment extends Fragment {
     private void updateViewModeToggle(boolean gridMode) {
         isGridMode = gridMode;
         destinationAdapter.setGridMode(gridMode);
+        DestinationAdapter.applyLayout(rvDestinations, gridMode);
         if (gridMode) {
             btnGridView.setBackgroundResource(R.drawable.bg_view_toggle_active);
             btnListView.setBackground(null);

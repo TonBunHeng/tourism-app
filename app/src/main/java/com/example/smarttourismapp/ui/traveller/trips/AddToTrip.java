@@ -41,7 +41,7 @@ public final class AddToTrip {
                 String[] subtitles = new String[trips.size()];
                 for (int i = 0; i < trips.size(); i++) {
                     labels[i] = Json.str(trips.get(i), "title");
-                    subtitles[i] = TripUi.dateRange(trips.get(i));
+                    subtitles[i] = TripUi.dateRange(host.requireContext(), trips.get(i));
                 }
                 ModernDialog.showSingleChoiceSheet(host.requireContext(), host.getString(R.string.tp_add_to_trip),
                         placeName, labels, subtitles, -1, index -> {

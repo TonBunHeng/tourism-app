@@ -34,6 +34,8 @@ public abstract class BaseListFragment extends Fragment {
     private SwipeRefreshLayout swipeRefresh;
     private ProgressBar progress;
     private TextView tvEmpty;
+    private View layoutEmpty;
+    private android.widget.Button btnEmptyAction;
     private CardAdapter adapter;
     private final List<TextView> chips = new ArrayList<>();
 
@@ -70,6 +72,28 @@ public abstract class BaseListFragment extends Fragment {
     @NonNull
     protected String emptyMessage() {
         return getString(R.string.parity_empty_generic);
+    }
+
+    /** The selected filter chip's key, or null/empty for "All". */
+    @Nullable
+    protected final String currentFilterKey() {
+        return filterKey;
+    }
+
+    /** Icon above the empty message. */
+    @androidx.annotation.DrawableRes
+    protected int emptyIcon() {
+        return R.drawable.ic_nav_explore;
+    }
+
+    /** Label of the button under the empty message, or null for none (e.g. "New trip"). */
+    @Nullable
+    protected String emptyActionLabel() {
+        return null;
+    }
+
+    /** Runs when the empty-state button is tapped. */
+    protected void onEmptyAction() {
     }
 
     /** Argument marking a list shown as a bottom-bar tab root: no back arrow. */
@@ -109,6 +133,9 @@ public abstract class BaseListFragment extends Fragment {
         swipeRefresh = view.findViewById(R.id.swipeRefresh);
         progress = view.findViewById(R.id.progress);
         tvEmpty = view.findViewById(R.id.tvEmpty);
+        layoutEmpty = view.findViewById(R.id.layoutEmpty);
+        btnEmptyAction = view.findViewById(R.id.btnEmptyAction);
+        ((android.widget.ImageView) view.findViewById(R.id.ivEmptyIcon)).setImageResource(emptyIcon());
         RecyclerView recycler = view.findViewById(R.id.recycler);
         LinearLayoutManager lm = new LinearLayoutManager(requireContext());
         recycler.setLayoutManager(lm);
@@ -170,7 +197,7 @@ public abstract class BaseListFragment extends Fragment {
         if (targetPage == 1 && !swipeRefresh.isRefreshing()) {
             progress.setVisibility(adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
         }
-        tvEmpty.setVisibility(View.GONE);
+        layoutEmpty.setVisibility(View.GONE);
         Call<JsonObject> call = request(targetPage, filterKey);
         inFlight = call;
         JsonCall.enqueue(this, call, new JsonCall.Result() {
@@ -186,8 +213,8 @@ public abstract class BaseListFragment extends Fragment {
                     adapter.addItems(items);
                 }
                 if (adapter.getItemCount() == 0) {
-                    tvEmpty.setText(emptyMessage());
-                    tvEmpty.setVisibility(View.VISIBLE);
+                    String label = emptyActionLabel();
+                    showEmpty(emptyMessage(), label, label == null ? null : v -> onEmptyAction());
                 }
             }
 
@@ -195,11 +222,23 @@ public abstract class BaseListFragment extends Fragment {
             public void onError(@NonNull String message) {
                 finish();
                 if (adapter.getItemCount() == 0) {
-                    tvEmpty.setText(message);
-                    tvEmpty.setVisibility(View.VISIBLE);
+                    showEmpty(message, getString(R.string.pay_try_again), v -> reload());
                 }
             }
         });
+    }
+
+    private void showEmpty(@NonNull String message, @Nullable String actionLabel,
+                           @Nullable View.OnClickListener action) {
+        tvEmpty.setText(message);
+        if (actionLabel != null && action != null) {
+            btnEmptyAction.setText(actionLabel);
+            btnEmptyAction.setOnClickListener(action);
+            btnEmptyAction.setVisibility(View.VISIBLE);
+        } else {
+            btnEmptyAction.setVisibility(View.GONE);
+        }
+        layoutEmpty.setVisibility(View.VISIBLE);
     }
 
     private void finish() {
