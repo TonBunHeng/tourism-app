@@ -10,10 +10,9 @@ import androidx.annotation.Nullable;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.ApiClient;
 import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
-import com.example.smarttourismapp.data.remote.response.ApiResponse;
-import com.example.smarttourismapp.data.remote.response.NotificationDto;
 
-import java.util.List;
+
+import com.google.gson.JsonObject;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -22,8 +21,7 @@ import retrofit2.Response;
 /**
  * Shared repository for the traveller's unread notification count.
  *
- * Reuses GET /travel/notifications and reads meta.unread_count (falling back to counting
- * unread items) exactly like the real-time layer does, then mirrors the value on
+ * Reads GET /travel/notifications/unread-count, then mirrors the value on
  * {@link RealtimeSyncBus} so every bell badge in the app stays in sync. Results are
  * cached briefly to avoid querying the list on every screen visit.
  */
@@ -111,33 +109,24 @@ public final class NotificationRepository {
         }
 
         final int requestId = nextRequestId();
-        ApiClient.getApiService()
-                .getNotifications()
-                .enqueue(new Callback<ApiResponse<List<NotificationDto>>>() {
+        // Dedicated counter endpoint: no notification list is downloaded just to show the badge.
+        ApiClient.getTravelApi()
+                .getUnreadNotificationCount()
+                .enqueue(new Callback<JsonObject>() {
                     @Override
-                    public void onResponse(
-                            @NonNull Call<ApiResponse<List<NotificationDto>>> call,
-                            @NonNull Response<ApiResponse<List<NotificationDto>>> response
-                    ) {
+                    public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                         if (!isLatestRequest(requestId)) {
                             return;
                         }
-                        if (response.isSuccessful()
-                                && response.body() != null
-                                && response.body().isSuccess()) {
-                            int unread = readUnreadCount(response.body());
+                        int unread = response.isSuccessful() ? readUnreadCount(response.body()) : UNKNOWN_UNREAD_COUNT;
+                        if (unread >= 0) {
                             publishCount(unread);
-                            deliver(listener, unread);
-                        } else {
-                            deliver(listener, UNKNOWN_UNREAD_COUNT);
                         }
+                        deliver(listener, unread);
                     }
 
                     @Override
-                    public void onFailure(
-                            @NonNull Call<ApiResponse<List<NotificationDto>>> call,
-                            @NonNull Throwable t
-                    ) {
+                    public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable t) {
                         if (!isLatestRequest(requestId)) {
                             return;
                         }
@@ -157,23 +146,27 @@ public final class NotificationRepository {
             requestSeq++;
         }
         RealtimeSyncBus.getInstance().setUnreadNotificationsCount(0);
+        com.example.smarttourismapp.ui.notifications.TravelNotifier.reset();
     }
 
-    private static int readUnreadCount(@NonNull ApiResponse<List<NotificationDto>> body) {
-        ApiResponse.Meta meta = body.getMeta();
-        if (meta != null) {
-            return Math.max(0, meta.getUnreadCount());
+    /** {@code unread_count} at the top level or under {@code data}; -1 when absent. */
+    @androidx.annotation.VisibleForTesting
+    static int readUnreadCount(@Nullable JsonObject body) {
+        if (body == null) {
+            return UNKNOWN_UNREAD_COUNT;
         }
-        int unread = 0;
-        List<NotificationDto> items = body.getData();
-        if (items != null) {
-            for (NotificationDto dto : items) {
-                if (!dto.isRead()) {
-                    unread++;
-                }
+        com.google.gson.JsonElement top = body.get("unread_count");
+        if (top != null && top.isJsonPrimitive()) {
+            return Math.max(0, top.getAsInt());
+        }
+        com.google.gson.JsonElement data = body.get("data");
+        if (data != null && data.isJsonObject()) {
+            com.google.gson.JsonElement nested = data.getAsJsonObject().get("unread_count");
+            if (nested != null && nested.isJsonPrimitive()) {
+                return Math.max(0, nested.getAsInt());
             }
         }
-        return unread;
+        return UNKNOWN_UNREAD_COUNT;
     }
 
     private synchronized void publishCount(int unreadCount) {

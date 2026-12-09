@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Google Sign-In: the OAuth 2.0 *Web application* client ID of the Google Cloud project the
+        backend verifies tokens against (the same value as GOOGLE_CLIENT_ID in the Laravel .env),
+        e.g. 1234567890-abc.apps.googleusercontent.com. Client IDs are public, not secrets.
+        The project also needs an *Android* OAuth client for this package name and the signing
+        certificate's SHA-1. While empty, the Google button explains that it is not set up.
+    -->
+    <string name="google_web_client_id" translatable="false"></string>
+</resources>

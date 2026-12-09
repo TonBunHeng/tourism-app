@@ -49,7 +49,7 @@
     <dimen name="toggle_padding_horizontal">18dp</dimen>
     <dimen name="divider_width">200dp</dimen>
     <dimen name="divider_line_height">1dp</dimen>
-    <dimen name="input_corner_radius">10dp</dimen>
+    <dimen name="input_corner_radius">12dp</dimen>
     <dimen name="input_padding_horizontal">16dp</dimen>
     <dimen name="input_padding_vertical">14dp</dimen>
 </resources>

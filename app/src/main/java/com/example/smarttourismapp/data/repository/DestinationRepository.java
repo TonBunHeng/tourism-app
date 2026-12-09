@@ -14,7 +14,6 @@ import com.example.smarttourismapp.data.local.preferences.TravelDataCache;
 import com.example.smarttourismapp.data.remote.ApiClient;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.CategoryDto;
-import com.example.smarttourismapp.data.remote.response.FavoriteToggleData;
 import com.example.smarttourismapp.data.remote.response.PlaceDto;
 import com.example.smarttourismapp.data.remote.response.ProvinceDto;
 import com.example.smarttourismapp.data.remote.response.SyncPulseResponse;
@@ -915,35 +914,30 @@ public final class DestinationRepository {
         if (!SessionManager.getInstance(context).isLoggedIn()) {
             return;
         }
-        ApiClient.getApiService().toggleFavorite(destination.getRemoteId())
-                .enqueue(new Callback<ApiResponse<FavoriteToggleData>>() {
-                    @Override
-                    public void onResponse(
-                            @NonNull Call<ApiResponse<FavoriteToggleData>> call,
-                            @NonNull Response<ApiResponse<FavoriteToggleData>> response
-                    ) {
-                        if (response.isSuccessful()
-                                && response.body() != null
-                                && response.body().isSuccess()
-                                && response.body().getData() != null) {
-                            boolean fav = response.body().getData().isFavorite();
-                            destination.setBookmarked(fav);
-                            if (fav) {
-                                bookmarkedRemoteIds.add(destination.getRemoteId());
-                            } else {
-                                bookmarkedRemoteIds.remove(destination.getRemoteId());
-                            }
-                            syncBookmarkStateAcrossCaches(destination.getId(), fav);
-                            SavedRepository.getInstance().setSavedByDestinationId(destination.getId(), fav);
-                            destinationsLiveData.postValue(getDestinations());
-                        }
-                    }
+        FavoriteSync.setFavorite(destination.getRemoteId(), destination.isBookmarked(), fav -> {
+            if (fav == null) {
+                return; // keep the optimistic state
+            }
+            destination.setBookmarked(fav);
+            if (fav) {
+                bookmarkedRemoteIds.add(destination.getRemoteId());
+            } else {
+                bookmarkedRemoteIds.remove(destination.getRemoteId());
+            }
+            syncBookmarkStateAcrossCaches(destination.getId(), fav);
+            SavedRepository.getInstance().setSavedByDestinationId(destination.getId(), fav);
+            destinationsLiveData.postValue(getDestinations());
+        });
+    }
 
-                    @Override
-                    public void onFailure(@NonNull Call<ApiResponse<FavoriteToggleData>> call, @NonNull Throwable t) {
-                        // Keep optimistic local toggle state
-                    }
-                });
+    /** Destination for a place returned by another endpoint (province, category, map). */
+    @NonNull
+    public Destination destinationForPlace(@NonNull PlaceDto dto) {
+        Destination known = getDestinationById(String.valueOf(dto.getId()));
+        if (known != null) {
+            return known;
+        }
+        return mapPlaceDto(dto, bookmarkedRemoteIds.contains(dto.getId()));
     }
 
     private void syncBookmarkStateAcrossCaches(String destinationId, boolean bookmarked) {

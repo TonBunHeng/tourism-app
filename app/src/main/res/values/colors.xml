@@ -33,9 +33,8 @@
     <color name="notif_screen_bg">#F8FAFC</color>
     <color name="notif_header_bg">#FFFFFF</color>
     <color name="notif_card_bg">#FFFFFF</color>
-    <color name="notif_card_unread_bg">#F3F7FF</color>
+    <color name="notif_card_unread_bg">#F7FAFF</color>
     <color name="notif_card_stroke">#E6ECF3</color>
-    <color name="notif_card_unread_stroke">#C7D8FC</color>
     <color name="notif_accent_blue">#2563EB</color>
     <color name="notif_accent_orange">#E97B2A</color>
     <color name="notif_accent_gold">#D4950A</color>
@@ -190,4 +189,5 @@
     <color name="chat_sidebar_avatar_bg">#002D62</color>
     <color name="chat_sidebar_text">#27272A</color>
     <color name="chat_sidebar_text_muted">#71717A</color>
+    <color name="switch_track_off">#E2E8F0</color>
 </resources>

@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 
 import java.util.Map;
 
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.DELETE;
@@ -12,6 +13,7 @@ import retrofit2.http.PATCH;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Path;
+import retrofit2.http.Query;
 import retrofit2.http.QueryMap;
 
 /**
@@ -50,6 +52,12 @@ public interface TravelApi {
 
     @POST("travel/bookings/{id}/payments")
     Call<JsonObject> initiatePayment(@Path("id") long bookingId, @Body JsonObject body);
+
+    @GET("travel/payments/config")
+    Call<JsonObject> getPaymentConfig();
+
+    @GET("travel/payments/{id}")
+    Call<JsonObject> getPayment(@Path("id") long paymentId);
 
     @GET("travel/payments/{id}/status")
     Call<JsonObject> getPaymentStatus(@Path("id") long paymentId);
@@ -125,6 +133,12 @@ public interface TravelApi {
     @GET("travel/businesses/{id}/promotions")
     Call<JsonObject> getBusinessPromotions(@Path("id") long id);
 
+    @GET("travel/businesses/{id}/gallery")
+    Call<JsonObject> getBusinessGallery(@Path("id") long id);
+
+    @GET("travel/businesses/{id}/events")
+    Call<JsonObject> getBusinessEvents(@Path("id") long id);
+
     @GET("travel/businesses/{id}/reviews")
     Call<JsonObject> getBusinessReviews(@Path("id") long id);
 
@@ -138,6 +152,13 @@ public interface TravelApi {
     @GET("travel/galleries/{id}")
     Call<JsonObject> getGallery(@Path("id") long id);
 
+    /**
+     * Server-sent snapshot: the server writes one {@code gallery_update} event (live counts and
+     * comments) and closes, so the body is read whole rather than streamed.
+     */
+    @GET("travel/galleries/{id}/stream")
+    Call<ResponseBody> streamGallery(@Path("id") long id);
+
     @POST("travel/galleries/{id}/like")
     Call<JsonObject> toggleGalleryLike(@Path("id") long id);
 
@@ -150,12 +171,23 @@ public interface TravelApi {
     @POST("travel/galleries/{id}/comments")
     Call<JsonObject> addGalleryComment(@Path("id") long id, @Body JsonObject body);
 
+    /** Reply to a comment: body {@code comment} + {@code parent_id}. */
+    @POST("travel/galleries/{id}/replies")
+    Call<JsonObject> replyGalleryComment(@Path("id") long id, @Body JsonObject body);
+
+    /** Body {@code reaction}: "like" or "dislike"; sending the current reaction again removes it. */
+    @POST("travel/galleries/comments/{commentId}/react")
+    Call<JsonObject> reactGalleryComment(@Path("commentId") long commentId, @Body JsonObject body);
+
     @DELETE("travel/galleries/comments/{commentId}")
     Call<JsonObject> deleteGalleryComment(@Path("commentId") long commentId);
 
     // Place reviews
     @GET("travel/reviews")
     Call<JsonObject> getReviews(@QueryMap Map<String, String> query);
+
+    @GET("travel/reviews/{id}")
+    Call<JsonObject> getReview(@Path("id") long id);
 
     @POST("travel/reviews")
     Call<JsonObject> createReview(@Body JsonObject body);
@@ -166,14 +198,51 @@ public interface TravelApi {
     @DELETE("travel/reviews/{id}")
     Call<JsonObject> deleteReview(@Path("id") long id);
 
+    // Places directory
+    @GET("travel/provinces/{id}")
+    Call<JsonObject> getProvince(@Path("id") long id);
+
+    @GET("travel/categories/{id}")
+    Call<JsonObject> getCategory(@Path("id") long id);
+
+    @GET("travel/places")
+    Call<JsonObject> getPlacesJson(@QueryMap Map<String, String> query);
+
+    @GET("travel/provinces")
+    Call<JsonObject> getProvincesJson();
+
+    @GET("travel/categories")
+    Call<JsonObject> getCategoriesJson();
+
     // Favorites, notifications
+    @POST("travel/favorites")
+    Call<JsonObject> addFavorite(@Body JsonObject body);
+
+    @DELETE("travel/favorites/{placeId}")
+    Call<JsonObject> removeFavorite(@Path("placeId") long placeId);
+
     @PATCH("travel/favorites/{id}/toggle-visited")
     Call<JsonObject> toggleFavoriteVisited(@Path("id") long favoriteId);
 
     @DELETE("travel/notifications/{id}")
     Call<JsonObject> deleteNotification(@Path("id") long id);
 
+    @DELETE("travel/notifications")
+    Call<JsonObject> clearNotifications();
+
+    @GET("travel/notifications/unread-count")
+    Call<JsonObject> getUnreadNotificationCount();
+
+    @GET("travel/notifications/settings")
+    Call<JsonObject> getNotificationSettings();
+
+    @PUT("travel/notifications/settings")
+    Call<JsonObject> updateNotificationSettings(@Body JsonObject body);
+
     // Account
+    @GET("travel/achievements")
+    Call<JsonObject> getAchievements();
+
     @GET("travel/achievements/my")
     Call<JsonObject> getMyAchievements();
 
@@ -188,6 +257,26 @@ public interface TravelApi {
 
     @POST("travel/deletion-requests")
     Call<JsonObject> createDeletionRequest(@Body JsonObject body);
+
+    // Utilities (public). Shapes come from the AI service or Laravel's fallback, so they vary.
+    @GET("travel/settings")
+    Call<JsonObject> getPublicSettings();
+
+    @GET("travel/weather")
+    Call<JsonObject> getWeather(@Query("province") String province, @Query("days") int days);
+
+    @GET("travel/currency")
+    Call<JsonObject> getCurrencyRate();
+
+    @GET("travel/transport")
+    Call<JsonObject> getTransport(@Query("origin") String origin, @Query("destination") String destination,
+                                  @Query("travelers") int travelers);
+
+    @GET("travel/ai/events")
+    Call<JsonObject> getAiEvents(@QueryMap Map<String, String> query);
+
+    @GET("travel/ai/status")
+    Call<JsonObject> getAiStatus();
 
     // AI chat history (same endpoints as the web sidebar; signed-in users only)
     @GET("travel/ai/conversations")

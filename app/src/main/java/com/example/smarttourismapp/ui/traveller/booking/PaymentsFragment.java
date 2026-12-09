@@ -72,7 +72,10 @@ public class PaymentsFragment extends BaseListFragment {
 
     @Override
     protected void onItemClick(@NonNull CardItem item) {
-        if (item.id > 0) {
+        long paymentId = Json.id(item.source);
+        if (paymentId > 0) {
+            TravellerNav.push(this, PaymentDetailFragment.newInstance(paymentId));
+        } else if (item.id > 0) {
             TravellerNav.push(this, BookingDetailFragment.newInstance(item.id));
         }
     }

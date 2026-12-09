@@ -21,17 +21,35 @@
         android:paddingTop="14dp"
         android:paddingBottom="16dp">
 
-        <TextView
-            android:id="@+id/tvHeaderTitle"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="@string/profile_header_title"
-            android:textColor="@color/traveller_text_dark"
-            android:textSize="21sp"
-            android:textStyle="bold" />
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvHeaderTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/profile_header_title"
+                android:textColor="@color/traveller_text_dark"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvHeaderSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/ix_profile_subtitle"
+                android:textColor="@color/traveller_text_muted"
+                android:textSize="12sp" />
+
+        </LinearLayout>
 
         <ImageButton
             android:id="@+id/btnNotification"

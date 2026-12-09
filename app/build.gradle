@@ -68,4 +68,7 @@ dependencies {
 
     // Real-time WebSockets (Laravel Reverb / Pusher protocol)
     implementation libs.pusher.java.client
+
+    // Smart Map: OpenStreetMap tiles, no API key or billing account needed
+    implementation libs.osmdroid.android
 }

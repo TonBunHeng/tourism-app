@@ -13,7 +13,6 @@ import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.ApiClient;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.FavoriteDto;
-import com.example.smarttourismapp.data.remote.response.FavoriteToggleData;
 import com.example.smarttourismapp.data.remote.response.PlaceDto;
 import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.model.SavedCollection;
@@ -189,33 +188,18 @@ public final class SavedRepository {
 
         long remoteId = parseRemoteId(place.getDestinationId());
         if (remoteId > 0 && SessionManager.getInstance(context).isLoggedIn()) {
-            ApiClient.getApiService().toggleFavorite(remoteId)
-                    .enqueue(new Callback<ApiResponse<FavoriteToggleData>>() {
-                        @Override
-                        public void onResponse(
-                                @NonNull Call<ApiResponse<FavoriteToggleData>> call,
-                                @NonNull Response<ApiResponse<FavoriteToggleData>> response
-                        ) {
-                            if (response.isSuccessful()
-                                    && response.body() != null
-                                    && response.body().isSuccess()
-                                    && response.body().getData() != null) {
-                                boolean serverState = response.body().getData().isFavorite();
-                                place.setSaved(serverState);
-                                Destination dest = DestinationRepository.getInstance()
-                                        .getDestinationById(place.getDestinationId());
-                                if (dest != null) {
-                                    dest.setBookmarked(serverState);
-                                }
-                                savedPlacesLiveData.postValue(getSavedPlaces());
-                            }
-                        }
-
-                        @Override
-                        public void onFailure(@NonNull Call<ApiResponse<FavoriteToggleData>> call, @NonNull Throwable t) {
-                            // Keep optimistic state
-                        }
-                    });
+            FavoriteSync.setFavorite(remoteId, nextState, serverState -> {
+                if (serverState == null) {
+                    return; // keep the optimistic state
+                }
+                place.setSaved(serverState);
+                Destination dest = DestinationRepository.getInstance()
+                        .getDestinationById(place.getDestinationId());
+                if (dest != null) {
+                    dest.setBookmarked(serverState);
+                }
+                savedPlacesLiveData.postValue(getSavedPlaces());
+            });
         } else {
             savedPlacesLiveData.postValue(getSavedPlaces());
         }

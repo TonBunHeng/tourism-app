@@ -54,6 +54,9 @@ public class CheckoutFragment extends BaseDetailFragment {
     private boolean verifying;
     @Nullable
     private String errorMessage;
+    /** Public PayWay settings from {@code payments/config}; null until loaded or when unavailable. */
+    @Nullable
+    private JsonObject payConfig;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable poller = this::pollStatus;
@@ -93,7 +96,7 @@ public class CheckoutFragment extends BaseDetailFragment {
                 if (paid) {
                     render();
                 } else {
-                    initiate();
+                    loadConfigThenInitiate();
                 }
             }
 
@@ -103,6 +106,34 @@ public class CheckoutFragment extends BaseDetailFragment {
                 showMessage(message);
             }
         });
+    }
+
+    /**
+     * Reads which methods the merchant accepts before creating a payment, so a disabled method
+     * is never offered. A config failure is not fatal: the backend still validates the method.
+     */
+    private void loadConfigThenInitiate() {
+        JsonCall.enqueue(this, ApiClient.getTravelApi().getPaymentConfig(), new JsonCall.Result() {
+            @Override
+            public void onSuccess(@NonNull JsonObject body) {
+                payConfig = JsonCall.dataObject(body);
+                if (!supports(method)) {
+                    method = supports(METHOD_KHQR) ? METHOD_KHQR : METHOD_CARD;
+                }
+                initiate();
+            }
+
+            @Override
+            public void onError(@NonNull String message) {
+                payConfig = null;
+                initiate();
+            }
+        });
+    }
+
+    private boolean supports(@NonNull String m) {
+        java.util.List<String> methods = Json.strings(payConfig, "supported_methods");
+        return methods.isEmpty() || methods.contains(m);
     }
 
     private double amount() {
@@ -312,9 +343,21 @@ public class CheckoutFragment extends BaseDetailFragment {
         TextView card = UiKit.chip(c, getString(R.string.pay_method_card), METHOD_CARD.equals(method));
         khqr.setOnClickListener(v -> switchMethod(METHOD_KHQR));
         card.setOnClickListener(v -> switchMethod(METHOD_CARD));
-        chipRow.addView(khqr);
-        chipRow.addView(card);
+        if (supports(METHOD_KHQR)) {
+            chipRow.addView(khqr);
+        }
+        if (supports(METHOD_CARD)) {
+            chipRow.addView(card);
+        }
         methods.addView(chipRow);
+        String merchant = Json.str(payConfig, "merchant_name");
+        int qrMinutes = Json.integer(payConfig, "qr_lifetime_minutes");
+        String note = com.example.smarttourismapp.ui.traveller.discover.DiscoverListFragment.join(merchant.isEmpty() ? "" : getString(R.string.ix_pay_merchant, merchant),
+                qrMinutes > 0 && METHOD_KHQR.equals(method) ? getString(R.string.ix_pay_qr_lifetime, qrMinutes) : "",
+                "sandbox".equalsIgnoreCase(Json.str(payConfig, "environment")) ? getString(R.string.ix_pay_sandbox) : "");
+        if (!note.isEmpty()) {
+            methods.addView(UiKit.caption(c, note));
+        }
         content.addView(methods);
 
         if (initiating) {

@@ -50,6 +50,9 @@ public class GalleryDetailFragment extends JsonDetailFragment {
     private boolean viewRecorded;
     private LinearLayout commentsCard;
     @Nullable
+    private TextView statsView;
+    private boolean triedMediaEndpoint;
+    @Nullable
     private VideoView activeVideoView;
 
     @NonNull
@@ -82,6 +85,10 @@ public class GalleryDetailFragment extends JsonDetailFragment {
         if (url.isEmpty()) {
             url = Json.str(g, "stream_url");
         }
+        if (url.isEmpty() && video) {
+            // The item has no direct link: play it through the API's media endpoint.
+            url = ApiClient.galleryMediaUrl(argId());
+        }
 
         if (video && !url.isEmpty()) {
             content.addView(buildInlineVideoCard(c, DiscoverListFragment.galleryThumb(g), url));
@@ -102,6 +109,7 @@ public class GalleryDetailFragment extends JsonDetailFragment {
         liked = Json.bool(g, "is_liked", "isLiked", "liked");
         likes = Json.integer(g, "likes_count", "like_count");
         TextView stats = UiKit.caption(c, getString(R.string.dc_views, Json.integer(g, "views_count", "views")));
+        statsView = stats;
         main.addView(stats);
         MaterialButton like = UiKit.button(c, likeLabel(), liked);
         like.setOnClickListener(v -> toggleLike(like));
@@ -111,6 +119,39 @@ public class GalleryDetailFragment extends JsonDetailFragment {
         commentsCard = UiKit.card(c);
         content.addView(commentsCard);
         loadComments();
+        refreshLiveStats();
+    }
+
+    /**
+     * Reads the {@code gallery_update} snapshot from {@code galleries/{id}/stream} so the view
+     * count includes the view just recorded and other travellers' likes.
+     */
+    private void refreshLiveStats() {
+        ApiClient.getTravelApi().streamGallery(argId()).enqueue(new retrofit2.Callback<okhttp3.ResponseBody>() {
+            @Override
+            public void onResponse(@NonNull retrofit2.Call<okhttp3.ResponseBody> call,
+                                   @NonNull retrofit2.Response<okhttp3.ResponseBody> response) {
+                JsonObject update = null;
+                try (okhttp3.ResponseBody body = response.body()) {
+                    if (response.isSuccessful() && body != null) {
+                        update = GallerySse.parseUpdate(body.string());
+                    }
+                } catch (java.io.IOException ignored) {
+                }
+                if (update == null || !isAdded() || statsView == null) {
+                    return;
+                }
+                statsView.setText(getString(R.string.ix_gallery_live_stats,
+                        Json.integer(update, "views_count", "views"),
+                        Json.integer(update, "likes_count", "likes"),
+                        Json.integer(update, "comments_count")));
+            }
+
+            @Override
+            public void onFailure(@NonNull retrofit2.Call<okhttp3.ResponseBody> call, @NonNull Throwable t) {
+                // The counts from the detail response stay on screen.
+            }
+        });
     }
 
     @NonNull
@@ -200,6 +241,13 @@ public class GalleryDetailFragment extends JsonDetailFragment {
             if (!isAdded()) {
                 return true;
             }
+            if (!triedMediaEndpoint) {
+                // The stored URL failed (e.g. a storage path the device cannot reach directly):
+                // retry once through the API's media endpoint, which serves or redirects to the file.
+                triedMediaEndpoint = true;
+                videoView.setVideoURI(Uri.parse(ApiClient.galleryMediaUrl(argId())));
+                return true;
+            }
             spinner.setVisibility(View.GONE);
             videoView.setVisibility(View.GONE);
             thumb.setVisibility(View.VISIBLE);
@@ -229,6 +277,7 @@ public class GalleryDetailFragment extends JsonDetailFragment {
 
     @Override
     public void onDestroyView() {
+        statsView = null;
         if (activeVideoView != null) {
             try {
                 activeVideoView.stopPlayback();
@@ -317,22 +366,9 @@ public class GalleryDetailFragment extends JsonDetailFragment {
             if (i > 0) {
                 commentsCard.addView(UiKit.divider(c));
             }
-            String author = Json.str(cm, "user_name", "author_name", "author", "name");
-            commentsCard.addView(UiKit.text(c, DiscoverListFragment.join(author,
-                    Json.str(cm, "created_at_human", "date")), 12.5f, R.color.traveller_text_muted, true));
-            commentsCard.addView(UiKit.body(c, Json.str(cm, "comment", "text", "content", "message")));
+            addComment(c, cm, myId, false);
             for (JsonObject reply : Json.list(cm, "replies")) {
-                commentsCard.addView(UiKit.caption(c, "↳ " + Json.str(reply, "user_name", "author_name") + ": "
-                        + Json.str(reply, "comment", "text", "content")));
-            }
-            if (Json.id(cm, "user_id") == myId && myId > 0) {
-                TextView delete = UiKit.text(c, getString(R.string.dc_delete_comment), 12.5f, R.color.app_danger, true);
-                delete.setPadding(0, UiKit.dp(c, 6), 0, UiKit.dp(c, 2));
-                long commentId = Json.id(cm);
-                delete.setOnClickListener(v -> Pickers.confirm(c, getString(R.string.dc_delete_comment),
-                        getString(R.string.dc_delete_comment_message), getString(R.string.dc_delete), true,
-                        () -> deleteComment(commentId)));
-                commentsCard.addView(delete);
+                addComment(c, reply, myId, true);
             }
         }
 
@@ -353,6 +389,96 @@ public class GalleryDetailFragment extends JsonDetailFragment {
         composer.addView(input);
         composer.addView(send);
         commentsCard.addView(composer);
+    }
+
+    /** One comment or reply: author, text, 👍/👎 counts, Reply (top level) and Delete (own). */
+    private void addComment(Context c, JsonObject cm, long myId, boolean isReply) {
+        LinearLayout box = new LinearLayout(c);
+        box.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        if (isReply) {
+            lp.setMarginStart(UiKit.dp(c, 20));
+            lp.topMargin = UiKit.dp(c, 8);
+        }
+        box.setLayoutParams(lp);
+        String author = Json.str(cm, "user_name", "author_name", "author", "name");
+        box.addView(UiKit.text(c, DiscoverListFragment.join((isReply ? "↳ " : "") + author,
+                Json.str(cm, "created_at_human", "date")), 12.5f, R.color.traveller_text_muted, true));
+        box.addView(UiKit.body(c, Json.str(cm, "comment", "text", "content", "message")));
+
+        long commentId = Json.id(cm);
+        String myReaction = Json.str(cm, "user_reaction");
+        LinearLayout actions = new LinearLayout(c);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setPadding(0, UiKit.dp(c, 6), 0, UiKit.dp(c, 2));
+        actions.addView(action(c, getString(R.string.ix_react_like, Json.integer(cm, "likes_count")),
+                "like".equals(myReaction), v -> react(commentId, "like")));
+        actions.addView(action(c, getString(R.string.ix_react_dislike, Json.integer(cm, "dislikes_count")),
+                "dislike".equals(myReaction), v -> react(commentId, "dislike")));
+        if (!isReply) {
+            actions.addView(action(c, getString(R.string.ix_reply), false, v -> promptReply(commentId, author)));
+        }
+        if (Json.id(cm, "user_id") == myId && myId > 0) {
+            TextView delete = action(c, getString(R.string.dc_delete_comment), false, v ->
+                    Pickers.confirm(c, getString(R.string.dc_delete_comment),
+                            getString(R.string.dc_delete_comment_message), getString(R.string.dc_delete), true,
+                            () -> deleteComment(commentId)));
+            delete.setTextColor(androidx.core.content.ContextCompat.getColor(c, R.color.app_danger));
+            actions.addView(delete);
+        }
+        box.addView(actions);
+        commentsCard.addView(box);
+    }
+
+    private TextView action(Context c, String label, boolean active, View.OnClickListener listener) {
+        TextView tv = UiKit.text(c, label, 12.5f, active ? R.color.app_dialog_accent : R.color.traveller_text_hint, active);
+        tv.setPadding(0, UiKit.dp(c, 4), UiKit.dp(c, 16), UiKit.dp(c, 4));
+        tv.setOnClickListener(listener);
+        return tv;
+    }
+
+    /** Sending the reaction already chosen removes it (server toggles). */
+    private void react(long commentId, String reaction) {
+        if (!TravellerNav.isSignedIn(this)) {
+            return;
+        }
+        JsonObject body = new JsonObject();
+        body.addProperty("reaction", reaction);
+        JsonCall.enqueue(this, ApiClient.getTravelApi().reactGalleryComment(commentId, body), new JsonCall.Result() {
+            @Override
+            public void onSuccess(@NonNull JsonObject response) {
+                loadComments();
+            }
+
+            @Override
+            public void onError(@NonNull String message) {
+                ActionMessage.showError(GalleryDetailFragment.this, message);
+            }
+        });
+    }
+
+    private void promptReply(long parentId, String author) {
+        if (!TravellerNav.isSignedIn(this)) {
+            return;
+        }
+        Pickers.promptText(requireContext(), getString(R.string.ix_reply_to, author), null,
+                getString(R.string.dc_comment_hint), null, true, true, getString(R.string.dc_post), text -> {
+                    JsonObject body = new JsonObject();
+                    body.addProperty("comment", text);
+                    body.addProperty("parent_id", parentId);
+                    JsonCall.enqueue(this, ApiClient.getTravelApi().replyGalleryComment(argId(), body), new JsonCall.Result() {
+                        @Override
+                        public void onSuccess(@NonNull JsonObject response) {
+                            loadComments();
+                        }
+
+                        @Override
+                        public void onError(@NonNull String message) {
+                            ActionMessage.showError(GalleryDetailFragment.this, message);
+                        }
+                    });
+                });
     }
 
     private void postComment(EditText input, MaterialButton send) {

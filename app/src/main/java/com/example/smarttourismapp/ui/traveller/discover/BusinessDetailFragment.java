@@ -93,6 +93,8 @@ public class BusinessDetailFragment extends JsonDetailFragment {
         addServices(c, b);
         addHours(c, b);
         addPromotions(c, b);
+        addLazySection(c, true);
+        addLazySection(c, false);
 
         LinearLayout reviews = UiKit.card(c);
         reviews.addView(UiKit.sectionTitle(c, getString(R.string.rv_section_title)));
@@ -198,6 +200,81 @@ public class BusinessDetailFragment extends JsonDetailFragment {
             }
         }
         content.addView(card);
+    }
+
+    /**
+     * Photo gallery ({@code businesses/{id}/gallery}) or events ({@code businesses/{id}/events}),
+     * loaded after the page; the card stays hidden when there is nothing to show.
+     */
+    private void addLazySection(Context c, boolean gallery) {
+        LinearLayout card = UiKit.card(c);
+        card.setVisibility(android.view.View.GONE);
+        content.addView(card);
+        Call<JsonObject> call = gallery
+                ? ApiClient.getTravelApi().getBusinessGallery(argId())
+                : ApiClient.getTravelApi().getBusinessEvents(argId());
+        JsonCall.enqueue(this, call, new JsonCall.Result() {
+            @Override
+            public void onSuccess(@NonNull JsonObject body) {
+                List<JsonObject> items = Json.list(JsonCall.data(body), "data", "items");
+                if (items.isEmpty()) {
+                    return;
+                }
+                card.setVisibility(android.view.View.VISIBLE);
+                if (gallery) {
+                    renderGallery(card, items);
+                } else {
+                    renderEvents(card, items);
+                }
+            }
+
+            @Override
+            public void onError(@NonNull String message) {
+                // Optional section: the rest of the page is already useful.
+            }
+        });
+    }
+
+    private void renderGallery(LinearLayout card, List<JsonObject> images) {
+        Context c = requireContext();
+        card.addView(UiKit.sectionTitle(c, getString(R.string.ix_business_gallery, images.size())));
+        android.widget.HorizontalScrollView scroll = new android.widget.HorizontalScrollView(c);
+        scroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout strip = new LinearLayout(c);
+        strip.setOrientation(LinearLayout.HORIZONTAL);
+        scroll.addView(strip);
+        int size = UiKit.dp(c, 120);
+        for (JsonObject img : images) {
+            String url = Json.str(img, "image_url");
+            android.widget.ImageView iv = new android.widget.ImageView(c);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+            lp.setMarginEnd(UiKit.dp(c, 8));
+            iv.setLayoutParams(lp);
+            iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+            String caption = Json.str(img, "caption");
+            iv.setContentDescription(caption.isEmpty() ? getString(R.string.ix_photo) : caption);
+            UiKit.loadImage(iv, url);
+            iv.setOnClickListener(v -> openExternal(ApiClient.resolveMediaUrl(url)));
+            strip.addView(iv);
+        }
+        card.addView(scroll);
+    }
+
+    private void renderEvents(LinearLayout card, List<JsonObject> events) {
+        Context c = requireContext();
+        card.addView(UiKit.sectionTitle(c, getString(R.string.ix_business_events)));
+        for (int i = 0; i < events.size(); i++) {
+            JsonObject e = events.get(i);
+            if (i > 0) {
+                card.addView(UiKit.divider(c));
+            }
+            android.widget.TextView title = UiKit.text(c, Json.str(e, "title"), 14f, R.color.traveller_text_dark, true);
+            card.addView(title);
+            card.addView(UiKit.caption(c, DiscoverListFragment.join(DiscoverListFragment.eventDates(e),
+                    Json.str(e, "location"), Json.humanize(Json.str(e, "status")))));
+            long eventId = Json.id(e);
+            title.setOnClickListener(v -> TravellerNav.push(this, EventDetailFragment.newInstance(eventId)));
+        }
     }
 
     private static String shortTime(String t) {

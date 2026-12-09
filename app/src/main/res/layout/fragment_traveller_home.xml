@@ -35,8 +35,19 @@
                 android:maxLines="1"
                 android:text="@string/traveller_greeting"
                 android:textColor="@color/traveller_text_dark"
-                android:textSize="21sp"
+                android:textSize="19sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvHeaderSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/ix_home_subtitle"
+                android:textColor="@color/traveller_text_muted"
+                android:textSize="12sp" />
 
         </LinearLayout>
 

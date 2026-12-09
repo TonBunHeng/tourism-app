@@ -36,6 +36,8 @@ public class DiscoverListFragment extends BaseListFragment {
     public static final String KIND_EVENTS = "events";
     public static final String KIND_BUSINESSES = "businesses";
     public static final String KIND_GALLERIES = "galleries";
+    public static final String KIND_PROVINCES = "provinces";
+    public static final String KIND_CATEGORIES = "categories";
 
     private static final String ARG_KIND = "kind";
 
@@ -60,6 +62,8 @@ public class DiscoverListFragment extends BaseListFragment {
             case KIND_EVENTS: return getString(R.string.dc_events_title);
             case KIND_BUSINESSES: return getString(R.string.dc_businesses_title);
             case KIND_GALLERIES: return getString(R.string.dc_gallery_title);
+            case KIND_PROVINCES: return getString(R.string.ix_provinces_title);
+            case KIND_CATEGORIES: return getString(R.string.ix_categories_title);
             default: return getString(R.string.dc_tours_title);
         }
     }
@@ -72,6 +76,8 @@ public class DiscoverListFragment extends BaseListFragment {
             case KIND_EVENTS: return getString(R.string.dc_events_subtitle);
             case KIND_BUSINESSES: return getString(R.string.dc_businesses_subtitle);
             case KIND_GALLERIES: return getString(R.string.dc_gallery_subtitle);
+            case KIND_PROVINCES: return getString(R.string.ix_provinces_subtitle);
+            case KIND_CATEGORIES: return getString(R.string.ix_categories_subtitle);
             default: return getString(R.string.dc_tours_subtitle);
         }
     }
@@ -125,6 +131,10 @@ public class DiscoverListFragment extends BaseListFragment {
                     q.put("type", filterKey);
                 }
                 return api.getGalleries(q);
+            case KIND_PROVINCES:
+                return api.getProvincesJson(); // not paginated
+            case KIND_CATEGORIES:
+                return api.getCategoriesJson(); // not paginated
             default:
                 if (hasFilter) {
                     q.put("sort", filterKey);
@@ -175,6 +185,20 @@ public class DiscoverListFragment extends BaseListFragment {
                                 Json.str(o, "price_range")))
                         .image(Json.str(o, "cover_image_url"))
                         .build();
+            case KIND_PROVINCES:
+                return b.title(Json.str(o, "name"))
+                        .subtitle(Json.humanize(Json.str(o, "type")))
+                        .meta(join(ratingText,
+                                getString(R.string.ix_places_count, Json.integer(o, "places_count")),
+                                getString(R.string.ix_events_count, Json.integer(o, "events_count"))))
+                        .noImage()
+                        .build();
+            case KIND_CATEGORIES:
+                return b.title(Json.str(o, "name"))
+                        .subtitle(Json.str(o, "description"))
+                        .meta(getString(R.string.ix_places_count, Json.integer(o, "places_count")))
+                        .noImage()
+                        .build();
             case KIND_GALLERIES:
                 return b.title(Json.str(o, "title"))
                         .subtitle(Json.str(o, "place", "category"))
@@ -196,7 +220,7 @@ public class DiscoverListFragment extends BaseListFragment {
     }
 
     @NonNull
-    static String eventDates(@NonNull JsonObject o) {
+    public static String eventDates(@NonNull JsonObject o) {
         String start = Json.date(Json.str(o, "start_date"));
         String end = Json.date(Json.str(o, "end_date"));
         String time = Json.str(o, "start_time");
@@ -224,7 +248,7 @@ public class DiscoverListFragment extends BaseListFragment {
     }
 
     @NonNull
-    static String join(@NonNull String... parts) {
+    public static String join(@NonNull String... parts) {
         StringBuilder sb = new StringBuilder();
         for (String p : parts) {
             if (p != null && !p.isEmpty()) {
@@ -257,6 +281,12 @@ public class DiscoverListFragment extends BaseListFragment {
                 break;
             case KIND_GALLERIES:
                 TravellerNav.push(this, GalleryDetailFragment.newInstance(item.id));
+                break;
+            case KIND_PROVINCES:
+                TravellerNav.push(this, PlaceGroupDetailFragment.province(item.id));
+                break;
+            case KIND_CATEGORIES:
+                TravellerNav.push(this, PlaceGroupDetailFragment.category(item.id));
                 break;
             default:
                 TravellerNav.push(this, TourDetailFragment.newInstance(item.id));

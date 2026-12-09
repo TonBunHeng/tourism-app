@@ -54,20 +54,6 @@
                     android:textSize="19sp"
                     android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/tvNewBadge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_notif_badge"
-                    android:fontFamily="sans-serif-medium"
-                    android:includeFontPadding="false"
-                    android:paddingHorizontal="9dp"
-                    android:paddingVertical="3dp"
-                    android:textColor="#FFFFFF"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    tools:text="2 New" />
 
             </LinearLayout>
 
@@ -84,36 +70,39 @@
 
         </LinearLayout>
 
+        <!-- Icon button like the more button beside it; label read out and shown on long-press. -->
         <LinearLayout
             android:id="@+id/btnMarkAllRead"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:background="@drawable/bg_header_btn"
             android:clickable="true"
+            android:contentDescription="@string/notif_mark_all_read"
             android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="11dp"
-            android:paddingVertical="7dp">
+            android:gravity="center"
+            android:tooltipText="@string/notif_mark_all_read"
+            tools:targetApi="o">
 
             <ImageView
-                android:layout_width="14dp"
-                android:layout_height="14dp"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_double_check"
                 app:tint="@color/notif_mark_read_text" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/notif_mark_all_read"
-                android:textColor="@color/notif_mark_read_text"
-                android:textSize="11.5sp"
-                android:textStyle="bold" />
-
         </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnNotifMore"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_header_btn"
+            android:contentDescription="@string/ix_notif_more"
+            android:padding="8dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_chat_more_vert"
+            app:tint="@color/notif_mark_read_text" />
 
     </LinearLayout>
 
@@ -122,7 +111,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:clipToPadding="false"
-        android:paddingHorizontal="18dp"
+        android:paddingHorizontal="20dp"
         android:paddingTop="14dp"
         android:paddingBottom="8dp"
         android:scrollbars="none">

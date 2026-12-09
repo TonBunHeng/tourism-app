@@ -39,7 +39,7 @@ public final class ApiClient {
      * wirelessly on a physical device. Leave null to auto-select:
      * - Emulator: http://10.0.2.2:8000/api/
      * - Physical device via USB (`adb reverse tcp:8000 tcp:8000`): http://127.0.0.1:8000/api/
-     * Set AI API https://aichat-backend-pi.vercel.app
+     * AI requests go through the same Laravel API ({@code travel/ai/*}), see {@link AiApiService}.
      */
     private static final String CUSTOM_BASE_URL = null;
     private static final String EMULATOR_BASE_URL = "http://10.0.2.2:8000/api/";
@@ -47,10 +47,10 @@ public final class ApiClient {
 
     public static final String REVERB_APP_KEY = "xkzgm2uqbfwzfzmwucs0";
     public static final int REVERB_PORT = 8080;
-    private static final String AI_BASE_URL = "https://aichat-backend-pi.vercel.app/";
     private static final long HTTP_CACHE_SIZE_BYTES = 10L * 1024L * 1024L; // 10 MB
 
     private static volatile Retrofit retrofit;
+    private static volatile OkHttpClient httpClientInstance;
     private static volatile ApiService apiService;
     private static volatile TravelApi travelApi;
     private static volatile Retrofit aiRetrofit;
@@ -94,6 +94,11 @@ public final class ApiClient {
             return CUSTOM_BASE_URL;
         }
         return isEmulator() ? EMULATOR_BASE_URL : LOCAL_LOOPBACK_URL;
+    }
+
+    /** {@code GET travel/galleries/{id}/media}: serves the stored file or redirects to its remote URL. */
+    public static String galleryMediaUrl(long galleryId) {
+        return getBaseUrl() + "travel/galleries/" + galleryId + "/media";
     }
 
     public static String getRealtimeHost() {
@@ -215,9 +220,10 @@ public final class ApiClient {
                         return response;
                     }).addInterceptor(logging);
 
+                    httpClientInstance = httpClient.build();
                     retrofit = new Retrofit.Builder()
                             .baseUrl(getBaseUrl())
-                            .client(httpClient.build())
+                            .client(httpClientInstance)
                             .addConverterFactory(GsonConverterFactory.create(gson))
                             .build();
                 }
@@ -248,28 +254,22 @@ public final class ApiClient {
         return travelApi;
     }
 
+    /**
+     * Retrofit for the Laravel AI endpoints: shares the main client's interceptors (Bearer token,
+     * Accept header, 401 handling) but waits longer, since AI answers take 15-25 s and the
+     * backend retries its AI service before falling back.
+     */
     public static Retrofit getAiRetrofit() {
         if (aiRetrofit == null) {
             synchronized (ApiClient.class) {
                 if (aiRetrofit == null) {
-                    HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
-                    logging.setLevel(HttpLoggingInterceptor.Level.BASIC);
-
-                    OkHttpClient client = new OkHttpClient.Builder()
-                            // Gemini replies regularly take 15-25s (an itinerary probe measured
-                            // 19s), so the old 25s read timeout cut off slow-but-valid answers.
+                    Retrofit base = getRetrofit();
+                    OkHttpClient client = httpClientInstance.newBuilder()
                             .connectTimeout(15, TimeUnit.SECONDS)
                             .readTimeout(60, TimeUnit.SECONDS)
                             .writeTimeout(30, TimeUnit.SECONDS)
-                            .retryOnConnectionFailure(true)
-                            .addInterceptor(logging)
                             .build();
-
-                    aiRetrofit = new Retrofit.Builder()
-                            .baseUrl(AI_BASE_URL)
-                            .client(client)
-                            .addConverterFactory(GsonConverterFactory.create(gson))
-                            .build();
+                    aiRetrofit = base.newBuilder().client(client).build();
                 }
             }
         }

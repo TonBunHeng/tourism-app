@@ -2,6 +2,7 @@ package com.example.smarttourismapp.ui.traveller;
 
 import com.example.smarttourismapp.ui.traveller.account.AchievementsFragment;
 import com.example.smarttourismapp.ui.traveller.account.DeletionRequestFragment;
+import com.example.smarttourismapp.ui.traveller.account.PrivacySecurityFragment;
 import com.example.smarttourismapp.ui.traveller.account.HelpCenterFragment;
 import com.example.smarttourismapp.ui.traveller.base.TravellerNav;
 import com.example.smarttourismapp.ui.traveller.booking.BookingsFragment;
@@ -97,7 +98,7 @@ public class TravellerProfileFragment extends Fragment {
         btnNotification.setOnClickListener(v -> openNotifications());
         rowAccountInfo.setOnClickListener(v -> openEditProfile());
         rowSettings.setOnClickListener(v -> openSettings());
-        rowPrivacySecurity.setOnClickListener(v -> showPrivacySecurityDialog());
+        rowPrivacySecurity.setOnClickListener(v -> TravellerNav.push(this, PrivacySecurityFragment.newInstance()));
         rowNotifications.setOnClickListener(v -> openNotifications());
         rowLanguage.setOnClickListener(v -> showLanguagePicker());
         rowAppearance.setOnClickListener(v -> showAppearancePicker());
@@ -105,7 +106,15 @@ public class TravellerProfileFragment extends Fragment {
         view.findViewById(R.id.rowMyBookings).setOnClickListener(v -> TravellerNav.pushSignedIn(this, new BookingsFragment()));
         view.findViewById(R.id.rowMyTrips).setOnClickListener(v -> TravellerNav.pushSignedIn(this, new TripsFragment()));
         view.findViewById(R.id.rowPaymentHistory).setOnClickListener(v -> TravellerNav.pushSignedIn(this, new PaymentsFragment()));
-        view.findViewById(R.id.rowAchievements).setOnClickListener(v -> TravellerNav.pushSignedIn(this, new AchievementsFragment()));
+        // Guests see the badge catalog; signed-in travellers their progress.
+        view.findViewById(R.id.rowAchievements).setOnClickListener(v -> TravellerNav.push(this, new AchievementsFragment()));
+        view.findViewById(R.id.rowSavedPlaces).setOnClickListener(v -> TravellerNav.push(this, new TravellerSavedFragment()));
+        view.findViewById(R.id.rowAiTools).setOnClickListener(v -> TravellerNav.push(this,
+                com.example.smarttourismapp.ui.traveller.ai.AiToolsFragment.newInstance(null)));
+        view.findViewById(R.id.rowTravelTools).setOnClickListener(v -> TravellerNav.push(this,
+                new com.example.smarttourismapp.ui.traveller.tools.TravelToolsFragment()));
+        view.findViewById(R.id.rowNotifSettings).setOnClickListener(v -> TravellerNav.pushSignedIn(this,
+                new com.example.smarttourismapp.ui.notifications.NotificationSettingsFragment()));
         view.findViewById(R.id.rowDeleteAccount).setOnClickListener(v -> TravellerNav.pushSignedIn(this, DeletionRequestFragment.newInstance()));
         rowAbout.setOnClickListener(v -> showAboutDialog());
         btnClearCache.setOnClickListener(v -> handleClearCache());
@@ -262,25 +271,6 @@ public class TravellerProfileFragment extends Fragment {
                     ThemeManager.setThemeMode(requireContext(), chosen);
                     ActionMessage.showSuccess(this, getString(R.string.toast_appearance_set, chosen));
                 }
-        );
-    }
-
-    private void showPrivacySecurityDialog() {
-        String appLockStatus = profilePrefs.isAppLockEnabled() ? "Enabled" : "Disabled";
-        ModernDialog.showInfoDialog(
-                requireContext(),
-                R.drawable.ic_profile_shield,
-                getString(R.string.dialog_privacy_security_title),
-                getString(R.string.profile_menu_privacy_title),
-                getString(R.string.dialog_privacy_security_msg),
-                new String[]{
-                        "App Lock & Biometrics: " + appLockStatus,
-                        "Account Email: " + profilePrefs.getEmail()
-                },
-                getString(R.string.common_open_settings),
-                this::openSettings,
-                getString(R.string.common_close),
-                false
         );
     }
 

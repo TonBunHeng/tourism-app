@@ -87,6 +87,8 @@ public class TravellerSavedFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        view.findViewById(R.id.btnSavedBack).setOnClickListener(v ->
+                requireActivity().getOnBackPressedDispatcher().onBackPressed());
 
         if (savedInstanceState != null) {
             selectedCategoryKey = savedInstanceState.getString(STATE_CATEGORY, SavedRepository.CATEGORY_ALL);

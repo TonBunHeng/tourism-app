@@ -30,6 +30,7 @@
         android:layout_marginStart="14dp"
         android:layout_marginEnd="10dp"
         android:orientation="vertical"
+        app:layout_goneMarginStart="2dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/btnHeaderAction"
         app:layout_constraintStart_toEndOf="@id/btnBack"

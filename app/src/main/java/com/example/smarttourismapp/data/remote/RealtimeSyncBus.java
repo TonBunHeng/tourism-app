@@ -42,6 +42,7 @@ public final class RealtimeSyncBus {
 
     public void setUnreadNotificationsCount(int count) {
         int safeCount = Math.max(0, count);
+        com.example.smarttourismapp.ui.notifications.TravelNotifier.onUnreadCount(safeCount);
         Integer current = unreadNotificationsCount.getValue();
         if (current == null || current != safeCount) {
             unreadNotificationsCount.postValue(safeCount);

@@ -1,55 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/traveller_screen_bg"
     tools:context=".ui.onboarding.OnboardingActivity">
 
-    <!-- Indicator View -->
+    <!-- Skip sits in the corner, out of the way of the main action; hidden on the last page. -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSkip"
+        style="@style/AppButton.Tertiary"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="@dimen/spacing_sm"
+        android:layout_marginEnd="@dimen/spacing_xl"
+        android:text="@string/common_btn_skip"
+        android:textColor="@color/traveller_text_muted"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/viewPager"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_above="@+id/layout_footer"/>
+        android:layout_above="@+id/layout_footer"
+        android:layout_below="@id/btnSkip" />
 
     <LinearLayout
         android:id="@+id/layout_footer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:gravity="center"
+        android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:padding="@dimen/spacing_xl">
+        android:paddingHorizontal="@dimen/spacing_xl"
+        android:paddingTop="@dimen/spacing_sm"
+        android:paddingBottom="@dimen/spacing_xl">
 
         <com.tbuonomo.viewpagerdotsindicator.DotsIndicator
             android:id="@+id/dotIndicator"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/spacing_md"
-
-            app:dotsSize="8dp"
-            app:dotsSpacing="6dp"
+            android:layout_marginBottom="@dimen/spacing_xl"
+            app:dotsColor="@color/app_handle_color"
             app:dotsCornerRadius="4dp"
+            app:dotsSize="8dp"
+            app:dotsSpacing="4dp"
+            app:dotsWidthFactor="3"
+            app:selectedDotColor="@color/traveller_navy" />
 
-            app:dotsColor="@color/mute"
-            app:selectedDotColor="@color/primary" />
-
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnNext"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
             style="@style/AppButton.Primary"
-            android:text="@string/common_btn_next"/>
-
-        <Button
-            android:id="@+id/btnSkip"
-            style="@style/AppButton.Secondary"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/common_btn_skip" />
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/common_btn_next"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/traveller_navy"
+            app:cornerRadius="12dp" />
 
     </LinearLayout>
 

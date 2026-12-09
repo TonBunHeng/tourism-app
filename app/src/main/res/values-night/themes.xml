@@ -1,6 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application dark theme. -->
     <style name="Base.Theme.SmartTourismApp" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="materialSwitchStyle">@style/AppSwitch</item>
         <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">@color/on_primary</item>
         <item name="colorSurface">@color/traveller_card_bg</item>

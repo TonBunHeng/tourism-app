@@ -72,6 +72,13 @@ public abstract class BaseListFragment extends Fragment {
         return getString(R.string.parity_empty_generic);
     }
 
+    /** Argument marking a list shown as a bottom-bar tab root: no back arrow. */
+    public static final String ARG_AS_TAB = "as_tab";
+
+    private boolean isTabRoot() {
+        return getArguments() != null && getArguments().getBoolean(ARG_AS_TAB, false);
+    }
+
     /** Override to show the header's right-hand action (e.g. "New trip"). */
     protected void configureHeaderAction(@NonNull TextView action) {
     }
@@ -92,7 +99,11 @@ public abstract class BaseListFragment extends Fragment {
             subtitle.setText(sub);
             subtitle.setVisibility(View.VISIBLE);
         }
-        view.findViewById(R.id.btnBack).setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
+        View back = view.findViewById(R.id.btnBack);
+        back.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
+        if (isTabRoot()) {
+            back.setVisibility(View.GONE);
+        }
         configureHeaderAction(view.findViewById(R.id.btnHeaderAction));
 
         swipeRefresh = view.findViewById(R.id.swipeRefresh);

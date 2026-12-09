@@ -23,6 +23,9 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
+import com.example.smarttourismapp.ui.traveller.map.SmartMapFragment;
+import com.example.smarttourismapp.ui.traveller.trips.TripsFragment;
+
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.remote.RealtimeProfileManager;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
@@ -35,20 +38,23 @@ public class TravellerMainActivity extends AppCompatActivity {
 
     private static final int TAB_HOME = 0;
     private static final int TAB_EXPLORE = 1;
-    private static final int TAB_CHAT = 2;
-    private static final int TAB_SAVED = 3;
+    private static final int TAB_MAP = 2;
+    private static final int TAB_TRIPS = 3;
     private static final int TAB_PROFILE = 4;
+    /** Full-screen AI chat: opened from Home (no bar item); Back returns to the previous tab. */
+    private static final int TAB_CHAT = 5;
 
     private View rootMain;
     private View navHostFragment;
     private LinearLayout bottomNavBar;
-    private ImageView ivNavHome, ivNavExplore, ivNavChat, ivNavSaved, ivNavProfile;
-    private TextView tvNavHome, tvNavExplore, tvNavChat, tvNavSaved, tvNavProfile;
+    private ImageView ivNavHome, ivNavExplore, ivNavMap, ivNavTrips, ivNavProfile;
+    private TextView tvNavHome, tvNavExplore, tvNavMap, tvNavTrips, tvNavProfile;
 
     private Fragment homeFragment;
     private Fragment exploreFragment;
     private Fragment chatFragment;
-    private Fragment savedFragment;
+    private Fragment mapFragment;
+    private Fragment tripsFragment;
     private Fragment profileFragment;
 
     private int activeTab = TAB_HOME;
@@ -152,6 +158,14 @@ public class TravellerMainActivity extends AppCompatActivity {
         switchTab(TAB_CHAT, chatFragment, "CHAT");
     }
 
+    public void openMapTab() {
+        switchTab(TAB_MAP, mapFragment, "MAP");
+    }
+
+    public void openTripsTab() {
+        switchTab(TAB_TRIPS, tripsFragment, "TRIPS");
+    }
+
     /**
      * Opens Explore with a category already selected (e.g. "See All" in the Must-Try Food
      * section). The request is queued on the Explore fragment, so it still applies when the
@@ -167,14 +181,14 @@ public class TravellerMainActivity extends AppCompatActivity {
     private void bindViews() {
         ivNavHome = findViewById(R.id.ivNavHome);
         ivNavExplore = findViewById(R.id.ivNavExplore);
-        ivNavChat = findViewById(R.id.ivNavChat);
-        ivNavSaved = findViewById(R.id.ivNavSaved);
+        ivNavMap = findViewById(R.id.ivNavMap);
+        ivNavTrips = findViewById(R.id.ivNavTrips);
         ivNavProfile = findViewById(R.id.ivNavProfile);
 
         tvNavHome = findViewById(R.id.tvNavHome);
         tvNavExplore = findViewById(R.id.tvNavExplore);
-        tvNavChat = findViewById(R.id.tvNavChat);
-        tvNavSaved = findViewById(R.id.tvNavSaved);
+        tvNavMap = findViewById(R.id.tvNavMap);
+        tvNavTrips = findViewById(R.id.tvNavTrips);
         tvNavProfile = findViewById(R.id.tvNavProfile);
     }
 
@@ -186,7 +200,8 @@ public class TravellerMainActivity extends AppCompatActivity {
             homeFragment = new TravellerHomeFragment();
             exploreFragment = new TravellerExploreFragment();
             chatFragment = new TravellerChatFragment();
-            savedFragment = new TravellerSavedFragment();
+            mapFragment = new SmartMapFragment();
+            tripsFragment = TripsFragment.asTab();
             profileFragment = new TravellerProfileFragment();
 
             fm.beginTransaction()
@@ -207,9 +222,13 @@ public class TravellerMainActivity extends AppCompatActivity {
             if (chatFragment == null) {
                 chatFragment = new TravellerChatFragment();
             }
-            savedFragment = fm.findFragmentByTag("SAVED");
-            if (savedFragment == null) {
-                savedFragment = new TravellerSavedFragment();
+            mapFragment = fm.findFragmentByTag("MAP");
+            if (mapFragment == null) {
+                mapFragment = new SmartMapFragment();
+            }
+            tripsFragment = fm.findFragmentByTag("TRIPS");
+            if (tripsFragment == null) {
+                tripsFragment = TripsFragment.asTab();
             }
             profileFragment = fm.findFragmentByTag("PROFILE");
             if (profileFragment == null) {
@@ -221,14 +240,14 @@ public class TravellerMainActivity extends AppCompatActivity {
     private void setupBottomNavigation() {
         LinearLayout navHome = findViewById(R.id.navHome);
         LinearLayout navExplore = findViewById(R.id.navExplore);
-        LinearLayout navChat = findViewById(R.id.navChat);
-        LinearLayout navSaved = findViewById(R.id.navSaved);
+        LinearLayout navMap = findViewById(R.id.navMap);
+        LinearLayout navTrips = findViewById(R.id.navTrips);
         LinearLayout navProfile = findViewById(R.id.navProfile);
 
         navHome.setOnClickListener(v -> switchTab(TAB_HOME, homeFragment, "HOME"));
         navExplore.setOnClickListener(v -> switchTab(TAB_EXPLORE, exploreFragment, "EXPLORE"));
-        navChat.setOnClickListener(v -> switchTab(TAB_CHAT, chatFragment, "CHAT"));
-        navSaved.setOnClickListener(v -> switchTab(TAB_SAVED, savedFragment, "SAVED"));
+        navMap.setOnClickListener(v -> switchTab(TAB_MAP, mapFragment, "MAP"));
+        navTrips.setOnClickListener(v -> switchTab(TAB_TRIPS, tripsFragment, "TRIPS"));
         navProfile.setOnClickListener(v -> switchTab(TAB_PROFILE, profileFragment, "PROFILE"));
     }
 
@@ -304,8 +323,10 @@ public class TravellerMainActivity extends AppCompatActivity {
                 return exploreFragment;
             case TAB_CHAT:
                 return chatFragment;
-            case TAB_SAVED:
-                return savedFragment;
+            case TAB_MAP:
+                return mapFragment;
+            case TAB_TRIPS:
+                return tripsFragment;
             case TAB_PROFILE:
                 return profileFragment;
             case TAB_HOME:
@@ -320,8 +341,10 @@ public class TravellerMainActivity extends AppCompatActivity {
                 return "EXPLORE";
             case TAB_CHAT:
                 return "CHAT";
-            case TAB_SAVED:
-                return "SAVED";
+            case TAB_MAP:
+                return "MAP";
+            case TAB_TRIPS:
+                return "TRIPS";
             case TAB_PROFILE:
                 return "PROFILE";
             case TAB_HOME:
@@ -336,8 +359,8 @@ public class TravellerMainActivity extends AppCompatActivity {
 
         setTabState(ivNavHome, tvNavHome, selectedTab == TAB_HOME, activeColor, inactiveColor);
         setTabState(ivNavExplore, tvNavExplore, selectedTab == TAB_EXPLORE, activeColor, inactiveColor);
-        setTabState(ivNavChat, tvNavChat, selectedTab == TAB_CHAT, activeColor, inactiveColor);
-        setTabState(ivNavSaved, tvNavSaved, selectedTab == TAB_SAVED, activeColor, inactiveColor);
+        setTabState(ivNavMap, tvNavMap, selectedTab == TAB_MAP, activeColor, inactiveColor);
+        setTabState(ivNavTrips, tvNavTrips, selectedTab == TAB_TRIPS, activeColor, inactiveColor);
         setTabState(ivNavProfile, tvNavProfile, selectedTab == TAB_PROFILE, activeColor, inactiveColor);
     }
 

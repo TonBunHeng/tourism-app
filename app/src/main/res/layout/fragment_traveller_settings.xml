@@ -460,7 +460,8 @@
                             android:layout_height="20dp"
                             android:layout_gravity="center"
                             android:contentDescription="@null"
-                            android:src="@drawable/ic_profile_settings" />
+                            android:src="@drawable/ic_biz_lock"
+                            app:tint="@color/traveller_navy" />
 
                     </FrameLayout>
 

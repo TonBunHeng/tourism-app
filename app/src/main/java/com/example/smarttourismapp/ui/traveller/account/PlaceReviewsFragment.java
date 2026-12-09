@@ -109,6 +109,7 @@ public class PlaceReviewsFragment extends BaseDetailFragment {
             LinearLayout own = UiKit.card(c);
             own.addView(UiKit.sectionTitle(c, getString(R.string.rv_yours)));
             ReviewViews.add(own, mine, false);
+            own.addView(openLink(c, Json.id(mine)));
             String status = Json.str(mine, "status");
             if (!status.isEmpty() && !"approved".equalsIgnoreCase(status)) {
                 own.addView(UiKit.caption(c, getString(R.string.rv_status, Json.humanize(status))));
@@ -137,6 +138,7 @@ public class PlaceReviewsFragment extends BaseDetailFragment {
                 continue;
             }
             ReviewViews.add(list, r, !first);
+            list.addView(openLink(c, Json.id(r)));
             first = false;
         }
         content.addView(list);
@@ -204,5 +206,14 @@ public class PlaceReviewsFragment extends BaseDetailFragment {
                 ActionMessage.showError(PlaceReviewsFragment.this, message);
             }
         });
+    }
+
+    /** "Full review ›" link to {@link ReviewDetailFragment} (photos, replies, votes). */
+    private android.view.View openLink(Context c, long reviewId) {
+        TextView link = UiKit.text(c, getString(R.string.ix_open_review), 12.5f, R.color.app_dialog_accent, true);
+        link.setPadding(0, UiKit.dp(c, 6), 0, UiKit.dp(c, 2));
+        link.setOnClickListener(v -> com.example.smarttourismapp.ui.traveller.base.TravellerNav.push(
+                this, ReviewDetailFragment.newInstance(reviewId)));
+        return link;
     }
 }

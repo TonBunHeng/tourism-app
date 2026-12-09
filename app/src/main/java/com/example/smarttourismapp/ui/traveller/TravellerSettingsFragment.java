@@ -1,6 +1,5 @@
 package com.example.smarttourismapp.ui.traveller;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,11 +12,9 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.smarttourismapp.R;
-import com.example.smarttourismapp.data.local.preferences.SessionManager;
-import com.example.smarttourismapp.data.repository.AuthRepository;
-import com.example.smarttourismapp.ui.auth.SignInActivity;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
+import com.example.smarttourismapp.ui.traveller.account.PasswordChange;
 import com.example.smarttourismapp.utils.ProfilePreferences;
 import com.example.smarttourismapp.utils.ThemeManager;
 import com.google.android.material.materialswitch.MaterialSwitch;
@@ -96,48 +93,7 @@ public class TravellerSettingsFragment extends Fragment {
     }
 
     private void handleChangePassword() {
-        if (!SessionManager.getInstance(requireContext()).isLoggedIn()) {
-            ModernDialog.showInfoDialog(
-                    requireContext(),
-                    R.drawable.ic_profile_settings,
-                    getString(R.string.dialog_account_security_title),
-                    getString(R.string.settings_change_password_title),
-                    "Please sign in to your account to change your password.",
-                    null,
-                    "Sign In",
-                    () -> {
-                        Intent intent = new Intent(requireContext(), SignInActivity.class);
-                        startActivity(intent);
-                    },
-                    getString(R.string.common_cancel),
-                    false
-            );
-            return;
-        }
-        ModernDialog.showChangePasswordSheet(requireContext(), (currentPassword, newPassword, confirmPassword) ->
-                new AuthRepository(requireContext()).updatePassword(
-                        currentPassword,
-                        newPassword,
-                        confirmPassword,
-                        new AuthRepository.AuthCallback<>() {
-                            @Override
-                            public void onSuccess(String message) {
-                                if (!isAdded()) return;
-                                ActionMessage.showSuccess(TravellerSettingsFragment.this, message);
-                            }
-
-                            @Override
-                            public void onError(String message) {
-                                if (!isAdded()) return;
-                                ActionMessage.showError(
-                                        TravellerSettingsFragment.this,
-                                        getString(R.string.settings_change_password_title),
-                                        message
-                                );
-                            }
-                        }
-                )
-        );
+        PasswordChange.start(this);
     }
 
     private void showAppearancePicker() {

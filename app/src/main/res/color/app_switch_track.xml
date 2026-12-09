@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Switch track: navy when on, soft grey when off (the default off state looked disabled). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:alpha="0.38" android:color="@color/switch_track_off" android:state_enabled="false" />
+    <item android:color="@color/primary" android:state_checked="true" />
+    <item android:color="@color/switch_track_off" />
+</selector>

@@ -68,6 +68,37 @@ public class AuthRepository {
         });
     }
 
+    /**
+     * Exchanges a Google ID token for an API session ({@code POST travel/auth/google}). The
+     * server verifies the token with Google and takes the identity from it, never from the app.
+     */
+    public void googleLogin(@NonNull String idToken, @NonNull AuthCallback<User> callback) {
+        com.google.gson.JsonObject body = new com.google.gson.JsonObject();
+        body.addProperty("id_token", idToken);
+        apiService.googleLogin(body).enqueue(new Callback<ApiResponse<AuthData>>() {
+            @Override
+            public void onResponse(
+                    @NonNull Call<ApiResponse<AuthData>> call,
+                    @NonNull Response<ApiResponse<AuthData>> response
+            ) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    AuthData data = response.body().getData();
+                    if (data != null && data.getUser() != null && data.getToken() != null) {
+                        sessionManager.saveAuthSession(data.getToken(), data.getUser());
+                        callback.onSuccess(data.getUser());
+                        return;
+                    }
+                }
+                callback.onError(ApiClient.parseErrorMessage(response, "Google sign-in failed. Please try again."));
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<AuthData>> call, @NonNull Throwable t) {
+                callback.onError("Network error: " + (t.getMessage() != null ? t.getMessage() : "Unable to connect to server."));
+            }
+        });
+    }
+
     public void register(
             String name,
             String email,

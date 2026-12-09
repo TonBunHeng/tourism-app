@@ -42,8 +42,33 @@ public class TripsFragment extends BaseListFragment {
     protected void configureHeaderAction(@NonNull TextView action) {
         action.setText(getString(R.string.tp_new));
         action.setVisibility(View.VISIBLE);
-        action.setOnClickListener(v -> TravellerNav.push(this, TripFormFragment.create()));
+        action.setOnClickListener(v -> TravellerNav.pushSignedIn(this, TripFormFragment.create()));
     }
+
+    /** Trips as the bottom-bar tab (no back arrow). */
+    @NonNull
+    public static TripsFragment asTab() {
+        TripsFragment f = new TripsFragment();
+        android.os.Bundle args = new android.os.Bundle();
+        args.putBoolean(ARG_AS_TAB, true);
+        f.setArguments(args);
+        return f;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // Signing in (or out) elsewhere must be reflected when the tab is shown again.
+        boolean signedIn = getContext() != null
+                && com.example.smarttourismapp.data.local.preferences.SessionManager.getInstance(requireContext()).isLoggedIn();
+        if (lastSignedIn != null && lastSignedIn != signedIn) {
+            reload();
+        }
+        lastSignedIn = signedIn;
+    }
+
+    @Nullable
+    private Boolean lastSignedIn;
 
     @Nullable
     @Override

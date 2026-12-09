@@ -56,6 +56,10 @@ public interface ApiService {
     @POST("travel/auth/register")
     Call<ApiResponse<AuthData>> register(@Body RegisterRequest request);
 
+    /** Body {@code id_token}: Google ID token from the native Google Sign-In SDK. */
+    @POST("travel/auth/google")
+    Call<ApiResponse<AuthData>> googleLogin(@Body com.google.gson.JsonObject body);
+
     @GET("travel/auth/me")
     Call<ApiResponse<User>> getCurrentUser();
 

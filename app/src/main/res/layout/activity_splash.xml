@@ -1,67 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@color/traveller_screen_bg"
     tools:context=".ui.splash.SplashActivity">
 
+    <!-- Same background and logo spot as the system splash (Theme.SmartTourismApp.Splash), which
+         draws the icon centered in a 288dp box, so the hand-over does not jump. -->
+    <ImageView
+        android:id="@+id/imageView"
+        android:layout_width="288dp"
+        android:layout_height="288dp"
+        android:layout_gravity="center"
+        android:contentDescription="@string/app_name"
+        android:src="@drawable/ic_app_launcher" />
+
+    <!-- Name and tagline just under the logo. -->
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:gravity="center"
-        android:orientation="vertical">
-
-        <ImageView
-            android:id="@+id/imageView"
-            android:layout_width="278dp"
-            android:layout_height="278dp"
-            android:layout_gravity="center"
-            android:contentDescription="@string/app_name"
-            android:src="@drawable/ic_app_launcher" />
+        android:layout_marginTop="140dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/spacing_xl">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:drawablePadding="0dp"
+            android:gravity="center"
             android:text="@string/app_name"
-            android:textColor="@color/primary"
-            android:textSize="@dimen/headline_medium"
+            android:textColor="@color/traveller_text_dark"
+            android:textSize="26sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="@string/ix_splash_tagline"
+            android:textColor="@color/traveller_text_muted"
+            android:textSize="@dimen/body_medium" />
 
     </LinearLayout>
 
-    <!-- Modern Shimmer Loading Placeholder Indicator -->
-    <com.example.smarttourismapp.ui.common.loading.ShimmerLayout
-        android:id="@+id/shimmerSplashLoading"
+    <com.google.android.material.progressindicator.CircularProgressIndicator
+        android:id="@+id/progressSplash"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="48dp">
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <View
-                android:layout_width="160dp"
-                android:layout_height="8dp"
-                android:background="@drawable/bg_skeleton_pill" />
-
-            <View
-                android:layout_width="96dp"
-                android:layout_height="6dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_skeleton_pill" />
-
-        </LinearLayout>
-
-    </com.example.smarttourismapp.ui.common.loading.ShimmerLayout>
+        android:layout_marginBottom="56dp"
+        android:indeterminate="true"
+        app:indicatorColor="@color/traveller_navy"
+        app:indicatorSize="28dp"
+        app:trackColor="@color/app_icon_circle_bg"
+        app:trackCornerRadius="2dp"
+        app:trackThickness="3dp" />
 
 </FrameLayout>

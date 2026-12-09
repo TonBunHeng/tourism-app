@@ -9,8 +9,8 @@
 
     <ImageView
         android:id="@+id/imgOnboarding"
-        android:layout_width="280dp"
-        android:layout_height="280dp"
+        android:layout_width="300dp"
+        android:layout_height="300dp"
         android:adjustViewBounds="true"
         android:scaleType="centerInside"
         android:contentDescription="@null"/>
@@ -19,10 +19,9 @@
         android:id="@+id/tvTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="28dp"
-        android:layout_marginHorizontal="24dp"
-        android:textSize="22sp"
-        android:fontFamily="sans-serif-medium"
+        android:layout_marginTop="32dp"
+        android:layout_marginHorizontal="8dp"
+        android:textSize="26sp"
         android:textStyle="bold"
         android:textColor="@color/traveller_text_dark"
         android:gravity="center"/>
@@ -32,8 +31,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:layout_marginHorizontal="32dp"
-        android:textSize="14.5sp"
+        android:layout_marginHorizontal="16dp"
+        android:textSize="15sp"
         android:fontFamily="sans-serif"
         android:textStyle="normal"
         android:textColor="@color/traveller_text_muted"

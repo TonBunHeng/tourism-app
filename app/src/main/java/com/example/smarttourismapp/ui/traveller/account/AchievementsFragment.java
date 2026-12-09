@@ -36,10 +36,35 @@ public class AchievementsFragment extends BaseListFragment {
         return getString(R.string.ac_subtitle);
     }
 
+    @Nullable
+    private String activeFilter;
+
+    private boolean signedIn() {
+        return getContext() != null
+                && com.example.smarttourismapp.data.local.preferences.SessionManager.getInstance(requireContext()).isLoggedIn();
+    }
+
+    /** Guests see the catalog only; travellers can narrow to earned or still-locked badges. */
+    @Nullable
+    @Override
+    protected List<String[]> filters() {
+        if (!signedIn()) {
+            return null;
+        }
+        return java.util.Arrays.asList(
+                new String[]{"", getString(R.string.parity_filter_all)},
+                new String[]{"earned", getString(R.string.ix_ach_earned)},
+                new String[]{"locked", getString(R.string.ix_ach_locked)});
+    }
+
+    /** Signed in: {@code achievements/my} (progress); guest: {@code achievements} (catalog). */
     @NonNull
     @Override
     protected Call<JsonObject> request(int page, @Nullable String filterKey) {
-        return ApiClient.getTravelApi().getMyAchievements();
+        activeFilter = filterKey;
+        return signedIn()
+                ? ApiClient.getTravelApi().getMyAchievements()
+                : ApiClient.getTravelApi().getAchievements();
     }
 
     @NonNull
@@ -56,6 +81,9 @@ public class AchievementsFragment extends BaseListFragment {
                 points += pts;
                 unlockedCount++;
             }
+            if (("earned".equals(activeFilter) && !unlocked) || ("locked".equals(activeFilter) && unlocked)) {
+                continue;
+            }
             String when = Json.date(Json.str(a, "unlocked_at"));
             out.add(CardItem.of(Json.id(a), a)
                     .title(Json.str(a, "name", "badge_name", "achievement_name"))
@@ -67,7 +95,11 @@ public class AchievementsFragment extends BaseListFragment {
                     .noImage()
                     .build());
         }
-        updateHeader(unlockedCount, all.size(), points);
+        if (signedIn()) {
+            updateHeader(unlockedCount, all.size(), points);
+        } else {
+            showGuestHint();
+        }
         return out;
     }
 
@@ -78,6 +110,16 @@ public class AchievementsFragment extends BaseListFragment {
         }
         TextView subtitle = root.findViewById(R.id.tvHeaderSubtitle);
         subtitle.setText(getString(R.string.ac_progress, unlocked, total, points));
+        subtitle.setVisibility(View.VISIBLE);
+    }
+
+    private void showGuestHint() {
+        View root = getView();
+        if (root == null) {
+            return;
+        }
+        TextView subtitle = root.findViewById(R.id.tvHeaderSubtitle);
+        subtitle.setText(getString(R.string.ix_ach_guest_hint));
         subtitle.setVisibility(View.VISIBLE);
     }
 

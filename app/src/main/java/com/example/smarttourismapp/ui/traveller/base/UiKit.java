@@ -319,7 +319,9 @@ public final class UiKit {
         } else {
             et.setSingleLine(true);
         }
-        et.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            et.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        }
         et.setLayoutParams(matchWrap(0));
         return et;
     }

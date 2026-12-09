@@ -18,5 +18,6 @@ public class SmartTourismApp extends Application {
         DestinationRepository.init(this);
         ThemeManager.applySavedTheme(this);
         LocaleHelper.applySavedLocale(this);
+        com.example.smarttourismapp.ui.notifications.TravelNotifier.init(this);
     }
 }

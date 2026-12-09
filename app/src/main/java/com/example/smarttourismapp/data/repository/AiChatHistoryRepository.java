@@ -113,7 +113,7 @@ public final class AiChatHistoryRepository {
             callback.onMessages(local);
             return;
         }
-        ApiClient.getTravelApi().getAiConversationMessages(sessionId).enqueue(new Callback<JsonObject>() {
+        ApiClient.getTravelApi().getAiConversationMessages(serverId(sessionId)).enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
                 List<ChatMessage> mapped = new ArrayList<>();
@@ -135,22 +135,32 @@ public final class AiChatHistoryRepository {
         });
     }
 
+    /** Id the server knows a conversation by: its AI session id when that differs from the local key. */
+    @NonNull
+    private String serverId(@NonNull String sessionId) {
+        AiChatSession session = store.getSession(sessionId);
+        String aiId = session != null ? session.getAiSessionId() : null;
+        return aiId != null && !aiId.isEmpty() ? aiId : sessionId;
+    }
+
     public void renameSession(@NonNull String sessionId, @NonNull String newTitle) {
+        String remoteId = serverId(sessionId);
         store.renameSession(sessionId, newTitle);
         if (!isSignedIn()) {
             return;
         }
         JsonObject body = new JsonObject();
         body.addProperty("title", newTitle.trim());
-        ApiClient.getTravelApi().renameAiConversation(sessionId, body).enqueue(ignoreResult());
+        ApiClient.getTravelApi().renameAiConversation(remoteId, body).enqueue(ignoreResult());
     }
 
     public void deleteSession(@NonNull String sessionId) {
+        String remoteId = serverId(sessionId);
         store.deleteSession(sessionId);
         if (!isSignedIn()) {
             return;
         }
-        ApiClient.getTravelApi().deleteAiConversation(sessionId).enqueue(ignoreResult());
+        ApiClient.getTravelApi().deleteAiConversation(remoteId).enqueue(ignoreResult());
     }
 
     // ---------------------------------------------------------------- mapping

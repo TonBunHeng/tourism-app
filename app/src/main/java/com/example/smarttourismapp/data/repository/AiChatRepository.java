@@ -12,12 +12,14 @@ import androidx.annotation.Nullable;
 import com.example.smarttourismapp.data.remote.AiApiService;
 import com.example.smarttourismapp.data.remote.ApiClient;
 import com.example.smarttourismapp.data.remote.requests.AiChatRequest;
-import com.example.smarttourismapp.data.remote.requests.AiSuggestionRequest;
 import com.example.smarttourismapp.data.remote.response.AiChatResponseData;
 import com.example.smarttourismapp.data.remote.response.AiItineraryData;
 import com.example.smarttourismapp.data.remote.response.AiPlaceSuggestion;
 import com.example.smarttourismapp.data.remote.response.AiSuggestionsResponse;
-import com.example.smarttourismapp.data.remote.response.ApiResponse;
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.example.smarttourismapp.utils.LocaleHelper;
 
 import java.io.IOException;
@@ -29,8 +31,10 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Network gateway for the AngkorVerse AI backend (a separate Vercel deployment reached through
- * {@link ApiClient#getAiApiService()}).
+ * Network gateway for the AngkorVerse AI assistant, reached through the Laravel travel API
+ * ({@code POST travel/ai/chat}, {@code travel/ai/suggestions}) via {@link ApiClient#getAiApiService()}.
+ * Laravel records the conversation for signed-in travellers, so chats started here show up in
+ * {@code GET travel/ai/conversations} (and on the website).
  *
  * Responsibilities:
  * - expose the structured parts of a chat reply (answer text, itinerary, place cards, follow-up
@@ -48,6 +52,8 @@ public final class AiChatRepository {
     private static final int MAX_ATTEMPTS = 3;
     private static final long BASE_RETRY_DELAY_MS = 1_000L;
     private static final long MAX_RETRY_DELAY_MS = 10_000L;
+
+    private static final Gson GSON = new Gson();
 
     private static volatile AiChatRepository instance;
     @Nullable
@@ -234,27 +240,24 @@ public final class AiChatRepository {
             return;
         }
         AiApiService service = ApiClient.getAiApiService();
-        Call<ApiResponse<AiChatResponseData>> call =
-                service.sendAiChat(new AiChatRequest(message, sessionId, currentLanguage(), history));
+        Call<JsonObject> call = service.sendAiChat(chatBody(message, sessionId, currentLanguage()));
         handle.track(call);
         final int currentAttempt = attempt;
         Log.d(TAG, "chat attempt " + currentAttempt + "/" + MAX_ATTEMPTS
                 + (sessionId != null ? " (session)" : " (no session)"));
 
-        call.enqueue(new Callback<ApiResponse<AiChatResponseData>>() {
+        call.enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(
-                    @NonNull Call<ApiResponse<AiChatResponseData>> call,
-                    @NonNull Response<ApiResponse<AiChatResponseData>> response
+                    @NonNull Call<JsonObject> call,
+                    @NonNull Response<JsonObject> response
             ) {
                 if (handle.isCancelled()) {
                     return;
                 }
-                if (response.isSuccessful()
-                        && response.body() != null
-                        && response.body().isSuccess()
-                        && response.body().getData() != null) {
-                    deliverReply(handle, listener, AiReply.success(response.body().getData()));
+                AiChatResponseData data = response.isSuccessful() ? parseChatResponse(response.body()) : null;
+                if (data != null) {
+                    deliverReply(handle, listener, AiReply.success(data));
                     return;
                 }
 
@@ -278,7 +281,7 @@ public final class AiChatRepository {
 
             @Override
             public void onFailure(
-                    @NonNull Call<ApiResponse<AiChatResponseData>> call,
+                    @NonNull Call<JsonObject> call,
                     @NonNull Throwable t
             ) {
                 if (handle.isCancelled()) {
@@ -313,8 +316,7 @@ public final class AiChatRepository {
             return;
         }
         Call<AiSuggestionsResponse> call = ApiClient.getAiApiService()
-                .getAiSuggestions(new AiSuggestionRequest(
-                        message, answer, sessionId, currentLanguage(), refresh, currentSuggestions));
+                .getAiSuggestions(suggestionsBody(message, answer, currentLanguage(), refresh, currentSuggestions));
         handle.track(call);
         final int currentAttempt = attempt;
         Log.d(TAG, "suggestions attempt " + currentAttempt + (refresh ? " (refresh)" : "")
@@ -363,6 +365,90 @@ public final class AiChatRepository {
                 deliverSuggestions(handle, listener, Collections.emptyList());
             }
         });
+    }
+
+    /** Fields {@code POST travel/ai/chat} validates; Laravel keeps context by session_id. */
+    @VisibleForTesting
+    static JsonObject chatBody(@NonNull String message, @Nullable String sessionId, @Nullable String language) {
+        JsonObject body = new JsonObject();
+        body.addProperty("message", message);
+        if (sessionId != null && !sessionId.isEmpty()) {
+            body.addProperty("session_id", sessionId);
+        }
+        if (language != null && !language.isEmpty()) {
+            body.addProperty("language", language);
+        }
+        return body;
+    }
+
+    @VisibleForTesting
+    static JsonObject suggestionsBody(
+            @Nullable String message,
+            @Nullable String answer,
+            @Nullable String language,
+            boolean refresh,
+            @Nullable List<String> currentSuggestions
+    ) {
+        JsonObject body = new JsonObject();
+        body.addProperty("message", message != null ? message : "");
+        body.addProperty("answer", answer != null ? answer : "");
+        body.addProperty("language", language != null ? language : "en");
+        body.addProperty("refresh", refresh);
+        JsonArray current = new JsonArray();
+        if (currentSuggestions != null) {
+            for (String s : currentSuggestions) {
+                current.add(s);
+            }
+        }
+        body.add("current_suggestions", current);
+        return body;
+    }
+
+    /**
+     * Reads Laravel's chat envelope:
+     * {@code {success, data: {response, session_id, data: {suggestions, related_places, itinerary, ...}}}}.
+     * The AI payload sits in {@code data.data}; the reply text and the session id Laravel actually
+     * used (it replaces guessable or foreign ids) sit one level up and win.
+     *
+     * @return null when the body is missing, unsuccessful or has no reply text
+     */
+    @VisibleForTesting
+    @Nullable
+    static AiChatResponseData parseChatResponse(@Nullable JsonObject body) {
+        if (body == null) {
+            return null;
+        }
+        JsonElement success = body.get("success");
+        if (success != null && success.isJsonPrimitive() && !success.getAsBoolean()) {
+            return null;
+        }
+        JsonElement dataEl = body.get("data");
+        if (dataEl == null || !dataEl.isJsonObject()) {
+            return null;
+        }
+        JsonObject outer = dataEl.getAsJsonObject();
+        JsonElement innerEl = outer.get("data");
+        JsonObject merged = innerEl != null && innerEl.isJsonObject()
+                ? innerEl.getAsJsonObject().deepCopy()
+                : new JsonObject();
+        for (String key : new String[]{"response", "reply", "answer"}) {
+            JsonElement v = outer.get(key);
+            if (v != null && v.isJsonPrimitive() && !merged.has(key)) {
+                merged.add(key, v);
+            }
+        }
+        JsonElement sid = outer.get("session_id");
+        if (sid != null && sid.isJsonPrimitive()) {
+            merged.add("session_id", sid);
+        }
+        try {
+            AiChatResponseData data = GSON.fromJson(merged, AiChatResponseData.class);
+            String text = data != null ? data.getBestReplyText() : null;
+            return text != null && !text.trim().isEmpty() ? data : null;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "unreadable chat payload", e);
+            return null;
+        }
     }
 
     private void scheduleRetry(

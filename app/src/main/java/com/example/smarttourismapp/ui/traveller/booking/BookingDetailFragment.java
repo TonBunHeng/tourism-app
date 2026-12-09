@@ -160,7 +160,11 @@ public class BookingDetailFragment extends BaseDetailFragment {
         boolean voucherReady = !token.isEmpty()
                 && ("confirmed".equals(status) || "in_progress".equals(status) || "paid".equals(paymentStatus));
         if (voucherReady) {
-            content.addView(voucherCard(c, token));
+            LinearLayout voucher = voucherCard(c, token);
+            MaterialButton full = UiKit.button(c, getString(R.string.ix_voucher_open), false);
+            full.setOnClickListener(v -> TravellerNav.push(this, VoucherFragment.newInstance(bookingId)));
+            voucher.addView(full);
+            content.addView(voucher);
         }
 
         boolean isFinal = FINAL_STATUSES.contains(status);

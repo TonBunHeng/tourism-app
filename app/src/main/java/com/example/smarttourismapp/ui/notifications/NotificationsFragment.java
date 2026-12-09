@@ -56,7 +56,6 @@ public class NotificationsFragment extends Fragment {
     private TextView tvEmptyNotifTitle;
     private TextView tvEmptyNotifSub;
     private TextView btnResetEmptyFilter;
-    private TextView tvNewBadge;
     private TextView tvTabAllCount;
     private TextView tvTabTripsCount;
     private TextView tvUnreadAlerts;
@@ -110,7 +109,6 @@ public class NotificationsFragment extends Fragment {
         tvEmptyNotifTitle = view.findViewById(R.id.tvEmptyNotifTitle);
         tvEmptyNotifSub = view.findViewById(R.id.tvEmptyNotifSub);
         btnResetEmptyFilter = view.findViewById(R.id.btnResetEmptyFilter);
-        tvNewBadge = view.findViewById(R.id.tvNewBadge);
         tvTabAllCount = view.findViewById(R.id.tvTabAllCount);
         tvTabTripsCount = view.findViewById(R.id.tvTabTripsCount);
         tvUnreadAlerts = view.findViewById(R.id.tvUnreadAlerts);
@@ -190,6 +188,7 @@ public class NotificationsFragment extends Fragment {
         );
 
         btnMarkAllRead.setOnClickListener(v -> markAllRead());
+        view.findViewById(R.id.btnNotifMore).setOnClickListener(this::showMoreMenu);
 
         tabAll.setOnClickListener(v -> selectTab(TAB_ALL));
         tabTrips.setOnClickListener(v -> selectTab(TAB_TRIPS));
@@ -343,6 +342,51 @@ public class NotificationsFragment extends Fragment {
         }
     }
 
+    private static final int MENU_CLEAR_ALL = 1;
+    private static final int MENU_SETTINGS = 2;
+
+    private void showMoreMenu(View anchor) {
+        android.widget.PopupMenu menu = new android.widget.PopupMenu(requireContext(), anchor);
+        menu.getMenu().add(0, MENU_SETTINGS, 0, R.string.ix_notif_settings_title);
+        menu.getMenu().add(0, MENU_CLEAR_ALL, 1, R.string.ix_notif_clear_all);
+        menu.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == MENU_SETTINGS) {
+                com.example.smarttourismapp.ui.traveller.base.TravellerNav.pushSignedIn(this,
+                        new com.example.smarttourismapp.ui.notifications.NotificationSettingsFragment());
+            } else if (item.getItemId() == MENU_CLEAR_ALL) {
+                confirmClearAll();
+            }
+            return true;
+        });
+        menu.show();
+    }
+
+    /** {@code DELETE travel/notifications} after confirmation; cannot be undone. */
+    private void confirmClearAll() {
+        if (allNotifications.isEmpty()) {
+            ActionMessage.showInfo(this, getString(R.string.ix_notif_nothing_to_clear));
+            return;
+        }
+        com.example.smarttourismapp.ui.traveller.base.Pickers.confirm(requireContext(),
+                getString(R.string.ix_notif_clear_all), getString(R.string.ix_notif_clear_all_message),
+                getString(R.string.ix_notif_clear_confirm), true, () ->
+                        JsonCall.enqueue(this, ApiClient.getTravelApi().clearNotifications(), new JsonCall.Result() {
+                            @Override
+                            public void onSuccess(@NonNull com.google.gson.JsonObject body) {
+                                allNotifications.clear();
+                                backendUnreadCount = 0;
+                                applyFilter();
+                                RealtimeSyncBus.getInstance().setUnreadNotificationsCount(0);
+                                ActionMessage.showSuccess(NotificationsFragment.this, getString(R.string.ix_notif_cleared));
+                            }
+
+                            @Override
+                            public void onError(@NonNull String message) {
+                                ActionMessage.showError(NotificationsFragment.this, message);
+                            }
+                        }));
+    }
+
     private void selectTab(int tab) {
         activeTab = tab;
         updateChipStyles();
@@ -394,8 +438,6 @@ public class NotificationsFragment extends Fragment {
             unread = 0;
         }
         RealtimeSyncBus.getInstance().setUnreadNotificationsCount(unread);
-        tvNewBadge.setText(getString(R.string.notif_new_badge, unread));
-        tvNewBadge.setVisibility(unread > 0 ? View.VISIBLE : View.GONE);
 
         if (unread == 0) {
             tvUnreadAlerts.setText(R.string.notif_all_caught_up_sub);

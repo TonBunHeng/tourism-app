@@ -7,62 +7,55 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="@color/traveller_screen_bg"
+    android:clipToPadding="false"
     android:fillViewport="true"
     android:isScrollContainer="true"
-    android:clipToPadding="false"
     android:paddingBottom="@dimen/spacing_xl"
     tools:context=".ui.auth.SignInActivity">
 
+    <!-- Centered on tall screens, scrolls on short ones and with the keyboard open. -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/spacing_xl"
-        android:orientation="vertical">
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/spacing_xl"
+        android:paddingTop="@dimen/spacing_xl">
 
         <!-- =========================
              Header
              ========================= -->
-        <LinearLayout
+        <ImageView
+            android:id="@+id/ivAppLogo"
+            android:layout_width="128dp"
+            android:layout_height="128dp"
+            android:layout_gravity="center_horizontal"
+            android:adjustViewBounds="true"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_app_launcher" />
+
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/spacing_lg"
+            android:text="@string/auth_sign_in"
+            android:textColor="@color/traveller_text_dark"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvGuide"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/spacing_xl"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
-
-            <!-- App Logo -->
-            <ImageView
-                android:id="@+id/ivAppLogo"
-                android:layout_width="180dp"
-                android:layout_height="180dp"
-                android:adjustViewBounds="true"
-                android:contentDescription="@string/app_name"
-                android:src="@drawable/ic_app_launcher" />
-
-            <!-- Title -->
-            <TextView
-                android:id="@+id/tvTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_md"
-                android:text="@string/auth_sign_in"
-                android:textColor="@color/primary"
-                android:textSize="@dimen/headline_large"
-                android:textStyle="bold" />
-
-            <!-- Description -->
-            <TextView
-                android:id="@+id/tvGuide"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_sm"
-                android:gravity="center"
-                android:text="@string/auth_sign_guide"
-                android:textColor="@color/text_secondary"
-                android:textSize="@dimen/body_large" />
-
-        </LinearLayout>
-
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:lineSpacingExtra="2dp"
+            android:text="@string/auth_sign_guide"
+            android:textColor="@color/traveller_text_muted"
+            android:textSize="@dimen/body_medium" />
 
         <!-- =========================
              Login Form
@@ -71,15 +64,15 @@
             android:id="@+id/loginForm"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xxl"
             android:orientation="vertical">
 
-            <!-- Email -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_sm"
+                android:layout_marginBottom="6dp"
                 android:text="@string/common_label_email"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/traveller_text_dark"
                 android:textSize="@dimen/label_large"
                 android:textStyle="bold" />
 
@@ -103,15 +96,13 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-
-            <!-- Password -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_xs"
-                android:layout_marginBottom="@dimen/spacing_sm"
+                android:layout_marginTop="@dimen/spacing_md"
+                android:layout_marginBottom="6dp"
                 android:text="@string/common_label_password"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/traveller_text_dark"
                 android:textSize="@dimen/label_large"
                 android:textStyle="bold" />
 
@@ -135,21 +126,25 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-
             <!-- Remember + Forgot Password -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_sm"
+                android:layout_marginTop="@dimen/spacing_xs"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
+                <!-- The negative margin lines the box up with the field edge (it has built-in touch padding). -->
                 <com.google.android.material.checkbox.MaterialCheckBox
                     android:id="@+id/cbRemember"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="-6dp"
                     android:layout_weight="1"
-                    android:text="@string/common_check_box_remember" />
+                    android:text="@string/common_check_box_remember"
+                    android:textColor="@color/traveller_text_dark"
+                    android:textSize="@dimen/body_medium"
+                    app:buttonTint="@color/traveller_navy" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnForgotPassword"
@@ -157,23 +152,30 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:minWidth="0dp"
-                    android:text="@string/common_btn_forgot" />
+                    android:text="@string/common_btn_forgot"
+                    android:textSize="@dimen/body_medium"
+                    android:textStyle="bold" />
 
             </LinearLayout>
-
 
             <!-- Sign In -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_md">
+                android:layout_marginTop="@dimen/spacing_lg">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSignIn"
                     style="@style/AppButton.Primary"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/common_btn_sign_in" />
+                    android:layout_height="54dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="@string/common_btn_sign_in"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/traveller_navy"
+                    app:cornerRadius="12dp" />
 
                 <LinearLayout
                     android:id="@+id/layoutSignInLoading"
@@ -207,36 +209,12 @@
 
             </FrameLayout>
 
-
-            <!-- Sign Up -->
+            <!-- Divider -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_lg"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/auth_no_account"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="@dimen/body_medium" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSignUp"
-                    style="@style/AppButton.Tertiary"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/common_btn_sign_up" />
-
-            </LinearLayout>
-
-            <!-- or other platform -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_lg"
+                android:layout_marginTop="@dimen/spacing_xl"
+                android:layout_marginBottom="@dimen/spacing_xl"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -244,43 +222,72 @@
                     android:layout_width="0dp"
                     android:layout_height="1dp"
                     android:layout_weight="1"
-                    android:background="?android:attr/textColorHint" />
+                    android:background="@color/traveller_card_stroke" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="@dimen/spacing_md"
                     android:text="@string/auth_or"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
+                    android:textColor="@color/traveller_text_muted"
+                    android:textSize="13sp" />
 
                 <View
                     android:layout_width="0dp"
                     android:layout_height="1dp"
                     android:layout_weight="1"
-                    android:background="?android:attr/textColorHint" />
+                    android:background="@color/traveller_card_stroke" />
 
             </LinearLayout>
 
-            <!-- Facebook button -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnFacebook"
-                style="@style/AppButton.Secondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/spacing_sm"
-                android:text="@string/common_btn_continue_with_facebook"
-                app:icon="@drawable/ic_facebook"
-                app:iconTint="@null" />
-
-            <!-- Google button -->
+            <!-- Google: icon sits beside the label, card-style outline -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnGoogle"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="@string/common_btn_continue_with_google"
+                android:textColor="@color/traveller_text_dark"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:backgroundTint="@android:color/white"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_google"
+                app:iconGravity="textStart"
+                app:iconPadding="10dp"
+                app:iconSize="20dp"
+                app:iconTint="@null"
+                app:strokeColor="@color/traveller_card_stroke"
+                app:strokeWidth="1dp" />
+
+            <!-- Sign Up -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/common_btn_continue_with_google"
-                app:iconTint="@null"
-                app:icon="@drawable/ic_google"
-                style="@style/AppButton.Secondary"/>
+                android:layout_marginTop="@dimen/spacing_xl"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/auth_no_account"
+                    android:textColor="@color/traveller_text_muted"
+                    android:textSize="@dimen/body_medium" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSignUp"
+                    style="@style/AppButton.Tertiary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:text="@string/common_btn_sign_up"
+                    android:textSize="@dimen/body_medium"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
 
         </LinearLayout>
 

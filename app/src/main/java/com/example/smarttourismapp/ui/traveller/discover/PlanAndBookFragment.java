@@ -53,6 +53,14 @@ public class PlanAndBookFragment extends Fragment {
                 TravellerNav.push(this, DiscoverListFragment.newInstance(DiscoverListFragment.KIND_BUSINESSES)));
         view.findViewById(R.id.cardPlanGallery).setOnClickListener(v ->
                 TravellerNav.push(this, DiscoverListFragment.newInstance(DiscoverListFragment.KIND_GALLERIES)));
+        view.findViewById(R.id.cardPlanProvinces).setOnClickListener(v ->
+                TravellerNav.push(this, DiscoverListFragment.newInstance(DiscoverListFragment.KIND_PROVINCES)));
+        view.findViewById(R.id.cardPlanCategories).setOnClickListener(v ->
+                TravellerNav.push(this, DiscoverListFragment.newInstance(DiscoverListFragment.KIND_CATEGORIES)));
+        view.findViewById(R.id.cardPlanAiTools).setOnClickListener(v ->
+                TravellerNav.push(this, com.example.smarttourismapp.ui.traveller.ai.AiToolsFragment.newInstance(null)));
+        view.findViewById(R.id.cardPlanTravelTools).setOnClickListener(v ->
+                TravellerNav.push(this, new com.example.smarttourismapp.ui.traveller.tools.TravelToolsFragment()));
         view.findViewById(R.id.cardPlanTrips).setOnClickListener(v ->
                 TravellerNav.pushSignedIn(this, new TripsFragment()));
         view.findViewById(R.id.cardPlanBookings).setOnClickListener(v ->

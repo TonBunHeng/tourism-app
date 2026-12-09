@@ -238,6 +238,8 @@ public class RegisterActivity extends AppCompatActivity {
 
     private void setupActions() {
         tvBack.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+        // Opened from SignInActivity, which is still underneath.
+        findViewById(R.id.btnGoToSignIn).setOnClickListener(v -> finish());
         btnSignUp.setOnClickListener(v -> attemptRegister());
 
         etTourismConfirmPassword.setOnEditorActionListener((v, actionId, event) -> {
@@ -460,6 +462,7 @@ public class RegisterActivity extends AppCompatActivity {
             layoutSignUpLoading.setVisibility(loading ? View.VISIBLE : View.GONE);
         }
         tvBack.setEnabled(!loading);
+        findViewById(R.id.btnGoToSignIn).setEnabled(!loading);
         btnTabTourism.setEnabled(!loading);
         btnTabOwner.setEnabled(!loading);
 

@@ -47,7 +47,6 @@
     <string name="common_btn_forgot">Mot de passe oublié ?</string>
     <string name="common_btn_sign_in">Se connecter</string>
     <string name="common_btn_sign_up">S\'inscrire</string>
-    <string name="common_btn_continue_with_facebook">Continuer avec Facebook</string>
     <string name="common_btn_continue_with_google">Continuer avec Google</string>
     <string name="common_btn_back">Retour</string>
     <string name="common_bnt_tourism">Voyageur</string>

@@ -33,10 +33,11 @@ public class SignInActivity extends AppCompatActivity {
     private TextInputLayout emailLayout, passwordLayout;
     private TextInputEditText etEmail, etPassword;
     private CheckBox cbRemember;
-    private MaterialButton btnSignIn, btnForgotPassword, btnSignUp, btnFacebook, btnGoogle;
+    private MaterialButton btnSignIn, btnForgotPassword, btnSignUp, btnGoogle;
     private View layoutSignInLoading;
 
     private AuthRepository authRepository;
+    private GoogleAuthHelper googleAuth;
     private SessionManager sessionManager;
     private CharSequence originalSignInText;
     private boolean isLoading = false;
@@ -58,6 +59,20 @@ public class SignInActivity extends AppCompatActivity {
         KeyboardUtils.setupFormKeyboardAvoidance(mainScroll);
 
         authRepository = new AuthRepository(this);
+        googleAuth = new GoogleAuthHelper(this, new GoogleAuthHelper.Listener() {
+            @Override
+            public void onIdToken(@androidx.annotation.NonNull String idToken) {
+                signInWithGoogle(idToken);
+            }
+
+            @Override
+            public void onFailure(String message) {
+                setLoading(false);
+                if (message != null) {
+                    ActionMessage.showError(SignInActivity.this, getString(R.string.auth_msg_sign_in_failed_title), message);
+                }
+            }
+        });
         sessionManager = SessionManager.getInstance(this);
 
         // Bind to UI by id
@@ -70,7 +85,6 @@ public class SignInActivity extends AppCompatActivity {
         btnSignIn = findViewById(R.id.btnSignIn);
         layoutSignInLoading = findViewById(R.id.layoutSignInLoading);
         btnSignUp = findViewById(R.id.btnSignUp);
-        btnFacebook = findViewById(R.id.btnFacebook);
         btnGoogle = findViewById(R.id.btnGoogle);
         originalSignInText = btnSignIn.getText();
 
@@ -106,11 +120,17 @@ public class SignInActivity extends AppCompatActivity {
         btnSignUp.setOnClickListener(v ->
                 startActivity(new Intent(SignInActivity.this, RegisterActivity.class)));
 
-        btnFacebook.setOnClickListener(v ->
-                ActionMessage.showInfo(this, getString(R.string.auth_msg_social_soon, "Facebook")));
-
-        btnGoogle.setOnClickListener(v ->
-                ActionMessage.showInfo(this, getString(R.string.auth_msg_social_soon, "Google")));
+        btnGoogle.setOnClickListener(v -> {
+            if (isLoading) {
+                return;
+            }
+            if (!GoogleAuthHelper.isConfigured(this)) {
+                ActionMessage.showInfo(this, getString(R.string.ix_google_not_configured));
+                return;
+            }
+            setLoading(true);
+            googleAuth.start();
+        });
 
         ActionMessage.consumePending(this);
     }
@@ -159,20 +179,7 @@ public class SignInActivity extends AppCompatActivity {
                 }
                 setLoading(false);
                 sessionManager.setRememberMe(cbRemember.isChecked(), email);
-
-                String displayName = !TextUtils.isEmpty(user.getName()) ? user.getName() : email;
-                Class<?> target = user.isBusinessOwner()
-                        ? BusinessMainActivity.class
-                        : TravellerMainActivity.class;
-                Intent intent = new Intent(SignInActivity.this, target);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                ActionMessage.putPendingSuccess(
-                        intent,
-                        getString(R.string.auth_msg_welcome_back_title),
-                        getString(R.string.auth_msg_welcome_back_body, displayName)
-                );
-                startActivity(intent);
-                finish();
+                openHome(user, email);
             }
 
             @Override
@@ -190,6 +197,44 @@ public class SignInActivity extends AppCompatActivity {
         });
     }
 
+    private void signInWithGoogle(String idToken) {
+        authRepository.googleLogin(idToken, new AuthRepository.AuthCallback<User>() {
+            @Override
+            public void onSuccess(User user) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                setLoading(false);
+                openHome(user, user.getEmail());
+            }
+
+            @Override
+            public void onError(String message) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                setLoading(false);
+                ActionMessage.showError(SignInActivity.this, getString(R.string.auth_msg_sign_in_failed_title), message);
+            }
+        });
+    }
+
+    private void openHome(User user, String fallbackName) {
+        String displayName = !TextUtils.isEmpty(user.getName()) ? user.getName() : fallbackName;
+        Class<?> target = user.isBusinessOwner()
+                ? BusinessMainActivity.class
+                : TravellerMainActivity.class;
+        Intent intent = new Intent(SignInActivity.this, target);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        ActionMessage.putPendingSuccess(
+                intent,
+                getString(R.string.auth_msg_welcome_back_title),
+                getString(R.string.auth_msg_welcome_back_body, displayName)
+        );
+        startActivity(intent);
+        finish();
+    }
+
     private void setLoading(boolean loading) {
         isLoading = loading;
         btnSignIn.setClickable(!loading);
@@ -204,7 +249,6 @@ public class SignInActivity extends AppCompatActivity {
         cbRemember.setEnabled(!loading);
         btnForgotPassword.setEnabled(!loading);
         btnSignUp.setEnabled(!loading);
-        btnFacebook.setEnabled(!loading);
         btnGoogle.setEnabled(!loading);
     }
 

@@ -64,11 +64,16 @@ public final class AiChatHistoryStore {
         return instance;
     }
 
-    /** Same format as the web's {@code generateSessionId()}: {@code session_xxxxxxxx}. */
+    /**
+     * {@code session_} + 32 random characters. Laravel ({@code POST travel/ai/chat}) treats the
+     * old 8-character form as guessable and swaps it for a new id, which split one chat into
+     * several server conversations; an unguessable id is kept as-is, so the history key and the
+     * server's session id stay the same.
+     */
     @NonNull
     public String newSessionId() {
         StringBuilder sb = new StringBuilder("session_");
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 32; i++) {
             sb.append(ID_ALPHABET.charAt(random.nextInt(ID_ALPHABET.length())));
         }
         return sb.toString();
@@ -154,7 +159,9 @@ public final class AiChatHistoryStore {
             }
             AiChatSession local = null;
             for (AiChatSession s : sessions) {
-                if (remote.getSessionId().equals(s.getSessionId())) {
+                // Older chats are stored under their local key with the server's id in aiSessionId.
+                if (remote.getSessionId().equals(s.getSessionId())
+                        || remote.getSessionId().equals(s.getAiSessionId())) {
                     local = s;
                     break;
                 }

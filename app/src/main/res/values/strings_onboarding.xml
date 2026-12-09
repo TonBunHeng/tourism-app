@@ -7,8 +7,8 @@
     <string name="onboarding_title_4">Let’s get started</string>
 
     <!-- Description -->
-    <string name="onboarding_description1">For the bast experience, we need your PGS location. It helps with pass redemption, nearby recommendations, and more!</string>
+    <string name="onboarding_description1">For the best experience, we need your GPS location. It helps with pass redemption, nearby recommendations, and more!</string>
     <string name="onboarding_description2">We’ll alert you when you’re near must-see spots and may even surprise you with new adventures. Get ready to explore.</string>
-    <string name="onboarding_description3">Look out for the Journey button which will take you on a multimedia tour. Designed for a new generation of travelers. </string>
+    <string name="onboarding_description3">Look out for the Journey button which will take you on a multimedia tour. Designed for a new generation of travelers.</string>
     <string name="onboarding_description4">Manage passes, tickets, 24/7 live chat, attraction directories, and maps. All in one app.</string>
 </resources>
