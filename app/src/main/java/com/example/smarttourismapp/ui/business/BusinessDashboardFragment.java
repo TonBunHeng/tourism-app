@@ -36,16 +36,6 @@ public class BusinessDashboardFragment extends Fragment {
     private TextView tvChartInsight;
 
     private View[] bars;
-    private final String[] dayInsights = new String[]{
-            "Monday revenue: $1,120 across 132 orders.",
-            "Tuesday revenue: $1,680 across 178 orders.",
-            "Wednesday revenue: $1,310 across 145 orders.",
-            "Thursday revenue: $2,190 across 215 orders.",
-            "Friday revenue: $1,840 across 190 orders.",
-            "Strongest sales on Saturdays. Review weekend marketing.",
-            "Sunday revenue: $1,520 across 168 orders."
-    };
-
     private int selectedPeriodIndex = 0;
     private BusinessBookingStatsDto remoteStats;
     private BusinessReportDto remoteReport;
@@ -122,11 +112,7 @@ public class BusinessDashboardFragment extends Fragment {
                         getString(R.string.biz_dialog_ledger_title),
                         getString(R.string.biz_dialog_ledger_subtitle),
                         getString(R.string.biz_dialog_ledger_msg),
-                        new String[]{
-                                "• Office Supplies (Staples · Oct 14): -$450",
-                                "• Marketing Services (Ad Agency · Oct 13): -$1,200",
-                                "• Tour Package Payouts (Oct 12): +$3,850"
-                        },
+                        getResources().getStringArray(R.array.biz_dashboard_ledger_items),
                         getString(R.string.common_done),
                         null,
                         null,
@@ -138,14 +124,10 @@ public class BusinessDashboardFragment extends Fragment {
                 BusinessModernDialog.showInfoDialog(
                         requireContext(),
                         R.drawable.ic_biz_receipt,
-                        "EXPENSE • OCT 14",
-                        "Office Supplies",
-                        "Packaging materials, tamper seals, and printer labels for Warehouse A.",
-                        new String[]{
-                                "Vendor: Staples",
-                                "Amount: -$450.00",
-                                "Category: Warehouse Operations"
-                        },
+                        getString(R.string.biz_tx1_eyebrow),
+                        getString(R.string.biz_tx1_title),
+                        getString(R.string.biz_tx1_desc),
+                        getResources().getStringArray(R.array.biz_tx1_details),
                         getString(R.string.common_ok),
                         null,
                         null,
@@ -157,14 +139,10 @@ public class BusinessDashboardFragment extends Fragment {
                 BusinessModernDialog.showInfoDialog(
                         requireContext(),
                         R.drawable.ic_biz_receipt,
-                        "EXPENSE • OCT 13",
-                        "Marketing Services",
-                        "Promoted weekend dining & Angkor tour bundle campaign.",
-                        new String[]{
-                                "Vendor: Ad Agency",
-                                "Amount: -$1,200.00",
-                                "Category: Weekend Siem Reap Campaign"
-                        },
+                        getString(R.string.biz_tx2_eyebrow),
+                        getString(R.string.biz_tx2_title),
+                        getString(R.string.biz_tx2_desc),
+                        getResources().getStringArray(R.array.biz_tx2_details),
                         getString(R.string.common_ok),
                         null,
                         null,
@@ -236,7 +214,7 @@ public class BusinessDashboardFragment extends Fragment {
     private void bindLiveStats() {
         double totalRevenue = 0;
         int customersOrBookings = 0;
-        String customersLabel = "Total Bookings";
+        String customersLabel = getString(R.string.biz_kpi_total_bookings);
         int pendingBookings = 0;
         int confirmedBookings = 0;
         int totalGuests = 0;
@@ -262,7 +240,7 @@ public class BusinessDashboardFragment extends Fragment {
                 int uniqueCustomers = remoteReport.getCustomerInsights().getTotalUniqueCustomers();
                 if (uniqueCustomers > 0 || remoteStats == null) {
                     customersOrBookings = uniqueCustomers;
-                    customersLabel = "Unique Customers";
+                    customersLabel = getString(R.string.biz_kpi_unique_customers);
                 }
             }
             if (remoteReport.getRatingsBreakdown() != null) {
@@ -273,18 +251,16 @@ public class BusinessDashboardFragment extends Fragment {
 
         if (remoteStats != null || remoteReport != null) {
             tvRevenueValue.setText(formatRevenueShort(totalRevenue));
-            tvRevenueLabel.setText("Total Revenue");
+            tvRevenueLabel.setText(R.string.biz_kpi_total_revenue);
             tvCustomersValue.setText(String.valueOf(customersOrBookings));
             tvCustomersLabel.setText(customersLabel);
-            tvChartGrowth.setText(String.format(
-                    Locale.US,
-                    "%d pending • %d confirmed",
+            tvChartGrowth.setText(getString(
+                    R.string.biz_kpi_pending_confirmed,
                     pendingBookings,
                     confirmedBookings
             ));
-            tvChartInsight.setText(String.format(
-                    Locale.US,
-                    "Live API Summary: %d guests served • Avg rating %.1f★ (%d reviews).",
+            tvChartInsight.setText(getString(
+                    R.string.biz_kpi_live_summary,
                     totalGuests,
                     avgRating,
                     totalReviews
@@ -305,20 +281,16 @@ public class BusinessDashboardFragment extends Fragment {
                     i == selectedIndex ? R.drawable.bg_biz_bar_highlight : R.drawable.bg_biz_bar_normal
             );
         }
-        tvChartInsight.setText(dayInsights[selectedIndex]);
+        tvChartInsight.setText(getResources().getStringArray(R.array.biz_dashboard_day_insights)[selectedIndex]);
     }
 
     private void showPeriodFilterSheet() {
-        String[] periods = new String[]{"Live API Overview", "Bookings Summary", "Customer Insights"};
-        String[] periodSubs = new String[]{
-                "Real-time totals from /business/bookings/statistics",
-                "Pending, confirmed & completed booking counts",
-                "Unique & repeat guests from /business/reports"
-        };
+        String[] periods = getResources().getStringArray(R.array.biz_dashboard_periods);
+        String[] periodSubs = getResources().getStringArray(R.array.biz_dashboard_period_subs);
         BusinessModernDialog.showSingleChoiceSheet(
                 requireContext(),
-                "Performance View",
-                "Select which live business metrics to highlight.",
+                getString(R.string.biz_dashboard_period_title),
+                getString(R.string.biz_dashboard_period_subtitle),
                 periods,
                 periodSubs,
                 selectedPeriodIndex,
@@ -332,17 +304,17 @@ public class BusinessDashboardFragment extends Fragment {
                             tvCustomersLabel.setText(R.string.biz_kpi_customers_label);
                             tvChartGrowth.setText(R.string.biz_chart_growth);
                         } else if (which == 1) {
-                            tvRevenueValue.setText("$3.8k");
-                            tvRevenueLabel.setText("Weekly Revenue");
-                            tvCustomersValue.setText("318");
-                            tvCustomersLabel.setText("Customers this week");
-                            tvChartGrowth.setText("↑ 8% this week");
+                            tvRevenueValue.setText(R.string.biz_kpi_weekly_revenue_value);
+                            tvRevenueLabel.setText(R.string.biz_kpi_weekly_revenue);
+                            tvCustomersValue.setText(R.string.biz_kpi_weekly_customers_value);
+                            tvCustomersLabel.setText(R.string.biz_kpi_customers_week);
+                            tvChartGrowth.setText(R.string.biz_kpi_growth_week);
                         } else {
-                            tvRevenueValue.setText("$46.2k");
-                            tvRevenueLabel.setText("Total Revenue");
-                            tvCustomersValue.setText("4,890");
-                            tvCustomersLabel.setText("Customers across branches");
-                            tvChartGrowth.setText("↑ 19% this quarter");
+                            tvRevenueValue.setText(R.string.biz_kpi_total_revenue_value);
+                            tvRevenueLabel.setText(R.string.biz_kpi_total_revenue);
+                            tvCustomersValue.setText(R.string.biz_kpi_total_customers_value);
+                            tvCustomersLabel.setText(R.string.biz_kpi_customers_all_branches);
+                            tvChartGrowth.setText(R.string.biz_kpi_growth_quarter);
                         }
                         return;
                     }
@@ -350,12 +322,11 @@ public class BusinessDashboardFragment extends Fragment {
                         bindLiveStats();
                     } else if (which == 1 && remoteStats != null) {
                         tvRevenueValue.setText(String.valueOf(remoteStats.getTotalBookings()));
-                        tvRevenueLabel.setText("Total Bookings");
+                        tvRevenueLabel.setText(R.string.biz_kpi_total_bookings);
                         tvCustomersValue.setText(String.valueOf(remoteStats.getCompletedBookings()));
-                        tvCustomersLabel.setText("Completed Bookings");
-                        tvChartGrowth.setText(String.format(
-                                Locale.US,
-                                "%d upcoming • %d cancelled",
+                        tvCustomersLabel.setText(R.string.biz_kpi_completed_bookings);
+                        tvChartGrowth.setText(getString(
+                                R.string.biz_kpi_upcoming_cancelled,
                                 remoteStats.getUpcomingBookings(),
                                 remoteStats.getCancelledBookings()
                         ));
@@ -363,11 +334,11 @@ public class BusinessDashboardFragment extends Fragment {
                         double completedRev = remoteReport.getSummary() != null
                                 ? remoteReport.getSummary().getCompletedRevenue() : 0;
                         tvRevenueValue.setText(formatRevenueShort(completedRev));
-                        tvRevenueLabel.setText("Completed Revenue");
+                        tvRevenueLabel.setText(R.string.biz_kpi_completed_revenue);
                         tvCustomersValue.setText(String.valueOf(
                                 remoteReport.getCustomerInsights().getRepeatCustomers()
                         ));
-                        tvCustomersLabel.setText("Repeat Customers");
+                        tvCustomersLabel.setText(R.string.biz_kpi_repeat_customers);
                     }
                 }
         );

@@ -1,5 +1,6 @@
 package com.example.smarttourismapp.ui.adapters;
 
+import android.content.Context;
 import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -59,10 +60,12 @@ public class TravellerNotificationAdapter extends RecyclerView.Adapter<Traveller
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         NotificationDto item = items.get(position);
-        String categoryLabel = formatCategoryLabel(item.getCategory(), item.getType());
+        Context context = holder.itemView.getContext();
+        String categoryLabel = formatCategoryLabel(context, item.getCategory(), item.getType());
         holder.tvNotifCategory.setText(categoryLabel);
-        holder.tvNotifTime.setText("• " + formatTimestamp(item.getCreatedAt()));
-        holder.tvNotifTitle.setText(item.getTitle() != null ? item.getTitle() : "Notification");
+        holder.tvNotifTime.setText(context.getString(
+                R.string.fmt_bullet_prefix, formatTimestamp(context, item.getCreatedAt())));
+        holder.tvNotifTitle.setText(item.getTitle() != null ? item.getTitle() : context.getString(R.string.notif_title_fallback));
         holder.tvNotifMessage.setText(item.getDescription() != null ? item.getDescription() : "");
         holder.tvNotifBranch.setVisibility(View.GONE);
 
@@ -131,17 +134,17 @@ public class TravellerNotificationAdapter extends RecyclerView.Adapter<Traveller
         return items.size();
     }
 
-    private String formatCategoryLabel(String category, String type) {
+    private String formatCategoryLabel(Context context, String category, String type) {
         String raw = category != null && !category.trim().isEmpty() ? category.trim() : type;
         if (raw == null || raw.isEmpty()) {
-            return "Update";
+            return context.getString(R.string.notif_category_fallback);
         }
         return raw.substring(0, 1).toUpperCase(Locale.US) + raw.substring(1).replace('_', ' ');
     }
 
-    private String formatTimestamp(String createdAt) {
+    private String formatTimestamp(Context context, String createdAt) {
         if (createdAt == null || createdAt.trim().isEmpty()) {
-            return "Recently";
+            return context.getString(R.string.notif_time_recently);
         }
         String[] patterns = new String[]{
                 "yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'",

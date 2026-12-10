@@ -29,7 +29,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="3dp"
-        android:text="Organize your favorite temples, islands, and dining spots."
+        android:text="@string/collection_dialog_subtitle"
         android:textColor="@color/traveller_text_muted"
         android:textSize="13sp" />
 
@@ -38,7 +38,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:fontFamily="sans-serif-medium"
-        android:text="Collection Name"
+        android:text="@string/collection_label_name"
         android:textColor="@color/app_btn_tonal_text"
         android:textSize="12.5sp"
         android:textStyle="bold" />
@@ -63,7 +63,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
         android:fontFamily="sans-serif-medium"
-        android:text="Region or Notes"
+        android:text="@string/collection_label_notes"
         android:textColor="@color/app_btn_tonal_text"
         android:textSize="12.5sp"
         android:textStyle="bold" />

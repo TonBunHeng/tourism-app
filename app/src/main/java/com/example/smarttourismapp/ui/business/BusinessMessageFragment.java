@@ -79,7 +79,7 @@ public class BusinessMessageFragment extends Fragment {
         chipFilterStaff.setOnClickListener(v -> selectFilter(FILTER_STAFF));
 
         btnComposeMessage.setOnClickListener(v ->
-                ActionMessage.showInfo(this, "New business message")
+                ActionMessage.showInfo(this, getString(R.string.biz_message_new))
         );
 
         etInboxSearch.addTextChangedListener(new TextWatcher() {

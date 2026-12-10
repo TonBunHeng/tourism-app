@@ -137,15 +137,12 @@ public class BusinessPayoutsFragment extends Fragment {
     private void showCurrencyPicker() {
         BusinessRepository repo = BusinessRepository.getInstance();
         String[] currencies = new String[]{"USD ($)", "KHR (៛)"};
-        String[] subs = new String[]{
-                "United States Dollar — Standard tourist settlement",
-                "Cambodian Riel — Local KHQR & domestic payouts"
-        };
+        String[] subs = getResources().getStringArray(R.array.biz_currency_subs);
         int selected = repo.getCurrency(requireContext()).toUpperCase(Locale.US).contains("USD") ? 0 : 1;
         BusinessModernDialog.showSingleChoiceSheet(
                 requireContext(),
-                "Settlement & Currency",
-                "Select default currency for weekly branch payouts.",
+                getString(R.string.biz_payouts_currency_title),
+                getString(R.string.biz_payouts_currency_sub),
                 currencies,
                 subs,
                 selected,
@@ -167,7 +164,7 @@ public class BusinessPayoutsFragment extends Fragment {
                             bindPayouts();
                             Toast.makeText(
                                     requireContext(),
-                                    "Settlement currency set to " + chosen,
+                                    getString(R.string.biz_payouts_currency_set, chosen),
                                     Toast.LENGTH_SHORT
                             ).show();
                         }
@@ -184,7 +181,7 @@ public class BusinessPayoutsFragment extends Fragment {
                             bindPayouts();
                             Toast.makeText(
                                     requireContext(),
-                                    "Settlement currency set to " + chosen,
+                                    getString(R.string.biz_payouts_currency_set, chosen),
                                     Toast.LENGTH_SHORT
                             ).show();
                         }
@@ -211,18 +208,18 @@ public class BusinessPayoutsFragment extends Fragment {
 
         String schedule = currentPayouts.getNextPayoutDate() != null && !currentPayouts.getNextPayoutDate().isEmpty()
                 ? currentPayouts.getNextPayoutDate()
-                : "Scheduled for Friday, 10:00 AM";
-        tvPayoutMeta.setText(schedule + " • " + currency);
+                : getString(R.string.biz_payouts_schedule_default);
+        tvPayoutMeta.setText(getString(R.string.fmt_bullet_pair, schedule, currency));
 
         BusinessPayoutsDto.SettlementAccountDto account = currentPayouts.getSettlementAccount();
         if (account != null) {
             tvAccountName.setText(account.getBankName() != null ? account.getBankName() : "ABA Business");
             tvAccountMethods.setText(account.getPaymentMethods() != null ? account.getPaymentMethods() : "KHQR, Visa & Mastercard");
-            tvAccountVerified.setText(account.isVerified() ? "Verified" : "Pending");
+            tvAccountVerified.setText(account.isVerified() ? R.string.biz_status_verified : R.string.biz_status_pending);
         } else {
-            tvAccountName.setText("ABA Business •••• 4829");
-            tvAccountMethods.setText("KHQR, Visa & Mastercard enabled");
-            tvAccountVerified.setText("Verified");
+            tvAccountName.setText(R.string.biz_payouts_demo_account);
+            tvAccountMethods.setText(R.string.biz_payouts_methods_enabled);
+            tvAccountVerified.setText(R.string.biz_status_verified);
         }
 
         List<BusinessPayoutsDto.SettlementItemDto> settlements = currentPayouts.getRecentSettlements();
@@ -237,13 +234,21 @@ public class BusinessPayoutsFragment extends Fragment {
         BusinessModernDialog.showInfoDialog(
                 requireContext(),
                 R.drawable.ic_biz_wallet,
-                "PAYOUT RECEIPT",
-                settlement.getTitle() != null ? settlement.getTitle() : "Settlement",
-                settlement.getAccountLabel() != null ? settlement.getAccountLabel() : "ABA Business Settlement",
+                getString(R.string.biz_payouts_receipt_eyebrow),
+                settlement.getTitle() != null
+                        ? settlement.getTitle()
+                        : getString(R.string.biz_payouts_settlement_fallback),
+                settlement.getAccountLabel() != null
+                        ? settlement.getAccountLabel()
+                        : getString(R.string.biz_payouts_account_fallback),
                 new String[]{
-                        "Date: " + (settlement.getSettledAt() != null ? settlement.getSettledAt() : "Recent"),
-                        "Amount: " + amountText,
-                        "Status: " + (settlement.getStatus() != null ? settlement.getStatus() : "Settled")
+                        getString(R.string.biz_detail_date, settlement.getSettledAt() != null
+                                ? settlement.getSettledAt()
+                                : getString(R.string.biz_recent)),
+                        getString(R.string.biz_detail_amount, amountText),
+                        getString(R.string.biz_detail_status, settlement.getStatus() != null
+                                ? settlement.getStatus()
+                                : getString(R.string.biz_payouts_status_settled))
                 },
                 getString(R.string.common_done),
                 null,

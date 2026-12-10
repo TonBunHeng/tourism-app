@@ -20,7 +20,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:fontFamily="sans-serif-medium"
-        android:text="Manage Business Settings"
+        android:text="@string/biz_btn_manage_settings"
         android:textColor="@color/traveller_text_dark"
         android:textSize="19sp"
         android:textStyle="bold" />
@@ -29,7 +29,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="3dp"
-        android:text="Update your business profile, operating hours, and default currency."
+        android:text="@string/biz_settings_dialog_subtitle"
         android:textColor="@color/traveller_text_muted"
         android:textSize="13sp" />
 
@@ -38,7 +38,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:fontFamily="sans-serif-medium"
-        android:text="Business Name"
+        android:text="@string/biz_settings_label_name"
         android:textColor="@color/app_btn_tonal_text"
         android:textSize="12.5sp"
         android:textStyle="bold" />
@@ -49,7 +49,7 @@
         android:layout_height="48dp"
         android:layout_marginTop="6dp"
         android:background="@drawable/bg_edit_input_box"
-        android:hint="Enter business name"
+        android:hint="@string/biz_settings_hint_name"
         android:importantForAutofill="no"
         android:inputType="textCapWords"
         android:paddingHorizontal="14dp"
@@ -63,7 +63,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
         android:fontFamily="sans-serif-medium"
-        android:text="Operating Hours"
+        android:text="@string/biz_settings_label_hours"
         android:textColor="@color/app_btn_tonal_text"
         android:textSize="12.5sp"
         android:textStyle="bold" />
@@ -74,7 +74,7 @@
         android:layout_height="48dp"
         android:layout_marginTop="6dp"
         android:background="@drawable/bg_edit_input_box"
-        android:hint="e.g. 07:00 AM – 10:00 PM"
+        android:hint="@string/biz_settings_hint_hours"
         android:importantForAutofill="no"
         android:inputType="text"
         android:paddingHorizontal="14dp"
@@ -88,7 +88,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
         android:fontFamily="sans-serif-medium"
-        android:text="Primary Region"
+        android:text="@string/biz_settings_label_region"
         android:textColor="@color/app_btn_tonal_text"
         android:textSize="12.5sp"
         android:textStyle="bold" />
@@ -99,7 +99,7 @@
         android:layout_height="48dp"
         android:layout_marginTop="6dp"
         android:background="@drawable/bg_edit_input_box"
-        android:hint="e.g. Siem Reap, Cambodia"
+        android:hint="@string/biz_edit_profile_location_hint"
         android:importantForAutofill="no"
         android:inputType="textCapWords"
         android:paddingHorizontal="14dp"
@@ -113,7 +113,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
         android:fontFamily="sans-serif-medium"
-        android:text="Settlement Currency"
+        android:text="@string/biz_settings_label_currency"
         android:textColor="@color/app_btn_tonal_text"
         android:textSize="12.5sp"
         android:textStyle="bold" />
@@ -135,7 +135,7 @@
             android:focusable="true"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
-            android:text="USD ($)"
+            android:text="@string/currency_usd_label"
             android:textColor="@color/app_dialog_accent"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -150,7 +150,7 @@
             android:focusable="true"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
-            android:text="KHR (៛)"
+            android:text="@string/currency_khr_label"
             android:textColor="@color/app_text_secondary"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -189,7 +189,7 @@
             android:fontFamily="sans-serif-medium"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="Save Settings"
+            android:text="@string/biz_settings_save"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
             android:textSize="14sp"

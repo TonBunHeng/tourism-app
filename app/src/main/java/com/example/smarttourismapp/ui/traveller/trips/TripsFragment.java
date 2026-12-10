@@ -131,17 +131,6 @@ public class TripsFragment extends BaseListFragment {
         return R.drawable.ic_profile_map;
     }
 
-    @Nullable
-    @Override
-    protected String emptyActionLabel() {
-        return getString(R.string.ix_new_trip);
-    }
-
-    @Override
-    protected void onEmptyAction() {
-        TravellerNav.pushSignedIn(this, TripFormFragment.create());
-    }
-
     @Override
     protected void onItemClick(@NonNull CardItem item) {
         TravellerNav.push(this, TripDetailFragment.newInstance(item.id));

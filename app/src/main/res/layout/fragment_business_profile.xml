@@ -506,7 +506,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="USD ($) • KHQR &amp; Card"
+                            android:text="@string/biz_currency_methods_default"
                             android:textColor="@color/traveller_text_hint"
                             android:textSize="12sp" />
 

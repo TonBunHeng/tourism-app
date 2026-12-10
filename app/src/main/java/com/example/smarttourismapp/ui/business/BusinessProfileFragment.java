@@ -103,7 +103,7 @@ public class BusinessProfileFragment extends Fragment {
                     if (granted) {
                         launchCameraCapture();
                     } else if (getContext() != null) {
-                        Toast.makeText(getContext(), "Camera permission is required to take a photo.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getContext(), R.string.biz_photo_camera_permission, Toast.LENGTH_SHORT).show();
                     }
                 }
         );
@@ -309,19 +309,19 @@ public class BusinessProfileFragment extends Fragment {
 
     private void showAvatarPicker() {
         String[] options = new String[]{
-                "Take Photo with Camera",
-                "Choose from Gallery",
-                "Edit Owner Profile"
+                getString(R.string.biz_photo_take_camera),
+                getString(R.string.biz_photo_choose_gallery),
+                getString(R.string.biz_edit_owner_profile)
         };
         String[] subs = new String[]{
-                "Capture a new owner profile photo",
-                "Select a photo from your device",
-                "Update owner name, bio, location & photo"
+                getString(R.string.biz_owner_photo_capture_sub),
+                getString(R.string.biz_photo_gallery_sub),
+                getString(R.string.biz_edit_owner_profile_sub)
         };
         BusinessModernDialog.showSingleChoiceSheet(
                 requireContext(),
-                "Update Profile Photo",
-                "Upload your owner avatar directly to the server",
+                getString(R.string.biz_profile_photo_title),
+                getString(R.string.biz_profile_photo_sub),
                 options,
                 subs,
                 1,
@@ -357,7 +357,7 @@ public class BusinessProfileFragment extends Fragment {
             pendingCameraUri = MultipartImageHelper.createCameraImageUri(requireContext(), "owner_cam");
             takePictureLauncher.launch(pendingCameraUri);
         } catch (IOException e) {
-            Toast.makeText(requireContext(), "Unable to open camera", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.biz_photo_camera_unavailable, Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -375,7 +375,7 @@ public class BusinessProfileFragment extends Fragment {
                         return;
                     }
                     if (compressed == null) {
-                        Toast.makeText(requireContext(), "Could not load selected image", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(requireContext(), R.string.biz_photo_load_failed, Toast.LENGTH_SHORT).show();
                         return;
                     }
                     applySelectedAvatar(compressed);
@@ -389,7 +389,7 @@ public class BusinessProfileFragment extends Fragment {
         ivOwnerAvatar.setImageURI(Uri.fromFile(compressed));
 
         if (!SessionManager.getInstance(requireContext()).isLoggedIn()) {
-            Toast.makeText(requireContext(), "Profile photo saved locally", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.biz_profile_photo_saved_locally, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -400,7 +400,7 @@ public class BusinessProfileFragment extends Fragment {
                     return;
                 }
                 bindDynamicValues();
-                Toast.makeText(requireContext(), "Profile photo uploaded", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), R.string.biz_profile_photo_uploaded, Toast.LENGTH_SHORT).show();
             }
 
             @Override
@@ -408,7 +408,7 @@ public class BusinessProfileFragment extends Fragment {
                 if (!isAdded()) {
                     return;
                 }
-                Toast.makeText(requireContext(), "Saved locally (" + message + ")", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), getString(R.string.biz_saved_locally_reason, message), Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -464,8 +464,8 @@ public class BusinessProfileFragment extends Fragment {
     private void showLanguagePicker() {
         final String[] languages = new String[]{"English", "ភាសាខ្មែរ"};
         final String[] subtitles = new String[]{
-                "International English interface",
-                "Khmer script & Cambodia localization"
+                getString(R.string.biz_lang_en_sub),
+                getString(R.string.biz_lang_km_sub)
         };
         ProfilePreferences profilePrefs = new ProfilePreferences(requireContext());
         String current = profilePrefs.getLanguage();
@@ -502,11 +502,7 @@ public class BusinessProfileFragment extends Fragment {
                 ThemeManager.MODE_DARK,
                 ThemeManager.MODE_SYSTEM
         };
-        final String[] subtitles = new String[]{
-                "Crisp bright surfaces for daytime operations",
-                "Easy on eyes in low-light environments",
-                "Automatically match device theme"
-        };
+        final String[] subtitles = getResources().getStringArray(R.array.biz_appearance_subs);
         String current = new ProfilePreferences(requireContext()).getAppearance();
         int checkedIndex = 0;
         for (int i = 0; i < modes.length; i++) {
@@ -541,7 +537,7 @@ public class BusinessProfileFragment extends Fragment {
                 getString(R.string.biz_menu_about),
                 getString(R.string.biz_dialog_about_msg),
                 new String[]{
-                        "Smart Tourism Cambodia • Partner Edition",
+                        getString(R.string.biz_about_edition),
                         getString(R.string.biz_version_label)
                 },
                 getString(R.string.common_ok),
@@ -595,22 +591,22 @@ public class BusinessProfileFragment extends Fragment {
                     location = first.getAddress();
                 }
             } else if (user != null && user.getName() != null && !user.getName().isEmpty()) {
-                businessName = user.getName() + " Workspace";
+                businessName = getString(R.string.biz_workspace_fmt, user.getName());
             }
         }
 
         if (remoteStats != null) {
             tvStatStaffVal.setText(String.valueOf(remoteStats.getTotalBookings()));
-            tvStatStaffLbl.setText("Total Bookings");
+            tvStatStaffLbl.setText(R.string.biz_kpi_total_bookings);
             tvStatRevenueVal.setText(formatRevenueShort(remoteStats.getTotalRevenue()));
         }
 
         tvSummaryBusinessName.setText(businessName);
         tvSummaryLocation.setText(location);
         tvSettingHoursValue.setText(
-                businessName + " · " + repo.getOperatingHours(requireContext())
+                getString(R.string.fmt_dot_pair, businessName, repo.getOperatingHours(requireContext()))
         );
-        tvSettingCurrencyValue.setText(repo.getCurrency(requireContext()) + " • KHQR & Card");
+        tvSettingCurrencyValue.setText(getString(R.string.biz_currency_methods_fmt, repo.getCurrency(requireContext())));
 
         if (tvBizLanguageValue != null) {
             tvBizLanguageValue.setText(profilePrefs.getLanguage());
@@ -625,7 +621,7 @@ public class BusinessProfileFragment extends Fragment {
         bindingSwitches = false;
 
         boolean notifEnabled = repo.isNotificationsEnabled(requireContext());
-        tvNotificationStatus.setText(notifEnabled ? "On" : "Off");
+        tvNotificationStatus.setText(notifEnabled ? R.string.ix_state_on : R.string.ix_state_off);
 
         updateNotificationBadges();
     }
@@ -636,7 +632,7 @@ public class BusinessProfileFragment extends Fragment {
         if (tvProfileNotifBadge != null) {
             if (unread > 0) {
                 tvProfileNotifBadge.setVisibility(View.VISIBLE);
-                tvProfileNotifBadge.setText(unread + " New");
+                tvProfileNotifBadge.setText(getResources().getQuantityString(R.plurals.biz_new_count, unread, unread));
             } else {
                 tvProfileNotifBadge.setVisibility(View.GONE);
             }

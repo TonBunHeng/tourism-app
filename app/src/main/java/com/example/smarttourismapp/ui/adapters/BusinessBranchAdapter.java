@@ -18,7 +18,6 @@ import com.example.smarttourismapp.data.remote.response.BusinessBranchDto;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class BusinessBranchAdapter extends RecyclerView.Adapter<BusinessBranchAdapter.ViewHolder> {
 
@@ -55,18 +54,23 @@ public class BusinessBranchAdapter extends RecyclerView.Adapter<BusinessBranchAd
         BusinessBranchDto item = items.get(position);
         Context context = holder.itemView.getContext();
 
-        holder.tvBranchName.setText(item.getName() != null ? item.getName() : "Branch Location");
+        holder.tvBranchName.setText(item.getName() != null ? item.getName() : context.getString(R.string.biz_branch_location_fallback));
 
         StringBuilder meta = new StringBuilder();
         if (item.getManagerName() != null && !item.getManagerName().isEmpty()) {
-            meta.append(item.isWarehouse() ? "Lead: " : "Manager: ").append(item.getManagerName());
+            meta.append(context.getString(
+                    item.isWarehouse() ? R.string.biz_branch_lead_fmt : R.string.biz_branch_manager_fmt,
+                    item.getManagerName()));
         } else if (item.getAddress() != null && !item.getAddress().isEmpty()) {
             meta.append(item.getAddress());
         } else {
-            meta.append("Siem Reap, Cambodia");
+            meta.append(context.getString(R.string.biz_default_location));
         }
         if (item.getStaffCount() > 0) {
-            meta.append(" • ").append(item.getStaffCount()).append(item.isWarehouse() ? " staff assigned" : " staff on duty");
+            meta.append(" • ").append(context.getResources().getQuantityString(
+                    item.isWarehouse() ? R.plurals.biz_branch_staff_assigned : R.plurals.biz_branch_staff_on_duty,
+                    item.getStaffCount(),
+                    item.getStaffCount()));
         } else if (item.getPhone() != null && !item.getPhone().isEmpty()) {
             meta.append(" • ").append(item.getPhone());
         }
@@ -74,7 +78,9 @@ public class BusinessBranchAdapter extends RecyclerView.Adapter<BusinessBranchAd
 
         String status = item.getStatus() != null && !item.getStatus().isEmpty()
                 ? item.getStatus()
-                : (item.isWarehouse() ? "Dispatch" : "Open");
+                : context.getString(item.isWarehouse()
+                        ? R.string.biz_branch_status_dispatch
+                        : R.string.biz_branch_status_open);
         holder.tvBranchStatus.setText(status);
         boolean isDispatch = item.isWarehouse() || "dispatch".equalsIgnoreCase(status);
         holder.tvBranchStatus.setBackgroundResource(
@@ -87,13 +93,16 @@ public class BusinessBranchAdapter extends RecyclerView.Adapter<BusinessBranchAd
 
         StringBuilder summary = new StringBuilder();
         if (item.isWarehouse() && item.getPendingQueueCount() > 0) {
-            summary.append("Fulfillment Queue: ").append(item.getPendingQueueCount()).append(" orders");
+            summary.append(context.getResources().getQuantityString(
+                    R.plurals.biz_branch_fulfillment_queue,
+                    item.getPendingQueueCount(),
+                    item.getPendingQueueCount()));
             if (item.getOperatingHours() != null && !item.getOperatingHours().isEmpty()) {
                 summary.append(" • ").append(item.getOperatingHours());
             }
         } else {
             if (item.getOperatingHours() != null && !item.getOperatingHours().isEmpty()) {
-                summary.append("Hours: ").append(item.getOperatingHours());
+                summary.append(context.getString(R.string.biz_branch_hours_fmt, item.getOperatingHours()));
             }
             if (item.getDescription() != null && !item.getDescription().isEmpty()) {
                 if (summary.length() > 0) {
@@ -103,21 +112,21 @@ public class BusinessBranchAdapter extends RecyclerView.Adapter<BusinessBranchAd
             }
         }
         if (summary.length() == 0) {
-            summary.append("Active business branch listing");
+            summary.append(context.getString(R.string.biz_branch_summary_fallback));
         }
         holder.tvBranchSummary.setText(summary.toString());
 
         if (item.getRating() > 0) {
-            holder.tvBranchRating.setText(String.format(
-                    Locale.US,
-                    "★ %.1f (%d reviews)",
+            holder.tvBranchRating.setText(context.getResources().getQuantityString(
+                    R.plurals.biz_branch_rating_reviews,
+                    item.getReviewCount(),
                     item.getRating(),
                     item.getReviewCount()
             ));
         } else if (item.getAddress() != null && !item.getAddress().isEmpty()) {
             holder.tvBranchRating.setText(item.getAddress());
         } else {
-            holder.tvBranchRating.setText("Active listing");
+            holder.tvBranchRating.setText(R.string.biz_branch_active_listing);
         }
 
         String coverUrl = ApiClient.resolveMediaUrl(item.getCoverImageUrl());

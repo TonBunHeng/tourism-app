@@ -108,7 +108,7 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         if (clipboard != null) {
             ClipData clip = ClipData.newPlainText(label, text);
             clipboard.setPrimaryClip(clip);
-            Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, R.string.chat_copied_to_clipboard, Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -161,12 +161,12 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             }
             if (btnThumbsUp != null) {
                 btnThumbsUp.setOnClickListener(v ->
-                        Toast.makeText(v.getContext(), "Thanks for feedback! 👍", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(v.getContext(), R.string.chat_feedback_thanks, Toast.LENGTH_SHORT).show()
                 );
             }
             if (btnThumbsDown != null) {
                 btnThumbsDown.setOnClickListener(v ->
-                        Toast.makeText(v.getContext(), "Feedback recorded 👎", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(v.getContext(), R.string.chat_feedback_recorded, Toast.LENGTH_SHORT).show()
                 );
             }
         }

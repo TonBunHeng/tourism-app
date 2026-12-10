@@ -202,9 +202,11 @@ public class BusinessReviewSearchFragment extends Fragment {
 
         int count = filtered.size();
         if (searchQuery.isEmpty() && activeFilter == FILTER_ALL) {
-            tvResultCount.setText("Showing all " + count + " reviews");
+            tvResultCount.setText(getResources().getQuantityString(
+                    R.plurals.biz_review_search_showing_all, count, count));
         } else {
-            tvResultCount.setText(count == 1 ? "1 matching review" : count + " matching reviews");
+            tvResultCount.setText(getResources().getQuantityString(
+                    R.plurals.biz_review_search_matching, count, count));
         }
 
         boolean isEmpty = filtered.isEmpty();

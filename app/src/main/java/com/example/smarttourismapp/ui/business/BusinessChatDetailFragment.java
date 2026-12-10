@@ -67,10 +67,10 @@ public class BusinessChatDetailFragment extends Fragment {
 
         btnBack.setOnClickListener(v -> getParentFragmentManager().popBackStack());
         btnCall.setOnClickListener(v ->
-                ActionMessage.showInfo(this, "Calling " + senderName + "…")
+                ActionMessage.showInfo(this, getString(R.string.biz_chat_calling, senderName))
         );
         btnVideoCall.setOnClickListener(v ->
-                ActionMessage.showInfo(this, "Starting video call with " + senderName + "…")
+                ActionMessage.showInfo(this, getString(R.string.biz_chat_video_calling, senderName))
         );
     }
 }

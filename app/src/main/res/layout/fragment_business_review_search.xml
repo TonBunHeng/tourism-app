@@ -134,7 +134,7 @@
                 android:includeFontPadding="false"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="9dp"
-                android:text="All"
+                android:text="@string/biz_filter_all"
                 android:textColor="#FFFFFF"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -151,7 +151,7 @@
                 android:includeFontPadding="false"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="9dp"
-                android:text="Complaints"
+                android:text="@string/biz_tab_complaints"
                 android:textColor="@color/app_btn_tonal_text"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -168,7 +168,7 @@
                 android:includeFontPadding="false"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="9dp"
-                android:text="Recommended"
+                android:text="@string/biz_stat_recommended_lbl"
                 android:textColor="@color/app_btn_tonal_text"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -185,7 +185,7 @@
                 android:includeFontPadding="false"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="9dp"
-                android:text="Pub Street"
+                android:text="@string/biz_branch_chip_pub_street"
                 android:textColor="@color/app_btn_tonal_text"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -202,7 +202,7 @@
                 android:includeFontPadding="false"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="9dp"
-                android:text="Old Market"
+                android:text="@string/biz_branch_chip_old_market"
                 android:textColor="@color/app_btn_tonal_text"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -219,7 +219,7 @@
                 android:includeFontPadding="false"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="9dp"
-                android:text="Wat Bo"
+                android:text="@string/biz_branch_chip_wat_bo"
                 android:textColor="@color/app_btn_tonal_text"
                 android:textSize="13sp"
                 android:textStyle="bold" />

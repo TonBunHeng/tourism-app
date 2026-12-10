@@ -126,8 +126,8 @@ public class BusinessNotificationFragment extends Fragment {
                     notification.getTitle(),
                     notification.getMessage(),
                     new String[]{
-                            "Branch: " + notification.getBranch(),
-                            "Received: " + notification.getTimeAgo()
+                            getString(R.string.biz_detail_branch, notification.getBranch()),
+                            getString(R.string.biz_detail_received, notification.getTimeAgo())
                     },
                     primaryText,
                     onPrimary,
@@ -208,12 +208,12 @@ public class BusinessNotificationFragment extends Fragment {
                                     ? BusinessNotification.TYPE_ORDER
                                     : (lower.contains("review") ? BusinessNotification.TYPE_REVIEW : BusinessNotification.TYPE_SYSTEM);
                             String date = dto.getCreatedAt() != null && dto.getCreatedAt().length() >= 10
-                                    ? dto.getCreatedAt().substring(0, 10) : "Recent";
+                                    ? dto.getCreatedAt().substring(0, 10) : getString(R.string.biz_recent);
                             apiNotifications.add(new BusinessNotification(
                                     "api_" + dto.getId(),
                                     type,
                                     cat.substring(0, 1).toUpperCase(Locale.US) + cat.substring(1),
-                                    dto.getTitle() != null ? dto.getTitle() : "Notification",
+                                    dto.getTitle() != null ? dto.getTitle() : getString(R.string.notif_title_fallback),
                                     dto.getDescription() != null ? dto.getDescription() : "",
                                     date,
                                     "Account",
@@ -261,7 +261,7 @@ public class BusinessNotificationFragment extends Fragment {
                 unread++;
             }
         }
-        tvUnreadBadge.setText(unread > 0 ? unread + " New" : "0 New");
+        tvUnreadBadge.setText(getResources().getQuantityString(R.plurals.biz_new_count, unread, unread));
         tvUnreadBadge.setVisibility(unread > 0 ? View.VISIBLE : View.GONE);
 
         int apiUnread = 0;

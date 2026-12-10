@@ -170,12 +170,9 @@ public class BusinessReviewFragment extends Fragment {
                 "Old Market Branch",
                 "Wat Bo Branch"
         };
-        String[] branchSubs = new String[]{
-                "Show feedback across all Siem Reap locations",
-                "Dining, tuk-tuk delivery & evening orders",
-                "Morning sets, coffee & market bookings",
-                "Sunrise Angkor tours & hotel transfers"
-        };
+        // Branch names above match the data; the sheet shows their localized labels.
+        String[] branchLabels = getResources().getStringArray(R.array.biz_review_branch_labels);
+        String[] branchSubs = getResources().getStringArray(R.array.biz_review_branch_subs);
         int checked = 0;
         for (int i = 0; i < branches.length; i++) {
             if (branches[i].equals(selectedBranch)) {
@@ -185,17 +182,17 @@ public class BusinessReviewFragment extends Fragment {
         }
         BusinessModernDialog.showSingleChoiceSheet(
                 requireContext(),
-                "Filter by Branch",
-                "Choose a Siem Reap branch to narrow customer feedback.",
-                branches,
+                getString(R.string.biz_action_filter_branch),
+                getString(R.string.biz_review_branch_sheet_sub),
+                branchLabels,
                 branchSubs,
                 checked,
                 which -> {
                     selectedBranch = branches[which];
                     tvFilterByBranch.setText(
-                            "All Branches".equals(selectedBranch)
+                            which == 0
                                     ? getString(R.string.biz_action_filter_branch)
-                                    : selectedBranch
+                                    : branchLabels[which]
                     );
                     applyFilters();
                 }

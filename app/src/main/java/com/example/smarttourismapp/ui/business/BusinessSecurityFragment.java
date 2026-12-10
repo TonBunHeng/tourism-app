@@ -79,15 +79,15 @@ public class BusinessSecurityFragment extends Fragment {
             String ownerName = UserUiHelper.getDisplayName(requireContext());
             String email = (user != null && user.getEmail() != null && !user.getEmail().isEmpty())
                     ? user.getEmail()
-                    : "Not signed in";
+                    : getString(R.string.biz_security_not_signed_in);
             BusinessModernDialog.showInfoDialog(
                     requireContext(),
                     R.drawable.ic_biz_lock,
                     getString(R.string.biz_dialog_pwd_reset_title),
                     getString(R.string.biz_dialog_pwd_reset_subtitle),
-                    "Please sign in as " + ownerName + " to update your account password.",
-                    new String[]{"Email: " + email},
-                    "Sign In",
+                    getString(R.string.biz_security_sign_in_prompt, ownerName),
+                    new String[]{getString(R.string.biz_detail_email, email)},
+                    getString(R.string.common_btn_sign_in),
                     () -> startActivity(new Intent(requireContext(), SignInActivity.class)),
                     getString(R.string.common_cancel),
                     false

@@ -63,7 +63,8 @@ final class FavoriteActionHelper {
             );
         }
         if (tvStatus != null) {
-            tvStatus.setText((isLoved ? "Saved " : "Removed ") + placeTitle);
+            tvStatus.setText(tvStatus.getContext().getString(
+                    isLoved ? R.string.ix_map_saved : R.string.ix_map_unsaved, placeTitle));
         }
         showFloatingBanner();
 

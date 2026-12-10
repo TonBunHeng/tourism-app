@@ -174,8 +174,8 @@ public class BusinessHomeFragment extends Fragment {
                             requireContext(),
                             R.drawable.ic_search,
                             getString(R.string.biz_dialog_search_eyebrow),
-                            "Search: \"" + query + "\"",
-                            "Live operations summary for your business:",
+                            getString(R.string.biz_home_search_title, query),
+                            getString(R.string.biz_home_search_sub),
                             buildLiveSummaryLines(),
                             getString(R.string.common_open_dashboard),
                             () -> {
@@ -208,8 +208,10 @@ public class BusinessHomeFragment extends Fragment {
                 BusinessModernDialog.showInfoDialog(
                         requireContext(),
                         R.drawable.ic_biz_layers,
-                        "OPERATIONS • TODAY",
-                        tvPriorityTitle.getText() != null ? tvPriorityTitle.getText().toString() : "Daily Priority",
+                        getString(R.string.biz_home_ops_today),
+                        tvPriorityTitle.getText() != null
+                                ? tvPriorityTitle.getText().toString()
+                                : getString(R.string.biz_home_daily_priority),
                         tvHeroSubtitle.getText() != null ? tvHeroSubtitle.getText().toString() : "",
                         buildLiveSummaryLines(),
                         getString(R.string.common_open_dashboard),
@@ -232,7 +234,9 @@ public class BusinessHomeFragment extends Fragment {
             );
             ActionMessage.showInfo(
                     this,
-                    isPrioritySaved ? "Pinned to daily priorities" : "Removed from pinned priorities"
+                    getString(isPrioritySaved
+                            ? R.string.biz_home_priority_pinned
+                            : R.string.biz_home_priority_unpinned)
             );
         });
 
@@ -366,26 +370,25 @@ public class BusinessHomeFragment extends Fragment {
 
     private void updateLiveCards() {
         if (remoteStats != null) {
-            tvHeroSubtitle.setText(String.format(
-                    Locale.US,
-                    "%d pending • %d confirmed • %d total bookings",
+            tvHeroSubtitle.setText(getString(
+                    R.string.biz_home_hero_stats,
                     remoteStats.getPendingBookings(),
                     remoteStats.getConfirmedBookings(),
                     remoteStats.getTotalBookings()
             ));
             tvPriorityTitle.setText(remoteStats.getPendingBookings() > 0
-                    ? String.format(Locale.US, "Review %d pending bookings today", remoteStats.getPendingBookings())
-                    : "All bookings confirmed & up to date");
-            tvPriorityMeta.setText(String.format(
-                    Locale.US,
-                    "Upcoming: %d • Completed: %d",
+                    ? getResources().getQuantityString(R.plurals.biz_home_review_pending,
+                            remoteStats.getPendingBookings(), remoteStats.getPendingBookings())
+                    : getString(R.string.biz_home_all_confirmed));
+            tvPriorityMeta.setText(getString(
+                    R.string.biz_home_upcoming_completed,
                     remoteStats.getUpcomingBookings(),
                     remoteStats.getCompletedBookings()
             ));
         } else if (remoteProfile != null) {
-            tvHeroSubtitle.setText(String.format(
-                    Locale.US,
-                    "%d registered business listing(s) active",
+            tvHeroSubtitle.setText(getResources().getQuantityString(
+                    R.plurals.biz_home_listings_active,
+                    remoteProfile.getBusinessesCount(),
                     remoteProfile.getBusinessesCount()
             ));
         }
@@ -394,19 +397,20 @@ public class BusinessHomeFragment extends Fragment {
     private String[] buildLiveSummaryLines() {
         if (remoteStats != null) {
             return new String[]{
-                    String.format(Locale.US, "• Total Bookings: %d (%d pending)",
+                    getString(R.string.biz_home_line_total_bookings,
                             remoteStats.getTotalBookings(), remoteStats.getPendingBookings()),
-                    String.format(Locale.US, "• Confirmed / Upcoming: %d / %d",
+                    getString(R.string.biz_home_line_confirmed_upcoming,
                             remoteStats.getConfirmedBookings(), remoteStats.getUpcomingBookings()),
-                    String.format(Locale.US, "• Total Revenue: $%.2f %s",
+                    getString(R.string.biz_home_line_total_revenue,
                             remoteStats.getTotalRevenue(),
                             remoteStats.getCurrency() != null ? remoteStats.getCurrency() : "USD")
             };
         }
         return new String[]{
-                "• Businesses Registered: " + (remoteProfile != null ? remoteProfile.getBusinessesCount() : 0),
-                "• Status: Connected to Smart Tourism API",
-                "• Open Dashboard to view booking statistics"
+                getString(R.string.biz_home_line_businesses,
+                        remoteProfile != null ? remoteProfile.getBusinessesCount() : 0),
+                getString(R.string.biz_home_line_connected),
+                getString(R.string.biz_home_line_open_dashboard)
         };
     }
 }

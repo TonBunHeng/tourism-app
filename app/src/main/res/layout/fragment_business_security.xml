@@ -43,7 +43,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.06"
-                android:text="BUSINESS / PROTECTION"
+                android:text="@string/biz_crumb_protection"
                 android:textColor="@color/app_dialog_accent"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -52,7 +52,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Security &amp; Access"
+                android:text="@string/biz_menu_security"
                 android:textColor="@color/traveller_text_dark"
                 android:textSize="19sp"
                 android:textStyle="bold" />
@@ -110,7 +110,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
-                        android:text="Owner &amp; Founder"
+                        android:text="@string/biz_owner_role"
                         android:textColor="@color/traveller_text_dark"
                         android:textSize="15.5sp"
                         android:textStyle="bold" />
@@ -119,7 +119,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Full access across 4 Siem Reap branches"
+                        android:text="@string/biz_security_access_scope"
                         android:textColor="@color/traveller_text_muted"
                         android:textSize="12.5sp" />
 
@@ -135,7 +135,7 @@
                 android:layout_marginTop="22dp"
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.06"
-                android:text="AUTHENTICATION CONTROLS"
+                android:text="@string/biz_security_auth_controls"
                 android:textColor="@color/traveller_text_muted"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
@@ -167,7 +167,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
-                            android:text="Two-Factor Authentication"
+                            android:text="@string/biz_security_2fa_title"
                             android:textColor="@color/traveller_text_dark"
                             android:textSize="14.5sp"
                             android:textStyle="bold" />
@@ -176,7 +176,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Require OTP code when signing in on new devices"
+                            android:text="@string/biz_security_2fa_desc"
                             android:textColor="@color/traveller_text_muted"
                             android:textSize="12sp" />
 
@@ -212,7 +212,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
-                            android:text="Biometric App Lock"
+                            android:text="@string/biz_security_biometric_title"
                             android:textColor="@color/traveller_text_dark"
                             android:textSize="14.5sp"
                             android:textStyle="bold" />
@@ -221,7 +221,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Protect payouts and owner dashboard with fingerprint"
+                            android:text="@string/biz_security_biometric_desc"
                             android:textColor="@color/traveller_text_muted"
                             android:textSize="12sp" />
 
@@ -260,7 +260,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
-                            android:text="Change Owner Password"
+                            android:text="@string/biz_dialog_pwd_reset_subtitle"
                             android:textColor="@color/traveller_text_dark"
                             android:textSize="14.5sp"
                             android:textStyle="bold" />
@@ -269,7 +269,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Last updated 30 days ago"
+                            android:text="@string/biz_security_pwd_last_updated"
                             android:textColor="@color/traveller_text_muted"
                             android:textSize="12sp" />
 
@@ -294,7 +294,7 @@
                 android:layout_marginTop="22dp"
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.06"
-                android:text="ACTIVE SESSIONS"
+                android:text="@string/biz_security_sessions_label"
                 android:textColor="@color/traveller_text_muted"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
@@ -311,7 +311,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Android Owner App • Current Device"
+                    android:text="@string/biz_security_session_device"
                     android:textColor="@color/traveller_text_dark"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -320,7 +320,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Siem Reap, Cambodia • Active now"
+                    android:text="@string/biz_security_session_device_meta"
                     android:textColor="@color/biz_growth_text"
                     android:textSize="12sp" />
 
@@ -334,7 +334,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:text="POS Terminal • Pub Street Counter"
+                    android:text="@string/biz_security_session_pos"
                     android:textColor="@color/traveller_text_dark"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -343,7 +343,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Siem Reap, Cambodia • Synced 12m ago"
+                    android:text="@string/biz_security_session_pos_meta"
                     android:textColor="@color/traveller_text_muted"
                     android:textSize="12sp" />
 

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Header bell with the unread badge, shared by the traveller tab screens.
+     Bind the badge with NotificationBadge.bind(); the ids match the home header. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="40dp"
+    android:layout_height="40dp">
+
+    <ImageButton
+        android:id="@+id/btnNotification"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/cd_notifications"
+        android:padding="8dp"
+        android:src="@drawable/ic_bell"
+        app:tint="@color/traveller_text_dark" />
+
+    <!-- bg_biz_badge_count uses @color/primary, which equals the navy header in light
+         mode, so the tint keeps the count readable on the header. -->
+    <TextView
+        android:id="@+id/tvNotificationBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="16dp"
+        android:layout_gravity="top|end"
+        android:background="@drawable/bg_biz_badge_count"
+        android:backgroundTint="@color/notif_accent_orange"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:includeFontPadding="false"
+        android:minWidth="16dp"
+        android:paddingHorizontal="4dp"
+        android:textColor="@color/notif_badge_new_text"
+        android:textSize="9sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        tools:text="3"
+        tools:visibility="visible" />
+
+</FrameLayout>

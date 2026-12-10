@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Card 4: Smart Guide — Crowd Alert: Bayon Temple (READ) -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -55,7 +56,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
-                android:text="Smart Guide"
+                tools:text="Smart Guide"
                 android:textColor="@color/biz_notif_indigo"
                 android:textSize="@dimen/label_small"
                 android:textStyle="bold" />
@@ -71,7 +72,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="11:20 AM"
+                tools:text="11:20 AM"
                 android:textColor="@color/notif_section_label"
                 android:textSize="@dimen/label_small" />
         </LinearLayout>
@@ -82,7 +83,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:fontFamily="sans-serif-medium"
-            android:text="Crowd Alert: Bayon Temple"
+            tools:text="Crowd Alert: Bayon Temple"
             android:textColor="@color/text_primary"
             android:textSize="@dimen/body_medium"
             android:textStyle="bold" />
@@ -92,7 +93,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Ta Prohm visitor traffic is 42% below\nnormal right now"
+            tools:text="Ta Prohm visitor traffic is 42% below\nnormal right now"
             android:textColor="@color/notif_tab_inactive_text"
             android:textSize="@dimen/label_medium" />
     </LinearLayout>

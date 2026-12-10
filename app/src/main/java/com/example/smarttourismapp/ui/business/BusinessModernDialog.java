@@ -219,28 +219,28 @@ public final class BusinessModernDialog {
 
         tvInitials.setText(review.getInitials());
         tvAuthor.setText(review.getAuthorName());
-        tvMeta.setText("★ " + review.getRating() + " • " + review.getTimeAgo() + " • Verified Order");
+        tvMeta.setText(context.getString(R.string.biz_review_detail_meta, review.getRating(), review.getTimeAgo()));
         tvCategory.setText(review.getIssueCategory());
-        tvQuote.setText("\"" + review.getQuote() + "\"");
+        tvQuote.setText(context.getString(R.string.biz_quote_fmt, review.getQuote()));
 
         if (review.isComplaint()) {
             tvInitials.setBackgroundResource(R.drawable.bg_biz_avatar_soft_red);
             tvInitials.setTextColor(ContextCompat.getColor(context, R.color.app_danger));
             tvBranchBadge.setBackgroundResource(R.drawable.bg_biz_complaint_tag);
             tvBranchBadge.setTextColor(ContextCompat.getColor(context, R.color.biz_complaint_text));
-            tvBranchBadge.setText("Complaint • " + review.getBranchName());
+            tvBranchBadge.setText(context.getString(R.string.biz_review_badge_complaint, review.getBranchName()));
         } else {
             tvInitials.setBackgroundResource(R.drawable.bg_biz_avatar_soft_blue);
             tvInitials.setTextColor(ContextCompat.getColor(context, R.color.app_dialog_accent));
             tvBranchBadge.setBackgroundResource(R.drawable.bg_biz_recommendation_tag);
             tvBranchBadge.setTextColor(ContextCompat.getColor(context, R.color.biz_growth_text));
-            tvBranchBadge.setText("Recommended • " + review.getBranchName());
+            tvBranchBadge.setText(context.getString(R.string.biz_review_badge_recommended, review.getBranchName()));
         }
 
         if (review.hasOwnerReply()) {
             etReply.setText(review.getOwnerReply());
             etReply.setSelection(review.getOwnerReply().length());
-            btnSend.setText("Update Reply");
+            btnSend.setText(R.string.biz_review_update_reply);
         }
 
         com.example.smarttourismapp.utils.KeyboardUtils.attachFocusHighlight(etReply, etReply);
@@ -269,13 +269,13 @@ public final class BusinessModernDialog {
                         sheet.getWindow(),
                         ActionMessage.Type.ERROR,
                         context.getString(R.string.auth_msg_validation_title),
-                        "Please enter a reply message"
+                        context.getString(R.string.biz_review_reply_empty)
                 );
                 return;
             }
             review.setOwnerReply(replyText);
             sheet.dismiss();
-            ActionMessage.showSuccess(context, "Reply sent to " + review.getAuthorName());
+            ActionMessage.showSuccess(context, context.getString(R.string.biz_review_reply_sent, review.getAuthorName()));
             if (listener != null) {
                 listener.onReplySaved();
             }
@@ -350,14 +350,14 @@ public final class BusinessModernDialog {
                         sheet.getWindow(),
                         ActionMessage.Type.ERROR,
                         context.getString(R.string.auth_msg_validation_title),
-                        "Please complete all business fields"
+                        context.getString(R.string.biz_settings_fields_required)
                 );
                 return;
             }
 
             repo.saveBusinessSettings(context, name, hours, location, selectedCurrency[0]);
             sheet.dismiss();
-            ActionMessage.showSuccess(context, "Business settings saved");
+            ActionMessage.showSuccess(context, context.getString(R.string.biz_settings_saved));
             if (listener != null) {
                 listener.onSaved();
             }

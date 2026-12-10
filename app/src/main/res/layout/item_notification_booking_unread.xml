@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Card 2: Verified Booking — Koh Rong Speed Ferry (UNREAD) -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -66,7 +67,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
-                android:text="Verified Booking"
+                tools:text="Verified Booking"
                 android:textColor="@color/notif_accent_blue"
                 android:textSize="@dimen/label_small"
                 android:textStyle="bold" />
@@ -82,7 +83,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="2h ago"
+                tools:text="2h ago"
                 android:textColor="@color/notif_section_label"
                 android:textSize="@dimen/label_small" />
         </LinearLayout>
@@ -93,7 +94,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:fontFamily="sans-serif-medium"
-            android:text="Koh Rong Speed Ferry\nConfirmed"
+            tools:text="Koh Rong Speed Ferry\nConfirmed"
             android:textColor="@color/text_primary"
             android:textSize="@dimen/body_medium"
             android:textStyle="bold" />
@@ -103,7 +104,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Sihanoukville Pier → Saracen Bay •\nOct 24, 08:30 AM"
+            tools:text="Sihanoukville Pier → Saracen Bay •\nOct 24, 08:30 AM"
             android:textColor="@color/notif_tab_inactive_text"
             android:textSize="@dimen/label_medium" />
     </LinearLayout>

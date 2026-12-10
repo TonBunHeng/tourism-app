@@ -43,7 +43,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.06"
-                android:text="BUSINESS / TEAM ROSTER"
+                android:text="@string/biz_crumb_team"
                 android:textColor="@color/app_dialog_accent"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -52,7 +52,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Team &amp; Staff"
+                android:text="@string/biz_team_title"
                 android:textColor="@color/traveller_text_dark"
                 android:textSize="19sp"
                 android:textStyle="bold" />
@@ -119,7 +119,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Total Staff"
+                            android:text="@string/biz_team_total_staff"
                             android:textColor="@color/traveller_text_muted"
                             android:textSize="12sp" />
 
@@ -146,7 +146,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="On Shift Now"
+                            android:text="@string/biz_team_on_shift_now"
                             android:textColor="@color/traveller_text_muted"
                             android:textSize="12sp" />
 
@@ -173,7 +173,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Locations"
+                            android:text="@string/biz_stat_locations_lbl"
                             android:textColor="@color/traveller_text_muted"
                             android:textSize="12sp" />
 
@@ -188,7 +188,7 @@
                     android:layout_marginTop="20dp"
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.06"
-                    android:text="LEADERSHIP &amp; ON-DUTY STAFF"
+                    android:text="@string/biz_team_leadership_label"
                     android:textColor="@color/traveller_text_muted"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
@@ -207,7 +207,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="18dp"
                     android:gravity="center"
-                    android:text="No team members available. Pull down to refresh."
+                    android:text="@string/biz_team_empty"
                     android:textColor="@color/traveller_text_muted"
                     android:textSize="13.5sp"
                     android:visibility="gone" />

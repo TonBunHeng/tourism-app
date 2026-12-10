@@ -39,6 +39,7 @@ import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.common.network.FeedStatusUiHelper;
+import com.example.smarttourismapp.ui.notifications.NotificationBadge;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -283,6 +284,7 @@ public class TravellerExploreFragment extends Fragment {
         });
 
         btnNotification.setOnClickListener(v -> openNotifications());
+        NotificationBadge.bind(this, view);
         btnFilter.setOnClickListener(v -> showFilterBottomSheet());
         btnResetEmpty.setOnClickListener(v -> resetAllFilters());
 
@@ -453,6 +455,7 @@ public class TravellerExploreFragment extends Fragment {
         }
         renderFeedStatus(DestinationRepository.getInstance().getCurrentFeedState());
         DestinationRepository.getInstance().checkForNewFeed(false);
+        NotificationBadge.refresh(false);
     }
 
     @Override

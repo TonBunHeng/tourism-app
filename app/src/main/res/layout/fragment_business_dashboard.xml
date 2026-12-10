@@ -238,7 +238,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
-                                android:text="M"
+                                android:text="@string/biz_day_mon_short"
                                 android:textColor="@color/traveller_text_muted"
                                 android:textSize="11.5sp" />
                         </LinearLayout>
@@ -262,7 +262,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
-                                android:text="T"
+                                android:text="@string/biz_day_tue_short"
                                 android:textColor="@color/traveller_text_muted"
                                 android:textSize="11.5sp" />
                         </LinearLayout>
@@ -286,7 +286,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
-                                android:text="W"
+                                android:text="@string/biz_day_wed_short"
                                 android:textColor="@color/traveller_text_muted"
                                 android:textSize="11.5sp" />
                         </LinearLayout>
@@ -310,7 +310,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
-                                android:text="T"
+                                android:text="@string/biz_day_thu_short"
                                 android:textColor="@color/traveller_text_muted"
                                 android:textSize="11.5sp" />
                         </LinearLayout>
@@ -334,7 +334,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
-                                android:text="F"
+                                android:text="@string/biz_day_fri_short"
                                 android:textColor="@color/traveller_text_muted"
                                 android:textSize="11.5sp" />
                         </LinearLayout>
@@ -359,7 +359,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
                                 android:fontFamily="sans-serif-medium"
-                                android:text="S"
+                                android:text="@string/biz_day_sat_short"
                                 android:textColor="@color/traveller_text_dark"
                                 android:textSize="11.5sp"
                                 android:textStyle="bold" />
@@ -384,7 +384,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
-                                android:text="S"
+                                android:text="@string/biz_day_sun_short"
                                 android:textColor="@color/traveller_text_muted"
                                 android:textSize="11.5sp" />
                         </LinearLayout>

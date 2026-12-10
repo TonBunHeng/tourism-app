@@ -51,7 +51,8 @@ public class BusinessNotificationAdapter extends RecyclerView.Adapter<BusinessNo
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         BusinessNotification item = items.get(position);
         holder.tvNotifCategory.setText(item.getCategoryLabel());
-        holder.tvNotifTime.setText("• " + item.getTimeAgo());
+        holder.tvNotifTime.setText(holder.itemView.getContext()
+                .getString(R.string.fmt_bullet_prefix, item.getTimeAgo()));
         holder.tvNotifTitle.setText(item.getTitle());
         holder.tvNotifMessage.setText(item.getMessage());
         holder.tvNotifBranch.setText(item.getBranch());

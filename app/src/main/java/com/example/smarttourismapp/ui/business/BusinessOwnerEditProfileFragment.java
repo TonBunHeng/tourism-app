@@ -94,7 +94,7 @@ public class BusinessOwnerEditProfileFragment extends Fragment {
                     if (granted) {
                         launchCameraCapture();
                     } else {
-                        showToast("Camera permission is required to take a photo");
+                        showToast(getString(R.string.biz_photo_camera_permission));
                     }
                 }
         );
@@ -166,7 +166,7 @@ public class BusinessOwnerEditProfileFragment extends Fragment {
             pendingPhotoUri = ProfilePreferences.PHOTO_REMOVED;
             hasPendingPhotoUpload = false;
             updateAvatarPreview();
-            ActionMessage.showInfo(this, "Owner photo removed");
+            ActionMessage.showInfo(this, getString(R.string.biz_owner_photo_removed));
         });
 
         attachClearActivatedWatcher(etFullName, boxFullName);
@@ -290,20 +290,20 @@ public class BusinessOwnerEditProfileFragment extends Fragment {
 
     private void showPhotoOptionsDialog() {
         final String[] options = new String[]{
-                "Take Photo with Camera",
-                "Choose from Gallery",
-                "Use Default Owner Avatar"
+                getString(R.string.biz_photo_take_camera),
+                getString(R.string.biz_photo_choose_gallery),
+                getString(R.string.biz_owner_default_avatar)
         };
         final String[] subtitles = new String[]{
-                "Capture a new owner profile photo",
-                "Select a photo from your device",
-                "Restore the default owner avatar"
+                getString(R.string.biz_owner_photo_capture_sub),
+                getString(R.string.biz_photo_gallery_sub),
+                getString(R.string.biz_owner_default_avatar_sub)
         };
         int selectedIndex = ProfilePreferences.PHOTO_DEFAULT.equals(pendingPhotoUri) ? 2 : 1;
         BusinessModernDialog.showSingleChoiceSheet(
                 requireContext(),
                 getString(R.string.edit_profile_change_photo),
-                "Update your public business owner photo",
+                getString(R.string.biz_owner_photo_sheet_sub),
                 options,
                 subtitles,
                 selectedIndex,
@@ -316,7 +316,7 @@ public class BusinessOwnerEditProfileFragment extends Fragment {
                         pendingPhotoUri = ProfilePreferences.PHOTO_DEFAULT;
                         hasPendingPhotoUpload = false;
                         updateAvatarPreview();
-                        ActionMessage.showInfo(this, "Default owner avatar restored");
+                        ActionMessage.showInfo(this, getString(R.string.biz_owner_default_avatar_restored));
                     }
                 }
         );
@@ -342,7 +342,7 @@ public class BusinessOwnerEditProfileFragment extends Fragment {
             pendingCameraUri = MultipartImageHelper.createCameraImageUri(requireContext(), "owner_cam");
             takePictureLauncher.launch(pendingCameraUri);
         } catch (IOException e) {
-            showToast("Unable to open camera");
+            showToast(getString(R.string.biz_photo_camera_unavailable));
         }
     }
 
@@ -360,7 +360,7 @@ public class BusinessOwnerEditProfileFragment extends Fragment {
                         return;
                     }
                     if (outFile == null) {
-                        showToast("Could not load selected image");
+                        showToast(getString(R.string.biz_photo_load_failed));
                         return;
                     }
                     pendingPhotoUri = outFile.getAbsolutePath();
@@ -372,13 +372,7 @@ public class BusinessOwnerEditProfileFragment extends Fragment {
 
     private void showCountryCodePicker() {
         final String[] codes = new String[]{"+855", "+66", "+84", "+65", "+1"};
-        final String[] countries = new String[]{
-                "Cambodia",
-                "Thailand",
-                "Vietnam",
-                "Singapore",
-                "United States / Canada"
-        };
+        final String[] countries = getResources().getStringArray(R.array.biz_country_code_names);
         String current = tvCountryCode.getText() == null ? "+855" : tvCountryCode.getText().toString().trim();
         int checkedIndex = 0;
         for (int i = 0; i < codes.length; i++) {
@@ -390,8 +384,8 @@ public class BusinessOwnerEditProfileFragment extends Fragment {
 
         BusinessModernDialog.showSingleChoiceSheet(
                 requireContext(),
-                "Country Code",
-                "Select your mobile dialing prefix",
+                getString(R.string.biz_country_code_title),
+                getString(R.string.biz_country_code_sub),
                 codes,
                 countries,
                 checkedIndex,
@@ -417,7 +411,7 @@ public class BusinessOwnerEditProfileFragment extends Fragment {
         String phone = textOf(etPhone);
 
         if (TextUtils.isEmpty(fullName)) {
-            showBoxError(boxFullName, etFullName, "Full name is required");
+            showBoxError(boxFullName, etFullName, getString(R.string.biz_owner_full_name_required));
             return;
         }
         if (TextUtils.isEmpty(email) || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
@@ -482,17 +476,19 @@ public class BusinessOwnerEditProfileFragment extends Fragment {
                                     @Override
                                     public void onSuccess(User clearedUser) {
                                         if (!isAdded()) return;
-                                        finishRemoteSave("Owner profile & photo updated");
+                                        finishRemoteSave(getString(R.string.biz_owner_profile_photo_updated));
                                     }
 
                                     @Override
                                     public void onError(String message) {
                                         if (!isAdded()) return;
-                                        finishRemoteSave("Owner profile updated");
+                                        finishRemoteSave(getString(R.string.biz_owner_profile_updated));
                                     }
                                 });
                             } else {
-                                finishRemoteSave(avatarFile != null ? "Owner profile & photo uploaded" : "Owner profile updated");
+                                finishRemoteSave(getString(avatarFile != null
+                                        ? R.string.biz_owner_profile_photo_uploaded
+                                        : R.string.biz_owner_profile_updated));
                             }
                         }
 
@@ -501,14 +497,14 @@ public class BusinessOwnerEditProfileFragment extends Fragment {
                             if (!isAdded()) return;
                             setSaving(false);
                             getParentFragmentManager().setFragmentResult(RESULT_OWNER_PROFILE_UPDATED, new Bundle());
-                            showToast("Saved locally (" + message + ")");
+                            showToast(getString(R.string.biz_saved_locally_reason, message));
                             navigateBack();
                         }
                     }
             );
         } else {
             getParentFragmentManager().setFragmentResult(RESULT_OWNER_PROFILE_UPDATED, new Bundle());
-            ActionMessage.showSuccess(this, "Owner profile saved");
+            ActionMessage.showSuccess(this, getString(R.string.biz_owner_profile_saved));
             navigateBack();
         }
     }

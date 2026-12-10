@@ -1,5 +1,6 @@
 package com.example.smarttourismapp.ui.adapters;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -53,13 +54,14 @@ public class BusinessReviewAdapter extends RecyclerView.Adapter<BusinessReviewAd
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         BusinessReview item = items.get(position);
+        Context context = holder.itemView.getContext();
         holder.tvReviewerInitials.setText(item.getInitials());
         holder.tvReviewerName.setText(item.getAuthorName());
-        holder.tvReviewTime.setText("• " + item.getTimeAgo());
+        holder.tvReviewTime.setText(context.getString(R.string.fmt_bullet_prefix, item.getTimeAgo()));
         holder.tvReviewRating.setText(item.getRating());
-        holder.tvVerifiedOrder.setText("• Verified Order");
+        holder.tvVerifiedOrder.setText(R.string.biz_review_verified_order);
         holder.tvIssueCategory.setText(item.getIssueCategory());
-        holder.tvReviewQuote.setText("\"" + item.getQuote() + "\"");
+        holder.tvReviewQuote.setText(context.getString(R.string.biz_quote_fmt, item.getQuote()));
 
         if (item.isComplaint()) {
             holder.tvReviewerInitials.setBackgroundResource(R.drawable.bg_biz_avatar_soft_red);
@@ -67,23 +69,23 @@ public class BusinessReviewAdapter extends RecyclerView.Adapter<BusinessReviewAd
             holder.tvReviewRating.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.biz_notif_amber));
             holder.tvBranchBadge.setBackgroundResource(R.drawable.bg_biz_complaint_tag);
             holder.tvBranchBadge.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.biz_complaint_text));
-            holder.tvBranchBadge.setText("Complaint • " + item.getBranchName());
+            holder.tvBranchBadge.setText(context.getString(R.string.biz_review_badge_complaint, item.getBranchName()));
         } else {
             holder.tvReviewerInitials.setBackgroundResource(R.drawable.bg_biz_avatar_soft_blue);
             holder.tvReviewerInitials.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.app_dialog_accent));
             holder.tvReviewRating.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.biz_growth_text));
             holder.tvBranchBadge.setBackgroundResource(R.drawable.bg_biz_recommendation_tag);
             holder.tvBranchBadge.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.biz_growth_text));
-            holder.tvBranchBadge.setText("Recommended • " + item.getBranchName());
+            holder.tvBranchBadge.setText(context.getString(R.string.biz_review_badge_recommended, item.getBranchName()));
         }
 
         if (item.hasOwnerReply()) {
             holder.tvReplyBadge.setVisibility(View.VISIBLE);
-            holder.tvOwnerReplyPreview.setText("Your reply: \"" + item.getOwnerReply() + "\"");
+            holder.tvOwnerReplyPreview.setText(context.getString(R.string.biz_review_your_reply, item.getOwnerReply()));
             holder.tvOwnerReplyPreview.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.biz_growth_text));
         } else {
             holder.tvReplyBadge.setVisibility(View.GONE);
-            holder.tvOwnerReplyPreview.setText("Tap to view details & reply →");
+            holder.tvOwnerReplyPreview.setText(R.string.biz_review_tap_to_reply);
             holder.tvOwnerReplyPreview.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.app_dialog_accent));
         }
 

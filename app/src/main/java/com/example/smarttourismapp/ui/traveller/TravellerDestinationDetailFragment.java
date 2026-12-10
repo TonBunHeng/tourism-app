@@ -381,17 +381,17 @@ public class TravellerDestinationDetailFragment extends Fragment {
             if (place.getProvinceDetail() != null
                     && place.getProvinceDetail().getDescription() != null
                     && !place.getProvinceDetail().getDescription().isEmpty()) {
-                about.append("\n\n").append(province).append(": ")
-                        .append(place.getProvinceDetail().getDescription());
+                about.append("\n\n").append(getString(R.string.fmt_label_value,
+                        province, place.getProvinceDetail().getDescription()));
             }
             tvAboutDescription.setText(about.toString());
         }
         if (place.getPrice() != null && !place.getPrice().isEmpty()) {
             priceLabel = place.getPrice();
             if (priceLabel.toLowerCase(Locale.US).contains("free")) {
-                btnBookPackage.setText("Free Entry • Plan Visit");
+                btnBookPackage.setText(R.string.dest_btn_free_entry_plan);
             } else {
-                btnBookPackage.setText("Visit • " + priceLabel);
+                btnBookPackage.setText(getString(R.string.dest_btn_visit_price, priceLabel));
             }
         }
         if (place.getLatitude() != 0 || place.getLongitude() != 0) {
@@ -440,7 +440,7 @@ public class TravellerDestinationDetailFragment extends Fragment {
             tags.add(durationStr);
         }
         if (featured) {
-            tags.add("Featured");
+            tags.add(getString(R.string.dc_featured));
         }
         if (tags.isEmpty() && fallbackTags != null) {
             tags.addAll(fallbackTags);
@@ -460,19 +460,19 @@ public class TravellerDestinationDetailFragment extends Fragment {
         List<DestinationDetailData.HighlightItem> items = new ArrayList<>();
         items.add(new DestinationDetailData.HighlightItem(
                 R.drawable.ic_hl_sun,
-                bestTimeStr != null && !bestTimeStr.isEmpty() ? shortLabel(bestTimeStr) : "Best Morning"
+                bestTimeStr != null && !bestTimeStr.isEmpty() ? shortLabel(bestTimeStr) : getString(R.string.dest_highlight_best_morning)
         ));
         items.add(new DestinationDetailData.HighlightItem(
                 R.drawable.ic_hl_camera,
-                durationStr != null && !durationStr.isEmpty() ? durationStr : "2 - 3 Hours"
+                durationStr != null && !durationStr.isEmpty() ? durationStr : getString(R.string.dest_highlight_default_duration)
         ));
         items.add(new DestinationDetailData.HighlightItem(
                 R.drawable.ic_hl_temple,
-                priceStr != null && !priceStr.isEmpty() ? priceStr : (pricePerDay > 0 ? "$" + pricePerDay : "Free Entry")
+                priceStr != null && !priceStr.isEmpty() ? priceStr : (pricePerDay > 0 ? "$" + pricePerDay : getString(R.string.dest_highlight_free_entry))
         ));
         items.add(new DestinationDetailData.HighlightItem(
                 R.drawable.ic_hl_mountain,
-                province != null ? province : "Cambodia"
+                province != null ? province : getString(R.string.dest_highlight_default_province)
         ));
         return items;
     }
@@ -702,7 +702,7 @@ public class TravellerDestinationDetailFragment extends Fragment {
         shareIntent.setType("text/plain");
         shareIntent.putExtra(
                 Intent.EXTRA_TEXT,
-                "Check out " + title + " in " + province + " (" + rating + "★) on Smart Tourism Cambodia!"
+                getString(R.string.dest_share_text, title, province, String.valueOf(rating))
         );
         startActivity(Intent.createChooser(shareIntent, getString(R.string.cd_share)));
     }

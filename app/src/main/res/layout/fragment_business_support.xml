@@ -43,7 +43,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.06"
-                android:text="BUSINESS / HELP DESK"
+                android:text="@string/biz_crumb_help_desk"
                 android:textColor="@color/app_dialog_accent"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -52,7 +52,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Owner Support"
+                android:text="@string/biz_support_title"
                 android:textColor="@color/traveller_text_dark"
                 android:textSize="19sp"
                 android:textStyle="bold" />
@@ -103,7 +103,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:letterSpacing="0.06"
-                        android:text="PRIORITY OWNER DESK"
+                        android:text="@string/biz_support_priority_desk"
                         android:textColor="@color/app_dialog_accent"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
@@ -113,7 +113,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:fontFamily="sans-serif-medium"
-                        android:text="+855 63 960 400"
+                        android:text="@string/biz_support_phone"
                         android:textColor="@color/traveller_text_dark"
                         android:textSize="22sp"
                         android:textStyle="bold" />
@@ -122,7 +122,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="owners@smarttourism.kh • Daily 07:00 AM – 10:00 PM"
+                        android:text="@string/biz_support_contact_hours"
                         android:textColor="@color/traveller_text_muted"
                         android:textSize="13sp" />
 
@@ -141,7 +141,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
-                        android:text="Send a Support Ticket"
+                        android:text="@string/biz_support_send_ticket"
                         android:textColor="@color/traveller_text_dark"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -150,7 +150,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
-                        android:text="Our partner team responds within 30 minutes."
+                        android:text="@string/biz_support_response_time"
                         android:textColor="@color/traveller_text_muted"
                         android:textSize="12.5sp" />
 
@@ -160,7 +160,7 @@
                         android:layout_height="48dp"
                         android:layout_marginTop="14dp"
                         android:background="@drawable/bg_edit_input_box"
-                        android:hint="Topic (e.g. Payout, Staff Permission, Order)"
+                        android:hint="@string/biz_support_topic_hint"
                         android:importantForAutofill="no"
                         android:inputType="textCapSentences"
                         android:paddingHorizontal="14dp"
@@ -176,7 +176,7 @@
                         android:layout_marginTop="10dp"
                         android:background="@drawable/bg_edit_input_box"
                         android:gravity="top|start"
-                        android:hint="Describe how we can assist your branch…"
+                        android:hint="@string/biz_support_message_hint"
                         android:importantForAutofill="no"
                         android:inputType="textMultiLine|textCapSentences"
                         android:minLines="4"
@@ -194,7 +194,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
-                        android:text="Submit Support Request"
+                        android:text="@string/biz_support_submit"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
                         android:textSize="14.5sp"
@@ -212,7 +212,7 @@
                     android:layout_marginTop="22dp"
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.06"
-                    android:text="RECENT SUPPORT TICKETS"
+                    android:text="@string/biz_support_recent_tickets"
                     android:textColor="@color/traveller_text_muted"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
@@ -233,7 +233,7 @@
                     android:background="@drawable/bg_biz_card"
                     android:gravity="center"
                     android:padding="16dp"
-                    android:text="No support tickets submitted yet."
+                    android:text="@string/biz_support_empty"
                     android:textColor="@color/traveller_text_muted"
                     android:textSize="13sp"
                     android:visibility="gone" />
@@ -246,7 +246,7 @@
                     android:layout_marginTop="22dp"
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.06"
-                    android:text="COMMON TOPICS"
+                    android:text="@string/biz_support_common_topics"
                     android:textColor="@color/traveller_text_muted"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
@@ -263,7 +263,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
-                        android:text="• Weekly Payout Schedule"
+                        android:text="@string/biz_support_faq_payout_title"
                         android:textColor="@color/traveller_text_dark"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -272,7 +272,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
-                        android:text="Settlements run every Friday at 10:00 AM ICT to your ABA Business account."
+                        android:text="@string/biz_support_faq_payout_body"
                         android:textColor="@color/traveller_text_muted"
                         android:textSize="12.5sp" />
 
@@ -286,7 +286,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
-                        android:text="• Managing Branch Staff Access"
+                        android:text="@string/biz_support_faq_staff_title"
                         android:textColor="@color/traveller_text_dark"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -295,7 +295,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
-                        android:text="Supervisors can confirm orders and view shifts; only Owners can edit payouts."
+                        android:text="@string/biz_support_faq_staff_body"
                         android:textColor="@color/traveller_text_muted"
                         android:textSize="12.5sp" />
 

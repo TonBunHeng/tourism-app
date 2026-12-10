@@ -43,7 +43,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.06"
-                android:text="BUSINESS / LOCATIONS"
+                android:text="@string/biz_crumb_locations"
                 android:textColor="@color/app_dialog_accent"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -52,7 +52,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Branch Directory"
+                android:text="@string/biz_menu_branch_directory"
                 android:textColor="@color/traveller_text_dark"
                 android:textSize="19sp"
                 android:textStyle="bold" />
@@ -124,7 +124,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:fontFamily="sans-serif-medium"
-                    android:text="No branches found"
+                    android:text="@string/biz_branches_empty_title"
                     android:textColor="@color/traveller_text_dark"
                     android:textSize="17sp"
                     android:textStyle="bold" />
@@ -134,7 +134,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:gravity="center"
-                    android:text="Pull down to refresh your registered business branches."
+                    android:text="@string/biz_branches_empty_msg"
                     android:textColor="@color/traveller_text_muted"
                     android:textSize="13sp" />
 

@@ -43,7 +43,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.06"
-                android:text="BUSINESS / FINANCE"
+                android:text="@string/biz_crumb_finance"
                 android:textColor="@color/app_dialog_accent"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -52,7 +52,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Payouts &amp; Billing"
+                android:text="@string/biz_menu_payouts"
                 android:textColor="@color/traveller_text_dark"
                 android:textSize="19sp"
                 android:textStyle="bold" />
@@ -102,7 +102,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-medium"
                         android:letterSpacing="0.06"
-                        android:text="NEXT SCHEDULED PAYOUT"
+                        android:text="@string/biz_payouts_next_label"
                         android:textColor="@color/app_dialog_accent"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
@@ -136,7 +136,7 @@
                         android:fontFamily="sans-serif-medium"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
-                        android:text="Switch Settlement Currency"
+                        android:text="@string/biz_payouts_switch_currency"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF"
                         android:textSize="13.5sp"
@@ -153,7 +153,7 @@
                     android:layout_marginTop="22dp"
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.06"
-                    android:text="SETTLEMENT ACCOUNT"
+                    android:text="@string/biz_payouts_account_label"
                     android:textColor="@color/traveller_text_muted"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
@@ -218,7 +218,7 @@
                         android:includeFontPadding="false"
                         android:paddingHorizontal="9dp"
                         android:paddingVertical="4dp"
-                        android:text="Verified"
+                        android:text="@string/biz_status_verified"
                         android:textColor="@color/biz_growth_text"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -233,7 +233,7 @@
                     android:layout_marginTop="22dp"
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.06"
-                    android:text="RECENT SETTLEMENTS"
+                    android:text="@string/biz_payouts_recent_label"
                     android:textColor="@color/traveller_text_muted"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
@@ -261,7 +261,7 @@
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:paddingVertical="18dp"
-                        android:text="No settlement records yet."
+                        android:text="@string/biz_payouts_empty"
                         android:textColor="@color/traveller_text_muted"
                         android:textSize="13sp"
                         android:visibility="gone" />

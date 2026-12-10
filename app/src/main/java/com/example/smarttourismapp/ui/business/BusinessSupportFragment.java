@@ -133,13 +133,13 @@ public class BusinessSupportFragment extends Fragment {
         String subject = etSubject.getText().toString().trim();
         String message = etMessage.getText().toString().trim();
         if (subject.isEmpty() || message.isEmpty()) {
-            Toast.makeText(requireContext(), "Please enter a topic and message", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.biz_support_fields_required, Toast.LENGTH_SHORT).show();
             return;
         }
 
         KeyboardUtils.hideKeyboard(etSubject);
         btnSubmit.setEnabled(false);
-        btnSubmit.setText("Submitting...");
+        btnSubmit.setText(R.string.biz_support_submitting);
         progressBar.setVisibility(View.VISIBLE);
 
         BusinessRepository.getInstance().submitSupportTicket(
@@ -154,7 +154,7 @@ public class BusinessSupportFragment extends Fragment {
                             return;
                         }
                         btnSubmit.setEnabled(true);
-                        btnSubmit.setText("Submit Support Request");
+                        btnSubmit.setText(R.string.biz_support_submit);
                         progressBar.setVisibility(View.GONE);
                         etSubject.setText("");
                         etMessage.setText("");
@@ -165,7 +165,7 @@ public class BusinessSupportFragment extends Fragment {
                         }
 
                         String ticketLabel = created != null ? created.getTicketCode() : "TKT-NEW";
-                        String slaLabel = created != null ? created.getResponseSla() : "Within 30 minutes";
+                        String slaLabel = created != null ? created.getResponseSla() : getString(R.string.biz_support_sla_default);
 
                         BusinessModernDialog.showInfoDialog(
                                 requireContext(),
@@ -174,9 +174,9 @@ public class BusinessSupportFragment extends Fragment {
                                 getString(R.string.biz_dialog_ticket_subtitle),
                                 getString(R.string.biz_dialog_ticket_msg),
                                 new String[]{
-                                        "Ticket ID: #" + ticketLabel,
-                                        "Topic: " + subject,
-                                        "Response SLA: " + slaLabel
+                                        getString(R.string.biz_support_ticket_id, ticketLabel),
+                                        getString(R.string.biz_support_topic, subject),
+                                        getString(R.string.biz_detail_response_sla, slaLabel)
                                 },
                                 getString(R.string.common_done),
                                 null,
@@ -191,7 +191,7 @@ public class BusinessSupportFragment extends Fragment {
                             return;
                         }
                         btnSubmit.setEnabled(true);
-                        btnSubmit.setText("Submit Support Request");
+                        btnSubmit.setText(R.string.biz_support_submit);
                         progressBar.setVisibility(View.GONE);
                         Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_SHORT).show();
                     }
@@ -210,12 +210,14 @@ public class BusinessSupportFragment extends Fragment {
         BusinessModernDialog.showInfoDialog(
                 requireContext(),
                 R.drawable.ic_biz_check_circle,
-                "TICKET #" + ticket.getTicketCode(),
-                ticket.getSubject() != null ? ticket.getSubject() : "Support Ticket",
+                getString(R.string.biz_support_ticket_eyebrow, ticket.getTicketCode()),
+                ticket.getSubject() != null
+                        ? ticket.getSubject()
+                        : getString(R.string.biz_support_ticket_fallback),
                 ticket.getMessage() != null ? ticket.getMessage() : "",
                 new String[]{
-                        "Status: " + ticket.getStatus(),
-                        "Response SLA: " + ticket.getResponseSla()
+                        getString(R.string.biz_detail_status, ticket.getStatus()),
+                        getString(R.string.biz_detail_response_sla, ticket.getResponseSla())
                 },
                 getString(R.string.common_close),
                 null,

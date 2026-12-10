@@ -158,7 +158,7 @@
             android:maxLines="1"
             android:paddingHorizontal="9dp"
             android:paddingVertical="5dp"
-            android:text="Replied"
+            android:text="@string/biz_review_replied"
             android:textColor="@color/biz_growth_text"
             android:textSize="11sp"
             android:textStyle="bold"

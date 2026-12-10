@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings extracted from previously hardcoded layout and Java text. -->
+<resources>
+    <!-- chunk01_adapters -->
+    <string name="biz_recent">Récent</string>
+    <string name="biz_quote_fmt">« %1$s »</string>
+    <string name="biz_default_location">Siem Reap, Cambodge</string>
+    <string name="biz_main_branch">Agence principale</string>
+    <string name="biz_staff_member_fallback">Membre du personnel</string>
+    <string name="biz_staff_role_fallback">Personnel</string>
+    <string name="biz_branch_location_fallback">Site de l\'agence</string>
+    <string name="biz_branch_lead_fmt">Responsable : %1$s</string>
+    <string name="biz_branch_manager_fmt">Gérant : %1$s</string>
+    <string name="biz_branch_status_dispatch">Expédition</string>
+    <string name="biz_branch_status_open">Ouvert</string>
+    <string name="biz_branch_hours_fmt">Horaires : %1$s</string>
+    <string name="biz_branch_summary_fallback">Agence active référencée</string>
+    <string name="biz_branch_active_listing">Annonce active</string>
+    <string name="biz_review_verified_order">• Commande vérifiée</string>
+    <string name="biz_review_badge_complaint">Réclamation • %1$s</string>
+    <string name="biz_review_badge_recommended">Recommandé • %1$s</string>
+    <string name="biz_review_your_reply">Votre réponse : « %1$s »</string>
+    <string name="biz_review_tap_to_reply">Touchez pour voir les détails et répondre →</string>
+    <string name="biz_staff_status_on_shift">En service</string>
+    <string name="biz_staff_status_scheduled">Planifié</string>
+    <string name="biz_ticket_category_fallback">Assistance</string>
+    <string name="biz_support_ticket_fallback">Ticket d\'assistance</string>
+    <string name="biz_ticket_date_sla">%1$s • SLA : %2$s</string>
+    <string name="biz_settlement_title_fallback">Versement d\'agence</string>
+    <string name="notif_title_fallback">Notification</string>
+    <string name="notif_category_fallback">Mise à jour</string>
+    <string name="notif_time_recently">Récemment</string>
+    <string name="chat_copied_to_clipboard">Copié dans le presse-papiers</string>
+    <string name="chat_feedback_thanks">Merci pour votre avis ! 👍</string>
+    <string name="chat_feedback_recorded">Avis enregistré 👎</string>
+    <string name="cd_chat_copy_message">Copier</string>
+    <string name="cd_chat_edit_message">Modifier</string>
+    <plurals name="biz_branch_staff_assigned">
+        <item quantity="one">%d employé affecté</item>
+        <item quantity="other">%d employés affectés</item>
+        <item quantity="many">%d employés affectés</item>
+    </plurals>
+    <plurals name="biz_branch_staff_on_duty">
+        <item quantity="one">%d employé en service</item>
+        <item quantity="other">%d employés en service</item>
+        <item quantity="many">%d employés en service</item>
+    </plurals>
+    <plurals name="biz_branch_fulfillment_queue">
+        <item quantity="one">File de traitement : %d commande</item>
+        <item quantity="other">File de traitement : %d commandes</item>
+        <item quantity="many">File de traitement : %d commandes</item>
+    </plurals>
+    <plurals name="biz_branch_rating_reviews">
+        <item quantity="one">★ %1$.1f (%2$d avis)</item>
+        <item quantity="other">★ %1$.1f (%2$d avis)</item>
+        <item quantity="many">★ %1$.1f (%2$d avis)</item>
+    </plurals>
+
+    <!-- chunk02_layouts -->
+    <string name="biz_review_owner_response">Réponse du propriétaire</string>
+    <string name="biz_review_reply_hint">Rédigez un suivi courtois ou une note de résolution…</string>
+    <string name="biz_review_send_reply">Envoyer la réponse</string>
+    <string name="biz_review_replied">Répondu</string>
+    <string name="biz_settings_dialog_subtitle">Mettez à jour votre profil d\'entreprise, vos horaires d\'ouverture et votre devise par défaut.</string>
+    <string name="biz_settings_title">Paramètres d\'entreprise</string>
+    <string name="biz_settings_general_info">INFORMATIONS GÉNÉRALES</string>
+    <string name="biz_settings_label_name">Nom de l\'entreprise</string>
+    <string name="biz_settings_hint_name">Saisissez le nom de l\'entreprise</string>
+    <string name="biz_settings_label_hours">Horaires d\'ouverture</string>
+    <string name="biz_settings_hint_hours">ex. 07h00 – 22h00</string>
+    <string name="biz_settings_label_region">Région principale</string>
+    <string name="biz_settings_label_currency">Devise de règlement</string>
+    <string name="biz_settings_save">Enregistrer les paramètres</string>
+    <string name="biz_settings_save_business">Enregistrer les paramètres d\'entreprise</string>
+    <string name="pwd_dialog_subtitle">Saisissez votre mot de passe actuel et choisissez-en un nouveau (6 caractères min.).</string>
+    <string name="pwd_label_current">Mot de passe actuel</string>
+    <string name="pwd_hint_current">Mot de passe actuel</string>
+    <string name="pwd_hint_new">Nouveau mot de passe</string>
+    <string name="pwd_label_confirm_new">Confirmer le nouveau mot de passe</string>
+    <string name="pwd_hint_confirm_new">Confirmez le nouveau mot de passe</string>
+    <string name="pwd_btn_update">Mettre à jour le mot de passe</string>
+    <string name="collection_dialog_subtitle">Organisez vos temples, îles et restaurants préférés.</string>
+    <string name="collection_label_name">Nom de la collection</string>
+    <string name="collection_label_notes">Région ou notes</string>
+    <string name="biz_crumb_locations">ENTREPRISE / SITES</string>
+    <string name="biz_crumb_finance">ENTREPRISE / FINANCES</string>
+    <string name="biz_crumb_protection">ENTREPRISE / PROTECTION</string>
+    <string name="biz_crumb_configuration">ENTREPRISE / CONFIGURATION</string>
+    <string name="biz_crumb_help_desk">ENTREPRISE / ASSISTANCE</string>
+    <string name="biz_crumb_team">ENTREPRISE / ÉQUIPE</string>
+    <string name="biz_branches_empty_title">Aucune agence trouvée</string>
+    <string name="biz_branches_empty_msg">Tirez vers le bas pour actualiser vos agences enregistrées.</string>
+    <string name="biz_branch_upload_photo">Importer une photo</string>
+    <string name="biz_day_mon_short">L</string>
+    <string name="biz_day_tue_short">M</string>
+    <string name="biz_day_wed_short">M</string>
+    <string name="biz_day_thu_short">J</string>
+    <string name="biz_day_fri_short">V</string>
+    <string name="biz_day_sat_short">S</string>
+    <string name="biz_day_sun_short">D</string>
+    <string name="biz_payouts_next_label">PROCHAIN VERSEMENT PRÉVU</string>
+    <string name="biz_payouts_switch_currency">Changer la devise de règlement</string>
+    <string name="biz_payouts_account_label">COMPTE DE RÈGLEMENT</string>
+    <string name="biz_payouts_recent_label">RÈGLEMENTS RÉCENTS</string>
+    <string name="biz_payouts_empty">Aucun règlement pour le moment.</string>
+    <string name="biz_status_verified">Vérifié</string>
+    <string name="biz_status_pending">En attente</string>
+    <string name="biz_currency_methods_fmt">%1$s • KHQR et carte</string>
+    <string name="biz_currency_methods_default">USD ($) • KHQR et carte</string>
+    <string name="biz_branch_chip_pub_street">Pub Street</string>
+    <string name="biz_branch_chip_old_market">Vieux Marché</string>
+    <string name="biz_branch_chip_wat_bo">Wat Bo</string>
+    <string name="biz_security_access_scope">Accès complet aux 4 agences de Siem Reap</string>
+    <string name="biz_security_auth_controls">CONTRÔLES D\'AUTHENTIFICATION</string>
+    <string name="biz_security_2fa_title">Authentification à deux facteurs</string>
+    <string name="biz_security_2fa_desc">Exiger un code OTP lors de la connexion sur un nouvel appareil</string>
+    <string name="biz_security_biometric_title">Verrouillage biométrique</string>
+    <string name="biz_security_biometric_desc">Protégez les versements et le tableau de bord avec l\'empreinte digitale</string>
+    <string name="biz_security_pwd_last_updated">Dernière mise à jour il y a 30 jours</string>
+    <string name="biz_security_sessions_label">SESSIONS ACTIVES</string>
+    <string name="biz_security_session_device">Appli propriétaire Android • Cet appareil</string>
+    <string name="biz_security_session_device_meta">Siem Reap, Cambodge • Actif maintenant</string>
+    <string name="biz_security_session_pos">Terminal POS • Comptoir Pub Street</string>
+    <string name="biz_security_session_pos_meta">Siem Reap, Cambodge • Synchronisé il y a 12 min</string>
+    <string name="biz_support_title">Assistance propriétaire</string>
+    <string name="biz_support_priority_desk">ASSISTANCE PRIORITAIRE</string>
+    <string name="biz_support_contact_hours">owners@smarttourism.kh • Tous les jours 07h00 – 22h00</string>
+    <string name="biz_support_send_ticket">Envoyer un ticket d\'assistance</string>
+    <string name="biz_support_response_time">Notre équipe partenaires répond sous 30 minutes.</string>
+    <string name="biz_support_topic_hint">Sujet (ex. versement, droits du personnel, commande)</string>
+    <string name="biz_support_message_hint">Décrivez comment nous pouvons aider votre agence…</string>
+    <string name="biz_support_submit">Envoyer la demande</string>
+    <string name="biz_support_recent_tickets">TICKETS RÉCENTS</string>
+    <string name="biz_support_empty">Aucun ticket envoyé pour le moment.</string>
+    <string name="biz_support_common_topics">SUJETS FRÉQUENTS</string>
+    <string name="biz_support_faq_payout_title">• Calendrier des versements hebdomadaires</string>
+    <string name="biz_support_faq_payout_body">Les règlements sont versés chaque vendredi à 10h00 (ICT) sur votre compte ABA Business.</string>
+    <string name="biz_support_faq_staff_title">• Gérer les accès du personnel</string>
+    <string name="biz_support_faq_staff_body">Les superviseurs peuvent confirmer les commandes et voir les plannings ; seuls les propriétaires peuvent modifier les versements.</string>
+    <string name="biz_team_title">Équipe et personnel</string>
+    <string name="biz_team_total_staff">Effectif total</string>
+    <string name="biz_team_on_shift_now">En service</string>
+    <string name="biz_team_leadership_label">DIRECTION ET PERSONNEL EN SERVICE</string>
+    <string name="biz_team_empty">Aucun membre d\'équipe. Tirez vers le bas pour actualiser.</string>
+
+    <!-- chunk03_dashboard_dialog -->
+    <string name="biz_review_detail_meta">★ %1$s • %2$s • Commande vérifiée</string>
+    <string name="biz_review_update_reply">Mettre à jour la réponse</string>
+    <string name="biz_review_reply_empty">Veuillez saisir une réponse</string>
+    <string name="biz_review_reply_sent">Réponse envoyée à %1$s</string>
+    <string name="biz_settings_fields_required">Veuillez remplir tous les champs</string>
+    <string name="biz_settings_saved">Paramètres d\'entreprise enregistrés</string>
+    <string name="biz_kpi_total_revenue">Chiffre d\'affaires total</string>
+    <string name="biz_kpi_total_bookings">Réservations totales</string>
+    <string name="biz_kpi_unique_customers">Clients uniques</string>
+    <string name="biz_kpi_pending_confirmed">%1$d en attente • %2$d confirmées</string>
+    <string name="biz_kpi_live_summary">Résumé en direct : %1$d clients servis • Note moyenne %2$.1f★ (%3$d avis).</string>
+    <string name="biz_kpi_weekly_revenue">Chiffre d\'affaires hebdomadaire</string>
+    <string name="biz_kpi_customers_week">Clients cette semaine</string>
+    <string name="biz_kpi_growth_week" formatted="false">↑ 8 % cette semaine</string>
+    <string name="biz_kpi_customers_all_branches">Clients toutes agences</string>
+    <string name="biz_kpi_growth_quarter" formatted="false">↑ 19 % ce trimestre</string>
+    <string name="biz_kpi_completed_bookings">Réservations terminées</string>
+    <string name="biz_kpi_upcoming_cancelled">%1$d à venir • %2$d annulées</string>
+    <string name="biz_kpi_completed_revenue">Revenus réalisés</string>
+    <string name="biz_kpi_repeat_customers">Clients fidèles</string>
+    <string name="biz_dashboard_period_title">Vue des performances</string>
+    <string name="biz_dashboard_period_subtitle">Choisissez les indicateurs en direct à mettre en avant.</string>
+    <string name="biz_tx1_eyebrow">DÉPENSE • 14 OCT.</string>
+    <string name="biz_tx1_title">Fournitures de bureau</string>
+    <string name="biz_tx1_desc">Emballages, scellés de sécurité et étiquettes d\'imprimante pour l\'entrepôt A.</string>
+    <string name="biz_tx2_eyebrow">DÉPENSE • 13 OCT.</string>
+    <string name="biz_tx2_title">Services marketing</string>
+    <string name="biz_tx2_desc">Campagne promotionnelle repas du week-end et circuit Angkor.</string>
+    <string-array name="biz_dashboard_day_insights">
+        <item>Lundi : 1 120 $ sur 132 commandes.</item>
+        <item>Mardi : 1 680 $ sur 178 commandes.</item>
+        <item>Mercredi : 1 310 $ sur 145 commandes.</item>
+        <item>Jeudi : 2 190 $ sur 215 commandes.</item>
+        <item>Vendredi : 1 840 $ sur 190 commandes.</item>
+        <item>Meilleures ventes le samedi. Revoyez le marketing du week-end.</item>
+        <item>Dimanche : 1 520 $ sur 168 commandes.</item>
+    </string-array>
+    <string-array name="biz_dashboard_ledger_items">
+        <item>• Fournitures de bureau (Staples · 14 oct.) : -450 $</item>
+        <item>• Services marketing (Ad Agency · 13 oct.) : -1 200 $</item>
+        <item>• Versements forfaits circuits (12 oct.) : +3 850 $</item>
+    </string-array>
+    <string-array name="biz_tx1_details">
+        <item>Fournisseur : Staples</item>
+        <item>Montant : -450,00 $</item>
+        <item>Catégorie : Opérations d\'entrepôt</item>
+    </string-array>
+    <string-array name="biz_tx2_details">
+        <item>Fournisseur : Ad Agency</item>
+        <item>Montant : -1 200,00 $</item>
+        <item>Catégorie : Campagne week-end Siem Reap</item>
+    </string-array>
+    <string-array name="biz_dashboard_periods">
+        <item>Vue d\'ensemble en direct</item>
+        <item>Synthèse des réservations</item>
+        <item>Analyse clients</item>
+    </string-array>
+    <string-array name="biz_dashboard_period_subs">
+        <item>Totaux en temps réel depuis /business/bookings/statistics</item>
+        <item>Réservations en attente, confirmées et terminées</item>
+        <item>Clients uniques et fidèles depuis /business/reports</item>
+    </string-array>
+
+    <!-- chunk04_business_fragments -->
+    <string name="biz_detail_address">Adresse : %1$s</string>
+    <string name="biz_detail_phone">Téléphone : %1$s</string>
+    <string name="biz_detail_email">E-mail : %1$s</string>
+    <string name="biz_detail_contact">Contact : %1$s</string>
+    <string name="biz_detail_shift">Service : %1$s</string>
+    <string name="biz_detail_permissions">Autorisations : %1$s</string>
+    <string name="biz_detail_status">Statut : %1$s</string>
+    <string name="biz_detail_date">Date : %1$s</string>
+    <string name="biz_detail_amount">Montant : %1$s</string>
+    <string name="biz_detail_branch">Agence : %1$s</string>
+    <string name="biz_detail_received">Reçu : %1$s</string>
+    <string name="biz_detail_response_sla">Délai de réponse : %1$s</string>
+    <string name="biz_photo_take_camera">Prendre une photo</string>
+    <string name="biz_photo_choose_gallery">Choisir dans la galerie</string>
+    <string name="biz_photo_gallery_sub">Sélectionnez une photo sur votre appareil</string>
+    <string name="biz_photo_camera_permission">L\'autorisation d\'accès à l\'appareil photo est requise.</string>
+    <string name="biz_photo_camera_unavailable">Impossible d\'ouvrir l\'appareil photo</string>
+    <string name="biz_photo_load_failed">Impossible de charger l\'image sélectionnée</string>
+    <string name="biz_photo_prepare_failed">Impossible de préparer l\'image sélectionnée</string>
+    <string name="biz_saved_locally_reason">Enregistré localement (%1$s)</string>
+    <string name="biz_owner_photo_capture_sub">Prendre une nouvelle photo de profil</string>
+    <string name="biz_edit_owner_profile">Modifier le profil propriétaire</string>
+    <string name="biz_edit_owner_profile_sub">Modifier le nom, la bio, le lieu et la photo</string>
+    <string name="biz_profile_photo_title">Modifier la photo de profil</string>
+    <string name="biz_profile_photo_sub">Importez votre avatar directement sur le serveur</string>
+    <string name="biz_profile_photo_saved_locally">Photo de profil enregistrée localement</string>
+    <string name="biz_profile_photo_uploaded">Photo de profil importée</string>
+    <string name="biz_lang_en_sub">Interface en anglais international</string>
+    <string name="biz_lang_km_sub">Écriture khmère et localisation Cambodge</string>
+    <string name="biz_about_edition">Smart Tourism Cambodia • Édition partenaire</string>
+    <string name="biz_workspace_fmt">Espace de travail %1$s</string>
+    <string name="biz_owner_photo_removed">Photo du propriétaire supprimée</string>
+    <string name="biz_owner_default_avatar">Utiliser l\'avatar par défaut</string>
+    <string name="biz_owner_default_avatar_sub">Rétablir l\'avatar par défaut</string>
+    <string name="biz_owner_photo_sheet_sub">Modifiez votre photo publique de propriétaire</string>
+    <string name="biz_owner_default_avatar_restored">Avatar par défaut rétabli</string>
+    <string name="biz_country_code_title">Indicatif pays</string>
+    <string name="biz_country_code_sub">Choisissez votre indicatif téléphonique</string>
+    <string name="biz_owner_full_name_required">Le nom complet est obligatoire</string>
+    <string name="biz_owner_profile_photo_updated">Profil et photo mis à jour</string>
+    <string name="biz_owner_profile_updated">Profil propriétaire mis à jour</string>
+    <string name="biz_owner_profile_photo_uploaded">Profil et photo importés</string>
+    <string name="biz_owner_profile_saved">Profil propriétaire enregistré</string>
+    <string name="biz_payouts_currency_title">Règlement et devise</string>
+    <string name="biz_payouts_currency_sub">Choisissez la devise par défaut des versements hebdomadaires.</string>
+    <string name="biz_payouts_currency_set">Devise de règlement : %1$s</string>
+    <string name="biz_payouts_schedule_default">Prévu vendredi à 10h00</string>
+    <string name="biz_payouts_methods_enabled">KHQR, Visa et Mastercard activés</string>
+    <string name="biz_payouts_receipt_eyebrow">REÇU DE VERSEMENT</string>
+    <string name="biz_payouts_settlement_fallback">Règlement</string>
+    <string name="biz_payouts_account_fallback">Règlement ABA Business</string>
+    <string name="biz_payouts_status_settled">Réglé</string>
+    <string name="biz_support_fields_required">Veuillez saisir un sujet et un message</string>
+    <string name="biz_support_submitting">Envoi…</string>
+    <string name="biz_support_sla_default">Sous 30 minutes</string>
+    <string name="biz_support_ticket_id">N° de ticket : #%1$s</string>
+    <string name="biz_support_topic">Sujet : %1$s</string>
+    <string name="biz_support_ticket_eyebrow">TICKET #%1$s</string>
+    <string name="biz_security_not_signed_in">Non connecté</string>
+    <string name="biz_security_sign_in_prompt">Connectez-vous en tant que %1$s pour modifier votre mot de passe.</string>
+    <string name="biz_home_search_title">Recherche : « %1$s »</string>
+    <string name="biz_home_search_sub">Résumé en direct de votre activité :</string>
+    <string name="biz_home_ops_today">OPÉRATIONS • AUJOURD\'HUI</string>
+    <string name="biz_home_daily_priority">Priorité du jour</string>
+    <string name="biz_home_priority_pinned">Épinglé aux priorités du jour</string>
+    <string name="biz_home_priority_unpinned">Retiré des priorités épinglées</string>
+    <string name="biz_home_hero_stats">%1$d en attente • %2$d confirmées • %3$d réservations au total</string>
+    <string name="biz_home_all_confirmed">Toutes les réservations sont confirmées et à jour</string>
+    <string name="biz_home_upcoming_completed">À venir : %1$d • Terminées : %2$d</string>
+    <string name="biz_home_line_total_bookings">• Réservations totales : %1$d (%2$d en attente)</string>
+    <string name="biz_home_line_confirmed_upcoming">• Confirmées / À venir : %1$d / %2$d</string>
+    <string name="biz_home_line_total_revenue">• Chiffre d\'affaires total : %1$.2f $ %2$s</string>
+    <string name="biz_home_line_businesses">• Entreprises enregistrées : %1$d</string>
+    <string name="biz_home_line_connected">• Statut : connecté à l\'API Smart Tourism</string>
+    <string name="biz_home_line_open_dashboard">• Ouvrez le tableau de bord pour voir les statistiques</string>
+    <string name="biz_branch_fallback">Agence</string>
+    <string name="biz_branch_desc_fallback">Site rattaché à votre espace propriétaire.</string>
+    <string name="biz_branch_photo_capture_sub">Prendre une nouvelle photo de %1$s</string>
+    <string name="biz_branch_this_location">ce site</string>
+    <string name="biz_branch_photo_gallery_sub">Choisissez une photo existante sur votre appareil</string>
+    <string name="biz_branch_photo_title">Importer une photo du site</string>
+    <string name="biz_branch_photo_sub">Modifier la photo de couverture</string>
+    <string name="biz_branch_photo_uploaded">Photo du site importée</string>
+    <string name="biz_review_branch_sheet_sub">Choisissez une agence de Siem Reap pour filtrer les avis.</string>
+    <string name="biz_chat_calling">Appel de %1$s…</string>
+    <string name="biz_chat_video_calling">Appel vidéo avec %1$s…</string>
+    <string name="biz_message_new">Nouveau message professionnel</string>
+    <plurals name="biz_new_count">
+        <item quantity="one">%d nouvelle</item>
+        <item quantity="other">%d nouvelles</item>
+        <item quantity="many">%d nouvelles</item>
+    </plurals>
+    <plurals name="biz_home_review_pending">
+        <item quantity="one">Traitez %d réservation en attente aujourd\'hui</item>
+        <item quantity="other">Traitez %d réservations en attente aujourd\'hui</item>
+        <item quantity="many">Traitez %d réservations en attente aujourd\'hui</item>
+    </plurals>
+    <plurals name="biz_home_listings_active">
+        <item quantity="one">%d établissement enregistré actif</item>
+        <item quantity="other">%d établissements enregistrés actifs</item>
+        <item quantity="many">%d établissements enregistrés actifs</item>
+    </plurals>
+    <plurals name="biz_branch_count">
+        <item quantity="one">%d agence</item>
+        <item quantity="other">%d agences</item>
+        <item quantity="many">%d agences</item>
+    </plurals>
+    <plurals name="biz_branch_staff_suffix">
+        <item quantity="one"> (%d employé)</item>
+        <item quantity="other"> (%d employés)</item>
+        <item quantity="many"> (%d employés)</item>
+    </plurals>
+    <plurals name="biz_branch_rating_detail">
+        <item quantity="one">Note : %1$.1f★ sur %2$d avis</item>
+        <item quantity="other">Note : %1$.1f★ sur %2$d avis</item>
+        <item quantity="many">Note : %1$.1f★ sur %2$d avis</item>
+    </plurals>
+    <plurals name="biz_branch_pending_queue">
+        <item quantity="one">File d\'attente : %d commande emballée</item>
+        <item quantity="other">File d\'attente : %d commandes emballées</item>
+        <item quantity="many">File d\'attente : %d commandes emballées</item>
+    </plurals>
+    <plurals name="biz_review_search_showing_all">
+        <item quantity="one">Affichage de %d avis</item>
+        <item quantity="other">Affichage des %d avis</item>
+        <item quantity="many">Affichage des %d avis</item>
+    </plurals>
+    <plurals name="biz_review_search_matching">
+        <item quantity="one">%d avis correspondant</item>
+        <item quantity="other">%d avis correspondants</item>
+        <item quantity="many">%d avis correspondants</item>
+    </plurals>
+    <string-array name="biz_appearance_subs">
+        <item>Surfaces claires et nettes pour la journée</item>
+        <item>Reposant pour les yeux en faible luminosité</item>
+        <item>Suivre automatiquement le thème de l\'appareil</item>
+    </string-array>
+    <string-array name="biz_country_code_names">
+        <item>Cambodge</item>
+        <item>Thaïlande</item>
+        <item>Viêt Nam</item>
+        <item>Singapour</item>
+        <item>États-Unis / Canada</item>
+    </string-array>
+    <string-array name="biz_currency_subs">
+        <item>Dollar américain — Règlement touristique standard</item>
+        <item>Riel cambodgien — KHQR local et versements nationaux</item>
+    </string-array>
+    <string-array name="biz_review_branch_labels">
+        <item>Toutes les agences</item>
+        <item>Agence Pub Street</item>
+        <item>Agence Vieux Marché</item>
+        <item>Agence Wat Bo</item>
+    </string-array>
+    <string-array name="biz_review_branch_subs">
+        <item>Avis de tous les sites de Siem Reap</item>
+        <item>Restauration, livraison en tuk-tuk et commandes du soir</item>
+        <item>Formules du matin, café et réservations au marché</item>
+        <item>Circuits Angkor au lever du soleil et transferts hôtel</item>
+    </string-array>
+
+    <!-- chunk05_traveller -->
+    <string name="dest_btn_free_entry_plan">Entrée gratuite • Planifier la visite</string>
+    <string name="dest_btn_visit_price">Visiter • %1$s</string>
+    <string name="dest_highlight_best_morning">Idéal le matin</string>
+    <string name="dest_highlight_default_duration">2 - 3 heures</string>
+    <string name="dest_highlight_free_entry">Entrée gratuite</string>
+    <string name="dest_highlight_default_province">Cambodge</string>
+    <string name="dest_share_text">Découvrez %1$s à %2$s (%3$s★) sur Smart Tourism Cambodia !</string>
+
+    <!-- chunk06_followups -->
+
+    <!-- chunk07_profile_ai_row -->
+    <string name="profile_ai_chat_sub">Questions sur les lieux, les prix et vos voyages</string>
+</resources>

@@ -1,5 +1,6 @@
 package com.example.smarttourismapp.ui.adapters;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -51,11 +52,14 @@ public class BusinessSettlementAdapter extends RecyclerView.Adapter<BusinessSett
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         BusinessPayoutsDto.SettlementItemDto item = items.get(position);
-        holder.tvSettlementTitle.setText(item.getTitle() != null ? item.getTitle() : "Branch Payout");
+        Context context = holder.itemView.getContext();
+        holder.tvSettlementTitle.setText(item.getTitle() != null
+                ? item.getTitle()
+                : context.getString(R.string.biz_settlement_title_fallback));
 
-        String datePart = item.getSettledAt() != null ? item.getSettledAt() : "Recent";
+        String datePart = item.getSettledAt() != null ? item.getSettledAt() : context.getString(R.string.biz_recent);
         String accountPart = item.getAccountLabel() != null ? item.getAccountLabel() : "ABA Business";
-        holder.tvSettlementMeta.setText(datePart + " • " + accountPart);
+        holder.tvSettlementMeta.setText(context.getString(R.string.fmt_bullet_pair, datePart, accountPart));
 
         String itemCurrency = item.getCurrency() != null && !item.getCurrency().isEmpty()
                 ? item.getCurrency()

@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings extracted from previously hardcoded layout and Java text. -->
+<resources>
+    <!-- chunk01_adapters -->
+    <string name="biz_recent">ថ្មីៗ</string>
+    <string name="biz_quote_fmt">\"%1$s\"</string>
+    <string name="biz_default_location">សៀមរាប, កម្ពុជា</string>
+    <string name="biz_main_branch">សាខាធំ</string>
+    <string name="biz_staff_member_fallback">បុគ្គលិក</string>
+    <string name="biz_staff_role_fallback">បុគ្គលិក</string>
+    <string name="biz_branch_location_fallback">ទីតាំងសាខា</string>
+    <string name="biz_branch_lead_fmt">អ្នកដឹកនាំ៖ %1$s</string>
+    <string name="biz_branch_manager_fmt">អ្នកគ្រប់គ្រង៖ %1$s</string>
+    <string name="biz_branch_status_dispatch">ការដឹកជញ្ជូន</string>
+    <string name="biz_branch_status_open">បើក</string>
+    <string name="biz_branch_hours_fmt">ម៉ោង៖ %1$s</string>
+    <string name="biz_branch_summary_fallback">បញ្ជីសាខាអាជីវកម្មសកម្ម</string>
+    <string name="biz_branch_active_listing">បញ្ជីសកម្ម</string>
+    <string name="biz_review_verified_order">• ការកម្មង់ដែលបានផ្ទៀងផ្ទាត់</string>
+    <string name="biz_review_badge_complaint">ពាក្យបណ្តឹង • %1$s</string>
+    <string name="biz_review_badge_recommended">បានណែនាំ • %1$s</string>
+    <string name="biz_review_your_reply">ការឆ្លើយតបរបស់អ្នក៖ \"%1$s\"</string>
+    <string name="biz_review_tap_to_reply">ចុចដើម្បីមើលព័ត៌មានលម្អិត និងឆ្លើយតប →</string>
+    <string name="biz_staff_status_on_shift">កំពុងវេន</string>
+    <string name="biz_staff_status_scheduled">បានកំណត់កាលវិភាគ</string>
+    <string name="biz_ticket_category_fallback">ជំនួយ</string>
+    <string name="biz_support_ticket_fallback">សំបុត្រជំនួយ</string>
+    <string name="biz_ticket_date_sla">%1$s • SLA៖ %2$s</string>
+    <string name="biz_settlement_title_fallback">ការទូទាត់សាខា</string>
+    <string name="notif_title_fallback">ការជូនដំណឹង</string>
+    <string name="notif_category_fallback">បច្ចុប្បន្នភាព</string>
+    <string name="notif_time_recently">ថ្មីៗនេះ</string>
+    <string name="chat_copied_to_clipboard">បានចម្លងទៅក្ដារតម្បៀតខ្ទាស់</string>
+    <string name="chat_feedback_thanks">អរគុណសម្រាប់មតិកែលម្អ! 👍</string>
+    <string name="chat_feedback_recorded">បានកត់ត្រាមតិកែលម្អ 👎</string>
+    <string name="cd_chat_copy_message">ចម្លង</string>
+    <string name="cd_chat_edit_message">កែសម្រួល</string>
+    <plurals name="biz_branch_staff_assigned">
+        <item quantity="other">បុគ្គលិក %d នាក់ត្រូវបានចាត់តាំង</item>
+    </plurals>
+    <plurals name="biz_branch_staff_on_duty">
+        <item quantity="other">បុគ្គលិក %d នាក់កំពុងបំពេញការងារ</item>
+    </plurals>
+    <plurals name="biz_branch_fulfillment_queue">
+        <item quantity="other">ជួររង់ចាំ៖ ការកម្មង់ %d</item>
+    </plurals>
+    <plurals name="biz_branch_rating_reviews">
+        <item quantity="other">★ %1$.1f (មតិ %2$d)</item>
+    </plurals>
+
+    <!-- chunk02_layouts -->
+    <string name="biz_review_owner_response">ការឆ្លើយតបរបស់ម្ចាស់</string>
+    <string name="biz_review_reply_hint">សរសេរការឆ្លើយតប ឬកំណត់ចំណាំដំណោះស្រាយដោយគួរសម…</string>
+    <string name="biz_review_send_reply">ផ្ញើការឆ្លើយតប</string>
+    <string name="biz_review_replied">បានឆ្លើយតប</string>
+    <string name="biz_settings_dialog_subtitle">ធ្វើបច្ចុប្បន្នភាពប្រវត្តិរូបអាជីវកម្ម ម៉ោងប្រតិបត្តិការ និងរូបិយប័ណ្ណលំនាំដើម។</string>
+    <string name="biz_settings_title">ការកំណត់អាជីវកម្ម</string>
+    <string name="biz_settings_general_info">ព័ត៌មានទូទៅ</string>
+    <string name="biz_settings_label_name">ឈ្មោះអាជីវកម្ម</string>
+    <string name="biz_settings_hint_name">បញ្ចូលឈ្មោះអាជីវកម្ម</string>
+    <string name="biz_settings_label_hours">ម៉ោងប្រតិបត្តិការ</string>
+    <string name="biz_settings_hint_hours">ឧ. 07:00 ព្រឹក – 10:00 យប់</string>
+    <string name="biz_settings_label_region">តំបន់ចម្បង</string>
+    <string name="biz_settings_label_currency">រូបិយប័ណ្ណទូទាត់</string>
+    <string name="biz_settings_save">រក្សាទុកការកំណត់</string>
+    <string name="biz_settings_save_business">រក្សាទុកការកំណត់អាជីវកម្ម</string>
+    <string name="pwd_dialog_subtitle">បញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្ន ហើយជ្រើសរើសពាក្យសម្ងាត់ថ្មី (យ៉ាងតិច 6 តួអក្សរ)។</string>
+    <string name="pwd_label_current">ពាក្យសម្ងាត់បច្ចុប្បន្ន</string>
+    <string name="pwd_hint_current">ពាក្យសម្ងាត់បច្ចុប្បន្ន</string>
+    <string name="pwd_hint_new">ពាក្យសម្ងាត់ថ្មី</string>
+    <string name="pwd_label_confirm_new">បញ្ជាក់ពាក្យសម្ងាត់ថ្មី</string>
+    <string name="pwd_hint_confirm_new">បញ្ជាក់ពាក្យសម្ងាត់ថ្មី</string>
+    <string name="pwd_btn_update">ធ្វើបច្ចុប្បន្នភាពពាក្យសម្ងាត់</string>
+    <string name="collection_dialog_subtitle">រៀបចំប្រាសាទ កោះ និងកន្លែងញ៉ាំអាហារដែលអ្នកចូលចិត្ត។</string>
+    <string name="collection_label_name">ឈ្មោះបណ្តុំ</string>
+    <string name="collection_label_notes">តំបន់ ឬកំណត់ចំណាំ</string>
+    <string name="biz_crumb_locations">អាជីវកម្ម / ទីតាំង</string>
+    <string name="biz_crumb_finance">អាជីវកម្ម / ហិរញ្ញវត្ថុ</string>
+    <string name="biz_crumb_protection">អាជីវកម្ម / ការការពារ</string>
+    <string name="biz_crumb_configuration">អាជីវកម្ម / ការកំណត់រចនាសម្ព័ន្ធ</string>
+    <string name="biz_crumb_help_desk">អាជីវកម្ម / ផ្នែកជំនួយ</string>
+    <string name="biz_crumb_team">អាជីវកម្ម / បញ្ជីក្រុមការងារ</string>
+    <string name="biz_branches_empty_title">រកមិនឃើញសាខា</string>
+    <string name="biz_branches_empty_msg">ទាញចុះក្រោមដើម្បីផ្ទុកសាខាអាជីវកម្មដែលបានចុះឈ្មោះឡើងវិញ។</string>
+    <string name="biz_branch_upload_photo">បង្ហោះរូបថត</string>
+    <string name="biz_day_mon_short">ច</string>
+    <string name="biz_day_tue_short">អ</string>
+    <string name="biz_day_wed_short">ពុ</string>
+    <string name="biz_day_thu_short">ព្រ</string>
+    <string name="biz_day_fri_short">សុ</string>
+    <string name="biz_day_sat_short">ស</string>
+    <string name="biz_day_sun_short">អា</string>
+    <string name="biz_payouts_next_label">ការទូទាត់បន្ទាប់តាមកាលវិភាគ</string>
+    <string name="biz_payouts_switch_currency">ប្តូររូបិយប័ណ្ណទូទាត់</string>
+    <string name="biz_payouts_account_label">គណនីទូទាត់</string>
+    <string name="biz_payouts_recent_label">ការទូទាត់ថ្មីៗ</string>
+    <string name="biz_payouts_empty">មិនទាន់មានកំណត់ត្រាទូទាត់នៅឡើយទេ។</string>
+    <string name="biz_status_verified">បានផ្ទៀងផ្ទាត់</string>
+    <string name="biz_status_pending">កំពុងរង់ចាំ</string>
+    <string name="biz_currency_methods_fmt">%1$s • KHQR និងកាត</string>
+    <string name="biz_currency_methods_default">USD ($) • KHQR និងកាត</string>
+    <string name="biz_branch_chip_pub_street">ផាប់ស្ទ្រីត</string>
+    <string name="biz_branch_chip_old_market">ផ្សារចាស់</string>
+    <string name="biz_branch_chip_wat_bo">វត្តបូព៌</string>
+    <string name="biz_security_access_scope">សិទ្ធិពេញលេញលើសាខាទាំង 4 នៅសៀមរាប</string>
+    <string name="biz_security_auth_controls">ការគ្រប់គ្រងការផ្ទៀងផ្ទាត់</string>
+    <string name="biz_security_2fa_title">ការផ្ទៀងផ្ទាត់ពីរជំហាន</string>
+    <string name="biz_security_2fa_desc">តម្រូវឱ្យមានលេខកូដ OTP នៅពេលចូលគណនីលើឧបករណ៍ថ្មី</string>
+    <string name="biz_security_biometric_title">ចាក់សោកម្មវិធីដោយជីវមាត្រ</string>
+    <string name="biz_security_biometric_desc">ការពារការទូទាត់ និងផ្ទាំងគ្រប់គ្រងម្ចាស់ដោយស្នាមម្រាមដៃ</string>
+    <string name="biz_security_pwd_last_updated">បានធ្វើបច្ចុប្បន្នភាពចុងក្រោយ 30 ថ្ងៃមុន</string>
+    <string name="biz_security_sessions_label">វគ្គសកម្ម</string>
+    <string name="biz_security_session_device">កម្មវិធីម្ចាស់ Android • ឧបករណ៍បច្ចុប្បន្ន</string>
+    <string name="biz_security_session_device_meta">សៀមរាប, កម្ពុជា • សកម្មឥឡូវនេះ</string>
+    <string name="biz_security_session_pos">ម៉ាស៊ីន POS • បញ្ជរផាប់ស្ទ្រីត</string>
+    <string name="biz_security_session_pos_meta">សៀមរាប, កម្ពុជា • បានធ្វើសមកាលកម្ម 12 នាទីមុន</string>
+    <string name="biz_support_title">ជំនួយម្ចាស់អាជីវកម្ម</string>
+    <string name="biz_support_priority_desk">ផ្នែកជំនួយអាទិភាពសម្រាប់ម្ចាស់</string>
+    <string name="biz_support_contact_hours">owners@smarttourism.kh • រៀងរាល់ថ្ងៃ 07:00 ព្រឹក – 10:00 យប់</string>
+    <string name="biz_support_send_ticket">ផ្ញើសំបុត្រជំនួយ</string>
+    <string name="biz_support_response_time">ក្រុមដៃគូរបស់យើងឆ្លើយតបក្នុងរយៈពេល 30 នាទី។</string>
+    <string name="biz_support_topic_hint">ប្រធានបទ (ឧ. ការទូទាត់ សិទ្ធិបុគ្គលិក ការកម្មង់)</string>
+    <string name="biz_support_message_hint">សូមពិពណ៌នាពីរបៀបដែលយើងអាចជួយសាខារបស់អ្នក…</string>
+    <string name="biz_support_submit">ដាក់ស្នើសំណើជំនួយ</string>
+    <string name="biz_support_recent_tickets">សំបុត្រជំនួយថ្មីៗ</string>
+    <string name="biz_support_empty">មិនទាន់មានសំបុត្រជំនួយដែលបានដាក់ស្នើនៅឡើយទេ។</string>
+    <string name="biz_support_common_topics">ប្រធានបទទូទៅ</string>
+    <string name="biz_support_faq_payout_title">• កាលវិភាគទូទាត់ប្រចាំសប្តាហ៍</string>
+    <string name="biz_support_faq_payout_body">ការទូទាត់ធ្វើឡើងរៀងរាល់ថ្ងៃសុក្រ ម៉ោង 10:00 ព្រឹក (ICT) ទៅគណនី ABA Business របស់អ្នក។</string>
+    <string name="biz_support_faq_staff_title">• ការគ្រប់គ្រងសិទ្ធិបុគ្គលិកសាខា</string>
+    <string name="biz_support_faq_staff_body">អ្នកត្រួតពិនិត្យអាចបញ្ជាក់ការកម្មង់ និងមើលវេនការងារ មានតែម្ចាស់ទេដែលអាចកែប្រែការទូទាត់។</string>
+    <string name="biz_team_title">ក្រុមការងារ និងបុគ្គលិក</string>
+    <string name="biz_team_total_staff">បុគ្គលិកសរុប</string>
+    <string name="biz_team_on_shift_now">កំពុងវេនឥឡូវនេះ</string>
+    <string name="biz_team_leadership_label">ថ្នាក់ដឹកនាំ និងបុគ្គលិកកំពុងបំពេញការងារ</string>
+    <string name="biz_team_empty">មិនមានសមាជិកក្រុមទេ។ ទាញចុះក្រោមដើម្បីផ្ទុកឡើងវិញ។</string>
+
+    <!-- chunk03_dashboard_dialog -->
+    <string name="biz_review_detail_meta">★ %1$s • %2$s • ការកម្មង់ដែលបានផ្ទៀងផ្ទាត់</string>
+    <string name="biz_review_update_reply">ធ្វើបច្ចុប្បន្នភាពការឆ្លើយតប</string>
+    <string name="biz_review_reply_empty">សូមបញ្ចូលសារឆ្លើយតប</string>
+    <string name="biz_review_reply_sent">បានផ្ញើការឆ្លើយតបទៅ %1$s</string>
+    <string name="biz_settings_fields_required">សូមបំពេញព័ត៌មានអាជីវកម្មទាំងអស់</string>
+    <string name="biz_settings_saved">បានរក្សាទុកការកំណត់អាជីវកម្ម</string>
+    <string name="biz_kpi_total_revenue">ចំណូលសរុប</string>
+    <string name="biz_kpi_total_bookings">ការកក់សរុប</string>
+    <string name="biz_kpi_unique_customers">អតិថិជនផ្សេងៗគ្នា</string>
+    <string name="biz_kpi_pending_confirmed">រង់ចាំ %1$d • បានបញ្ជាក់ %2$d</string>
+    <string name="biz_kpi_live_summary">សង្ខេបផ្ទាល់៖ បានបម្រើភ្ញៀវ %1$d នាក់ • ការវាយតម្លៃមធ្យម %2$.1f★ (មតិ %3$d)។</string>
+    <string name="biz_kpi_weekly_revenue">ចំណូលប្រចាំសប្តាហ៍</string>
+    <string name="biz_kpi_customers_week">អតិថិជនសប្តាហ៍នេះ</string>
+    <string name="biz_kpi_growth_week" formatted="false">↑ 8% សប្តាហ៍នេះ</string>
+    <string name="biz_kpi_customers_all_branches">អតិថិជននៅគ្រប់សាខា</string>
+    <string name="biz_kpi_growth_quarter" formatted="false">↑ 19% ត្រីមាសនេះ</string>
+    <string name="biz_kpi_completed_bookings">ការកក់ដែលបានបញ្ចប់</string>
+    <string name="biz_kpi_upcoming_cancelled">នាពេលខាងមុខ %1$d • បានបោះបង់ %2$d</string>
+    <string name="biz_kpi_completed_revenue">ចំណូលដែលបានបញ្ចប់</string>
+    <string name="biz_kpi_repeat_customers">អតិថិជនត្រឡប់មកវិញ</string>
+    <string name="biz_dashboard_period_title">ទិដ្ឋភាពលទ្ធផល</string>
+    <string name="biz_dashboard_period_subtitle">ជ្រើសរើសសូចនាករអាជីវកម្មផ្ទាល់ដែលត្រូវបង្ហាញ។</string>
+    <string name="biz_tx1_eyebrow">ចំណាយ • 14 តុលា</string>
+    <string name="biz_tx1_title">សម្ភារៈការិយាល័យ</string>
+    <string name="biz_tx1_desc">សម្ភារៈវេចខ្ចប់ ត្រាសុវត្ថិភាព និងស្លាកបោះពុម្ពសម្រាប់ឃ្លាំង A។</string>
+    <string name="biz_tx2_eyebrow">ចំណាយ • 13 តុលា</string>
+    <string name="biz_tx2_title">សេវាទីផ្សារ</string>
+    <string name="biz_tx2_desc">យុទ្ធនាការផ្សព្វផ្សាយកញ្ចប់អាហារចុងសប្តាហ៍ និងដំណើរកម្សាន្តអង្គរ។</string>
+    <string-array name="biz_dashboard_day_insights">
+        <item>ចំណូលថ្ងៃច័ន្ទ៖ $1,120 ពីការកម្មង់ 132។</item>
+        <item>ចំណូលថ្ងៃអង្គារ៖ $1,680 ពីការកម្មង់ 178។</item>
+        <item>ចំណូលថ្ងៃពុធ៖ $1,310 ពីការកម្មង់ 145។</item>
+        <item>ចំណូលថ្ងៃព្រហស្បតិ៍៖ $2,190 ពីការកម្មង់ 215។</item>
+        <item>ចំណូលថ្ងៃសុក្រ៖ $1,840 ពីការកម្មង់ 190។</item>
+        <item>ការលក់ខ្លាំងបំផុតនៅថ្ងៃសៅរ៍។ សូមពិនិត្យទីផ្សារចុងសប្តាហ៍។</item>
+        <item>ចំណូលថ្ងៃអាទិត្យ៖ $1,520 ពីការកម្មង់ 168។</item>
+    </string-array>
+    <string-array name="biz_dashboard_ledger_items">
+        <item>• សម្ភារៈការិយាល័យ (Staples · 14 តុលា)៖ -$450</item>
+        <item>• សេវាទីផ្សារ (Ad Agency · 13 តុលា)៖ -$1,200</item>
+        <item>• ការទូទាត់កញ្ចប់ដំណើរកម្សាន្ត (12 តុលា)៖ +$3,850</item>
+    </string-array>
+    <string-array name="biz_tx1_details">
+        <item>អ្នកផ្គត់ផ្គង់៖ Staples</item>
+        <item>ចំនួនទឹកប្រាក់៖ -$450.00</item>
+        <item>ប្រភេទ៖ ប្រតិបត្តិការឃ្លាំង</item>
+    </string-array>
+    <string-array name="biz_tx2_details">
+        <item>អ្នកផ្គត់ផ្គង់៖ Ad Agency</item>
+        <item>ចំនួនទឹកប្រាក់៖ -$1,200.00</item>
+        <item>ប្រភេទ៖ យុទ្ធនាការចុងសប្តាហ៍សៀមរាប</item>
+    </string-array>
+    <string-array name="biz_dashboard_periods">
+        <item>ទិដ្ឋភាពទូទៅផ្ទាល់</item>
+        <item>សង្ខេបការកក់</item>
+        <item>ការយល់ដឹងអំពីអតិថិជន</item>
+    </string-array>
+    <string-array name="biz_dashboard_period_subs">
+        <item>សរុបពេលវេលាជាក់ស្តែងពី /business/bookings/statistics</item>
+        <item>ចំនួនការកក់ដែលរង់ចាំ បានបញ្ជាក់ និងបានបញ្ចប់</item>
+        <item>ភ្ញៀវថ្មី និងភ្ញៀវត្រឡប់មកវិញពី /business/reports</item>
+    </string-array>
+
+    <!-- chunk04_business_fragments -->
+    <string name="biz_detail_address">អាសយដ្ឋាន៖ %1$s</string>
+    <string name="biz_detail_phone">ទូរស័ព្ទ៖ %1$s</string>
+    <string name="biz_detail_email">អ៊ីមែល៖ %1$s</string>
+    <string name="biz_detail_contact">ទំនាក់ទំនង៖ %1$s</string>
+    <string name="biz_detail_shift">វេន៖ %1$s</string>
+    <string name="biz_detail_permissions">សិទ្ធិ៖ %1$s</string>
+    <string name="biz_detail_status">ស្ថានភាព៖ %1$s</string>
+    <string name="biz_detail_date">កាលបរិច្ឆេទ៖ %1$s</string>
+    <string name="biz_detail_amount">ចំនួនទឹកប្រាក់៖ %1$s</string>
+    <string name="biz_detail_branch">សាខា៖ %1$s</string>
+    <string name="biz_detail_received">បានទទួល៖ %1$s</string>
+    <string name="biz_detail_response_sla">រយៈពេលឆ្លើយតប៖ %1$s</string>
+    <string name="biz_photo_take_camera">ថតរូបដោយកាមេរ៉ា</string>
+    <string name="biz_photo_choose_gallery">ជ្រើសរើសពីវិចិត្រសាល</string>
+    <string name="biz_photo_gallery_sub">ជ្រើសរើសរូបថតពីឧបករណ៍របស់អ្នក</string>
+    <string name="biz_photo_camera_permission">ត្រូវការការអនុញ្ញាតកាមេរ៉ាដើម្បីថតរូប។</string>
+    <string name="biz_photo_camera_unavailable">មិនអាចបើកកាមេរ៉ាបានទេ</string>
+    <string name="biz_photo_load_failed">មិនអាចផ្ទុករូបភាពដែលបានជ្រើសរើសបានទេ</string>
+    <string name="biz_photo_prepare_failed">មិនអាចរៀបចំរូបភាពដែលបានជ្រើសរើសបានទេ</string>
+    <string name="biz_saved_locally_reason">បានរក្សាទុកក្នុងឧបករណ៍ (%1$s)</string>
+    <string name="biz_owner_photo_capture_sub">ថតរូបប្រវត្តិរូបម្ចាស់ថ្មី</string>
+    <string name="biz_edit_owner_profile">កែសម្រួលប្រវត្តិរូបម្ចាស់</string>
+    <string name="biz_edit_owner_profile_sub">ធ្វើបច្ចុប្បន្នភាពឈ្មោះ ជីវប្រវត្តិ ទីតាំង និងរូបថត</string>
+    <string name="biz_profile_photo_title">ធ្វើបច្ចុប្បន្នភាពរូបប្រវត្តិរូប</string>
+    <string name="biz_profile_photo_sub">បង្ហោះរូបតំណាងម្ចាស់ទៅម៉ាស៊ីនមេដោយផ្ទាល់</string>
+    <string name="biz_profile_photo_saved_locally">បានរក្សាទុករូបប្រវត្តិរូបក្នុងឧបករណ៍</string>
+    <string name="biz_profile_photo_uploaded">បានបង្ហោះរូបប្រវត្តិរូប</string>
+    <string name="biz_lang_en_sub">ចំណុចប្រទាក់ភាសាអង់គ្លេសអន្តរជាតិ</string>
+    <string name="biz_lang_km_sub">អក្សរខ្មែរ និងការធ្វើមូលដ្ឋានីយកម្មសម្រាប់កម្ពុជា</string>
+    <string name="biz_about_edition">Smart Tourism Cambodia • កំណែដៃគូ</string>
+    <string name="biz_workspace_fmt">កន្លែងធ្វើការ %1$s</string>
+    <string name="biz_owner_photo_removed">បានលុបរូបថតម្ចាស់</string>
+    <string name="biz_owner_default_avatar">ប្រើរូបតំណាងលំនាំដើម</string>
+    <string name="biz_owner_default_avatar_sub">ស្តាររូបតំណាងលំនាំដើមវិញ</string>
+    <string name="biz_owner_photo_sheet_sub">ធ្វើបច្ចុប្បន្នភាពរូបថតម្ចាស់អាជីវកម្មសាធារណៈរបស់អ្នក</string>
+    <string name="biz_owner_default_avatar_restored">បានស្តាររូបតំណាងលំនាំដើមវិញ</string>
+    <string name="biz_country_code_title">លេខកូដប្រទេស</string>
+    <string name="biz_country_code_sub">ជ្រើសរើសលេខកូដហៅទូរស័ព្ទរបស់អ្នក</string>
+    <string name="biz_owner_full_name_required">តម្រូវឱ្យមានឈ្មោះពេញ</string>
+    <string name="biz_owner_profile_photo_updated">បានធ្វើបច្ចុប្បន្នភាពប្រវត្តិរូប និងរូបថតម្ចាស់</string>
+    <string name="biz_owner_profile_updated">បានធ្វើបច្ចុប្បន្នភាពប្រវត្តិរូបម្ចាស់</string>
+    <string name="biz_owner_profile_photo_uploaded">បានបង្ហោះប្រវត្តិរូប និងរូបថតម្ចាស់</string>
+    <string name="biz_owner_profile_saved">បានរក្សាទុកប្រវត្តិរូបម្ចាស់</string>
+    <string name="biz_payouts_currency_title">ការទូទាត់ និងរូបិយប័ណ្ណ</string>
+    <string name="biz_payouts_currency_sub">ជ្រើសរើសរូបិយប័ណ្ណលំនាំដើមសម្រាប់ការទូទាត់ប្រចាំសប្តាហ៍របស់សាខា។</string>
+    <string name="biz_payouts_currency_set">បានកំណត់រូបិយប័ណ្ណទូទាត់ជា %1$s</string>
+    <string name="biz_payouts_schedule_default">កំណត់នៅថ្ងៃសុក្រ ម៉ោង 10:00 ព្រឹក</string>
+    <string name="biz_payouts_methods_enabled">បានបើក KHQR, Visa និង Mastercard</string>
+    <string name="biz_payouts_receipt_eyebrow">បង្កាន់ដៃទូទាត់</string>
+    <string name="biz_payouts_settlement_fallback">ការទូទាត់</string>
+    <string name="biz_payouts_account_fallback">ការទូទាត់ ABA Business</string>
+    <string name="biz_payouts_status_settled">បានទូទាត់</string>
+    <string name="biz_support_fields_required">សូមបញ្ចូលប្រធានបទ និងសារ</string>
+    <string name="biz_support_submitting">កំពុងដាក់ស្នើ…</string>
+    <string name="biz_support_sla_default">ក្នុងរយៈពេល 30 នាទី</string>
+    <string name="biz_support_ticket_id">លេខសំបុត្រ៖ #%1$s</string>
+    <string name="biz_support_topic">ប្រធានបទ៖ %1$s</string>
+    <string name="biz_support_ticket_eyebrow">សំបុត្រ #%1$s</string>
+    <string name="biz_security_not_signed_in">មិនទាន់ចូលគណនី</string>
+    <string name="biz_security_sign_in_prompt">សូមចូលគណនីជា %1$s ដើម្បីធ្វើបច្ចុប្បន្នភាពពាក្យសម្ងាត់។</string>
+    <string name="biz_home_search_title">ស្វែងរក៖ \"%1$s\"</string>
+    <string name="biz_home_search_sub">សង្ខេបប្រតិបត្តិការផ្ទាល់សម្រាប់អាជីវកម្មរបស់អ្នក៖</string>
+    <string name="biz_home_ops_today">ប្រតិបត្តិការ • ថ្ងៃនេះ</string>
+    <string name="biz_home_daily_priority">អាទិភាពប្រចាំថ្ងៃ</string>
+    <string name="biz_home_priority_pinned">បានខ្ទាស់ទៅអាទិភាពប្រចាំថ្ងៃ</string>
+    <string name="biz_home_priority_unpinned">បានដកចេញពីអាទិភាពដែលបានខ្ទាស់</string>
+    <string name="biz_home_hero_stats">រង់ចាំ %1$d • បានបញ្ជាក់ %2$d • ការកក់សរុប %3$d</string>
+    <string name="biz_home_all_confirmed">ការកក់ទាំងអស់ត្រូវបានបញ្ជាក់ និងទាន់សម័យ</string>
+    <string name="biz_home_upcoming_completed">នាពេលខាងមុខ៖ %1$d • បានបញ្ចប់៖ %2$d</string>
+    <string name="biz_home_line_total_bookings">• ការកក់សរុប៖ %1$d (រង់ចាំ %2$d)</string>
+    <string name="biz_home_line_confirmed_upcoming">• បានបញ្ជាក់ / នាពេលខាងមុខ៖ %1$d / %2$d</string>
+    <string name="biz_home_line_total_revenue">• ចំណូលសរុប៖ $%1$.2f %2$s</string>
+    <string name="biz_home_line_businesses">• អាជីវកម្មដែលបានចុះឈ្មោះ៖ %1$d</string>
+    <string name="biz_home_line_connected">• ស្ថានភាព៖ បានភ្ជាប់ទៅ Smart Tourism API</string>
+    <string name="biz_home_line_open_dashboard">• បើកផ្ទាំងគ្រប់គ្រងដើម្បីមើលស្ថិតិការកក់</string>
+    <string name="biz_branch_fallback">សាខា</string>
+    <string name="biz_branch_desc_fallback">ទីតាំងអាជីវកម្មដែលភ្ជាប់ទៅកន្លែងធ្វើការរបស់ម្ចាស់។</string>
+    <string name="biz_branch_photo_capture_sub">ថតរូបថ្មីនៃ %1$s</string>
+    <string name="biz_branch_this_location">ទីតាំងនេះ</string>
+    <string name="biz_branch_photo_gallery_sub">ជ្រើសរើសរូបថតដែលមានស្រាប់ពីឧបករណ៍របស់អ្នក</string>
+    <string name="biz_branch_photo_title">បង្ហោះរូបថតទីតាំង</string>
+    <string name="biz_branch_photo_sub">ធ្វើបច្ចុប្បន្នភាពរូបក្រប</string>
+    <string name="biz_branch_photo_uploaded">បានបង្ហោះរូបថតទីតាំង</string>
+    <string name="biz_review_branch_sheet_sub">ជ្រើសរើសសាខានៅសៀមរាបដើម្បីចម្រាញ់មតិអតិថិជន។</string>
+    <string name="biz_chat_calling">កំពុងហៅ %1$s…</string>
+    <string name="biz_chat_video_calling">កំពុងចាប់ផ្តើមការហៅជាវីដេអូជាមួយ %1$s…</string>
+    <string name="biz_message_new">សារអាជីវកម្មថ្មី</string>
+    <plurals name="biz_new_count">
+        <item quantity="other">ថ្មី %d</item>
+    </plurals>
+    <plurals name="biz_home_review_pending">
+        <item quantity="other">ពិនិត្យការកក់ដែលកំពុងរង់ចាំ %d ថ្ងៃនេះ</item>
+    </plurals>
+    <plurals name="biz_home_listings_active">
+        <item quantity="other">បញ្ជីអាជីវកម្មដែលបានចុះឈ្មោះ %d កំពុងសកម្ម</item>
+    </plurals>
+    <plurals name="biz_branch_count">
+        <item quantity="other">%d សាខា</item>
+    </plurals>
+    <plurals name="biz_branch_staff_suffix">
+        <item quantity="other"> (បុគ្គលិក %d នាក់)</item>
+    </plurals>
+    <plurals name="biz_branch_rating_detail">
+        <item quantity="other">ការវាយតម្លៃ៖ %1$.1f★ ពីមតិ %2$d</item>
+    </plurals>
+    <plurals name="biz_branch_pending_queue">
+        <item quantity="other">ជួររង់ចាំ៖ ការកម្មង់ដែលបានវេចខ្ចប់ %d</item>
+    </plurals>
+    <plurals name="biz_review_search_showing_all">
+        <item quantity="other">កំពុងបង្ហាញមតិទាំង %d</item>
+    </plurals>
+    <plurals name="biz_review_search_matching">
+        <item quantity="other">មតិដែលត្រូវគ្នា %d</item>
+    </plurals>
+    <string-array name="biz_appearance_subs">
+        <item>ផ្ទៃភ្លឺច្បាស់សម្រាប់ប្រតិបត្តិការពេលថ្ងៃ</item>
+        <item>ស្រួលភ្នែកនៅកន្លែងពន្លឺតិច</item>
+        <item>ផ្គូផ្គងរចនាប័ទ្មឧបករណ៍ដោយស្វ័យប្រវត្តិ</item>
+    </string-array>
+    <string-array name="biz_country_code_names">
+        <item>កម្ពុជា</item>
+        <item>ថៃ</item>
+        <item>វៀតណាម</item>
+        <item>សិង្ហបុរី</item>
+        <item>សហរដ្ឋអាមេរិក / កាណាដា</item>
+    </string-array>
+    <string-array name="biz_currency_subs">
+        <item>ដុល្លារអាមេរិក — ការទូទាត់ស្តង់ដារសម្រាប់ទេសចរ</item>
+        <item>ប្រាក់រៀល — KHQR ក្នុងស្រុក និងការទូទាត់ក្នុងប្រទេស</item>
+    </string-array>
+    <string-array name="biz_review_branch_labels">
+        <item>សាខាទាំងអស់</item>
+        <item>សាខាផាប់ស្ទ្រីត</item>
+        <item>សាខាផ្សារចាស់</item>
+        <item>សាខាវត្តបូព៌</item>
+    </string-array>
+    <string-array name="biz_review_branch_subs">
+        <item>បង្ហាញមតិពីគ្រប់ទីតាំងនៅសៀមរាប</item>
+        <item>អាហារ ការដឹកជញ្ជូនតាមតុកតុក និងការកម្មង់ពេលល្ងាច</item>
+        <item>ឈុតអាហារពេលព្រឹក កាហ្វេ និងការកក់នៅផ្សារ</item>
+        <item>ដំណើរទស្សនាអង្គរពេលថ្ងៃរះ និងការដឹកជញ្ជូនពីសណ្ឋាគារ</item>
+    </string-array>
+
+    <!-- chunk05_traveller -->
+    <string name="dest_btn_free_entry_plan">ចូលដោយឥតគិតថ្លៃ • រៀបចំដំណើរ</string>
+    <string name="dest_btn_visit_price">ទស្សនា • %1$s</string>
+    <string name="dest_highlight_best_morning">ល្អបំផុតពេលព្រឹក</string>
+    <string name="dest_highlight_default_duration">2 - 3 ម៉ោង</string>
+    <string name="dest_highlight_free_entry">ចូលដោយឥតគិតថ្លៃ</string>
+    <string name="dest_highlight_default_province">កម្ពុជា</string>
+    <string name="dest_share_text">សូមមើល %1$s នៅ %2$s (%3$s★) នៅលើ Smart Tourism Cambodia!</string>
+
+    <!-- chunk06_followups -->
+
+    <!-- chunk07_profile_ai_row -->
+    <string name="profile_ai_chat_sub">សួរអំពីទីកន្លែង តម្លៃ និងផែនការធ្វើដំណើរ</string>
+</resources>

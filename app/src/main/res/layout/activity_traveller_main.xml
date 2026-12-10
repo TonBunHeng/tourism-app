@@ -26,6 +26,26 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
+    <!-- Floating AI chat button, shown only on the Home, Explore, Trips and Profile tabs
+         (TravellerMainActivity.updateAiChatButton). -->
+    <ImageButton
+        android:id="@+id/fabAiChat"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_nav_chat_circle"
+        android:contentDescription="@string/home_ai_cta"
+        android:elevation="6dp"
+        android:padding="15dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_ai_sparkle"
+        android:tooltipText="@string/home_ai_cta"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/networkStatusBanner"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:tint="#FFFFFF" />
+
     <!-- Clean, Straight & Equal Bottom Navigation Bar -->
     <LinearLayout
         android:id="@+id/bottomNavBar"

@@ -58,15 +58,7 @@
 
             </LinearLayout>
 
-            <ImageButton
-                android:id="@+id/btnNotification"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/cd_notifications"
-                android:padding="8dp"
-                android:src="@drawable/ic_bell"
-                app:tint="@color/traveller_text_dark" />
+            <include layout="@layout/view_notification_bell" />
 
         </LinearLayout>
 

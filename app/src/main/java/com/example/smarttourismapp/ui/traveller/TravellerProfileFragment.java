@@ -28,6 +28,7 @@ import com.example.smarttourismapp.model.User;
 import com.example.smarttourismapp.ui.auth.SignInActivity;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
+import com.example.smarttourismapp.ui.notifications.NotificationBadge;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.LocaleHelper;
 import com.example.smarttourismapp.utils.ProfilePreferences;
@@ -101,6 +102,7 @@ public class TravellerProfileFragment extends Fragment {
                 .observe(getViewLifecycleOwner(), user -> bindProfileData());
 
         btnNotification.setOnClickListener(v -> openNotifications());
+        NotificationBadge.bind(this, view);
         rowAccountInfo.setOnClickListener(v -> openEditProfile());
         view.findViewById(R.id.cardProfileSummary).setOnClickListener(v -> openEditProfile());
         rowSettings.setOnClickListener(v -> openSettings());
@@ -118,6 +120,11 @@ public class TravellerProfileFragment extends Fragment {
                 com.example.smarttourismapp.ui.traveller.ai.AiToolsFragment.newInstance(null)));
         view.findViewById(R.id.rowTravelTools).setOnClickListener(v -> TravellerNav.push(this,
                 new com.example.smarttourismapp.ui.traveller.tools.TravelToolsFragment()));
+        view.findViewById(R.id.rowAiChat).setOnClickListener(v -> {
+            if (getActivity() instanceof TravellerMainActivity) {
+                ((TravellerMainActivity) getActivity()).openChatTab();
+            }
+        });
         view.findViewById(R.id.rowNotifSettings).setOnClickListener(v -> TravellerNav.pushSignedIn(this,
                 new com.example.smarttourismapp.ui.notifications.NotificationSettingsFragment()));
         rowAbout.setOnClickListener(v -> showAboutDialog());
@@ -136,6 +143,7 @@ public class TravellerProfileFragment extends Fragment {
         if (profilePrefs != null) {
             bindProfileData();
         }
+        NotificationBadge.refresh(false);
     }
 
     private void refreshRemoteProfile() {

@@ -51,11 +51,11 @@ public class BusinessTeamAdapter extends RecyclerView.Adapter<BusinessTeamAdapte
         Context context = holder.itemView.getContext();
 
         holder.tvStaffInitials.setText(item.getInitials());
-        holder.tvStaffName.setText(item.getName() != null ? item.getName() : "Staff Member");
+        holder.tvStaffName.setText(item.getName() != null ? item.getName() : context.getString(R.string.biz_staff_member_fallback));
 
-        String role = item.getRole() != null ? item.getRole() : "Staff";
-        String branch = item.getBranchName() != null ? item.getBranchName() : "Main Branch";
-        holder.tvStaffRoleBranch.setText(role + " • " + branch);
+        String role = item.getRole() != null ? item.getRole() : context.getString(R.string.biz_staff_role_fallback);
+        String branch = item.getBranchName() != null ? item.getBranchName() : context.getString(R.string.biz_main_branch);
+        holder.tvStaffRoleBranch.setText(context.getString(R.string.fmt_bullet_pair, role, branch));
 
         boolean even = position % 2 == 0;
         holder.tvStaffInitials.setBackgroundResource(
@@ -69,7 +69,7 @@ public class BusinessTeamAdapter extends RecyclerView.Adapter<BusinessTeamAdapte
         boolean onShift = item.isOnShift();
         String statusText = item.getStatus() != null && !item.getStatus().isEmpty()
                 ? item.getStatus()
-                : (onShift ? "On Shift" : "Scheduled");
+                : context.getString(onShift ? R.string.biz_staff_status_on_shift : R.string.biz_staff_status_scheduled);
         holder.tvStaffStatus.setText(statusText);
         holder.tvStaffStatus.setBackgroundResource(
                 onShift ? R.drawable.bg_biz_badge_success : R.drawable.bg_profile_pill_tag

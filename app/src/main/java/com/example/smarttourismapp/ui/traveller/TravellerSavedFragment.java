@@ -33,6 +33,7 @@ import com.example.smarttourismapp.model.SavedPlace;
 import com.example.smarttourismapp.ui.adapters.SavedFilterChipAdapter;
 import com.example.smarttourismapp.ui.adapters.SavedPlaceAdapter;
 import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
+import com.example.smarttourismapp.ui.notifications.NotificationBadge;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 
@@ -206,6 +207,7 @@ public class TravellerSavedFragment extends Fragment {
         rvSavedPlaces.setAdapter(placeAdapter);
 
         btnNotification.setOnClickListener(v -> openNotifications());
+        NotificationBadge.bind(this, view);
         btnExploreEmpty.setOnClickListener(v -> {
             if (getActivity() instanceof TravellerMainActivity) {
                 ((TravellerMainActivity) getActivity()).openExploreTab();
@@ -245,6 +247,7 @@ public class TravellerSavedFragment extends Fragment {
             refreshSavedData();
             fetchFavoritesFromServer(false);
         }
+        NotificationBadge.refresh(false);
     }
 
     @Override

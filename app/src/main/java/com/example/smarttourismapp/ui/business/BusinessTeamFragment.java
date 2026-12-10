@@ -146,27 +146,28 @@ public class BusinessTeamFragment extends Fragment {
     private void showStaffDetail(BusinessTeamDto.StaffMemberDto member) {
         List<String> details = new ArrayList<>();
         if (member.getShiftTime() != null && !member.getShiftTime().isEmpty()) {
-            details.add("Shift: " + member.getShiftTime());
+            details.add(getString(R.string.biz_detail_shift, member.getShiftTime()));
         }
         if (member.getPermissions() != null && !member.getPermissions().isEmpty()) {
-            details.add("Permissions: " + member.getPermissions());
+            details.add(getString(R.string.biz_detail_permissions, member.getPermissions()));
         }
         if (member.getPhone() != null && !member.getPhone().isEmpty()) {
-            details.add("Contact: " + member.getPhone());
+            details.add(getString(R.string.biz_detail_contact, member.getPhone()));
         }
         if (member.getEmail() != null && !member.getEmail().isEmpty()) {
-            details.add("Email: " + member.getEmail());
+            details.add(getString(R.string.biz_detail_email, member.getEmail()));
         }
 
-        String roleLine = (member.getRole() != null ? member.getRole() : "Staff")
-                + " • "
-                + (member.getBranchName() != null ? member.getBranchName() : "Main Branch");
+        String roleLine = getString(
+                R.string.fmt_bullet_pair,
+                member.getRole() != null ? member.getRole() : getString(R.string.biz_staff_role_fallback),
+                member.getBranchName() != null ? member.getBranchName() : getString(R.string.biz_main_branch));
 
         BusinessModernDialog.showInfoDialog(
                 requireContext(),
                 R.drawable.ic_biz_group,
                 getString(R.string.biz_dialog_staff_eyebrow),
-                member.getName() != null ? member.getName() : "Staff Member",
+                member.getName() != null ? member.getName() : getString(R.string.biz_staff_member_fallback),
                 roleLine,
                 details.toArray(new String[0]),
                 getString(R.string.common_close),

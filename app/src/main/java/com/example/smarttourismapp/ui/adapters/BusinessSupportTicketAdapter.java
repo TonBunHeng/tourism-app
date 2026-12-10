@@ -53,9 +53,9 @@ public class BusinessSupportTicketAdapter extends RecyclerView.Adapter<BusinessS
 
         String category = item.getCategory() != null && !item.getCategory().isEmpty()
                 ? item.getCategory()
-                : "Support";
-        holder.tvTicketCode.setText("#" + item.getTicketCode() + " • " + category);
-        holder.tvTicketSubject.setText(item.getSubject() != null ? item.getSubject() : "Support Ticket");
+                : context.getString(R.string.biz_ticket_category_fallback);
+        holder.tvTicketCode.setText(context.getString(R.string.biz_ticket_code_fmt, item.getTicketCode(), category));
+        holder.tvTicketSubject.setText(item.getSubject() != null ? item.getSubject() : context.getString(R.string.biz_support_ticket_fallback));
         holder.tvTicketMessage.setText(item.getMessage() != null ? item.getMessage() : "");
 
         String status = item.getStatus();
@@ -72,11 +72,11 @@ public class BusinessSupportTicketAdapter extends RecyclerView.Adapter<BusinessS
 
         String date = item.getCreatedAt() != null && !item.getCreatedAt().isEmpty()
                 ? item.getCreatedAt()
-                : "Recent";
+                : context.getString(R.string.biz_recent);
         if (date.length() >= 10 && date.contains("T")) {
             date = date.substring(0, 10);
         }
-        holder.tvTicketDate.setText(date + " • SLA: " + item.getResponseSla());
+        holder.tvTicketDate.setText(context.getString(R.string.biz_ticket_date_sla, date, item.getResponseSla()));
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {

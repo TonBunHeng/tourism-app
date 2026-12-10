@@ -60,6 +60,16 @@ public class TravellerMainActivity extends AppCompatActivity {
     private Fragment tripsFragment;
     private Fragment profileFragment;
 
+    /** Floating AI chat button shown over every traveller screen except the chat. */
+    @Nullable
+    private View fabAiChat;
+    private boolean imeVisible;
+    /** True while the button is tucked away because the user is scrolling. */
+    private boolean aiChatHiddenForScroll;
+    /** Scroll events right after a screen change are scroll restoration, not the user. */
+    private long aiChatScrollIgnoreUntilMs;
+    private final Runnable showAiChatAfterScroll = () -> setAiChatScrollHidden(false);
+
     private int activeTab = TAB_HOME;
     private int previousTab = TAB_HOME;
 
@@ -92,6 +102,8 @@ public class TravellerMainActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(rootMain, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+            imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
+            updateAiChatButton();
             boolean isChatFullscreen = activeTab == TAB_CHAT
                     && getSupportFragmentManager().getBackStackEntryCount() == 0;
             int bottomInset = Math.max(systemBars.bottom, ime.bottom);
@@ -125,6 +137,7 @@ public class TravellerMainActivity extends AppCompatActivity {
         });
 
         bindViews();
+        setupAiChatButton();
         NetworkStatusBannerHelper.attach(this, findViewById(R.id.networkStatusBanner), null);
         initFragments(savedInstanceState);
         setupBottomNavigation();
@@ -320,6 +333,81 @@ public class TravellerMainActivity extends AppCompatActivity {
         updateBottomBarVisibility();
     }
 
+    private void setupAiChatButton() {
+        fabAiChat = findViewById(R.id.fabAiChat);
+        if (fabAiChat == null) {
+            return;
+        }
+        fabAiChat.setOnClickListener(v -> openChatTab());
+        // Any scroll (lists, the Home feed) tucks the button away; it returns once scrolling stops.
+        rootMain.getViewTreeObserver().addOnScrollChangedListener(this::onAnyScroll);
+        // Every screen change in the host container re-checks where the button belongs.
+        getSupportFragmentManager().registerFragmentLifecycleCallbacks(
+                new FragmentManager.FragmentLifecycleCallbacks() {
+                    @Override
+                    public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
+                        if (f.getId() == R.id.navHostFragment) {
+                            updateAiChatButton();
+                        }
+                    }
+                }, false);
+        updateAiChatButton();
+    }
+
+    /**
+     * The AI chat button belongs to the Home, Explore, Trips and Profile tabs only: not on Map,
+     * the chat itself or any screen opened from a tab, and not while the keyboard is open.
+     */
+    private void updateAiChatButton() {
+        if (fabAiChat == null) {
+            return;
+        }
+        Fragment screen = getSupportFragmentManager().findFragmentById(R.id.navHostFragment);
+        boolean onTabRoot = screen != null
+                && (screen == homeFragment
+                || screen == exploreFragment
+                || screen == tripsFragment
+                || screen == profileFragment);
+        boolean show = onTabRoot && !imeVisible;
+        if (show && fabAiChat.getVisibility() == View.GONE) {
+            // Just arrived on a tab: start fully shown and ignore its scroll restoration.
+            fabAiChat.removeCallbacks(showAiChatAfterScroll);
+            aiChatHiddenForScroll = false;
+            fabAiChat.animate().cancel();
+            fabAiChat.setAlpha(1f);
+            fabAiChat.setScaleX(1f);
+            fabAiChat.setScaleY(1f);
+            aiChatScrollIgnoreUntilMs = android.os.SystemClock.uptimeMillis() + 400;
+        }
+        fabAiChat.setVisibility(show ? View.VISIBLE : View.GONE);
+    }
+
+    private void onAnyScroll() {
+        if (fabAiChat == null || fabAiChat.getVisibility() == View.GONE
+                || android.os.SystemClock.uptimeMillis() < aiChatScrollIgnoreUntilMs) {
+            return;
+        }
+        setAiChatScrollHidden(true);
+        fabAiChat.removeCallbacks(showAiChatAfterScroll);
+        fabAiChat.postDelayed(showAiChatAfterScroll, 700);
+    }
+
+    private void setAiChatScrollHidden(boolean hidden) {
+        View fab = fabAiChat;
+        if (fab == null || hidden == aiChatHiddenForScroll || fab.getVisibility() == View.GONE) {
+            return;
+        }
+        aiChatHiddenForScroll = hidden;
+        fab.animate().cancel();
+        if (hidden) {
+            fab.setClickable(false);
+            fab.animate().alpha(0f).scaleX(0.6f).scaleY(0.6f).setDuration(150).start();
+        } else {
+            fab.setClickable(true);
+            fab.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(180).start();
+        }
+    }
+
     private void updateBottomBarVisibility() {
         boolean showBar = activeTab != TAB_CHAT;
         if (bottomNavBar != null) {
@@ -340,6 +428,7 @@ public class TravellerMainActivity extends AppCompatActivity {
         if (rootMain != null) {
             ViewCompat.requestApplyInsets(rootMain);
         }
+        updateAiChatButton();
     }
 
     private Fragment getFragmentForTab(int tab) {

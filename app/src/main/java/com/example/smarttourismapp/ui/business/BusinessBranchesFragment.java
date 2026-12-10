@@ -79,7 +79,7 @@ public class BusinessBranchesFragment extends Fragment {
                     if (granted) {
                         launchCameraCapture();
                     } else if (getContext() != null) {
-                        Toast.makeText(getContext(), "Camera permission is required to take a photo.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getContext(), R.string.biz_photo_camera_permission, Toast.LENGTH_SHORT).show();
                     }
                 }
         );
@@ -188,8 +188,8 @@ public class BusinessBranchesFragment extends Fragment {
         rvBranches.setVisibility(empty ? View.GONE : View.VISIBLE);
         layoutEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
         if (tvCountBadge != null) {
-            tvCountBadge.setText(String.format(Locale.US, "%d %s", branches.size(),
-                    branches.size() == 1 ? "Branch" : "Branches"));
+            tvCountBadge.setText(getResources().getQuantityString(
+                    R.plurals.biz_branch_count, branches.size(), branches.size()));
         }
     }
 
@@ -197,24 +197,28 @@ public class BusinessBranchesFragment extends Fragment {
         List<String> details = new ArrayList<>();
         if (branch.getManagerName() != null && !branch.getManagerName().isEmpty()) {
             String staffInfo = branch.getStaffCount() > 0
-                    ? " (" + branch.getStaffCount() + " staff)"
+                    ? getResources().getQuantityString(
+                            R.plurals.biz_branch_staff_suffix, branch.getStaffCount(), branch.getStaffCount())
                     : "";
-            details.add((branch.isWarehouse() ? "Lead: " : "Manager: ") + branch.getManagerName() + staffInfo);
+            details.add(getString(
+                    branch.isWarehouse() ? R.string.biz_branch_lead_fmt : R.string.biz_branch_manager_fmt,
+                    branch.getManagerName()) + staffInfo);
         }
         if (branch.getAddress() != null && !branch.getAddress().isEmpty()) {
-            details.add("Address: " + branch.getAddress());
+            details.add(getString(R.string.biz_detail_address, branch.getAddress()));
         }
         if (branch.getOperatingHours() != null && !branch.getOperatingHours().isEmpty()) {
-            details.add("Hours: " + branch.getOperatingHours());
+            details.add(getString(R.string.biz_branch_hours_fmt, branch.getOperatingHours()));
         }
         if (branch.getPhone() != null && !branch.getPhone().isEmpty()) {
-            details.add("Phone: " + branch.getPhone());
+            details.add(getString(R.string.biz_detail_phone, branch.getPhone()));
         }
         if (branch.getRating() > 0) {
-            details.add(String.format(Locale.US, "Rating: %.1f★ across %d reviews",
-                    branch.getRating(), branch.getReviewCount()));
+            details.add(getResources().getQuantityString(R.plurals.biz_branch_rating_detail,
+                    branch.getReviewCount(), branch.getRating(), branch.getReviewCount()));
         } else if (branch.getPendingQueueCount() > 0) {
-            details.add("Pending Queue: " + branch.getPendingQueueCount() + " packed orders");
+            details.add(getResources().getQuantityString(R.plurals.biz_branch_pending_queue,
+                    branch.getPendingQueueCount(), branch.getPendingQueueCount()));
         }
 
         boolean openReviews = !branch.isWarehouse();
@@ -222,10 +226,10 @@ public class BusinessBranchesFragment extends Fragment {
                 requireContext(),
                 branch.isWarehouse() ? R.drawable.ic_biz_layers : R.drawable.ic_biz_store,
                 getString(R.string.biz_dialog_branch_eyebrow),
-                branch.getName() != null ? branch.getName() : "Branch",
+                branch.getName() != null ? branch.getName() : getString(R.string.biz_branch_fallback),
                 branch.getDescription() != null && !branch.getDescription().isEmpty()
                         ? branch.getDescription()
-                        : "Business location connected to your owner workspace.",
+                        : getString(R.string.biz_branch_desc_fallback),
                 details.toArray(new String[0]),
                 openReviews ? getString(R.string.common_open_reviews) : getString(R.string.common_open_dashboard),
                 () -> {
@@ -244,15 +248,20 @@ public class BusinessBranchesFragment extends Fragment {
 
     private void startImagePickerForBranch(BusinessBranchDto branch) {
         pendingUploadBranch = branch;
-        String[] options = new String[]{"Take Photo with Camera", "Choose from Gallery"};
+        String[] options = new String[]{
+                getString(R.string.biz_photo_take_camera),
+                getString(R.string.biz_photo_choose_gallery)
+        };
         String[] subs = new String[]{
-                "Capture a new photo of " + (branch.getName() != null ? branch.getName() : "this location"),
-                "Select an existing photo from your device"
+                getString(R.string.biz_branch_photo_capture_sub, branch.getName() != null
+                        ? branch.getName()
+                        : getString(R.string.biz_branch_this_location)),
+                getString(R.string.biz_branch_photo_gallery_sub)
         };
         BusinessModernDialog.showSingleChoiceSheet(
                 requireContext(),
-                "Upload Location Photo",
-                "Update cover photo via Multipart Upload",
+                getString(R.string.biz_branch_photo_title),
+                getString(R.string.biz_branch_photo_sub),
                 options,
                 subs,
                 1,
@@ -286,7 +295,7 @@ public class BusinessBranchesFragment extends Fragment {
             pendingCameraUri = MultipartImageHelper.createCameraImageUri(requireContext(), "branch_photo");
             takePictureLauncher.launch(pendingCameraUri);
         } catch (IOException e) {
-            Toast.makeText(requireContext(), "Unable to open camera", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.biz_photo_camera_unavailable, Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -307,7 +316,7 @@ public class BusinessBranchesFragment extends Fragment {
                     }
                     if (compressed == null) {
                         progressBar.setVisibility(View.GONE);
-                        Toast.makeText(requireContext(), "Could not prepare selected image", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(requireContext(), R.string.biz_photo_prepare_failed, Toast.LENGTH_SHORT).show();
                         return;
                     }
                     uploadBranchImage(targetBranch, compressed);
@@ -333,7 +342,7 @@ public class BusinessBranchesFragment extends Fragment {
                             targetBranch.setCoverImageUrl(compressed.getAbsolutePath());
                         }
                         bindBranches();
-                        Toast.makeText(requireContext(), "Location photo uploaded", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(requireContext(), R.string.biz_branch_photo_uploaded, Toast.LENGTH_SHORT).show();
                     }
 
                     @Override
