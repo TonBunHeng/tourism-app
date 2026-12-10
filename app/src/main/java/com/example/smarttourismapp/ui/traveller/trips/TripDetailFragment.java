@@ -1,11 +1,18 @@
 package com.example.smarttourismapp.ui.traveller.trips;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.remote.ApiClient;
@@ -15,13 +22,14 @@ import com.example.smarttourismapp.ui.traveller.base.JsonDetailFragment;
 import com.example.smarttourismapp.ui.traveller.base.Pickers;
 import com.example.smarttourismapp.ui.traveller.base.TravellerNav;
 import com.example.smarttourismapp.ui.traveller.base.UiKit;
+import com.example.smarttourismapp.utils.DateText;
 import com.example.smarttourismapp.utils.Json;
-import com.google.android.material.button.MaterialButton;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -57,58 +65,6 @@ public class TripDetailFragment extends JsonDetailFragment {
         return ApiClient.getTravelApi().getTrip(argId());
     }
 
-    @Override
-    protected void render(@NonNull JsonObject t) {
-        trip = t;
-        Context c = requireContext();
-        setHeaderSubtitle(Json.str(t, "title"));
-        setHeaderAction(getString(R.string.tp_edit), v -> TravellerNav.push(this, TripFormFragment.edit(t)));
-
-        LinearLayout main = UiKit.card(c);
-        String status = Json.str(t, "status");
-        LinearLayout pills = UiKit.pillRow(c);
-        UiKit.addPill(pills, TripUi.statusLabel(c, status), UiKit.toneFor(status));
-        main.addView(pills);
-        main.addView(UiKit.title(c, Json.str(t, "title")));
-        main.addView(UiKit.caption(c, TripUi.dateRange(c, t)));
-        main.addView(UiKit.caption(c, TripUi.summary(c, t)));
-        double budget = Json.num(t, "budget");
-        double planned = plannedCost(t);
-        if (budget > 0) {
-            UiKit.addInfo(main, getString(R.string.tp_budget), Json.money(budget, Json.str(t, "currency")));
-        }
-        if (planned > 0) {
-            UiKit.addInfo(main, getString(R.string.tp_planned_cost), Json.money(planned, Json.str(t, "currency")));
-        }
-        String notes = Json.str(t, "notes");
-        if (!notes.isEmpty()) {
-            main.addView(UiKit.divider(c));
-            main.addView(UiKit.body(c, notes));
-        }
-        content.addView(main);
-
-        groupStops(t);
-        if (days.isEmpty()) {
-            LinearLayout empty = UiKit.card(c);
-            empty.addView(UiKit.sectionTitle(c, getString(R.string.tp_itinerary)));
-            empty.addView(UiKit.body(c, getString(R.string.tp_itinerary_empty)));
-            content.addView(empty);
-        }
-        for (Map.Entry<Integer, List<JsonObject>> day : days.entrySet()) {
-            content.addView(dayCard(c, day.getKey(), day.getValue()));
-        }
-
-        MaterialButton duplicate = UiKit.button(c, getString(R.string.tp_duplicate), false);
-        duplicate.setOnClickListener(v -> duplicate());
-        content.addView(duplicate);
-        MaterialButton delete = UiKit.dangerButton(c, getString(R.string.tp_delete));
-        delete.setOnClickListener(v -> Pickers.confirm(c, getString(R.string.tp_delete_title),
-                getString(R.string.tp_delete_message), getString(R.string.dc_delete), true, this::deleteTrip));
-        content.addView(delete);
-
-        setPrimary(getString(R.string.tp_add_stop), v -> StopDialog.show(this, nextDay(), this::addStop));
-    }
-
     private double plannedCost(JsonObject t) {
         double sum = 0;
         for (JsonObject s : Json.list(t, "itineraries")) {
@@ -137,58 +93,402 @@ public class TripDetailFragment extends JsonDetailFragment {
         return days.isEmpty() ? 1 : ((TreeMap<Integer, List<JsonObject>>) days).lastKey();
     }
 
-    private LinearLayout dayCard(Context c, int day, List<JsonObject> stops) {
+    @Override
+    protected void render(@NonNull JsonObject t) {
+        trip = t;
+        Context c = requireContext();
+        setHeaderSubtitle(null);
+        setHeaderAction(getString(R.string.tp_edit), v -> TravellerNav.push(this, TripFormFragment.edit(t)));
+        String currency = Json.str(t, "currency");
+
+        String cover = Json.str(t, "cover_image");
+        boolean hasCover = !cover.isEmpty();
+        if (hasCover) {
+            content.addView(UiKit.heroImage(c, cover, 170));
+        }
+        groupStops(t);
+        content.addView(summaryCard(c, t, hasCover));
+
+        double budget = Json.num(t, "budget");
+        double planned = plannedCost(t);
+        if (budget > 0 || planned > 0) {
+            content.addView(UiKit.groupLabel(c, getString(R.string.tp_budget), true));
+            content.addView(budgetCard(c, budget, planned, currency));
+        }
+
+        String notes = Json.str(t, "notes");
+        if (!notes.isEmpty()) {
+            content.addView(UiKit.groupLabel(c, getString(R.string.tp_field_notes), true));
+            LinearLayout card = UiKit.groupCard(c);
+            int pad = UiKit.dp(c, 16);
+            card.setPadding(pad, UiKit.dp(c, 14), pad, UiKit.dp(c, 14));
+            TextView body = UiKit.text(c, notes, 14f, R.color.traveller_text_dark, false);
+            body.setLineSpacing(0, 1.15f);
+            card.addView(body);
+            content.addView(card);
+        }
+
+        content.addView(UiKit.groupLabel(c, getString(R.string.tp_itinerary), true));
+        if (days.isEmpty()) {
+            content.addView(emptyItinerary(c));
+        }
+        boolean firstDay = true;
+        for (Map.Entry<Integer, List<JsonObject>> day : days.entrySet()) {
+            content.addView(dayHeader(c, t, day.getKey(), day.getValue().size(), firstDay));
+            content.addView(dayCard(c, day.getValue(), currency));
+            firstDay = false;
+        }
+
+        content.addView(UiKit.groupLabel(c, getString(R.string.ix_trip_manage), true));
+        LinearLayout manage = UiKit.groupCard(c);
+        LinearLayout dup = UiKit.iconRow(c, R.drawable.ic_chat_copy, getString(R.string.tp_duplicate),
+                getString(R.string.ix_trip_duplicate_sub), false);
+        dup.addView(UiKit.chevron(c));
+        UiKit.makeTappable(dup, v -> duplicate());
+        manage.addView(dup);
+        manage.addView(UiKit.groupDivider(c));
+        LinearLayout del = UiKit.iconRow(c, R.drawable.ic_chat_trash, getString(R.string.tp_delete),
+                getString(R.string.tp_delete_message), true);
+        ((TextView) ((LinearLayout) del.getChildAt(1)).getChildAt(0))
+                .setTextColor(ContextCompat.getColor(c, R.color.app_danger));
+        del.addView(UiKit.chevron(c));
+        UiKit.makeTappable(del, v -> Pickers.confirm(c, getString(R.string.tp_delete_title),
+                getString(R.string.tp_delete_message), getString(R.string.dc_delete), true, this::deleteTrip));
+        manage.addView(del);
+        content.addView(manage);
+
+        setPrimary(getString(R.string.tp_add_stop), v -> StopDialog.show(this, nextDay(), this::addStop));
+    }
+
+    /** Status, name, where and when, then days / stops / travellers as tiles. */
+    private View summaryCard(Context c, JsonObject t, boolean overCover) {
         LinearLayout card = UiKit.card(c);
-        card.addView(UiKit.sectionTitle(c, getString(R.string.dc_day_number, day)));
-        for (int i = 0; i < stops.size(); i++) {
-            JsonObject s = stops.get(i);
-            if (i > 0) {
-                card.addView(UiKit.divider(c));
+        LinearLayout.LayoutParams clp = (LinearLayout.LayoutParams) card.getLayoutParams();
+        clp.bottomMargin = 0;
+        if (overCover) {
+            clp.topMargin = -UiKit.dp(c, 44);
+            clp.setMarginStart(UiKit.dp(c, 10));
+            clp.setMarginEnd(UiKit.dp(c, 10));
+            card.setElevation(UiKit.dp(c, 3));
+        }
+        int pad = UiKit.dp(c, 18);
+        card.setPadding(pad, pad, pad, pad);
+
+        String status = Json.str(t, "status");
+        if (!status.isEmpty()) {
+            LinearLayout pills = UiKit.pillRow(c);
+            UiKit.addPill(pills, TripUi.statusLabel(c, status), UiKit.toneFor(status));
+            card.addView(pills);
+        }
+        TextView title = UiKit.text(c, Json.str(t, "title"), 20f, R.color.traveller_text_dark, true);
+        title.setPadding(0, UiKit.dp(c, status.isEmpty() ? 0 : 8), 0, 0);
+        card.addView(title);
+        String destination = Json.str(t, "destination");
+        if (!destination.isEmpty()) {
+            card.addView(iconText(c, R.drawable.ic_location_pin, destination));
+        }
+        String dates = TripUi.formatDates(c, Json.date(Json.str(t, "start_date")), Json.date(Json.str(t, "end_date")));
+        if (!dates.isEmpty()) {
+            card.addView(iconText(c, R.drawable.ic_calendar, dates));
+        }
+
+        LinearLayout stats = new LinearLayout(c);
+        stats.setOrientation(LinearLayout.HORIZONTAL);
+        stats.setBackground(UiKit.rounded(c, R.color.app_surface_subtle, 14));
+        int sp = UiKit.dp(c, 12);
+        stats.setPadding(sp, sp, sp, sp);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = UiKit.dp(c, 16);
+        stats.setLayoutParams(slp);
+        int stopCount = 0;
+        for (List<JsonObject> l : days.values()) {
+            stopCount += l.size();
+        }
+        addStat(stats, Math.max(1, Json.integer(t, "duration_days")), getString(R.string.ix_trip_days));
+        addStat(stats, stopCount, getString(R.string.ix_trip_stops));
+        addStat(stats, Math.max(1, Json.integer(t, "travelers")), getString(R.string.ix_trip_travellers));
+        card.addView(stats);
+        return card;
+    }
+
+    private void addStat(LinearLayout row, int value, String label) {
+        Context c = row.getContext();
+        LinearLayout tile = new LinearLayout(c);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setGravity(Gravity.CENTER_HORIZONTAL);
+        TextView v = UiKit.text(c, String.format(Locale.getDefault(), "%d", value), 18f, R.color.traveller_navy, true);
+        v.setGravity(Gravity.CENTER);
+        tile.addView(v);
+        TextView l = UiKit.text(c, label, 11.5f, R.color.traveller_text_hint, false);
+        l.setGravity(Gravity.CENTER);
+        tile.addView(l);
+        tile.setContentDescription(value + " " + label);
+        row.addView(tile, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+    }
+
+    private View iconText(Context c, int icon, CharSequence text) {
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, UiKit.dp(c, 6), 0, 0);
+        ImageView iv = new ImageView(c);
+        iv.setImageResource(icon);
+        iv.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, R.color.traveller_text_hint)));
+        row.addView(iv, new LinearLayout.LayoutParams(UiKit.dp(c, 15), UiKit.dp(c, 15)));
+        TextView tv = UiKit.text(c, text, 13.5f, R.color.traveller_text_hint, false);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lp.setMarginStart(UiKit.dp(c, 6));
+        row.addView(tv, lp);
+        return row;
+    }
+
+    /** Planned spending against the budget, with a bar that turns red past it. */
+    private View budgetCard(Context c, double budget, double planned, String currency) {
+        LinearLayout card = UiKit.groupCard(c);
+        int pad = UiKit.dp(c, 16);
+        card.setPadding(pad, UiKit.dp(c, 14), pad, UiKit.dp(c, 16));
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setBaselineAligned(false);
+        row.addView(money(c, getString(R.string.tp_planned_cost), Json.money(planned, currency), false),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (budget > 0) {
+            row.addView(money(c, getString(R.string.tp_budget), Json.money(budget, currency), true),
+                    new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        card.addView(row);
+        if (budget > 0) {
+            boolean over = planned > budget;
+            LinearLayout track = new LinearLayout(c);
+            track.setOrientation(LinearLayout.HORIZONTAL);
+            track.setBackground(UiKit.rounded(c, R.color.app_surface_subtle, 4));
+            track.setWeightSum(1000);
+            int filled = (int) Math.round(Math.min(1, planned / budget) * 1000);
+            if (filled > 0) {
+                View fill = new View(c);
+                fill.setBackground(UiKit.rounded(c, over ? R.color.app_danger : R.color.traveller_navy, 4));
+                track.addView(fill, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, filled));
             }
-            String time = Json.str(s, "time_slot");
-            card.addView(UiKit.text(c, (time.isEmpty() ? "" : time + "  ") + Json.str(s, "activity"),
-                    14f, R.color.traveller_text_dark, true));
-            JsonObject place = Json.obj(s, "place");
-            int minutes = Json.integer(s, "duration_minutes");
-            double cost = Json.num(s, "estimated_cost");
-            String meta = join(Json.str(place, "name"),
-                    minutes > 0 ? getString(R.string.dc_minutes, minutes) : "",
-                    cost > 0 ? Json.money(cost, Json.str(trip, "currency")) : "");
-            if (!meta.isEmpty()) {
-                card.addView(UiKit.caption(c, meta));
-            }
-            String notes = Json.str(s, "notes");
-            if (!notes.isEmpty()) {
-                card.addView(UiKit.body(c, notes));
-            }
-            card.addView(stopActions(c, stops, i));
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(c, 8));
+            tlp.topMargin = UiKit.dp(c, 14);
+            card.addView(track, tlp);
+            String caption = over
+                    ? getString(R.string.ix_trip_over, Json.money(planned - budget, currency))
+                    : getString(R.string.ix_trip_left, Json.money(budget - planned, currency));
+            TextView cap = UiKit.text(c, caption, 12.5f, over ? R.color.app_danger : R.color.traveller_text_hint, over);
+            cap.setPadding(0, UiKit.dp(c, 8), 0, 0);
+            card.addView(cap);
         }
         return card;
     }
 
-    private LinearLayout stopActions(Context c, List<JsonObject> stops, int index) {
+    private View money(Context c, String label, String value, boolean end) {
+        LinearLayout box = new LinearLayout(c);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(end ? Gravity.END : Gravity.START);
+        box.addView(UiKit.text(c, label, 12f, R.color.traveller_text_hint, false));
+        TextView v = UiKit.text(c, value, 18f, R.color.traveller_text_dark, true);
+        v.setPadding(0, UiKit.dp(c, 2), 0, 0);
+        box.addView(v);
+        return box;
+    }
+
+    private View emptyItinerary(Context c) {
+        LinearLayout card = UiKit.groupCard(c);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        int pad = UiKit.dp(c, 22);
+        card.setPadding(pad, UiKit.dp(c, 26), pad, UiKit.dp(c, 26));
+        card.addView(UiKit.iconCircle(c, R.drawable.ic_calendar, 52, false));
+        TextView title = UiKit.text(c, getString(R.string.ix_trip_empty_title), 15.5f, R.color.traveller_text_dark, true);
+        title.setGravity(Gravity.CENTER);
+        title.setPadding(0, UiKit.dp(c, 12), 0, 0);
+        card.addView(title);
+        TextView msg = UiKit.text(c, getString(R.string.tp_itinerary_empty), 13f, R.color.traveller_text_hint, false);
+        msg.setGravity(Gravity.CENTER);
+        msg.setPadding(0, UiKit.dp(c, 4), 0, 0);
+        card.addView(msg);
+        return card;
+    }
+
+    /** "Day 1" badge, the calendar date of that day when the trip has a start, and the stop count. */
+    private View dayHeader(Context c, JsonObject t, int day, int stops, boolean first) {
         LinearLayout row = new LinearLayout(c);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.END);
-        if (index > 0) {
-            row.addView(action(c, getString(R.string.tp_move_up), R.color.app_dialog_accent, v -> move(stops, index, index - 1)));
-        }
-        if (index < stops.size() - 1) {
-            row.addView(action(c, getString(R.string.tp_move_down), R.color.app_dialog_accent, v -> move(stops, index, index + 1)));
-        }
-        long stopId = Json.id(stops.get(index));
-        row.addView(action(c, getString(R.string.tp_remove), R.color.app_danger, v -> Pickers.confirm(c,
-                getString(R.string.tp_remove_title), getString(R.string.tp_remove_message),
-                getString(R.string.tp_remove), true, () -> run(ApiClient.getTravelApi().deleteItinerary(argId(), stopId), null))));
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = UiKit.dp(c, first ? 0 : 18);
+        lp.bottomMargin = UiKit.dp(c, 10);
+        row.setLayoutParams(lp);
+        TextView badge = UiKit.text(c, getString(R.string.dc_day_number, day), 12.5f, android.R.color.white, true);
+        badge.setBackground(UiKit.rounded(c, R.color.traveller_navy, 10));
+        badge.setPadding(UiKit.dp(c, 10), UiKit.dp(c, 4), UiKit.dp(c, 10), UiKit.dp(c, 4));
+        row.addView(badge);
+        String start = Json.date(Json.str(t, "start_date"));
+        String date = start.isEmpty() ? "" : DateText.dayAndTime(c, Pickers.plusDays(start, day - 1), null);
+        TextView d = UiKit.text(c, date, 13.5f, R.color.traveller_text_dark, true);
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        dlp.setMarginStart(UiKit.dp(c, 10));
+        row.addView(d, dlp);
+        row.addView(UiKit.text(c, getResources().getQuantityString(R.plurals.tp_stops, stops, stops),
+                12f, R.color.traveller_text_hint, false));
         return row;
     }
 
-    private TextView action(Context c, String label, int colorRes, android.view.View.OnClickListener l) {
-        TextView tv = UiKit.text(c, label, 12.5f, colorRes, true);
-        int p = UiKit.dp(c, 8);
-        tv.setPadding(p, p, p, UiKit.dp(c, 2));
-        tv.setOnClickListener(l);
-        return tv;
+    /** The day's stops as a timeline: time and a dot on the left, the stop and its actions on the right. */
+    private View dayCard(Context c, List<JsonObject> stops, String currency) {
+        LinearLayout card = UiKit.groupCard(c);
+        card.setPadding(0, UiKit.dp(c, 6), 0, UiKit.dp(c, 6));
+        for (int i = 0; i < stops.size(); i++) {
+            card.addView(stopRow(c, stops, i, currency));
+        }
+        return card;
+    }
+
+    private View stopRow(Context c, List<JsonObject> stops, int index, String currency) {
+        JsonObject s = stops.get(index);
+        boolean first = index == 0;
+        boolean last = index == stops.size() - 1;
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setBaselineAligned(false);
+        row.setPadding(UiKit.dp(c, 12), 0, UiKit.dp(c, 8), 0);
+
+        // Time column, only when some stop that day has a time.
+        if (anyTime(stops)) {
+            String time = Json.str(s, "time_slot");
+            TextView tv = UiKit.text(c, time.isEmpty() ? "" : DateText.dayAndTime(c, null, time), 12f,
+                    R.color.traveller_navy, true);
+            tv.setGravity(Gravity.END);
+            tv.setPadding(0, UiKit.dp(c, 14), 0, 0);
+            row.addView(tv, new LinearLayout.LayoutParams(UiKit.dp(c, 58), ViewGroup.LayoutParams.WRAP_CONTENT));
+        } else {
+            row.setPadding(UiKit.dp(c, 4), 0, UiKit.dp(c, 8), 0);
+        }
+
+        // Rail: a line through a dot, broken at the ends of the day.
+        FrameLayout rail = new FrameLayout(c);
+        View line = new View(c);
+        line.setBackgroundColor(ContextCompat.getColor(c, R.color.app_divider));
+        int dotCenter = UiKit.dp(c, 23);
+        // The first stop's line starts at its dot; the last stop's line ends at its dot.
+        FrameLayout.LayoutParams llp = new FrameLayout.LayoutParams(UiKit.dp(c, 2),
+                last ? dotCenter : ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+        llp.topMargin = first ? dotCenter : 0;
+        if (!(first && last)) {
+            rail.addView(line, llp);
+        }
+        View dot = new View(c);
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.OVAL);
+        d.setColor(ContextCompat.getColor(c, R.color.traveller_card_bg));
+        d.setStroke(UiKit.dp(c, 3), ContextCompat.getColor(c, R.color.traveller_navy));
+        dot.setBackground(d);
+        FrameLayout.LayoutParams dlp = new FrameLayout.LayoutParams(UiKit.dp(c, 14), UiKit.dp(c, 14),
+                Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+        dlp.topMargin = UiKit.dp(c, 16);
+        rail.addView(dot, dlp);
+        rail.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(UiKit.dp(c, 30), ViewGroup.LayoutParams.MATCH_PARENT);
+        row.addView(rail, rlp);
+
+        // Stop.
+        LinearLayout body = new LinearLayout(c);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(0, UiKit.dp(c, 12), 0, UiKit.dp(c, 6));
+        body.addView(UiKit.text(c, Json.str(s, "activity"), 14.5f, R.color.traveller_text_dark, true));
+        JsonObject place = Json.obj(s, "place");
+        String placeName = Json.str(place, "name");
+        if (!placeName.isEmpty()) {
+            body.addView(iconText(c, R.drawable.ic_location_pin, placeName));
+        }
+        int minutes = Json.integer(s, "duration_minutes");
+        double cost = Json.num(s, "estimated_cost");
+        if (minutes > 0 || cost > 0) {
+            LinearLayout pills = UiKit.pillRow(c);
+            if (minutes > 0) {
+                UiKit.addPill(pills, durationLabel(minutes), UiKit.Tone.NEUTRAL);
+            }
+            if (cost > 0) {
+                UiKit.addPill(pills, Json.money(cost, currency), UiKit.Tone.INFO);
+            }
+            ((LinearLayout.LayoutParams) pills.getLayoutParams()).topMargin = UiKit.dp(c, 8);
+            body.addView(pills);
+        }
+        String notes = Json.str(s, "notes");
+        if (!notes.isEmpty()) {
+            TextView n = UiKit.text(c, notes, 13f, R.color.traveller_text_hint, false);
+            n.setPadding(0, UiKit.dp(c, 6), 0, 0);
+            body.addView(n);
+        }
+        body.addView(stopActions(c, stops, index));
+        if (!last) {
+            View rule = new View(c);
+            rule.setBackgroundColor(ContextCompat.getColor(c, R.color.app_divider));
+            LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(c, 1));
+            rp.topMargin = UiKit.dp(c, 4);
+            body.addView(rule, rp);
+        }
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        blp.setMarginStart(UiKit.dp(c, 6));
+        row.addView(body, blp);
+        return row;
+    }
+
+    private static boolean anyTime(List<JsonObject> stops) {
+        for (JsonObject s : stops) {
+            if (!Json.str(s, "time_slot").isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private String durationLabel(int minutes) {
+        if (minutes < 60) {
+            return getString(R.string.dc_minutes, minutes);
+        }
+        int h = minutes / 60;
+        int m = minutes % 60;
+        return m == 0 ? getString(R.string.ix_trip_hours, h) : getString(R.string.ix_trip_hours_minutes, h, m);
+    }
+
+    /** Small icon buttons: move up, move down, remove (with a confirmation). */
+    private LinearLayout stopActions(Context c, List<JsonObject> stops, int index) {
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        row.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (index > 0) {
+            row.addView(iconButton(c, R.drawable.ic_chevron_right, -90, R.color.traveller_navy,
+                    getString(R.string.tp_move_up), v -> move(stops, index, index - 1)));
+        }
+        if (index < stops.size() - 1) {
+            row.addView(iconButton(c, R.drawable.ic_chevron_right, 90, R.color.traveller_navy,
+                    getString(R.string.tp_move_down), v -> move(stops, index, index + 1)));
+        }
+        long stopId = Json.id(stops.get(index));
+        row.addView(iconButton(c, R.drawable.ic_chat_trash, 0, R.color.app_danger, getString(R.string.tp_remove),
+                v -> Pickers.confirm(c, getString(R.string.tp_remove_title), getString(R.string.tp_remove_message),
+                        getString(R.string.tp_remove), true,
+                        () -> run(ApiClient.getTravelApi().deleteItinerary(argId(), stopId), null))));
+        return row;
+    }
+
+    private ImageView iconButton(Context c, int icon, float rotation, int tint, String description,
+                                 View.OnClickListener l) {
+        ImageView b = new ImageView(c);
+        b.setImageResource(icon);
+        b.setRotation(rotation);
+        b.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, tint)));
+        int p = UiKit.dp(c, 9);
+        b.setPadding(p, p, p, p);
+        b.setContentDescription(description);
+        UiKit.makeTappable(b, l);
+        b.setLayoutParams(new LinearLayout.LayoutParams(UiKit.dp(c, 36), UiKit.dp(c, 36)));
+        return b;
     }
 
     private void move(List<JsonObject> stops, int from, int to) {
@@ -293,18 +593,5 @@ public class TripDetailFragment extends JsonDetailFragment {
                 ActionMessage.showError(TripDetailFragment.this, message);
             }
         });
-    }
-
-    private static String join(String... parts) {
-        StringBuilder sb = new StringBuilder();
-        for (String p : parts) {
-            if (p != null && !p.isEmpty()) {
-                if (sb.length() > 0) {
-                    sb.append(" • ");
-                }
-                sb.append(p);
-            }
-        }
-        return sb.toString();
     }
 }

@@ -14,7 +14,6 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -36,7 +35,6 @@ import com.example.smarttourismapp.ui.adapters.SavedPlaceAdapter;
 import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
 import com.example.smarttourismapp.ui.notifications.NotificationsFragment;
 import com.example.smarttourismapp.utils.KeyboardUtils;
-import com.example.smarttourismapp.utils.UserUiHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,7 +53,6 @@ public class TravellerSavedFragment extends Fragment {
     private SavedFilterChipAdapter chipAdapter;
     private SavedPlaceAdapter placeAdapter;
 
-    private ImageView ivAvatar;
     private EditText etSearch;
     private ImageButton btnClearSearch;
     private RecyclerView rvSavedPlaces;
@@ -96,7 +93,6 @@ public class TravellerSavedFragment extends Fragment {
             searchQuery = savedInstanceState.getString(STATE_QUERY, "");
         }
 
-        ivAvatar = view.findViewById(R.id.ivAvatar);
         etSearch = view.findViewById(R.id.etSearch);
         btnClearSearch = view.findViewById(R.id.btnClearSearch);
         rvSavedPlaces = view.findViewById(R.id.rvSavedPlaces);
@@ -132,11 +128,9 @@ public class TravellerSavedFragment extends Fragment {
         KeyboardUtils.setupFormKeyboardAvoidance(nestedScrollView);
 
         ImageButton btnNotification = view.findViewById(R.id.btnNotification);
-        View cardAvatar = view.findViewById(R.id.cardAvatar);
         View btnExploreEmpty = view.findViewById(R.id.btnExploreEmpty);
         RecyclerView rvSavedCategories = view.findViewById(R.id.rvSavedCategories);
 
-        UserUiHelper.bindAvatar(requireContext(), ivAvatar);
 
         if (!searchQuery.isEmpty()) {
             etSearch.setText(searchQuery);
@@ -212,20 +206,12 @@ public class TravellerSavedFragment extends Fragment {
         rvSavedPlaces.setAdapter(placeAdapter);
 
         btnNotification.setOnClickListener(v -> openNotifications());
-        cardAvatar.setOnClickListener(v -> {
-            if (getActivity() instanceof TravellerMainActivity) {
-                ((TravellerMainActivity) getActivity()).openProfileTab();
-            }
-        });
         btnExploreEmpty.setOnClickListener(v -> {
             if (getActivity() instanceof TravellerMainActivity) {
                 ((TravellerMainActivity) getActivity()).openExploreTab();
             }
         });
 
-        SessionManager.getInstance(requireContext())
-                .getUserLiveData()
-                .observe(getViewLifecycleOwner(), user -> UserUiHelper.bindAvatar(requireContext(), ivAvatar));
         SavedRepository.getInstance()
                 .getSavedPlacesLiveData()
                 .observe(getViewLifecycleOwner(), savedPlaces -> {
@@ -255,7 +241,6 @@ public class TravellerSavedFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        UserUiHelper.bindAvatar(requireContext(), ivAvatar);
         if (placeAdapter != null) {
             refreshSavedData();
             fetchFavoritesFromServer(false);

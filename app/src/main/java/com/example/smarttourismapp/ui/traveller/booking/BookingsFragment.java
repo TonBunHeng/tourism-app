@@ -10,6 +10,7 @@ import com.example.smarttourismapp.ui.traveller.base.BaseListFragment;
 import com.example.smarttourismapp.ui.traveller.base.CardItem;
 import com.example.smarttourismapp.ui.traveller.base.TravellerNav;
 import com.example.smarttourismapp.ui.traveller.base.UiKit;
+import com.example.smarttourismapp.utils.DateText;
 import com.example.smarttourismapp.utils.Json;
 import com.google.gson.JsonObject;
 
@@ -67,14 +68,17 @@ public class BookingsFragment extends BaseListFragment {
         for (JsonObject b : Json.list(JsonCall.data(body), "bookings", "data")) {
             JsonObject business = Json.obj(b, "business");
             String status = Json.str(b, "status");
-            String date = Json.date(Json.str(b, "check_in_date", "booking_date"));
-            String time = Json.str(b, "booking_time");
+            String service = Json.str(b, "service_name");
+            String businessName = Json.str(business, "name");
+            // What was booked leads; who provides it sits underneath. The reference is on the detail.
+            boolean hasService = !service.isEmpty();
             out.add(CardItem.of(Json.id(b), b)
-                    .title(Json.str(business, "name").isEmpty() ? Json.str(b, "service_name") : Json.str(business, "name"))
-                    .subtitle(Json.str(b, "booking_reference") + (Json.str(b, "service_name").isEmpty() ? "" : " • " + Json.str(b, "service_name")))
-                    .meta(date + (time.isEmpty() ? "" : " • " + time.substring(0, Math.min(5, time.length()))))
+                    .title(hasService ? service : businessName)
+                    .subtitle(hasService ? businessName : "")
+                    .meta(DateText.dayAndTime(requireContext(), Json.str(b, "check_in_date", "booking_date"), Json.str(b, "booking_time")))
+                    .metaIcon(R.drawable.ic_calendar)
                     .value(Json.money(Json.num(b, "total_price", "total_amount"), Json.str(b, "currency")))
-                    .badge(Json.humanize(status), UiKit.toneFor(status))
+                    .badge(BookingText.status(requireContext(), status), UiKit.toneFor(status))
                     .image(Json.str(business, "cover_image_url"))
                     .build());
         }

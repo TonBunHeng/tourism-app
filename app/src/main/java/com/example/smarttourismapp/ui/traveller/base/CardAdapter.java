@@ -52,6 +52,7 @@ public class CardAdapter extends RecyclerView.Adapter<CardAdapter.Holder> {
         h.title.setText(item.title);
         bindOptional(h.subtitle, item.subtitle);
         bindOptional(h.meta, item.meta);
+        bindMetaIcon(h.meta, item.metaIcon);
         bindOptional(h.value, item.value);
         if (item.meta.isEmpty() && !item.value.isEmpty()) {
             // Keep the weighted meta slot so the value stays right-aligned.
@@ -73,6 +74,22 @@ public class CardAdapter extends RecyclerView.Adapter<CardAdapter.Holder> {
             h.image.setVisibility(View.GONE);
         }
         h.itemView.setOnClickListener(v -> onClick.onClick(item));
+    }
+
+    /** Recycled views reset to no icon when the item has none. */
+    private static void bindMetaIcon(TextView tv, int icon) {
+        android.graphics.drawable.Drawable d = null;
+        if (icon != 0) {
+            d = androidx.core.content.ContextCompat.getDrawable(tv.getContext(), icon);
+            if (d != null) {
+                d = d.mutate();
+                int size = UiKit.dp(tv.getContext(), 14);
+                d.setBounds(0, 0, size, size);
+                d.setTint(tv.getCurrentTextColor());
+            }
+        }
+        tv.setCompoundDrawablesRelative(d, null, null, null);
+        tv.setCompoundDrawablePadding(d == null ? 0 : UiKit.dp(tv.getContext(), 5));
     }
 
     private static void bindOptional(TextView tv, String text) {

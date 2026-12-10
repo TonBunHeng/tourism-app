@@ -71,14 +71,12 @@ public class SavedPlaceAdapter extends RecyclerView.Adapter<SavedPlaceAdapter.Vi
         holder.tvRating.setText(String.format(Locale.US, "%.1f", item.getRating()));
         holder.tvReviewCount.setText(String.format(Locale.US, "(%s)", item.getReviewCount()));
         holder.tvCategoryTag.setText(item.getTagLabel());
-        if (item.getPrice() > 0) {
-            holder.tvPrice.setText(String.format(Locale.US, "$%d", item.getPrice()));
-            holder.tvPriceUnit.setText(item.getPriceUnit());
-            holder.tvPriceUnit.setVisibility(View.VISIBLE);
-        } else {
-            holder.tvPrice.setText("Free");
-            holder.tvPriceUnit.setVisibility(View.GONE);
-        }
+        // A place's price is its entrance fee (as on the website), not a daily rate.
+        holder.tvPrice.setText(item.getPrice() > 0
+                ? String.format(Locale.US, "$%d", item.getPrice())
+                : holder.itemView.getContext().getString(R.string.ix_free));
+        holder.tvPriceUnit.setText(R.string.ix_entry_fee);
+        holder.tvPriceUnit.setVisibility(item.getPrice() > 0 ? View.VISIBLE : View.GONE);
 
         holder.btnHeart.setImageResource(
                 item.isSaved() ? R.drawable.ic_saved_heart_filled : R.drawable.ic_saved_heart_outline

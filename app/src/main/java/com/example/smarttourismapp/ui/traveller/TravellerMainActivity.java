@@ -12,6 +12,8 @@ import android.widget.TextView;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.SystemBarStyle;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -30,6 +32,7 @@ import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.remote.RealtimeProfileManager;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.common.network.NetworkStatusBannerHelper;
+import com.example.smarttourismapp.utils.AppLock;
 
 public class TravellerMainActivity extends AppCompatActivity {
 
@@ -59,6 +62,17 @@ public class TravellerMainActivity extends AppCompatActivity {
 
     private int activeTab = TAB_HOME;
     private int previousTab = TAB_HOME;
+
+    /** App lock: the phone's screen-lock prompt; leaving it without unlocking closes the app. */
+    private final ActivityResultLauncher<Intent> unlockLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK) {
+                    AppLock.markUnlocked();
+                } else {
+                    AppLock.markLocked();
+                    finish();
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -124,12 +138,23 @@ public class TravellerMainActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         RealtimeProfileManager.getInstance(this).connect();
+        AppLock.markForeground();
+        if (AppLock.needsUnlock(this)) {
+            Intent unlock = AppLock.unlockIntent(this);
+            if (unlock != null) {
+                AppLock.setPrompting(true);
+                unlockLauncher.launch(unlock);
+            }
+        }
     }
 
     @Override
     protected void onStop() {
         super.onStop();
         RealtimeProfileManager.getInstance(this).disconnect();
+        if (!isChangingConfigurations()) {
+            AppLock.markBackground();
+        }
     }
 
     @Override

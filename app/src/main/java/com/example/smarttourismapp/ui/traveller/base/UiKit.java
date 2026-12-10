@@ -440,6 +440,125 @@ public final class UiKit {
         });
     }
 
+    // ------------------------------------------------------------------ grouped rows
+    // The Settings / Privacy & Security look built in code: a small capital label above a white
+    // card of rows, each row an icon circle, a title over its description, and an optional
+    // control on the right.
+
+    /** Small capital label above a group card. {@code spaced} adds the gap after a previous group. */
+    @NonNull
+    public static TextView groupLabel(@NonNull Context c, @NonNull CharSequence text, boolean spaced) {
+        TextView tv = text(c, text, 11.5f, R.color.notif_section_label, true);
+        tv.setAllCaps(true);
+        tv.setLetterSpacing(0.06f);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMarginStart(dp(c, 4));
+        lp.topMargin = dp(c, spaced ? 22 : 4);
+        lp.bottomMargin = dp(c, 10);
+        tv.setLayoutParams(lp);
+        return tv;
+    }
+
+    /** White rounded card holding rows; rows bring their own padding. */
+    @NonNull
+    public static LinearLayout groupCard(@NonNull Context c) {
+        LinearLayout card = new LinearLayout(c);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_profile_card);
+        card.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return card;
+    }
+
+    /** Divider between rows, starting under the text (past the icon). */
+    @NonNull
+    public static View groupDivider(@NonNull Context c) {
+        View v = new View(c);
+        v.setBackgroundColor(color(c, R.color.app_divider));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(c, 1));
+        lp.setMarginStart(dp(c, 70));
+        v.setLayoutParams(lp);
+        return v;
+    }
+
+    /**
+     * Icon circle, then title over description (description hidden when empty). Append a control
+     * (switch, value, pill) to the returned row for the right-hand side.
+     */
+    @NonNull
+    public static LinearLayout iconRow(@NonNull Context c, int icon, @NonNull CharSequence title,
+                                       @Nullable CharSequence hint, boolean danger) {
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        int pad = dp(c, 16);
+        row.setPadding(pad, dp(c, 14), pad, dp(c, 14));
+
+        android.widget.FrameLayout circle = new android.widget.FrameLayout(c);
+        circle.setBackgroundResource(danger ? R.drawable.bg_biz_avatar_soft_red : R.drawable.bg_profile_icon_circle);
+        ImageView iv = new ImageView(c);
+        iv.setImageResource(icon);
+        iv.setImageTintList(ColorStateList.valueOf(color(c, danger ? R.color.app_danger : R.color.traveller_navy)));
+        circle.addView(iv, new android.widget.FrameLayout.LayoutParams(dp(c, 20), dp(c, 20), Gravity.CENTER));
+        row.addView(circle, new LinearLayout.LayoutParams(dp(c, 40), dp(c, 40)));
+
+        LinearLayout texts = new LinearLayout(c);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.addView(text(c, title, 14.5f, R.color.traveller_text_dark, true));
+        if (hint != null && hint.length() > 0) {
+            TextView h = text(c, hint, 12f, R.color.traveller_text_hint, false);
+            h.setPadding(0, dp(c, 2), 0, 0);
+            texts.addView(h);
+        }
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tlp.setMarginStart(dp(c, 14));
+        tlp.setMarginEnd(dp(c, 10));
+        row.addView(texts, tlp);
+        return row;
+    }
+
+    /** Tinted circle with an icon at half its size (navy, or red for {@code danger}). */
+    @NonNull
+    public static android.widget.FrameLayout iconCircle(@NonNull Context c, int icon, int sizeDp, boolean danger) {
+        android.widget.FrameLayout circle = new android.widget.FrameLayout(c);
+        circle.setBackgroundResource(danger ? R.drawable.bg_biz_avatar_soft_red : R.drawable.bg_profile_icon_circle);
+        ImageView iv = new ImageView(c);
+        iv.setImageResource(icon);
+        iv.setImageTintList(ColorStateList.valueOf(color(c, danger ? R.color.app_danger : R.color.traveller_navy)));
+        int iconSize = dp(c, Math.round(sizeDp / 2f));
+        circle.addView(iv, new android.widget.FrameLayout.LayoutParams(iconSize, iconSize, Gravity.CENTER));
+        circle.setLayoutParams(new LinearLayout.LayoutParams(dp(c, sizeDp), dp(c, sizeDp)));
+        return circle;
+    }
+
+    /** Solid rounded background in one of the app colors. */
+    @NonNull
+    public static GradientDrawable rounded(@NonNull Context c, @ColorRes int colorRes, int radiusDp) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color(c, colorRes));
+        d.setCornerRadius(dp(c, radiusDp));
+        return d;
+    }
+
+    /** Ripple for a tappable row. */
+    public static void makeTappable(@NonNull View row, @NonNull View.OnClickListener listener) {
+        android.util.TypedValue ripple = new android.util.TypedValue();
+        row.getContext().getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
+        row.setBackgroundResource(ripple.resourceId);
+        row.setOnClickListener(listener);
+    }
+
+    /** Trailing chevron for rows that open something. */
+    @NonNull
+    public static ImageView chevron(@NonNull Context c) {
+        ImageView iv = new ImageView(c);
+        iv.setImageResource(R.drawable.ic_chevron_right);
+        iv.setImageTintList(ColorStateList.valueOf(color(c, R.color.notif_chevron_color)));
+        iv.setLayoutParams(new LinearLayout.LayoutParams(dp(c, 16), dp(c, 16)));
+        return iv;
+    }
+
     /** Filter chip used in list headers. */
     @NonNull
     public static TextView chip(@NonNull Context c, @NonNull CharSequence text, boolean selected) {

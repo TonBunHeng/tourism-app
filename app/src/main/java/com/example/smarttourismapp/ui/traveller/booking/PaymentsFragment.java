@@ -10,6 +10,7 @@ import com.example.smarttourismapp.ui.traveller.base.BaseListFragment;
 import com.example.smarttourismapp.ui.traveller.base.CardItem;
 import com.example.smarttourismapp.ui.traveller.base.TravellerNav;
 import com.example.smarttourismapp.ui.traveller.base.UiKit;
+import com.example.smarttourismapp.utils.DateText;
 import com.example.smarttourismapp.utils.Json;
 import com.google.gson.JsonObject;
 
@@ -51,17 +52,38 @@ public class PaymentsFragment extends BaseListFragment {
             JsonObject booking = Json.obj(p, "booking");
             JsonObject business = Json.obj(booking, "business");
             String status = Json.str(p, "status");
-            String when = Json.date(Json.str(p, "paid_at", "created_at"));
+            String service = Json.str(booking, "service_name");
+            String businessName = Json.str(business, "name");
+            // What the money was for leads, then who was paid and how. The payment endpoint sends
+            // the raw booking (no service_name today), so this usually falls back to the business.
+            // The payment reference stays on the detail screen.
+            String title = !service.isEmpty() ? service
+                    : !businessName.isEmpty() ? businessName : Json.str(p, "payment_reference");
+            String by = join(service.isEmpty() ? "" : businessName, BookingText.method(requireContext(), Json.str(p, "payment_method")));
             out.add(CardItem.of(Json.id(p, "booking_id"), p)
-                    .title(Json.str(business, "name").isEmpty() ? Json.str(p, "payment_reference") : Json.str(business, "name"))
-                    .subtitle(Json.str(p, "payment_reference"))
-                    .meta(Json.humanize(Json.str(p, "payment_method")) + (when.isEmpty() ? "" : " • " + when))
+                    .title(title)
+                    .subtitle(by)
+                    .meta(DateText.instant(requireContext(), Json.str(p, "paid_at", "created_at")))
+                    .metaIcon(R.drawable.ic_biz_receipt)
                     .value(Json.money(Json.num(p, "amount"), Json.str(p, "currency")))
-                    .badge(Json.humanize(status), UiKit.toneFor(status))
+                    .badge(BookingText.paymentStatus(requireContext(), status), UiKit.toneFor(status))
                     .noImage()
                     .build());
         }
         return out;
+    }
+
+    private static String join(String... parts) {
+        StringBuilder sb = new StringBuilder();
+        for (String p : parts) {
+            if (p != null && !p.isEmpty()) {
+                if (sb.length() > 0) {
+                    sb.append(" · ");
+                }
+                sb.append(p);
+            }
+        }
+        return sb.toString();
     }
 
     @NonNull

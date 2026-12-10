@@ -10,13 +10,21 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Base64;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.remote.ApiClient;
@@ -25,8 +33,13 @@ import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.traveller.base.BaseDetailFragment;
 import com.example.smarttourismapp.ui.traveller.base.TravellerNav;
 import com.example.smarttourismapp.ui.traveller.base.UiKit;
+import com.example.smarttourismapp.ui.traveller.discover.DiscoverListFragment;
+import com.example.smarttourismapp.utils.DateText;
 import com.example.smarttourismapp.utils.Json;
+import com.google.android.material.button.MaterialButton;
 import com.google.gson.JsonObject;
+
+import java.util.Locale;
 
 /**
  * Pays a booking with ABA PayWay, mirroring the web's CheckoutPayment page: KHQR (QR drawn
@@ -61,6 +74,10 @@ public class CheckoutFragment extends BaseDetailFragment {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable poller = this::pollStatus;
     private boolean polling;
+    private final Runnable ticker = this::tick;
+    @Nullable
+    private TextView countdown;
+    private long countdownEnds;
 
     @NonNull
     public static CheckoutFragment newInstance(long bookingId) {
@@ -323,6 +340,7 @@ public class CheckoutFragment extends BaseDetailFragment {
         if (!isAdded() || content == null) {
             return;
         }
+        stopCountdown();
         content.removeAllViews();
         Context c = requireContext();
         setPrimary(null, null);
@@ -335,50 +353,25 @@ public class CheckoutFragment extends BaseDetailFragment {
             return;
         }
 
-        LinearLayout methods = UiKit.card(c);
-        methods.addView(UiKit.sectionTitle(c, getString(R.string.pay_method)));
-        LinearLayout chipRow = new LinearLayout(c);
-        chipRow.setOrientation(LinearLayout.HORIZONTAL);
-        TextView khqr = UiKit.chip(c, getString(R.string.pay_method_khqr), METHOD_KHQR.equals(method));
-        TextView card = UiKit.chip(c, getString(R.string.pay_method_card), METHOD_CARD.equals(method));
-        khqr.setOnClickListener(v -> switchMethod(METHOD_KHQR));
-        card.setOnClickListener(v -> switchMethod(METHOD_CARD));
-        if (supports(METHOD_KHQR)) {
-            chipRow.addView(khqr);
+        content.addView(UiKit.groupLabel(c, getString(R.string.pay_method), true));
+        content.addView(methodsCard(c));
+        View note = configNote(c);
+        if (note != null) {
+            content.addView(note);
         }
-        if (supports(METHOD_CARD)) {
-            chipRow.addView(card);
-        }
-        methods.addView(chipRow);
-        String merchant = Json.str(payConfig, "merchant_name");
-        int qrMinutes = Json.integer(payConfig, "qr_lifetime_minutes");
-        String note = com.example.smarttourismapp.ui.traveller.discover.DiscoverListFragment.join(merchant.isEmpty() ? "" : getString(R.string.ix_pay_merchant, merchant),
-                qrMinutes > 0 && METHOD_KHQR.equals(method) ? getString(R.string.ix_pay_qr_lifetime, qrMinutes) : "",
-                "sandbox".equalsIgnoreCase(Json.str(payConfig, "environment")) ? getString(R.string.ix_pay_sandbox) : "");
-        if (!note.isEmpty()) {
-            methods.addView(UiKit.caption(c, note));
-        }
-        content.addView(methods);
 
         if (initiating) {
-            LinearLayout wait = UiKit.card(c);
-            wait.addView(UiKit.body(c, getString(R.string.pay_preparing)));
-            content.addView(wait);
+            content.addView(stateCard(c, 0, null, getString(R.string.pay_preparing), true));
             return;
         }
         if (errorMessage != null) {
-            LinearLayout err = UiKit.card(c);
-            err.addView(UiKit.sectionTitle(c, getString(R.string.pay_error_title)));
-            err.addView(UiKit.body(c, errorMessage));
-            content.addView(err);
+            content.addView(stateCard(c, R.drawable.ic_msg_close, getString(R.string.pay_error_title), errorMessage, false));
             setPrimary(getString(R.string.pay_try_again), v -> initiate());
             return;
         }
         if (expired) {
-            LinearLayout exp = UiKit.card(c);
-            exp.addView(UiKit.sectionTitle(c, getString(R.string.pay_expired_title)));
-            exp.addView(UiKit.body(c, getString(R.string.pay_expired_message)));
-            content.addView(exp);
+            content.addView(stateCard(c, R.drawable.ic_biz_clock, getString(R.string.pay_expired_title),
+                    getString(R.string.pay_expired_message), false));
             setPrimary(getString(R.string.pay_new_qr), v -> retry());
             return;
         }
@@ -389,59 +382,242 @@ public class CheckoutFragment extends BaseDetailFragment {
         }
     }
 
-    private LinearLayout summaryCard(Context c) {
-        LinearLayout card = UiKit.card(c);
-        JsonObject business = Json.obj(booking, "business");
-        card.addView(UiKit.caption(c, getString(R.string.pay_amount_due)));
-        TextView amount = UiKit.text(c, Json.money(amount(), currency()), 26f, R.color.app_dialog_accent, true);
+    /** Navy card: amount due, then what it pays for and when. */
+    private View summaryCard(Context c) {
+        LinearLayout card = new LinearLayout(c);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(UiKit.rounded(c, R.color.traveller_navy, 20));
+        int pad = UiKit.dp(c, 20);
+        card.setPadding(pad, pad, pad, pad);
+        card.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView kicker = UiKit.text(c, getString(paid ? R.string.ix_pay_amount_paid : R.string.pay_amount_due),
+                11.5f, android.R.color.white, true);
+        kicker.setAllCaps(true);
+        kicker.setLetterSpacing(0.08f);
+        kicker.setAlpha(0.75f);
+        card.addView(kicker);
+        TextView amount = UiKit.text(c, Json.money(amount(), currency()), 32f, android.R.color.white, true);
+        amount.setPadding(0, UiKit.dp(c, 4), 0, 0);
         card.addView(amount);
-        UiKit.addInfo(card, getString(R.string.bk_reference), Json.str(booking, "booking_reference"));
-        UiKit.addInfo(card, getString(R.string.bk_business), Json.str(business, "name"));
-        UiKit.addInfo(card, getString(R.string.bk_service), Json.str(booking, "service_name"));
-        UiKit.addInfo(card, getString(R.string.bk_date), Json.date(Json.str(booking, "booking_date")));
+
+        View rule = new View(c);
+        rule.setBackgroundColor(0x26FFFFFF);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(c, 1));
+        rlp.topMargin = UiKit.dp(c, 16);
+        rlp.bottomMargin = UiKit.dp(c, 14);
+        card.addView(rule, rlp);
+
+        JsonObject business = Json.obj(booking, "business");
+        String service = Json.str(booking, "service_name");
+        String businessName = Json.str(business, "name");
+        TextView what = UiKit.text(c, service.isEmpty() ? businessName : service, 15.5f, android.R.color.white, true);
+        card.addView(what);
+        String when = DateText.dayAndTime(c, Json.str(booking, "check_in_date", "booking_date"), Json.str(booking, "booking_time"));
+        String sub = DiscoverListFragment.join(service.isEmpty() ? "" : businessName, when);
+        if (!sub.isEmpty()) {
+            TextView s = UiKit.text(c, sub, 13f, android.R.color.white, false);
+            s.setAlpha(0.8f);
+            s.setPadding(0, UiKit.dp(c, 3), 0, 0);
+            card.addView(s);
+        }
         return card;
     }
 
-    private void renderKhqr(Context c) {
-        LinearLayout card = UiKit.card(c);
-        card.setGravity(Gravity.CENTER_HORIZONTAL);
-        TextView merchant = UiKit.sectionTitle(c, Json.str(gateway, "merchant_name").isEmpty()
-                ? getString(R.string.pay_khqr_title) : Json.str(gateway, "merchant_name"));
-        merchant.setGravity(Gravity.CENTER);
-        card.addView(merchant);
+    /** One selectable row per method the merchant accepts; the chosen one is outlined and ticked. */
+    private View methodsCard(Context c) {
+        LinearLayout list = new LinearLayout(c);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (supports(METHOD_KHQR)) {
+            list.addView(methodRow(c, METHOD_KHQR, R.drawable.ic_qr_code,
+                    getString(R.string.pay_method_khqr), getString(R.string.pay_khqr_hint)));
+        }
+        if (supports(METHOD_CARD)) {
+            View row = methodRow(c, METHOD_CARD, R.drawable.ic_credit_card,
+                    getString(R.string.pay_method_card), getString(R.string.ix_pay_card_sub));
+            if (list.getChildCount() > 0) {
+                ((LinearLayout.LayoutParams) row.getLayoutParams()).topMargin = UiKit.dp(c, 10);
+            }
+            list.addView(row);
+        }
+        return list;
+    }
 
-        int size = UiKit.dp(c, 230);
+    private View methodRow(Context c, String key, int icon, String title, String hint) {
+        boolean selected = key.equals(method);
+        LinearLayout row = UiKit.iconRow(c, icon, title, hint, false);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(UiKit.dp(c, 16));
+        bg.setColor(ContextCompat.getColor(c, R.color.traveller_card_bg));
+        bg.setStroke(UiKit.dp(c, selected ? 2 : 1),
+                ContextCompat.getColor(c, selected ? R.color.traveller_navy : R.color.traveller_card_stroke));
+        row.setBackground(bg);
+        ImageView mark = new ImageView(c);
+        if (selected) {
+            mark.setImageResource(R.drawable.ic_biz_check_circle);
+            mark.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, R.color.traveller_navy)));
+        } else {
+            GradientDrawable ring = new GradientDrawable();
+            ring.setShape(GradientDrawable.OVAL);
+            ring.setStroke(UiKit.dp(c, 2), ContextCompat.getColor(c, R.color.traveller_card_stroke));
+            mark.setBackground(ring);
+        }
+        row.addView(mark, new LinearLayout.LayoutParams(UiKit.dp(c, 22), UiKit.dp(c, 22)));
+        row.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        row.setForeground(ripple(c));
+        row.setOnClickListener(v -> switchMethod(key));
+        row.setContentDescription(title + ", " + hint);
+        ViewCompat.setStateDescription(row, getString(selected ? R.string.ix_selected : R.string.ix_not_selected));
+        row.setEnabled(!initiating);
+        return row;
+    }
+
+    /** Merchant name and QR lifetime under the methods, with a test-mode pill in sandbox. */
+    @Nullable
+    private View configNote(Context c) {
+        String merchant = Json.str(payConfig, "merchant_name");
+        int qrMinutes = Json.integer(payConfig, "qr_lifetime_minutes");
+        boolean sandbox = "sandbox".equalsIgnoreCase(Json.str(payConfig, "environment"));
+        String text = DiscoverListFragment.join(merchant.isEmpty() ? "" : getString(R.string.ix_pay_merchant, merchant),
+                qrMinutes > 0 && METHOD_KHQR.equals(method) ? getString(R.string.ix_pay_qr_lifetime, qrMinutes) : "");
+        if (text.isEmpty() && !sandbox) {
+            return null;
+        }
+        LinearLayout box = new LinearLayout(c);
+        box.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = UiKit.dp(c, 10);
+        lp.setMarginStart(UiKit.dp(c, 4));
+        box.setLayoutParams(lp);
+        if (!text.isEmpty()) {
+            box.addView(UiKit.text(c, text, 12f, R.color.traveller_text_hint, false));
+        }
+        if (sandbox) {
+            TextView pill = UiKit.pill(c, getString(R.string.ix_pay_sandbox), UiKit.Tone.WARNING);
+            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            plp.topMargin = UiKit.dp(c, text.isEmpty() ? 0 : 8);
+            box.addView(pill, plp);
+        }
+        return box;
+    }
+
+    /** Preparing (spinner), error (red cross) or expired (amber clock), centred in a card. */
+    private View stateCard(Context c, int icon, @Nullable String title, String message, boolean spinner) {
+        LinearLayout card = UiKit.groupCard(c);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        int pad = UiKit.dp(c, 22);
+        card.setPadding(pad, UiKit.dp(c, 26), pad, UiKit.dp(c, 26));
+        ((LinearLayout.LayoutParams) card.getLayoutParams()).topMargin = UiKit.dp(c, 16);
+        if (spinner) {
+            ProgressBar bar = new ProgressBar(c);
+            bar.setIndeterminateTintList(ColorStateList.valueOf(ContextCompat.getColor(c, R.color.traveller_navy)));
+            card.addView(bar, new LinearLayout.LayoutParams(UiKit.dp(c, 36), UiKit.dp(c, 36)));
+        } else {
+            boolean danger = icon == R.drawable.ic_msg_close;
+            card.addView(tintedCircle(c, icon, danger ? R.color.app_danger_bg : R.color.msg_warning_bg,
+                    danger ? R.color.app_danger : R.color.msg_warning_accent, 56));
+        }
+        if (title != null) {
+            TextView t = UiKit.text(c, title, 16f, R.color.traveller_text_dark, true);
+            t.setGravity(Gravity.CENTER);
+            t.setPadding(0, UiKit.dp(c, 14), 0, 0);
+            card.addView(t);
+        }
+        TextView m = UiKit.text(c, message, 13.5f, R.color.traveller_text_hint, false);
+        m.setGravity(Gravity.CENTER);
+        m.setPadding(0, UiKit.dp(c, title == null ? 14 : 6), 0, 0);
+        card.addView(m);
+        return card;
+    }
+
+    private View tintedCircle(Context c, int icon, int bgRes, int fgRes, int sizeDp) {
+        FrameLayout circle = new FrameLayout(c);
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.OVAL);
+        d.setColor(ContextCompat.getColor(c, bgRes));
+        circle.setBackground(d);
+        ImageView iv = new ImageView(c);
+        iv.setImageResource(icon);
+        iv.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, fgRes)));
+        int s = UiKit.dp(c, Math.round(sizeDp / 2f));
+        circle.addView(iv, new FrameLayout.LayoutParams(s, s, Gravity.CENTER));
+        circle.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        circle.setLayoutParams(new LinearLayout.LayoutParams(UiKit.dp(c, sizeDp), UiKit.dp(c, sizeDp)));
+        return circle;
+    }
+
+    /**
+     * KHQR: merchant, the QR in a frame, a live countdown to expiry, a "waiting" line with a
+     * spinner (polling runs underneath) and the ABA Mobile shortcut.
+     */
+    private void renderKhqr(Context c) {
+        content.addView(UiKit.groupLabel(c, getString(R.string.pay_khqr_title), true));
+        LinearLayout card = UiKit.groupCard(c);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        int pad = UiKit.dp(c, 20);
+        card.setPadding(pad, pad, pad, pad);
+
+        String merchant = Json.str(gateway, "merchant_name");
+        if (!merchant.isEmpty()) {
+            TextView m = UiKit.text(c, merchant, 15f, R.color.traveller_text_dark, true);
+            m.setGravity(Gravity.CENTER);
+            card.addView(m);
+            TextView amt = UiKit.text(c, Json.money(amount(), currency()), 13.5f, R.color.traveller_text_hint, false);
+            amt.setGravity(Gravity.CENTER);
+            amt.setPadding(0, UiKit.dp(c, 2), 0, UiKit.dp(c, 14));
+            card.addView(amt);
+        }
+
+        int size = UiKit.dp(c, 220);
+        int framePad = UiKit.dp(c, 14);
         ImageView qr = new ImageView(c);
         qr.setContentDescription(getString(R.string.pay_cd_qr));
-        qr.setBackgroundColor(0xFFFFFFFF);
-        int pad = UiKit.dp(c, 10);
-        qr.setPadding(pad, pad, pad, pad);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
-        lp.gravity = Gravity.CENTER_HORIZONTAL;
-        lp.topMargin = UiKit.dp(c, 6);
-        qr.setLayoutParams(lp);
+        GradientDrawable frame = new GradientDrawable();
+        frame.setColor(0xFFFFFFFF);
+        frame.setCornerRadius(UiKit.dp(c, 16));
+        frame.setStroke(UiKit.dp(c, 1), ContextCompat.getColor(c, R.color.app_divider));
+        qr.setBackground(frame);
+        qr.setPadding(framePad, framePad, framePad, framePad);
         Bitmap bitmap = khqrBitmap(size);
         if (bitmap != null) {
             qr.setImageBitmap(bitmap);
         }
-        card.addView(qr);
+        card.addView(qr, new LinearLayout.LayoutParams(size + 2 * framePad, size + 2 * framePad));
 
-        TextView hint = UiKit.body(c, getString(R.string.pay_khqr_hint));
-        hint.setGravity(Gravity.CENTER);
-        card.addView(hint);
-        String expires = Json.str(gateway, "expires_at");
-        if (!expires.isEmpty()) {
-            TextView exp = UiKit.caption(c, getString(R.string.pay_valid_until, timeOf(expires)));
-            exp.setGravity(Gravity.CENTER);
-            card.addView(exp);
+        long expiresAt = DateText.epochMillis(Json.str(gateway, "expires_at"));
+        if (expiresAt > 0) {
+            countdown = UiKit.pill(c, "", UiKit.Tone.NEUTRAL);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            clp.topMargin = UiKit.dp(c, 14);
+            card.addView(countdown, clp);
+            countdownEnds = expiresAt;
+            startCountdown();
         }
-        TextView waiting = UiKit.caption(c, getString(R.string.pay_waiting));
+
+        LinearLayout waiting = new LinearLayout(c);
+        waiting.setOrientation(LinearLayout.HORIZONTAL);
         waiting.setGravity(Gravity.CENTER);
-        card.addView(waiting);
+        waiting.setPadding(0, UiKit.dp(c, 14), 0, 0);
+        ProgressBar bar = new ProgressBar(c, null, android.R.attr.progressBarStyleSmall);
+        bar.setIndeterminateTintList(ColorStateList.valueOf(ContextCompat.getColor(c, R.color.traveller_navy)));
+        waiting.addView(bar, new LinearLayout.LayoutParams(UiKit.dp(c, 18), UiKit.dp(c, 18)));
+        TextView wait = UiKit.text(c, getString(R.string.pay_waiting), 12.5f, R.color.traveller_text_hint, false);
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        wlp.setMarginStart(UiKit.dp(c, 8));
+        waiting.addView(wait, wlp);
+        card.addView(waiting, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         String deeplink = Json.str(gateway, "abapay_deeplink");
         if (!deeplink.isEmpty()) {
-            com.google.android.material.button.MaterialButton open = UiKit.button(c, getString(R.string.pay_open_aba), false);
+            MaterialButton open = UiKit.button(c, getString(R.string.pay_open_aba), false);
+            ((LinearLayout.LayoutParams) open.getLayoutParams()).topMargin = UiKit.dp(c, 16);
             open.setOnClickListener(v -> openDeeplink(deeplink));
             card.addView(open);
         }
@@ -468,31 +644,43 @@ public class CheckoutFragment extends BaseDetailFragment {
         return UiKit.qrBitmap(Json.str(payment, "payment_reference"), size);
     }
 
+    /** Card: what happens next, and the transaction id, then "Pay $X" in the bottom bar. */
     private void renderCard(Context c) {
-        LinearLayout card = UiKit.card(c);
-        card.addView(UiKit.sectionTitle(c, getString(R.string.pay_card_title)));
-        card.addView(UiKit.body(c, getString(R.string.pay_card_message)));
-        UiKit.addInfo(card, getString(R.string.pay_transaction), Json.str(gateway, "tran_id"));
+        content.addView(UiKit.groupLabel(c, getString(R.string.pay_card_title), true));
+        LinearLayout card = UiKit.groupCard(c);
+        LinearLayout row = UiKit.iconRow(c, R.drawable.ic_profile_shield, getString(R.string.ix_pay_card_secure),
+                getString(R.string.pay_card_message), false);
+        card.addView(row);
+        String tran = Json.str(gateway, "tran_id");
+        if (!tran.isEmpty()) {
+            card.addView(UiKit.groupDivider(c));
+            LinearLayout box = new LinearLayout(c);
+            box.setOrientation(LinearLayout.VERTICAL);
+            int pad = UiKit.dp(c, 16);
+            box.setPadding(pad, 0, pad, UiKit.dp(c, 14));
+            box.addView(BookingViews.copyRow(this, getString(R.string.pay_transaction), tran,
+                    R.string.ix_pay_copy_reference, R.string.ix_pay_reference_copied));
+            card.addView(box);
+        }
         content.addView(card);
         setPrimary(getString(R.string.pay_card_button, Json.money(amount(), currency())), v -> verify(true));
     }
 
     private void renderPaid(Context c) {
-        LinearLayout card = UiKit.card(c);
+        LinearLayout card = UiKit.groupCard(c);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
-        ImageView icon = new ImageView(c);
-        icon.setImageResource(R.drawable.ic_msg_success);
-        int s = UiKit.dp(c, 56);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(s, s);
-        lp.gravity = Gravity.CENTER_HORIZONTAL;
-        icon.setLayoutParams(lp);
-        icon.setContentDescription(null);
-        card.addView(icon);
-        TextView title = UiKit.title(c, getString(R.string.pay_success_title));
+        int pad = UiKit.dp(c, 22);
+        card.setPadding(pad, UiKit.dp(c, 28), pad, UiKit.dp(c, 26));
+        ((LinearLayout.LayoutParams) card.getLayoutParams()).topMargin = UiKit.dp(c, 16);
+        card.addView(tintedCircle(c, R.drawable.ic_biz_check_circle, R.color.traveller_tag_green_bg,
+                R.color.traveller_tag_green_text, 64));
+        TextView title = UiKit.text(c, getString(R.string.pay_success_title), 18f, R.color.traveller_text_dark, true);
         title.setGravity(Gravity.CENTER);
+        title.setPadding(0, UiKit.dp(c, 14), 0, 0);
         card.addView(title);
-        TextView msg = UiKit.body(c, getString(R.string.pay_success_message));
+        TextView msg = UiKit.text(c, getString(R.string.pay_success_message), 13.5f, R.color.traveller_text_hint, false);
         msg.setGravity(Gravity.CENTER);
+        msg.setPadding(0, UiKit.dp(c, 6), 0, 0);
         card.addView(msg);
         content.addView(card);
         setPrimary(getString(R.string.pay_view_booking), v ->
@@ -516,13 +704,47 @@ public class CheckoutFragment extends BaseDetailFragment {
         }
     }
 
-    /** "2026-12-06 14:30:00" → "14:30". */
-    private static String timeOf(String dateTime) {
-        int space = dateTime.indexOf(' ') >= 0 ? dateTime.indexOf(' ') : dateTime.indexOf('T');
-        if (space > 0 && dateTime.length() >= space + 6) {
-            return dateTime.substring(space + 1, space + 6);
+    @Nullable
+    private static android.graphics.drawable.Drawable ripple(Context c) {
+        android.util.TypedValue tv = new android.util.TypedValue();
+        c.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true);
+        return ContextCompat.getDrawable(c, tv.resourceId);
+    }
+
+    // endregion
+
+    // region Countdown
+
+    /** Updates the "Expires in 14:52" pill every second; amber under two minutes. */
+    private void startCountdown() {
+        handler.removeCallbacks(ticker);
+        if (countdown != null && countdownEnds > 0) {
+            ticker.run();
         }
-        return dateTime;
+    }
+
+    private void stopCountdown() {
+        handler.removeCallbacks(ticker);
+        countdown = null;
+    }
+
+    private void tick() {
+        if (countdown == null || !isAdded()) {
+            return;
+        }
+        long left = countdownEnds - System.currentTimeMillis();
+        if (left <= 0) {
+            countdown.setText(getString(R.string.pay_expired_title));
+            UiKit.stylePill(countdown, UiKit.Tone.DANGER);
+            return;
+        }
+        long secs = left / 1000;
+        String mmss = String.format(Locale.getDefault(), "%d:%02d", secs / 60, secs % 60);
+        String until = DateText.time(requireContext(), Json.str(gateway, "expires_at"));
+        countdown.setText(getString(R.string.ix_pay_expires_in, mmss));
+        countdown.setContentDescription(getString(R.string.pay_valid_until, until));
+        UiKit.stylePill(countdown, secs < 120 ? UiKit.Tone.WARNING : UiKit.Tone.NEUTRAL);
+        handler.postDelayed(ticker, 1000);
     }
 
     // endregion
@@ -531,11 +753,13 @@ public class CheckoutFragment extends BaseDetailFragment {
     public void onResume() {
         super.onResume();
         startPollingIfNeeded();
+        startCountdown();
     }
 
     @Override
     public void onPause() {
         stopPolling();
+        handler.removeCallbacks(ticker);
         super.onPause();
     }
 }

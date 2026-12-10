@@ -22,6 +22,8 @@ import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.traveller.TravellerSettingsFragment;
 import com.example.smarttourismapp.ui.traveller.base.TravellerNav;
 import com.example.smarttourismapp.utils.Json;
+import com.example.smarttourismapp.ui.traveller.base.UiKit;
+import com.example.smarttourismapp.utils.AppLock;
 import com.example.smarttourismapp.utils.ProfilePreferences;
 import com.google.gson.JsonObject;
 
@@ -66,9 +68,12 @@ public class PrivacySecurityFragment extends Fragment {
     }
 
     private void bindAccount(@NonNull View view) {
-        boolean appLock = new ProfilePreferences(requireContext()).isAppLockEnabled();
-        ((TextView) view.findViewById(R.id.tvAppLockValue))
-                .setText(appLock ? R.string.ix_state_on : R.string.ix_state_off);
+        // Only "on" when it is really enforced: the phone also needs a screen lock.
+        boolean appLock = new ProfilePreferences(requireContext()).isAppLockEnabled()
+                && AppLock.isAvailable(requireContext());
+        TextView lockValue = view.findViewById(R.id.tvAppLockValue);
+        lockValue.setText(appLock ? R.string.ix_state_on : R.string.ix_state_off);
+        UiKit.stylePill(lockValue, appLock ? UiKit.Tone.SUCCESS : UiKit.Tone.NEUTRAL);
 
         // The signed-in account's email, never a stored default.
         User user = SessionManager.getInstance(requireContext()).isLoggedIn()
@@ -95,7 +100,9 @@ public class PrivacySecurityFragment extends Fragment {
                 bindLink(view, R.id.rowPrivacyPolicy, hasPrivacy, privacy);
                 bindLink(view, R.id.rowTerms, hasTerms, terms);
                 view.findViewById(R.id.dividerTerms).setVisibility(hasPrivacy && hasTerms ? View.VISIBLE : View.GONE);
-                view.findViewById(R.id.dividerDeletion).setVisibility(hasPrivacy || hasTerms ? View.VISIBLE : View.GONE);
+                int legalVisibility = hasPrivacy || hasTerms ? View.VISIBLE : View.GONE;
+                view.findViewById(R.id.tvSectionLegal).setVisibility(legalVisibility);
+                view.findViewById(R.id.cardLegal).setVisibility(legalVisibility);
             }
 
             @Override

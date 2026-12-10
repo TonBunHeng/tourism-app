@@ -1,16 +1,22 @@
 package com.example.smarttourismapp.ui.traveller.booking;
 
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
@@ -23,6 +29,7 @@ import com.example.smarttourismapp.ui.traveller.base.BaseDetailFragment;
 import com.example.smarttourismapp.ui.traveller.base.Pickers;
 import com.example.smarttourismapp.ui.traveller.base.TravellerNav;
 import com.example.smarttourismapp.ui.traveller.base.UiKit;
+import com.example.smarttourismapp.utils.DateText;
 import com.example.smarttourismapp.utils.Json;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.google.gson.JsonObject;
@@ -61,6 +68,11 @@ public class BookingFormFragment extends BaseDetailFragment {
     /** A bookable tier/service/unit and how it is priced. */
     private static final class Option {
         final String value;
+        /** Tier or unit name, e.g. "Guided visit". */
+        final String name;
+        /** Price with its unit, e.g. "$52/guest", or "Free"; empty when unpriced. */
+        final String price;
+        /** "Name — price", for the choice sheet and accessibility. */
         final String label;
         final double unitPrice;
         /** Inventory field to send (room_id, vehicle_id, ...) or null. */
@@ -69,9 +81,12 @@ public class BookingFormFragment extends BaseDetailFragment {
         final long inventoryId;
         final long serviceId;
 
-        Option(String value, String label, double unitPrice, @Nullable String inventoryField, long inventoryId, long serviceId) {
+        Option(String value, String name, String price, double unitPrice, @Nullable String inventoryField,
+               long inventoryId, long serviceId) {
             this.value = value;
-            this.label = label;
+            this.name = name;
+            this.price = price;
+            this.label = price.isEmpty() ? name : name + " — " + price;
             this.unitPrice = unitPrice;
             this.inventoryField = inventoryField;
             this.inventoryId = inventoryId;
@@ -94,6 +109,8 @@ public class BookingFormFragment extends BaseDetailFragment {
     private boolean optionsReady;
 
     private TextView totalView;
+    @Nullable
+    private TextView nightsView;
     private TextView breakdownView;
     private EditText etName;
     private EditText etPhone;
@@ -204,8 +221,7 @@ public class BookingFormFragment extends BaseDetailFragment {
     }
 
     private Option tier(String value, int labelRes, double unit, int perRes) {
-        String label = getString(labelRes) + " — " + Json.money(unit, "USD") + getString(perRes);
-        return new Option(value, label, unit, null, 0, 0);
+        return new Option(value, getString(labelRes), Json.money(unit, "USD") + getString(perRes), unit, null, 0, 0);
     }
 
     private void loadBusinessInventory() {
@@ -237,7 +253,7 @@ public class BookingFormFragment extends BaseDetailFragment {
                 for (JsonObject room : Json.list(inventory, "rooms")) {
                     double rate = Json.num(room, "price_per_night", "price", "base_price");
                     String name = Json.str(room, "name", "room_type", "type");
-                    options.add(new Option("room", name + " — " + Json.money(rate > 0 ? rate : 85, "USD")
+                    options.add(new Option("room", name, Json.money(rate > 0 ? rate : 85, "USD")
                             + getString(R.string.bk_per_night), rate > 0 ? rate : 85, "room_id", Json.id(room), 0));
                 }
                 break;
@@ -245,7 +261,7 @@ public class BookingFormFragment extends BaseDetailFragment {
                 for (JsonObject vehicle : Json.list(inventory, "vehicles")) {
                     double rate = Json.num(vehicle, "base_rate", "price");
                     String name = Json.str(vehicle, "name", "vehicle_type", "model", "type");
-                    options.add(new Option("vehicle", name + " — " + Json.money(rate > 0 ? rate : 25, "USD")
+                    options.add(new Option("vehicle", name, Json.money(rate > 0 ? rate : 25, "USD")
                             + getString(R.string.bk_per_trip), rate > 0 ? rate : 25, "vehicle_id", Json.id(vehicle), 0));
                 }
                 break;
@@ -253,7 +269,7 @@ public class BookingFormFragment extends BaseDetailFragment {
                 for (JsonObject ticket : Json.list(inventory, "tickets")) {
                     double price = Json.num(ticket, "price");
                     String name = Json.str(ticket, "name", "ticket_type", "type");
-                    options.add(new Option("ticket", name + " — " + Json.money(price > 0 ? price : 20, "USD")
+                    options.add(new Option("ticket", name, Json.money(price > 0 ? price : 20, "USD")
                             + getString(R.string.bk_per_ticket), price > 0 ? price : 20, "ticket_id", Json.id(ticket), 0));
                 }
                 break;
@@ -263,10 +279,10 @@ public class BookingFormFragment extends BaseDetailFragment {
         if (options.isEmpty()) {
             for (JsonObject service : Json.list(inventory, "services")) {
                 double price = Json.num(service, "price");
-                String label = Json.str(service, "name") + (price > 0
-                        ? " — " + Json.money(price, Json.str(service, "currency")) + perUnitForBusiness()
-                        : " — " + getString(R.string.bk_free));
-                options.add(new Option("service", label, price, null, 0, Json.id(service)));
+                String priceText = price > 0
+                        ? Json.money(price, Json.str(service, "currency")) + perUnitForBusiness()
+                        : getString(R.string.bk_free);
+                options.add(new Option("service", Json.str(service, "name"), priceText, price, null, 0, Json.id(service)));
             }
         }
         if (options.isEmpty()) {
@@ -278,8 +294,8 @@ public class BookingFormFragment extends BaseDetailFragment {
                 case "attraction": fallback = 20; break;
                 default: fallback = 0; break;
             }
-            options.add(new Option("standard", getString(R.string.bk_tier_standard_reservation)
-                    + (fallback > 0 ? " — " + Json.money(fallback, "USD") + perUnitForBusiness() : ""),
+            options.add(new Option("standard", getString(R.string.bk_tier_standard_reservation),
+                    fallback > 0 ? Json.money(fallback, "USD") + perUnitForBusiness() : "",
                     fallback, null, 0, 0));
         }
     }
@@ -333,112 +349,85 @@ public class BookingFormFragment extends BaseDetailFragment {
         if (!optionsReady) {
             return;
         }
-        android.content.Context c = requireContext();
+        Context c = requireContext();
+        setHeaderSubtitle(null);
+        nightsView = null;
 
-        LinearLayout summary = UiKit.card(c);
-        summary.addView(UiKit.title(c, args().getString(ARG_NAME)));
-        summary.addView(UiKit.caption(c, getString(modeLabel())));
-        content.addView(summary);
+        content.addView(headerCard(c));
 
-        LinearLayout details = UiKit.card(c);
-        details.addView(UiKit.sectionTitle(c, getString(R.string.bk_section_details)));
-
-        details.addView(UiKit.label(c, getString(optionLabel())));
-        TextView optionSelector = UiKit.selector(c, options.get(selectedOption).label);
-        optionSelector.setOnClickListener(v -> chooseOption(optionSelector));
-        details.addView(optionSelector);
+        content.addView(UiKit.groupLabel(c, getString(optionLabel()), true));
+        content.addView(optionList(c));
 
         boolean hotel = MODE_BUSINESS.equals(mode) && "hotel".equals(businessType);
+        content.addView(UiKit.groupLabel(c, getString(hotel ? R.string.ix_bk_stay : R.string.ix_bk_when), true));
+        content.addView(hotel ? stayTiles(c) : whenTiles(c));
         if (hotel) {
-            details.addView(UiKit.label(c, getString(R.string.bk_check_in)));
-            TextView checkIn = UiKit.selector(c, bookingDate);
-            details.addView(checkIn);
-            details.addView(UiKit.label(c, getString(R.string.bk_check_out)));
-            TextView checkOut = UiKit.selector(c, checkOutDate);
-            details.addView(checkOut);
-            checkIn.setOnClickListener(v -> Pickers.pickDate(this, getString(R.string.bk_check_in), bookingDate, true, iso -> {
-                bookingDate = iso;
-                checkIn.setText(iso);
-                if (Pickers.nightsBetween(bookingDate, checkOutDate) < 1 || checkOutDate.compareTo(bookingDate) <= 0) {
-                    checkOutDate = Pickers.plusDays(iso, 1);
-                    checkOut.setText(checkOutDate);
-                }
-                updateTotal();
-            }));
-            checkOut.setOnClickListener(v -> Pickers.pickDate(this, getString(R.string.bk_check_out), checkOutDate, true, iso -> {
-                if (iso.compareTo(bookingDate) <= 0) {
-                    ActionMessage.showWarning(this, getString(R.string.bk_error_checkout_after_checkin));
-                    return;
-                }
-                checkOutDate = iso;
-                checkOut.setText(iso);
-                updateTotal();
-            }));
-            details.addView(stepper(getString(R.string.bk_rooms), units, 1, 10, v -> {
-                units = v;
-                updateTotal();
-            }));
-        } else {
-            details.addView(UiKit.label(c, getString(R.string.bk_date)));
-            TextView date = UiKit.selector(c, bookingDate);
-            date.setOnClickListener(v -> Pickers.pickDate(this, getString(R.string.bk_date), bookingDate, true, iso -> {
-                bookingDate = iso;
-                date.setText(iso);
-            }));
-            details.addView(date);
-            details.addView(UiKit.label(c, getString(R.string.bk_time)));
-            TextView time = UiKit.selector(c, bookingTime);
-            time.setOnClickListener(v -> Pickers.pickTime(this, getString(R.string.bk_time), bookingTime, hm -> {
-                bookingTime = hm;
-                time.setText(hm);
-            }));
-            details.addView(time);
+            nightsView = UiKit.text(c, "", 12.5f, R.color.traveller_text_hint, false);
+            nightsView.setPadding(UiKit.dp(c, 4), UiKit.dp(c, 8), 0, 0);
+            content.addView(nightsView);
         }
 
-        details.addView(stepper(getString(R.string.bk_guests), guests, 1, 50, v -> {
+        content.addView(UiKit.groupLabel(c, getString(R.string.ix_bk_party), true));
+        LinearLayout party = UiKit.groupCard(c);
+        if (hotel) {
+            addStepper(party, R.drawable.ic_biz_store, getString(R.string.bk_rooms), units, 1, 10, v -> {
+                units = v;
+                updateTotal();
+            });
+        }
+        addStepper(party, R.drawable.ic_biz_group, getString(R.string.bk_guests), guests, 1, 50, v -> {
             guests = v;
             updateTotal();
-        }));
-
+        });
         if (MODE_GUIDE.equals(mode) && "multi_day".equals(options.get(selectedOption).value)) {
-            details.addView(stepper(getString(R.string.bk_days), days, 1, 30, v -> {
+            addStepper(party, R.drawable.ic_calendar, getString(R.string.bk_days), days, 1, 30, v -> {
                 days = v;
                 updateTotal();
-            }));
+            });
         }
         if (MODE_BUSINESS.equals(mode) && "attraction".equals(businessType)) {
-            details.addView(stepper(getString(R.string.bk_tickets), units, 1, 50, v -> {
+            addStepper(party, R.drawable.ic_biz_receipt, getString(R.string.bk_tickets), units, 1, 50, v -> {
                 units = v;
                 updateTotal();
-            }));
-        }
-        if (MODE_BUSINESS.equals(mode) && "transport".equals(businessType)) {
-            details.addView(UiKit.label(c, getString(R.string.bk_pickup)));
-            etPickup = UiKit.input(c, getString(R.string.bk_pickup_hint), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
-            details.addView(etPickup);
-            details.addView(UiKit.label(c, getString(R.string.bk_dropoff)));
-            etDropoff = UiKit.input(c, getString(R.string.bk_dropoff_hint), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
-            details.addView(etDropoff);
+            });
         }
         if (MODE_GUIDE.equals(mode) || MODE_TOUR.equals(mode)
                 || (MODE_BUSINESS.equals(mode) && "tour".equals(businessType))) {
-            details.addView(UiKit.label(c, getString(R.string.bk_language)));
-            TextView lang = UiKit.selector(c, language);
-            lang.setOnClickListener(v -> chooseLanguage(lang));
-            details.addView(lang);
+            party.addView(UiKit.groupDivider(c));
+            LinearLayout row = UiKit.iconRow(c, R.drawable.ic_profile_globe, getString(R.string.bk_language), null, false);
+            TextView value = UiKit.text(c, language, 14f, R.color.traveller_navy, true);
+            LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            vlp.setMarginEnd(UiKit.dp(c, 6));
+            row.addView(value, vlp);
+            row.addView(UiKit.chevron(c));
+            UiKit.makeTappable(row, v -> chooseLanguage(value));
+            party.addView(row);
         }
-        content.addView(details);
+        content.addView(party);
 
-        LinearLayout contact = UiKit.card(c);
-        contact.addView(UiKit.sectionTitle(c, getString(R.string.bk_section_contact)));
+        if (MODE_BUSINESS.equals(mode) && "transport".equals(businessType)) {
+            content.addView(UiKit.groupLabel(c, getString(R.string.ix_bk_route), true));
+            LinearLayout route = formCard(c);
+            route.addView(fieldLabel(c, getString(R.string.bk_pickup), true));
+            etPickup = UiKit.input(c, getString(R.string.bk_pickup_hint), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+            route.addView(etPickup);
+            route.addView(fieldLabel(c, getString(R.string.bk_dropoff), false));
+            etDropoff = UiKit.input(c, getString(R.string.bk_dropoff_hint), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+            route.addView(etDropoff);
+            content.addView(route);
+        }
+
+        content.addView(UiKit.groupLabel(c, getString(R.string.bk_section_contact), true));
+        LinearLayout contact = formCard(c);
         User user = SessionManager.getInstance(c).getUser();
-        contact.addView(UiKit.label(c, getString(R.string.common_label_name)));
+        contact.addView(fieldLabel(c, getString(R.string.common_label_name), true));
         etName = UiKit.input(c, getString(R.string.bk_name_hint), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PERSON_NAME | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         contact.addView(etName);
-        contact.addView(UiKit.label(c, getString(R.string.common_label_phone)));
+        contact.addView(fieldLabel(c, getString(R.string.common_label_phone), false));
         etPhone = UiKit.input(c, getString(R.string.bk_phone_hint), InputType.TYPE_CLASS_PHONE);
         contact.addView(etPhone);
-        contact.addView(UiKit.label(c, getString(R.string.common_label_email)));
+        contact.addView(fieldLabel(c, getString(R.string.common_label_email), false));
         etEmail = UiKit.input(c, getString(R.string.bk_email_hint), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         contact.addView(etEmail);
         if (user != null) {
@@ -446,100 +435,376 @@ public class BookingFormFragment extends BaseDetailFragment {
             etPhone.setText(user.getPhone());
             etEmail.setText(user.getEmail());
         }
-        contact.addView(UiKit.label(c, getString(R.string.bk_notes)));
+        contact.addView(fieldLabel(c, getString(R.string.bk_notes), false));
         etNotes = UiKit.input(c, getString(R.string.bk_notes_hint),
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        etNotes.setMinLines(2);
+        etNotes.setGravity(Gravity.TOP | Gravity.START);
         contact.addView(etNotes);
         content.addView(contact);
 
-        LinearLayout totals = UiKit.card(c);
-        totals.addView(UiKit.sectionTitle(c, getString(R.string.bk_section_total)));
-        breakdownView = UiKit.body(c, "");
-        totals.addView(breakdownView);
-        totalView = UiKit.text(c, "", 24f, R.color.app_dialog_accent, true);
-        totalView.setPadding(0, UiKit.dp(c, 6), 0, 0);
-        totals.addView(totalView);
-        totals.addView(UiKit.caption(c, getString(R.string.bk_total_note)));
-        content.addView(totals);
+        content.addView(UiKit.groupLabel(c, getString(R.string.bk_section_total), true));
+        content.addView(totalCard(c));
 
         updateTotal();
+    }
+
+    /** Photo (when there is one), what kind of booking this is, and the name. */
+    private View headerCard(Context c) {
+        LinearLayout card = UiKit.groupCard(c);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        int pad = UiKit.dp(c, 14);
+        card.setPadding(pad, pad, UiKit.dp(c, 16), pad);
+        String image = args().getString(ARG_IMAGE);
+        if (image != null && !image.isEmpty()) {
+            ImageView thumb = new ImageView(c);
+            thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            thumb.setBackgroundResource(R.drawable.bg_shimmer_image_placeholder);
+            thumb.setClipToOutline(true);
+            thumb.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, android.graphics.Outline outline) {
+                    outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), UiKit.dp(c, 14));
+                }
+            });
+            UiKit.loadImage(thumb, image);
+            thumb.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            card.addView(thumb, new LinearLayout.LayoutParams(UiKit.dp(c, 72), UiKit.dp(c, 72)));
+        } else {
+            card.addView(UiKit.iconCircle(c, modeIcon(), 52, false));
+        }
+        LinearLayout texts = new LinearLayout(c);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        TextView kicker = UiKit.text(c, getString(modeLabel()), 11f, R.color.traveller_navy, true);
+        kicker.setAllCaps(true);
+        kicker.setLetterSpacing(0.06f);
+        texts.addView(kicker);
+        TextView name = UiKit.text(c, args().getString(ARG_NAME, ""), 17f, R.color.traveller_text_dark, true);
+        name.setMaxLines(2);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        name.setPadding(0, UiKit.dp(c, 3), 0, 0);
+        texts.addView(name);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tlp.setMarginStart(UiKit.dp(c, 14));
+        card.addView(texts, tlp);
+        return card;
+    }
+
+    private int modeIcon() {
+        switch (mode) {
+            case MODE_GUIDE: return R.drawable.ic_nav_profile;
+            case MODE_TOUR: return R.drawable.ic_compass;
+            case MODE_BUSINESS: return R.drawable.ic_biz_store;
+            default: return R.drawable.ic_location_pin;
+        }
+    }
+
+    /** Every option as a card: name, price on the right, the chosen one outlined and ticked. */
+    private View optionList(Context c) {
+        LinearLayout list = new LinearLayout(c);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        for (int i = 0; i < options.size(); i++) {
+            int index = i;
+            Option o = options.get(i);
+            boolean selected = i == selectedOption;
+            LinearLayout row = new LinearLayout(c);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            int pad = UiKit.dp(c, 16);
+            row.setPadding(pad, UiKit.dp(c, 14), pad, UiKit.dp(c, 14));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(UiKit.dp(c, 16));
+            bg.setColor(ContextCompat.getColor(c, R.color.traveller_card_bg));
+            bg.setStroke(UiKit.dp(c, selected ? 2 : 1),
+                    ContextCompat.getColor(c, selected ? R.color.traveller_navy : R.color.traveller_card_stroke));
+            row.setBackground(bg);
+
+            ImageView mark = new ImageView(c);
+            if (selected) {
+                mark.setImageResource(R.drawable.ic_biz_check_circle);
+                mark.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, R.color.traveller_navy)));
+            } else {
+                GradientDrawable ring = new GradientDrawable();
+                ring.setShape(GradientDrawable.OVAL);
+                ring.setStroke(UiKit.dp(c, 2), ContextCompat.getColor(c, R.color.traveller_card_stroke));
+                mark.setBackground(ring);
+            }
+            row.addView(mark, new LinearLayout.LayoutParams(UiKit.dp(c, 22), UiKit.dp(c, 22)));
+
+            TextView name = UiKit.text(c, o.name, 14.5f, R.color.traveller_text_dark, true);
+            LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            nlp.setMarginStart(UiKit.dp(c, 12));
+            nlp.setMarginEnd(UiKit.dp(c, 10));
+            row.addView(name, nlp);
+            if (!o.price.isEmpty()) {
+                row.addView(UiKit.text(c, o.price, 14f, selected ? R.color.traveller_navy : R.color.traveller_text_hint, true));
+            }
+
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (i > 0) {
+                lp.topMargin = UiKit.dp(c, 10);
+            }
+            row.setLayoutParams(lp);
+            row.setForeground(ripple(c));
+            row.setContentDescription(o.label);
+            ViewCompat.setStateDescription(row, getString(selected ? R.string.ix_selected : R.string.ix_not_selected));
+            row.setOnClickListener(v -> selectOption(index));
+            list.addView(row);
+        }
+        return list;
+    }
+
+    private void selectOption(int index) {
+        if (index == selectedOption) {
+            return;
+        }
+        selectedOption = index;
+        // Rebuilding keeps typed contact details: the fields are re-filled from what was entered.
+        String[] typed = snapshotFields();
+        render();
+        restoreFields(typed);
+    }
+
+    private String[] snapshotFields() {
+        return new String[]{text(etName), text(etPhone), text(etEmail), text(etNotes), text(etPickup), text(etDropoff)};
+    }
+
+    private void restoreFields(String[] t) {
+        EditText[] fields = {etName, etPhone, etEmail, etNotes, etPickup, etDropoff};
+        for (int i = 0; i < fields.length; i++) {
+            if (fields[i] != null && t[i] != null) {
+                fields[i].setText(t[i]);
+            }
+        }
+    }
+
+    @Nullable
+    private static String text(@Nullable EditText e) {
+        return e == null ? null : e.getText().toString();
+    }
+
+    /** Date and time side by side; each opens its picker. */
+    private View whenTiles(Context c) {
+        LinearLayout row = tileRow(c);
+        TextView[] date = new TextView[1];
+        TextView[] time = new TextView[1];
+        row.addView(tile(c, R.drawable.ic_calendar, getString(R.string.bk_date), dayLabel(bookingDate), date, v ->
+                Pickers.pickDate(this, getString(R.string.bk_date), bookingDate, true, iso -> {
+                    bookingDate = iso;
+                    date[0].setText(dayLabel(iso));
+                })), weight(c, false));
+        row.addView(tile(c, R.drawable.ic_biz_clock, getString(R.string.bk_time), DateText.dayAndTime(c, null, bookingTime), time, v ->
+                Pickers.pickTime(this, getString(R.string.bk_time), bookingTime, hm -> {
+                    bookingTime = hm;
+                    time[0].setText(DateText.dayAndTime(requireContext(), null, hm));
+                })), weight(c, true));
+        return row;
+    }
+
+    /** Check-in and check-out side by side; check-out is kept after check-in. */
+    private View stayTiles(Context c) {
+        LinearLayout row = tileRow(c);
+        TextView[] in = new TextView[1];
+        TextView[] out = new TextView[1];
+        row.addView(tile(c, R.drawable.ic_calendar, getString(R.string.bk_check_in), dayLabel(bookingDate), in, v ->
+                Pickers.pickDate(this, getString(R.string.bk_check_in), bookingDate, true, iso -> {
+                    bookingDate = iso;
+                    in[0].setText(dayLabel(iso));
+                    if (Pickers.nightsBetween(bookingDate, checkOutDate) < 1 || checkOutDate.compareTo(bookingDate) <= 0) {
+                        checkOutDate = Pickers.plusDays(iso, 1);
+                        out[0].setText(dayLabel(checkOutDate));
+                    }
+                    updateTotal();
+                })), weight(c, false));
+        row.addView(tile(c, R.drawable.ic_calendar, getString(R.string.bk_check_out), dayLabel(checkOutDate), out, v ->
+                Pickers.pickDate(this, getString(R.string.bk_check_out), checkOutDate, true, iso -> {
+                    if (iso.compareTo(bookingDate) <= 0) {
+                        ActionMessage.showWarning(this, getString(R.string.bk_error_checkout_after_checkin));
+                        return;
+                    }
+                    checkOutDate = iso;
+                    out[0].setText(dayLabel(iso));
+                    updateTotal();
+                })), weight(c, true));
+        return row;
+    }
+
+    private String dayLabel(String iso) {
+        return DateText.dayAndTime(requireContext(), iso, null);
+    }
+
+    private LinearLayout tileRow(Context c) {
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setBaselineAligned(false);
+        row.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return row;
+    }
+
+    private LinearLayout.LayoutParams weight(Context c, boolean second) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        if (second) {
+            lp.setMarginStart(UiKit.dp(c, 10));
+        }
+        return lp;
+    }
+
+    /** White card: small icon and label over the value, with a pencil hint that it can change. */
+    private View tile(Context c, int icon, String label, String value, TextView[] valueOut, View.OnClickListener onClick) {
+        LinearLayout tile = UiKit.groupCard(c);
+        int pad = UiKit.dp(c, 14);
+        tile.setPadding(pad, pad, pad, pad);
+        LinearLayout head = new LinearLayout(c);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView iv = new ImageView(c);
+        iv.setImageResource(icon);
+        iv.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, R.color.traveller_navy)));
+        head.addView(iv, new LinearLayout.LayoutParams(UiKit.dp(c, 16), UiKit.dp(c, 16)));
+        TextView l = UiKit.text(c, label, 12f, R.color.traveller_text_hint, false);
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        llp.setMarginStart(UiKit.dp(c, 6));
+        head.addView(l, llp);
+        ImageView edit = new ImageView(c);
+        edit.setImageResource(R.drawable.ic_chat_edit);
+        edit.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, R.color.traveller_text_hint)));
+        head.addView(edit, new LinearLayout.LayoutParams(UiKit.dp(c, 14), UiKit.dp(c, 14)));
+        tile.addView(head);
+        TextView v = UiKit.text(c, value, 15.5f, R.color.traveller_text_dark, true);
+        v.setPadding(0, UiKit.dp(c, 8), 0, 0);
+        tile.addView(v);
+        valueOut[0] = v;
+        tile.setForeground(ripple(c));
+        tile.setOnClickListener(onClick);
+        return tile;
     }
 
     private interface OnValue {
         void onValue(int value);
     }
 
-    /** "Label   [−] n [+]" counter row. */
-    private View stepper(String label, int initial, int min, int max, OnValue listener) {
-        android.content.Context c = requireContext();
-        LinearLayout row = new LinearLayout(c);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = UiKit.dp(c, 14);
-        row.setLayoutParams(lp);
-
-        TextView tvLabel = UiKit.text(c, label, 13.5f, R.color.traveller_text_dark, true);
-        tvLabel.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        row.addView(tvLabel);
-
-        TextView minus = stepButton("−");
-        TextView value = UiKit.text(c, String.valueOf(initial), 16f, R.color.traveller_text_dark, true);
+    /** Icon, label, then round [−] n [+]; a button fades at its limit. */
+    private void addStepper(LinearLayout card, int icon, String label, int initial, int min, int max, OnValue listener) {
+        Context c = card.getContext();
+        if (card.getChildCount() > 0) {
+            card.addView(UiKit.groupDivider(c));
+        }
+        LinearLayout row = UiKit.iconRow(c, icon, label, null, false);
+        TextView minus = stepButton(c, "−");
+        TextView value = UiKit.text(c, String.format(Locale.getDefault(), "%d", initial), 16f, R.color.traveller_text_dark, true);
         value.setGravity(Gravity.CENTER);
-        value.setMinWidth(UiKit.dp(c, 44));
-        TextView plus = stepButton("+");
+        value.setMinWidth(UiKit.dp(c, 40));
+        TextView plus = stepButton(c, "+");
         int[] current = {initial};
         minus.setContentDescription(getString(R.string.bk_cd_decrease, label));
         plus.setContentDescription(getString(R.string.bk_cd_increase, label));
+        Runnable refresh = () -> {
+            value.setText(String.format(Locale.getDefault(), "%d", current[0]));
+            minus.setAlpha(current[0] > min ? 1f : 0.35f);
+            plus.setAlpha(current[0] < max ? 1f : 0.35f);
+        };
         minus.setOnClickListener(v -> {
             if (current[0] > min) {
                 current[0]--;
-                value.setText(String.valueOf(current[0]));
+                refresh.run();
                 listener.onValue(current[0]);
             }
         });
         plus.setOnClickListener(v -> {
             if (current[0] < max) {
                 current[0]++;
-                value.setText(String.valueOf(current[0]));
+                refresh.run();
                 listener.onValue(current[0]);
             }
         });
+        refresh.run();
         row.addView(minus);
         row.addView(value);
         row.addView(plus);
-        return row;
+        card.addView(row);
     }
 
-    private TextView stepButton(String symbol) {
-        android.content.Context c = requireContext();
-        TextView b = UiKit.text(c, symbol, 18f, R.color.app_dialog_accent, true);
+    private TextView stepButton(Context c, String symbol) {
+        TextView b = UiKit.text(c, symbol, 18f, R.color.traveller_navy, true);
         b.setGravity(Gravity.CENTER);
-        b.setBackgroundResource(R.drawable.bg_chip_unselected);
-        int size = UiKit.dp(c, 40);
+        GradientDrawable ring = new GradientDrawable();
+        ring.setShape(GradientDrawable.OVAL);
+        ring.setColor(ContextCompat.getColor(c, R.color.traveller_card_bg));
+        ring.setStroke(UiKit.dp(c, 1), ContextCompat.getColor(c, R.color.traveller_card_stroke));
+        b.setBackground(ring);
+        int size = UiKit.dp(c, 36);
         b.setLayoutParams(new LinearLayout.LayoutParams(size, size));
+        b.setForeground(ripple(c));
         b.setClickable(true);
         b.setFocusable(true);
         return b;
     }
 
-    private void chooseOption(TextView selector) {
-        String[] labels = new String[options.size()];
-        for (int i = 0; i < options.size(); i++) {
-            labels[i] = options.get(i).label;
-        }
-        ModernDialog.showSingleChoiceSheet(requireContext(), getString(optionLabel()),
-                args().getString(ARG_NAME, ""), labels, null, selectedOption, index -> {
-                    boolean wasMulti = "multi_day".equals(options.get(selectedOption).value);
-                    selectedOption = index;
-                    selector.setText(options.get(index).label);
-                    boolean isMulti = "multi_day".equals(options.get(index).value);
-                    if (wasMulti != isMulti) {
-                        render();
-                    } else {
-                        updateTotal();
-                    }
-                });
+    /** Padded white card for text fields. */
+    private LinearLayout formCard(Context c) {
+        LinearLayout card = UiKit.groupCard(c);
+        int pad = UiKit.dp(c, 16);
+        card.setPadding(pad, UiKit.dp(c, 4), pad, UiKit.dp(c, 16));
+        return card;
+    }
+
+    private TextView fieldLabel(Context c, String text, boolean first) {
+        TextView l = UiKit.text(c, text, 12.5f, R.color.traveller_text_hint, true);
+        l.setPadding(UiKit.dp(c, 2), UiKit.dp(c, first ? 12 : 14), 0, UiKit.dp(c, 6));
+        return l;
+    }
+
+    /** How the total is worked out, the total, and where payment happens. */
+    private View totalCard(Context c) {
+        LinearLayout card = UiKit.groupCard(c);
+        int pad = UiKit.dp(c, 16);
+        card.setPadding(pad, UiKit.dp(c, 14), pad, UiKit.dp(c, 14));
+        LinearLayout line = new LinearLayout(c);
+        line.setOrientation(LinearLayout.HORIZONTAL);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        breakdownView = UiKit.text(c, "", 13.5f, R.color.traveller_text_hint, false);
+        line.addView(breakdownView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        card.addView(line);
+        View rule = new View(c);
+        rule.setBackgroundColor(ContextCompat.getColor(c, R.color.app_divider));
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(c, 1));
+        rlp.topMargin = UiKit.dp(c, 12);
+        rlp.bottomMargin = UiKit.dp(c, 12);
+        card.addView(rule, rlp);
+        LinearLayout totalRow = new LinearLayout(c);
+        totalRow.setOrientation(LinearLayout.HORIZONTAL);
+        totalRow.setGravity(Gravity.CENTER_VERTICAL);
+        totalRow.addView(UiKit.text(c, getString(R.string.bk_section_total), 15f, R.color.traveller_text_dark, true),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        totalView = UiKit.text(c, "", 22f, R.color.traveller_navy, true);
+        totalRow.addView(totalView);
+        card.addView(totalRow);
+        LinearLayout noteRow = new LinearLayout(c);
+        noteRow.setOrientation(LinearLayout.HORIZONTAL);
+        noteRow.setGravity(Gravity.CENTER_VERTICAL);
+        noteRow.setPadding(0, UiKit.dp(c, 12), 0, 0);
+        ImageView shield = new ImageView(c);
+        shield.setImageResource(R.drawable.ic_profile_shield);
+        shield.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, R.color.traveller_text_hint)));
+        noteRow.addView(shield, new LinearLayout.LayoutParams(UiKit.dp(c, 14), UiKit.dp(c, 14)));
+        TextView note = UiKit.text(c, getString(R.string.bk_total_note), 12f, R.color.traveller_text_hint, false);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        nlp.setMarginStart(UiKit.dp(c, 6));
+        noteRow.addView(note, nlp);
+        card.addView(noteRow);
+        return card;
+    }
+
+    @Nullable
+    private static android.graphics.drawable.Drawable ripple(Context c) {
+        android.util.TypedValue tv = new android.util.TypedValue();
+        c.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true);
+        return ContextCompat.getDrawable(c, tv.resourceId);
     }
 
     private void chooseLanguage(TextView selector) {
@@ -642,6 +907,11 @@ public class BookingFormFragment extends BaseDetailFragment {
         }
         double total = total();
         totalView.setText(Json.money(total, "USD"));
+        if (nightsView != null) {
+            int nights = Pickers.nightsBetween(bookingDate, checkOutDate);
+            nightsView.setText(nights == 1 ? getString(R.string.ix_bk_one_night)
+                    : getString(R.string.ix_bk_nights, nights));
+        }
         breakdownView.setText(breakdown());
         setPrimary(getString(R.string.bk_confirm_button, Json.money(total, "USD")), v -> submit());
     }

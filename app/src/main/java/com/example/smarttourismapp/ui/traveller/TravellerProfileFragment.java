@@ -312,7 +312,7 @@ public class TravellerProfileFragment extends Fragment {
     private void showAboutDialog() {
         ModernDialog.showInfoDialog(
                 requireContext(),
-                R.drawable.ic_profile_info,
+                R.drawable.ic_msg_info,
                 getString(R.string.dialog_about_title),
                 getString(R.string.profile_menu_about_title),
                 getString(R.string.dialog_about_msg),

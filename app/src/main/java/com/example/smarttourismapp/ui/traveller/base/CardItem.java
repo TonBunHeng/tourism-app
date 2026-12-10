@@ -25,6 +25,8 @@ public final class CardItem {
     public final String imageUrl;
     /** Hide the image column (e.g. payments, achievements without artwork). */
     public final boolean showImage;
+    /** Small icon before the meta line (0 = none). */
+    public final int metaIcon;
     @NonNull
     public final JsonObject source;
 
@@ -38,6 +40,7 @@ public final class CardItem {
         this.badgeTone = b.badgeTone;
         this.imageUrl = b.imageUrl;
         this.showImage = b.showImage;
+        this.metaIcon = b.metaIcon;
         this.source = b.source;
     }
 
@@ -56,6 +59,7 @@ public final class CardItem {
         private UiKit.Tone badgeTone = UiKit.Tone.NEUTRAL;
         private String imageUrl;
         private boolean showImage = true;
+        private int metaIcon;
 
         private Builder(long id, JsonObject source) {
             this.id = id;
@@ -90,6 +94,11 @@ public final class CardItem {
 
         public Builder image(@Nullable String url) {
             imageUrl = url;
+            return this;
+        }
+
+        public Builder metaIcon(int drawableRes) {
+            metaIcon = drawableRes;
             return this;
         }
 

@@ -5,7 +5,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.provider.Settings;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -32,6 +35,7 @@ public class NotificationSettingsFragment extends BaseDetailFragment {
     private static final String[] KEYS = {"push_enabled", "events_enabled", "messages_enabled", "system_enabled", "promotions_enabled"};
     private static final int[] LABELS = {R.string.ix_pref_push, R.string.ix_pref_events, R.string.ix_pref_messages, R.string.ix_pref_system, R.string.ix_pref_promotions};
     private static final int[] HINTS = {R.string.ix_pref_push_hint, R.string.ix_pref_events_hint, R.string.ix_pref_messages_hint, R.string.ix_pref_system_hint, R.string.ix_pref_promotions_hint};
+    private static final int[] ICONS = {R.drawable.ic_bell, R.drawable.ic_calendar, R.drawable.ic_chat_message_square, R.drawable.ic_biz_receipt, R.drawable.ic_percent_tag};
 
     private final ActivityResultLauncher<String> permissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -75,47 +79,59 @@ public class NotificationSettingsFragment extends BaseDetailFragment {
         content.removeAllViews();
         TravelNotifier.setEnabled(c, Json.bool(settings, "push_enabled"));
 
-        LinearLayout prefs = UiKit.card(c);
-        prefs.addView(UiKit.sectionTitle(c, getString(R.string.ix_pref_section)));
+        // Same look as Settings and Privacy & Security: a small label above each white card,
+        // rows with an icon, a title over its description, and the control on the right.
+        content.addView(UiKit.groupLabel(c, getString(R.string.ix_pref_section), false));
+        LinearLayout prefs = UiKit.groupCard(c);
         for (int i = 0; i < KEYS.length; i++) {
             if (i > 0) {
-                prefs.addView(UiKit.divider(c));
+                prefs.addView(UiKit.groupDivider(c));
             }
-            addSwitch(c, prefs, KEYS[i], LABELS[i], HINTS[i], Json.bool(settings, KEYS[i]));
+            prefs.addView(switchRow(c, KEYS[i], ICONS[i], LABELS[i], HINTS[i], Json.bool(settings, KEYS[i])));
         }
         content.addView(prefs);
 
-        LinearLayout device = UiKit.card(c);
-        device.addView(UiKit.sectionTitle(c, getString(R.string.ix_pref_device)));
         boolean allowed = TravelNotifier.hasSystemPermission(c);
-        LinearLayout pills = UiKit.pillRow(c);
-        UiKit.addPill(pills, getString(allowed ? R.string.ix_pref_device_on : R.string.ix_pref_device_off),
+        content.addView(UiKit.groupLabel(c, getString(R.string.ix_pref_device), true));
+        LinearLayout device = UiKit.groupCard(c);
+        LinearLayout deviceRow = UiKit.iconRow(c, R.drawable.ic_profile_phone, getString(R.string.ix_pref_device),
+                getString(R.string.ix_pref_device_hint), false);
+        TextView status = UiKit.pill(c, getString(allowed ? R.string.ix_pref_device_on : R.string.ix_pref_device_off),
                 allowed ? UiKit.Tone.SUCCESS : UiKit.Tone.WARNING);
-        device.addView(pills);
-        device.addView(UiKit.body(c, getString(R.string.ix_pref_device_hint)));
+        deviceRow.addView(status);
+        device.addView(deviceRow);
         if (!allowed) {
             MaterialButton enable = UiKit.button(c, getString(R.string.ix_pref_device_enable), true);
             enable.setOnClickListener(v -> requestSystemPermission());
-            device.addView(enable);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(c, 48));
+            int m = UiKit.dp(c, 16);
+            lp.setMargins(m, 0, m, m);
+            device.addView(enable, lp);
         }
         content.addView(device);
     }
 
-    private void addSwitch(Context c, LinearLayout parent, String key, int label, int hint, boolean checked) {
+    private View switchRow(Context c, String key, int icon, int label, int hint, boolean checked) {
+        LinearLayout row = UiKit.iconRow(c, icon, getString(label), getString(hint), false);
         MaterialSwitch sw = new MaterialSwitch(c);
-        sw.setText(getString(label));
-        sw.setTextSize(14f);
         sw.setChecked(checked);
-        sw.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        parent.addView(sw);
-        parent.addView(UiKit.caption(c, getString(hint)));
+        sw.setContentDescription(getString(label));
+        row.addView(sw);
+        // The whole row toggles, not just the small switch.
+        UiKit.makeTappable(row, v -> {
+            if (sw.isEnabled()) {
+                sw.setChecked(!sw.isChecked());
+                save(sw, key, sw.isChecked());
+            }
+        });
         sw.setOnCheckedChangeListener((button, isChecked) -> {
             if (!button.isPressed()) {
-                return; // programmatic revert
+                return; // row tap or programmatic revert
             }
             save(sw, key, isChecked);
         });
+        return row;
     }
 
     /** Sends only the changed key; reverts the switch if the server refuses. */
