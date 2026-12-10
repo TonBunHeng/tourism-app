@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sm_subtitle">Cafés, hôtels, restaurants, temples et itinéraires à proximité</string>
+    <string name="sm_search_hint">Rechercher un lieu, café, temple, hôtel…</string>
+    <string name="sm_clear_search">Effacer la recherche</string>
+
+    <string name="sm_cat_all">Tous les lieux</string>
+    <string name="sm_cat_cafe">Cafés</string>
+    <string name="sm_cat_restaurant">Restaurants</string>
+    <string name="sm_cat_hotel">Hôtels</string>
+    <string name="sm_cat_temple">Temples</string>
+    <string name="sm_cat_attraction">Attractions</string>
+    <string name="sm_cat_park">Parcs</string>
+
+    <string name="sm_label_cafe">Café</string>
+    <string name="sm_label_restaurant">Restaurant</string>
+    <string name="sm_label_hotel">Hôtel</string>
+    <string name="sm_label_temple">Temple et patrimoine</string>
+    <string name="sm_label_park">Parc et nature</string>
+    <string name="sm_label_attraction">Attraction</string>
+
+    <string name="sm_radius_all">Toutes distances</string>
+    <string name="sm_radius_km">À moins de %1$d km</string>
+
+    <string name="sm_status_gps">GPS en direct</string>
+    <string name="sm_status_city">Ville choisie</string>
+    <string name="sm_status_pin">Repère sur la carte</string>
+    <string name="sm_status_detecting">Détection du GPS…</string>
+    <string name="sm_start_from">Départ : %1$s</string>
+    <string name="sm_origin_gps">Mon GPS</string>
+    <string name="sm_origin_use_gps">Utiliser mon GPS en direct</string>
+    <string name="sm_origin_pick_map">Choisir un point sur la carte</string>
+    <string name="sm_pick_hint">Touchez la carte pour définir votre point de départ</string>
+    <string name="sm_pick_set">Point de départ défini</string>
+    <string name="sm_pick_origin">Définir le départ sur la carte</string>
+    <string name="sm_track_me">Suivre ma position</string>
+    <string name="sm_follow_on">Suivi de votre position</string>
+
+    <string name="sm_gps_denied">L’accès à la position a été refusé. Choisissez une ville du Cambodge ou touchez la carte pour définir votre départ.</string>
+    <string name="sm_gps_off">La localisation est désactivée sur ce téléphone. Activez-la pour le suivi en direct.</string>
+    <string name="sm_gps_turn_on">Activer</string>
+    <string name="sm_gps_allow">Autoriser</string>
+    <string name="sm_gps_timeout">Le GPS met du temps. Patientez ou choisissez un point de départ sur la carte.</string>
+    <string name="sm_gps_outside">Vous êtes hors du Cambodge : %1$s sert de point de départ.</string>
+
+    <string name="sm_scanning">Recherche à proximité…</string>
+    <string name="sm_reset">Réinitialiser</string>
+    <string name="sm_catalog_error">Impossible de charger l’annuaire pour l’instant. Les lieux OpenStreetMap proches restent affichés.</string>
+    <string name="sm_retry">Réessayer</string>
+    <string name="sm_close">Fermer</string>
+    <string name="sm_osm_found">%1$s trouvé à proximité sur OpenStreetMap.</string>
+
+    <string name="sm_ai_picks">Suggestions IA</string>
+    <string name="sm_ai_random">Aléatoire</string>
+    <string name="sm_ai_nearest_cafe">Café le plus proche</string>
+    <string name="sm_ai_restaurants">Restaurants proches</string>
+    <string name="sm_ai_hotels">Hôtels proches</string>
+    <string name="sm_ai_attractions5">Attractions &lt; 5 km</string>
+    <string name="sm_ai_temples">Temples proches</string>
+    <string name="sm_ai_parks">Parcs et nature</string>
+    <string name="sm_ai_surprise">Lieu surprise</string>
+    <string name="sm_ai_fastest">Itinéraire le plus rapide</string>
+
+    <string name="sm_away">à %1$s</string>
+    <string name="sm_ins_spotlight">À la une : %1$s</string>
+    <string name="sm_ins_surprise">Découverte surprise : %1$s</string>
+    <string name="sm_ins_none_title">Aucun lieu pour l’instant</string>
+    <string name="sm_ins_none_body">Attendez la fin du chargement ou changez de point de départ.</string>
+    <string name="sm_ins_no_dest_title">Aucune destination</string>
+    <string name="sm_ins_no_dest_body">Choisissez d’abord une destination pour obtenir l’itinéraire le plus rapide.</string>
+    <string name="sm_ins_fastest_title">Itinéraire le plus rapide vers %1$s</string>
+    <string name="sm_ins_fastest_body">Calcul de l’itinéraire routier le plus rapide (à %1$s). Changez entre marche, vélo, moto et voiture ci-dessous.</string>
+    <string name="sm_ins_attr_found">%1$d attractions à moins de 5 km</string>
+    <string name="sm_ins_attr_top">Meilleur choix : %1$s (%2$s)</string>
+    <string name="sm_ins_attr_none_title">Aucune attraction à moins de 5 km</string>
+    <string name="sm_ins_attr_none_body">Élargissez la distance ou choisissez une ville comme Siem Reap ou Phnom Penh.</string>
+    <string name="sm_ins_nearest_cafe">Café le plus proche : %1$s</string>
+    <string name="sm_ins_restaurant">Restaurant recommandé : %1$s</string>
+    <string name="sm_ins_hotel">Hôtel proche : %1$s</string>
+    <string name="sm_ins_temple">Temple proche : %1$s</string>
+    <string name="sm_ins_park">Parc et nature : %1$s</string>
+    <string name="sm_ins_none_found_title">Rien trouvé pour « %1$s »</string>
+    <string name="sm_ins_none_found_body">Rien de correspondant autour de ce point. Déplacez votre départ ou choisissez une autre ville.</string>
+
+    <string name="sm_nav_title">Navigation intelligente</string>
+    <string name="sm_nav_to">Vers : %1$s</string>
+    <string name="sm_speed_title">Vitesse (km/h)</string>
+    <string name="sm_speed_auto">Auto</string>
+    <string name="sm_speed_value">%1$d km/h</string>
+    <string name="sm_routing">Calcul des itinéraires…</string>
+    <string name="sm_distance">Distance</string>
+    <string name="sm_travel_time">Durée</string>
+    <string name="sm_arrival">Arrivée</string>
+    <string name="sm_route_options">Itinéraires (%1$d)</string>
+    <string name="sm_route_fastest_shortest">Le plus rapide et le plus court</string>
+    <string name="sm_route_fastest">Le plus rapide</string>
+    <string name="sm_route_shortest">Le plus court</string>
+    <string name="sm_route_alt">Itinéraire alternatif %1$d</string>
+    <string name="sm_route_direct">Trajet direct estimé</string>
+    <string name="sm_estimated">Estimé</string>
+    <string name="sm_via">Via %1$s</string>
+    <string name="sm_provider_foot">Itinéraire piéton OpenStreetMap</string>
+    <string name="sm_provider_bike">Itinéraire vélo OpenStreetMap</string>
+    <string name="sm_provider_road">Itinéraire routier OSRM</string>
+    <string name="sm_provider_road_est">Réseau routier (durée estimée)</string>
+    <string name="sm_provider_offline">Estimé (hors ligne)</string>
+    <string name="sm_notice_moto">Les itinéraires moto utilisent le réseau routier en direct avec une vitesse et une arrivée estimées.</string>
+    <string name="sm_notice_busy">Le serveur d’itinéraires %1$s était occupé ; affichage de la route avec une durée estimée.</string>
+    <string name="sm_notice_offline">Service d’itinéraires injoignable — trajet direct avec distance et durée estimées.</string>
+    <string name="sm_notice_speed">Durée et arrivée calculées à votre vitesse de %1$d km/h.</string>
+    <string name="sm_live_tracking">Suivi en direct : l’itinéraire se met à jour quand vous bougez.</string>
+    <string name="sm_open_maps">Guidage</string>
+    <string name="sm_fit_route">Voir tout l’itinéraire</string>
+
+    <string name="sm_navigate_here">Y aller</string>
+    <string name="sm_navigate">Naviguer</string>
+    <string name="sm_go">Go</string>
+
+    <string name="sm_nearby_title">Lieux proches (%1$d)</string>
+    <string name="sm_sorted">Triés par distance</string>
+    <string name="sm_loading">Recherche de lieux au Cambodge…</string>
+    <string name="sm_empty_title">Aucun lieu correspondant</string>
+    <string name="sm_empty_body">Effacez la recherche, changez de catégorie ou élargissez la distance.</string>
+    <string name="sm_reset_filters">Réinitialiser les filtres</string>
+    <string name="sm_show_more">Voir plus</string>
+
+    <string name="sm_history">Historique</string>
+    <string name="sm_recent_title">Lieux récents</string>
+    <string name="sm_recent_clear">Effacer</string>
+    <string name="sm_recent_restore">Restaurer (%1$d s)</string>
+    <string name="sm_recent_empty">Aucun lieu récent. Touchez un lieu sur la carte ou Go dans les lieux proches pour le garder ici.</string>
+    <string name="sm_recent_cleared">Lieux récents effacés. Vous pouvez les restaurer pendant encore %1$d secondes.</string>
+    <string name="sm_recent_viewed">Consulté</string>
+    <string name="sm_recent_navigated">Itinéraire</string>
+</resources>

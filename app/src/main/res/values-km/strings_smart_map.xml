@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sm_subtitle">ហាងកាហ្វេ សណ្ឋាគារ ម្ហូប ប្រាសាទ និងផ្លូវជុំវិញអ្នក</string>
+    <string name="sm_search_hint">ស្វែងរកឈ្មោះកន្លែង ហាងកាហ្វេ ប្រាសាទ សណ្ឋាគារ…</string>
+    <string name="sm_clear_search">សម្អាតការស្វែងរក</string>
+
+    <string name="sm_cat_all">កន្លែងទាំងអស់</string>
+    <string name="sm_cat_cafe">ហាងកាហ្វេ</string>
+    <string name="sm_cat_restaurant">ភោជនីយដ្ឋាន</string>
+    <string name="sm_cat_hotel">សណ្ឋាគារ</string>
+    <string name="sm_cat_temple">ប្រាសាទ និងវត្ត</string>
+    <string name="sm_cat_attraction">កន្លែងទេសចរណ៍</string>
+    <string name="sm_cat_park">សួនច្បារ</string>
+
+    <string name="sm_label_cafe">ហាងកាហ្វេ</string>
+    <string name="sm_label_restaurant">ភោជនីយដ្ឋាន</string>
+    <string name="sm_label_hotel">សណ្ឋាគារ</string>
+    <string name="sm_label_temple">ប្រាសាទ និងបេតិកភណ្ឌ</string>
+    <string name="sm_label_park">សួន និងធម្មជាតិ</string>
+    <string name="sm_label_attraction">កន្លែងទេសចរណ៍</string>
+
+    <string name="sm_radius_all">គ្រប់ចម្ងាយ</string>
+    <string name="sm_radius_km">ក្នុងរង្វង់ %1$d គ.ម</string>
+
+    <string name="sm_status_gps">GPS ផ្ទាល់</string>
+    <string name="sm_status_city">ទីតាំងទីក្រុង</string>
+    <string name="sm_status_pin">ម្ជុលលើផែនទី</string>
+    <string name="sm_status_detecting">កំពុងរក GPS…</string>
+    <string name="sm_start_from">ចាប់ផ្ដើម៖ %1$s</string>
+    <string name="sm_origin_gps">GPS របស់ខ្ញុំ</string>
+    <string name="sm_origin_use_gps">ប្រើ GPS ផ្ទាល់របស់ខ្ញុំ</string>
+    <string name="sm_origin_pick_map">ជ្រើសចំណុចលើផែនទី</string>
+    <string name="sm_pick_hint">ចុចលើផែនទីដើម្បីកំណត់ចំណុចចាប់ផ្ដើម</string>
+    <string name="sm_pick_set">បានកំណត់ចំណុចចាប់ផ្ដើម</string>
+    <string name="sm_pick_origin">កំណត់ចំណុចចាប់ផ្ដើមលើផែនទី</string>
+    <string name="sm_track_me">តាមដានទីតាំងរបស់ខ្ញុំ</string>
+    <string name="sm_follow_on">កំពុងតាមដានទីតាំងរបស់អ្នក</string>
+
+    <string name="sm_gps_denied">ការចូលប្រើទីតាំងត្រូវបានបដិសេធ។ ជ្រើសទីក្រុងក្នុងប្រទេសកម្ពុជា ឬចុចលើផែនទីដើម្បីកំណត់ចំណុចចាប់ផ្ដើម។</string>
+    <string name="sm_gps_off">ទីតាំងត្រូវបានបិទនៅលើទូរសព្ទនេះ។ សូមបើកវាដើម្បីតាមដានផ្ទាល់។</string>
+    <string name="sm_gps_turn_on">បើក</string>
+    <string name="sm_gps_allow">អនុញ្ញាត</string>
+    <string name="sm_gps_timeout">GPS កំពុងចំណាយពេល។ សូមរង់ចាំ ឬជ្រើសចំណុចចាប់ផ្ដើមលើផែនទី។</string>
+    <string name="sm_gps_outside">អ្នកនៅក្រៅប្រទេសកម្ពុជា ដូច្នេះ %1$s ត្រូវបានប្រើជាចំណុចចាប់ផ្ដើម។</string>
+
+    <string name="sm_scanning">កំពុងស្វែងរកនៅជិត…</string>
+    <string name="sm_reset">កំណត់ឡើងវិញ</string>
+    <string name="sm_catalog_error">មិនអាចផ្ទុកបញ្ជីបានទេពេលនេះ។ កន្លែងពី OpenStreetMap នៅជិតនៅតែបង្ហាញ។</string>
+    <string name="sm_retry">ព្យាយាមម្ដងទៀត</string>
+    <string name="sm_close">បិទ</string>
+    <string name="sm_osm_found">%1$s ដែលរកឃើញនៅជិតលើ OpenStreetMap។</string>
+
+    <string name="sm_ai_picks">ជម្រើស AI</string>
+    <string name="sm_ai_random">ចៃដន្យ</string>
+    <string name="sm_ai_nearest_cafe">ហាងកាហ្វេជិតបំផុត</string>
+    <string name="sm_ai_restaurants">ភោជនីយដ្ឋានជិតៗ</string>
+    <string name="sm_ai_hotels">សណ្ឋាគារជិតខ្ញុំ</string>
+    <string name="sm_ai_attractions5">កន្លែងទេសចរណ៍ &lt; 5 គ.ម</string>
+    <string name="sm_ai_temples">ប្រាសាទជិតៗ</string>
+    <string name="sm_ai_parks">សួន និងធម្មជាតិ</string>
+    <string name="sm_ai_surprise">កន្លែងភ្ញាក់ផ្អើល</string>
+    <string name="sm_ai_fastest">ផ្លូវលឿនបំផុត</string>
+
+    <string name="sm_away">ចម្ងាយ %1$s</string>
+    <string name="sm_ins_spotlight">AI ណែនាំ៖ %1$s</string>
+    <string name="sm_ins_surprise">ការរកឃើញភ្ញាក់ផ្អើល៖ %1$s</string>
+    <string name="sm_ins_none_title">មិនទាន់មានកន្លែងនៅឡើយ</string>
+    <string name="sm_ins_none_body">សូមរង់ចាំការផ្ទុកកន្លែងនៅជិត ឬប្ដូរចំណុចចាប់ផ្ដើម។</string>
+    <string name="sm_ins_no_dest_title">មិនមានគោលដៅ</string>
+    <string name="sm_ins_no_dest_body">សូមជ្រើសគោលដៅជាមុនសិន ដើម្បីទទួលបានផ្លូវលឿនបំផុត។</string>
+    <string name="sm_ins_fastest_title">ផ្លូវលឿនបំផុតទៅ %1$s</string>
+    <string name="sm_ins_fastest_body">កំពុងគណនាផ្លូវលឿនបំផុត (ចម្ងាយ %1$s)។ ប្ដូររវាងដើរ កង់ ម៉ូតូ និងឡានខាងក្រោម។</string>
+    <string name="sm_ins_attr_found">កន្លែងទេសចរណ៍ %1$d ក្នុងរង្វង់ 5 គ.ម</string>
+    <string name="sm_ins_attr_top">ជម្រើសល្អបំផុត៖ %1$s (%2$s)</string>
+    <string name="sm_ins_attr_none_title">គ្មានកន្លែងទេសចរណ៍ក្នុងរង្វង់ 5 គ.ម</string>
+    <string name="sm_ins_attr_none_body">សាកល្បងចម្ងាយធំជាងនេះ ឬទីក្រុងដូចជាសៀមរាប ឬភ្នំពេញ។</string>
+    <string name="sm_ins_nearest_cafe">ហាងកាហ្វេជិតបំផុត៖ %1$s</string>
+    <string name="sm_ins_restaurant">ភោជនីយដ្ឋានណែនាំ៖ %1$s</string>
+    <string name="sm_ins_hotel">សណ្ឋាគារជិត៖ %1$s</string>
+    <string name="sm_ins_temple">ប្រាសាទជិត៖ %1$s</string>
+    <string name="sm_ins_park">សួន និងធម្មជាតិ៖ %1$s</string>
+    <string name="sm_ins_none_found_title">រកមិនឃើញ «%1$s»</string>
+    <string name="sm_ins_none_found_body">គ្មានអ្វីត្រូវគ្នានៅជុំវិញចំណុចនេះទេ។ សូមប្ដូរចំណុចចាប់ផ្ដើម ឬជ្រើសទីក្រុងផ្សេង។</string>
+
+    <string name="sm_nav_title">ការណែនាំផ្លូវឆ្លាតវៃ</string>
+    <string name="sm_nav_to">ទៅ៖ %1$s</string>
+    <string name="sm_speed_title">ល្បឿនធ្វើដំណើរ (គ.ម/ម៉ោង)</string>
+    <string name="sm_speed_auto">ស្វ័យប្រវត្តិ</string>
+    <string name="sm_speed_value">%1$d គ.ម/ម៉ោង</string>
+    <string name="sm_routing">កំពុងគណនាផ្លូវ…</string>
+    <string name="sm_distance">ចម្ងាយ</string>
+    <string name="sm_travel_time">រយៈពេល</string>
+    <string name="sm_arrival">ពេលមកដល់</string>
+    <string name="sm_route_options">ជម្រើសផ្លូវ (%1$d)</string>
+    <string name="sm_route_fastest_shortest">ផ្លូវលឿន និងខ្លីបំផុត</string>
+    <string name="sm_route_fastest">ផ្លូវលឿនបំផុត</string>
+    <string name="sm_route_shortest">ផ្លូវខ្លីបំផុត</string>
+    <string name="sm_route_alt">ផ្លូវជម្រើស %1$d</string>
+    <string name="sm_route_direct">ផ្លូវត្រង់ប៉ាន់ស្មាន</string>
+    <string name="sm_estimated">ប៉ាន់ស្មាន</string>
+    <string name="sm_via">តាម %1$s</string>
+    <string name="sm_provider_foot">ផ្លូវដើរ OpenStreetMap</string>
+    <string name="sm_provider_bike">ផ្លូវកង់ OpenStreetMap</string>
+    <string name="sm_provider_road">ផ្លូវថ្នល់ OSRM</string>
+    <string name="sm_provider_road_est">បណ្ដាញផ្លូវ (រយៈពេលប៉ាន់ស្មាន)</string>
+    <string name="sm_provider_offline">ប៉ាន់ស្មាន (គ្មានអ៊ីនធឺណិត)</string>
+    <string name="sm_notice_moto">ផ្លូវម៉ូតូប្រើបណ្ដាញផ្លូវផ្ទាល់ ជាមួយល្បឿន និងពេលមកដល់ប៉ាន់ស្មាន។</string>
+    <string name="sm_notice_busy">ម៉ាស៊ីនមេផ្លូវ %1$s រវល់ ដូច្នេះបង្ហាញផ្លូវថ្នល់ជាមួយរយៈពេលប៉ាន់ស្មាន។</string>
+    <string name="sm_notice_offline">មិនអាចភ្ជាប់សេវាផ្លូវបាន — បង្ហាញផ្លូវត្រង់ជាមួយចម្ងាយ និងរយៈពេលប៉ាន់ស្មាន។</string>
+    <string name="sm_notice_speed">រយៈពេល និងពេលមកដល់ប្រើល្បឿនរបស់អ្នក %1$d គ.ម/ម៉ោង។</string>
+    <string name="sm_live_tracking">តាមដានផ្ទាល់៖ ផ្លូវធ្វើបច្ចុប្បន្នភាពពេលអ្នកធ្វើដំណើរ។</string>
+    <string name="sm_open_maps">ណែនាំផ្លូវ</string>
+    <string name="sm_fit_route">បង្ហាញផ្លូវទាំងមូល</string>
+
+    <string name="sm_navigate_here">ទៅទីនេះ</string>
+    <string name="sm_navigate">ណែនាំផ្លូវ</string>
+    <string name="sm_go">ទៅ</string>
+
+    <string name="sm_nearby_title">កន្លែងនៅជិត (%1$d)</string>
+    <string name="sm_sorted">តម្រៀបតាមចម្ងាយ</string>
+    <string name="sm_loading">កំពុងស្វែងរកកន្លែងជុំវិញប្រទេសកម្ពុជា…</string>
+    <string name="sm_empty_title">រកមិនឃើញកន្លែងត្រូវគ្នា</string>
+    <string name="sm_empty_body">សម្អាតការស្វែងរក ប្ដូរប្រភេទ ឬពង្រីកចម្ងាយ។</string>
+    <string name="sm_reset_filters">កំណត់តម្រងឡើងវិញ</string>
+    <string name="sm_show_more">បង្ហាញបន្ថែម</string>
+
+    <string name="sm_history">ប្រវត្តិ</string>
+    <string name="sm_recent_title">កន្លែងថ្មីៗ</string>
+    <string name="sm_recent_clear">សម្អាត</string>
+    <string name="sm_recent_restore">ស្ដារ (%1$d វិ)</string>
+    <string name="sm_recent_empty">មិនទាន់មានកន្លែងថ្មីៗទេ។ ចុចកន្លែងលើផែនទី ឬ «ទៅ» ក្នុងកន្លែងនៅជិត ដើម្បីរក្សាទុកនៅទីនេះ។</string>
+    <string name="sm_recent_cleared">បានសម្អាតកន្លែងថ្មីៗ។ អ្នកអាចស្ដារវាវិញក្នុងរយៈពេល %1$d វិនាទីទៀត។</string>
+    <string name="sm_recent_viewed">បានមើល</string>
+    <string name="sm_recent_navigated">បានទៅ</string>
+</resources>

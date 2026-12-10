@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Smart Map tab: search, filters, live GPS tracking, routes, AI picks and recent places (same features as the website). -->
+<resources>
+    <string name="sm_subtitle">Nearby cafes, hotels, food, temples and routes</string>
+    <string name="sm_search_hint">Search place name, cafe, temple, hotel…</string>
+    <string name="sm_clear_search">Clear search</string>
+
+    <string name="sm_cat_all">All places</string>
+    <string name="sm_cat_cafe">Cafes</string>
+    <string name="sm_cat_restaurant">Restaurants</string>
+    <string name="sm_cat_hotel">Hotels</string>
+    <string name="sm_cat_temple">Temples</string>
+    <string name="sm_cat_attraction">Attractions</string>
+    <string name="sm_cat_park">Parks</string>
+
+    <string name="sm_label_cafe">Cafe</string>
+    <string name="sm_label_restaurant">Restaurant</string>
+    <string name="sm_label_hotel">Hotel</string>
+    <string name="sm_label_temple">Temple &amp; heritage</string>
+    <string name="sm_label_park">Park &amp; nature</string>
+    <string name="sm_label_attraction">Attraction</string>
+
+    <string name="sm_radius_all">All distances</string>
+    <string name="sm_radius_km">Within %1$d km</string>
+
+    <string name="sm_status_gps">Live GPS</string>
+    <string name="sm_status_city">City location</string>
+    <string name="sm_status_pin">Map pin</string>
+    <string name="sm_status_detecting">Detecting GPS…</string>
+    <string name="sm_start_from">Start: %1$s</string>
+    <string name="sm_origin_gps">My GPS</string>
+    <string name="sm_origin_use_gps">Use my live GPS</string>
+    <string name="sm_origin_pick_map">Pick a point on the map</string>
+    <string name="sm_pick_hint">Tap the map to set your starting point</string>
+    <string name="sm_pick_set">Starting point set</string>
+    <string name="sm_pick_origin">Set starting point on the map</string>
+    <string name="sm_track_me">Track my location</string>
+    <string name="sm_follow_on">Following your location</string>
+
+    <string name="sm_gps_denied">Location access was denied. Choose a Cambodia city or tap the map to set your starting point.</string>
+    <string name="sm_gps_off">Location is turned off on this phone. Turn it on for live tracking.</string>
+    <string name="sm_gps_turn_on">Turn on</string>
+    <string name="sm_gps_allow">Allow</string>
+    <string name="sm_gps_timeout">GPS is taking a while. Keep waiting, or pick a starting point on the map.</string>
+    <string name="sm_gps_outside">You are outside Cambodia, so %1$s is used as the starting point.</string>
+
+    <string name="sm_scanning">Scanning nearby…</string>
+    <string name="sm_reset">Reset</string>
+    <string name="sm_catalog_error">Couldn’t load the directory right now. Nearby OpenStreetMap places are still shown.</string>
+    <string name="sm_retry">Retry</string>
+    <string name="sm_close">Close</string>
+    <string name="sm_osm_found">%1$s found nearby on OpenStreetMap.</string>
+
+    <string name="sm_ai_picks">AI picks</string>
+    <string name="sm_ai_random">Random</string>
+    <string name="sm_ai_nearest_cafe">Nearest cafe</string>
+    <string name="sm_ai_restaurants">Nearby restaurants</string>
+    <string name="sm_ai_hotels">Hotels near me</string>
+    <string name="sm_ai_attractions5">Attractions &lt; 5 km</string>
+    <string name="sm_ai_temples">Nearby temples</string>
+    <string name="sm_ai_parks">Parks &amp; nature</string>
+    <string name="sm_ai_surprise">Surprise spot</string>
+    <string name="sm_ai_fastest">Fastest route</string>
+
+    <string name="sm_away">%1$s away</string>
+    <string name="sm_ins_spotlight">AI spotlight: %1$s</string>
+    <string name="sm_ins_surprise">Surprise discovery: %1$s</string>
+    <string name="sm_ins_none_title">No places available yet</string>
+    <string name="sm_ins_none_body">Wait for nearby places to finish loading or change your starting point.</string>
+    <string name="sm_ins_no_dest_title">No destination available</string>
+    <string name="sm_ins_no_dest_body">Select a destination first to get the fastest route.</string>
+    <string name="sm_ins_fastest_title">Fastest route to %1$s</string>
+    <string name="sm_ins_fastest_body">Calculating the fastest road route (%1$s away). Switch between walking, bicycle, motorbike and car below.</string>
+    <string name="sm_ins_attr_found">%1$d attractions within 5 km</string>
+    <string name="sm_ins_attr_top">Top pick: %1$s (%2$s)</string>
+    <string name="sm_ins_attr_none_title">No attractions within 5 km</string>
+    <string name="sm_ins_attr_none_body">Try a wider distance or a city such as Siem Reap or Phnom Penh.</string>
+    <string name="sm_ins_nearest_cafe">Nearest cafe: %1$s</string>
+    <string name="sm_ins_restaurant">Recommended restaurant: %1$s</string>
+    <string name="sm_ins_hotel">Nearby hotel: %1$s</string>
+    <string name="sm_ins_temple">Nearby temple: %1$s</string>
+    <string name="sm_ins_park">Park &amp; nature pick: %1$s</string>
+    <string name="sm_ins_none_found_title">Nothing found for “%1$s”</string>
+    <string name="sm_ins_none_found_body">Nothing matching around this point. Move your starting point or choose another city.</string>
+
+    <string name="sm_nav_title">Smart navigation</string>
+    <string name="sm_nav_to">To: %1$s</string>
+    <string name="sm_speed_title">Travel speed (km/h)</string>
+    <string name="sm_speed_auto">Auto</string>
+    <string name="sm_speed_value">%1$d km/h</string>
+    <string name="sm_routing">Calculating routes…</string>
+    <string name="sm_distance">Distance</string>
+    <string name="sm_travel_time">Travel time</string>
+    <string name="sm_arrival">Arrival</string>
+    <string name="sm_route_options">Route options (%1$d)</string>
+    <string name="sm_route_fastest_shortest">Fastest &amp; shortest route</string>
+    <string name="sm_route_fastest">Fastest route</string>
+    <string name="sm_route_shortest">Shortest route</string>
+    <string name="sm_route_alt">Alternative route %1$d</string>
+    <string name="sm_route_direct">Estimated direct route</string>
+    <string name="sm_estimated">Estimated</string>
+    <string name="sm_via">Via %1$s</string>
+    <string name="sm_provider_foot">OpenStreetMap foot routing</string>
+    <string name="sm_provider_bike">OpenStreetMap bicycle routing</string>
+    <string name="sm_provider_road">OSRM road routing</string>
+    <string name="sm_provider_road_est">Road network (estimated time)</string>
+    <string name="sm_provider_offline">Estimated (offline)</string>
+    <string name="sm_notice_moto">Motorbike routes use the live road network with an estimated motorbike speed and arrival.</string>
+    <string name="sm_notice_busy">The live %1$s routing server was busy; showing the road path with an estimated travel time.</string>
+    <string name="sm_notice_offline">Routing service unreachable — showing a direct path with estimated distance and time.</string>
+    <string name="sm_notice_speed">Travel time and arrival use your speed of %1$d km/h.</string>
+    <string name="sm_live_tracking">Live tracking: the route updates as you move.</string>
+    <string name="sm_open_maps">Turn-by-turn</string>
+    <string name="sm_fit_route">Show whole route</string>
+
+    <string name="sm_navigate_here">Navigate here</string>
+    <string name="sm_navigate">Navigate</string>
+    <string name="sm_go">Go</string>
+
+    <string name="sm_nearby_title">Nearby places (%1$d)</string>
+    <string name="sm_sorted">Sorted by distance</string>
+    <string name="sm_loading">Discovering places around Cambodia…</string>
+    <string name="sm_empty_title">No matching places found</string>
+    <string name="sm_empty_body">Clear your search, switch category, or widen the distance.</string>
+    <string name="sm_reset_filters">Reset filters</string>
+    <string name="sm_show_more">Show more</string>
+
+    <string name="sm_history">History</string>
+    <string name="sm_recent_title">Recent places</string>
+    <string name="sm_recent_clear">Clear</string>
+    <string name="sm_recent_restore">Restore (%1$ds)</string>
+    <string name="sm_recent_empty">No recent places yet. Tap a place on the map or Go in nearby places to keep it here.</string>
+    <string name="sm_recent_cleared">Recent places cleared. You can restore them for %1$d more seconds.</string>
+    <string name="sm_recent_viewed">Viewed</string>
+    <string name="sm_recent_navigated">Navigated</string>
+</resources>
