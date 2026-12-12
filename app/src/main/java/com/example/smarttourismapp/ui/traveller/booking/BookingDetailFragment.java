@@ -114,8 +114,7 @@ public class BookingDetailFragment extends BaseDetailFragment {
         content.addView(paymentCard(c, b, currency, total, paidAmount));
 
         String token = Json.str(b, "qr_code_token");
-        boolean voucherReady = !token.isEmpty() && !BookingText.voucherVoid(status)
-                && ("confirmed".equals(status) || "in_progress".equals(status) || "paid".equals(paymentStatus));
+        boolean voucherReady = BookingText.voucherReady(b);
         if (voucherReady) {
             content.addView(UiKit.groupLabel(c, getString(R.string.bk_voucher_title), true));
             content.addView(voucherCard(c, token));

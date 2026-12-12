@@ -2,9 +2,9 @@
 <!-- Generated: travel API integration screens (provinces, AI tools, utilities, map, notifications). -->
 <resources>
     <string name="ix_day_n">ថ្ងៃទី %1$s</string>
-    <string name="ix_provinces_title">ខេត្ត</string>
+    <string name="ix_provinces_title">២៥ ខេត្ត</string>
     <string name="ix_provinces_subtitle">ស្វែងរកកម្ពុជាតាមខេត្តនីមួយៗ</string>
-    <string name="ix_categories_title">ប្រភេទ</string>
+    <string name="ix_categories_title">រចនាប័ទ្មធ្វើដំណើរ</string>
     <string name="ix_categories_subtitle">ប្រាសាទ ឆ្នេរ ធម្មជាតិ និងច្រើនទៀត</string>
     <string name="ix_places_count">%1$d កន្លែង</string>
     <string name="ix_events_count">%1$d ព្រឹត្តិការណ៍</string>
@@ -21,9 +21,6 @@
     <string name="ix_business_gallery">រូបថត (%1$d)</string>
     <string name="ix_photo">រូបថត</string>
     <string name="ix_business_events">ព្រឹត្តិការណ៍នៅទីនេះ</string>
-    <string name="ix_gallery_live_stats">%1$d ដងមើល • %2$d ចូលចិត្ត • %3$d មតិ</string>
-    <string name="ix_react_like">👍 %1$d</string>
-    <string name="ix_react_dislike">👎 %1$d</string>
     <string name="ix_reply">ឆ្លើយតប</string>
     <string name="ix_reply_to">ឆ្លើយតបទៅ %1$s</string>
     <string name="ix_review_title">ការវាយតម្លៃ</string>
@@ -113,12 +110,7 @@
     <string name="ix_default_city">សៀមរាប</string>
     <string name="ix_default_origin">ភ្នំពេញ</string>
     <string name="ix_tools_title">ឧបករណ៍ធ្វើដំណើរ</string>
-    <string name="ix_tools_subtitle">អាកាសធាតុ ប្រាក់ ការធ្វើដំណើរ និងជំនួយ</string>
-    <string name="ix_tools_emergency">លេខសង្គ្រោះបន្ទាន់</string>
-    <string name="ix_tools_police">នគរបាល</string>
-    <string name="ix_tools_tourist_police">នគរបាលទេសចរណ៍</string>
-    <string name="ix_tools_ambulance">រថយន្តសង្គ្រោះ</string>
-    <string name="ix_tools_fire">អគ្គិភ័យ</string>
+    <string name="ix_tools_subtitle">ផែនការ AI អាកាសធាតុ ប្រាក់ ការធ្វើដំណើរ និងពិធីបុណ្យ</string>
     <string name="ix_tools_terms">លក្ខខណ្ឌប្រើប្រាស់</string>
     <string name="ix_tools_privacy">គោលការណ៍ឯកជនភាព</string>
     <string name="ix_tools_version">កំណែវិបផតថល</string>
@@ -126,6 +118,7 @@
     <string name="ix_tools_weather">អាកាសធាតុ</string>
     <string name="ix_tools_check">ពិនិត្យ</string>
     <string name="ix_tools_currency">អត្រាប្តូរប្រាក់</string>
+    <string name="ix_tools_convert_amount">បម្លែងចំនួនទឹកប្រាក់</string>
     <string name="ix_tools_transport">ការធ្វើដំណើរ</string>
     <string name="ix_tools_from">ពី</string>
     <string name="ix_tools_to">ទៅ</string>
@@ -189,10 +182,9 @@
     <string name="ix_pref_device_off">បានបិទ</string>
     <string name="ix_pref_device_hint">ការជូនដំណឹងបង្ហាញពេលកម្មវិធីកំពុងបើក។ ការទទួលពេលបិទកម្មវិធីមិនទាន់មាននៅឡើយទេ។</string>
     <string name="ix_pref_device_enable">អនុញ្ញាតការជូនដំណឹង</string>
-    <string name="ix_profile_saved">កន្លែងដែលបានរក្សាទុក</string>
-    <string name="ix_profile_saved_sub">បញ្ជីប្រាថ្នា និងកន្លែងបានទៅ</string>
-    <string name="ix_profile_ai_sub">ផែនការ ការណែនាំ រូបិយប័ណ្ណ និងសេចក្តីសង្ខេប</string>
-    <string name="ix_profile_tools_sub">អាកាសធាតុ ការធ្វើដំណើរ លេខសង្គ្រោះ</string>
+    <string name="ix_profile_saved">បញ្ជីប្រាថ្នា</string>
+    <string name="ix_profile_saved_sub">គោលដៅដែលបានរក្សាទុក និងកន្លែងបានទៅ</string>
+    <string name="ix_profile_tools_sub">ផែនការ AI អាកាសធាតុ ប្រាក់ និងការធ្វើដំណើរ</string>
     <string name="ix_profile_notif_sub">ជ្រើសរើសការជូនដំណឹង</string>
     <string name="ix_google_not_configured">ការចូលដោយ Google មិនទាន់កំណត់នៅឡើយ។ សូមប្រើអ៊ីមែល និងពាក្យសម្ងាត់។</string>
     <string name="ix_google_failed">ការចូលដោយ Google មិនបានសម្រេច។ សូមព្យាយាមម្តងទៀត។</string>
@@ -236,10 +228,6 @@
     <string name="ix_lang_en_sub">ចំណុចប្រទាក់ភាសាអង់គ្លេស</string>
     <string name="ix_lang_km_sub">ចំណុចប្រទាក់ភាសាខ្មែរ</string>
     <string name="ix_home_see_all_places">មើលកន្លែងទាំង %1$d</string>
-    <string name="ix_tools_support">ជំនួយ និងការគាំទ្រ</string>
-    <string name="ix_tools_support_call">ហៅទៅផ្នែកគាំទ្រ</string>
-    <string name="ix_tools_support_email">ផ្ញើអ៊ីមែលទៅផ្នែកគាំទ្រ</string>
-    <string name="ix_tools_tap_to_call">ចុចដើម្បីហៅ</string>
     <string name="ix_tools_humidity">សំណើម %1$d%%</string>
     <string name="ix_tools_forecast">ថ្ងៃបន្ទាប់</string>
     <string name="ix_today">ថ្ងៃនេះ</string>
@@ -249,12 +237,12 @@
     <string name="ix_tools_rate_inverse">%1$s = %2$s</string>
     <string name="ix_tools_rate_updated">ធ្វើបច្ចុប្បន្នភាព %1$s</string>
     <string name="ix_tools_route_title">%1$s → %2$s</string>
+    <string name="ix_tools_book_via">កក់តាម %1$s</string>
     <string name="ix_tools_route_people">អ្នកដំណើរ %1$d នាក់</string>
     <string name="ix_tools_unavailable">ព័ត៌មាននេះមិនអាចប្រើបានទេឥឡូវនេះ។</string>
     <string name="ix_tools_events_unavailable">បញ្ជីពិធីបុណ្យមិនអាចប្រើបានទេឥឡូវនេះ។ សូមព្យាយាមម្តងទៀតពេលក្រោយ។</string>
     <string name="ix_tools_events_empty">រកមិនឃើញពិធីបុណ្យសម្រាប់ការស្វែងរកនេះទេ។</string>
     <string name="ix_tools_try_again">ព្យាយាមម្តងទៀត</string>
-    <string name="ix_tools_ai_offline">ព័ត៌មានធ្វើដំណើរខ្លះអាចមិនទាន់សម័យ ខណៈសេវាកម្មកំពុងភ្ជាប់ឡើងវិញ។</string>
     <string name="ix_settings_subtitle">ការអនុញ្ញាត និងសុវត្ថិភាព</string>
     <string name="ix_settings_permissions">ការអនុញ្ញាត</string>
     <string name="ix_settings_security">សុវត្ថិភាព</string>

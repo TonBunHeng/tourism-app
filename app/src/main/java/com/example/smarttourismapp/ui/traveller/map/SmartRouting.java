@@ -1,5 +1,7 @@
 package com.example.smarttourismapp.ui.traveller.map;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
@@ -155,6 +157,7 @@ public final class SmartRouting {
         }
     }
 
+    private static final String TAG = "SmartRouting";
     private static final Map<String, Result> CACHE = new ConcurrentHashMap<>();
     private static final String FALLBACK_ROAD = "https://router.project-osrm.org/route/v1/driving";
 
@@ -186,14 +189,15 @@ public final class SmartRouting {
             result = new Result(mode, classify(raw, mode, provider, mode.etaEstimated, 0),
                     mode.etaEstimated, false, mode.etaEstimated ? Notice.MOTORCYCLE_ESTIMATE : Notice.NONE, 0);
         } catch (IOException | RuntimeException primary) {
+            Log.w(TAG, mode.key + " route failed: " + primary);
             result = null;
             if (mode == Mode.WALKING || mode == Mode.BICYCLE) {
                 try {
                     JsonArray raw = queryOsrm(http, FALLBACK_ROAD, oLat, oLng, dLat, dLng);
                     result = new Result(mode, classify(raw, mode, Provider.ROAD_ESTIMATED, true, mode.speedKmh),
                             true, false, Notice.MODE_SERVER_BUSY, 0);
-                } catch (IOException | RuntimeException ignored) {
-                    // offline below
+                } catch (IOException | RuntimeException fallback) {
+                    Log.w(TAG, "road fallback route failed: " + fallback);
                 }
             }
             if (result == null) {

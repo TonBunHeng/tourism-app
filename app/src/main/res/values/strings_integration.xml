@@ -2,9 +2,9 @@
 <!-- Generated: travel API integration screens (provinces, AI tools, utilities, map, notifications). -->
 <resources>
     <string name="ix_day_n">Day %1$s</string>
-    <string name="ix_provinces_title">Provinces</string>
+    <string name="ix_provinces_title">25 Provinces</string>
     <string name="ix_provinces_subtitle">Explore Cambodia province by province</string>
-    <string name="ix_categories_title">Categories</string>
+    <string name="ix_categories_title">Travel Styles</string>
     <string name="ix_categories_subtitle">Temples, beaches, nature and more</string>
     <string name="ix_places_count">%1$d places</string>
     <string name="ix_events_count">%1$d events</string>
@@ -21,9 +21,6 @@
     <string name="ix_business_gallery">Photos (%1$d)</string>
     <string name="ix_photo">Photo</string>
     <string name="ix_business_events">Events at this business</string>
-    <string name="ix_gallery_live_stats">%1$d views • %2$d likes • %3$d comments</string>
-    <string name="ix_react_like">👍 %1$d</string>
-    <string name="ix_react_dislike">👎 %1$d</string>
     <string name="ix_reply">Reply</string>
     <string name="ix_reply_to">Reply to %1$s</string>
     <string name="ix_review_title">Review</string>
@@ -66,7 +63,7 @@ Date: %3$s</string>
     <string name="ix_pay_merchant">Paying %1$s</string>
     <string name="ix_pay_qr_lifetime">QR valid for %1$d min</string>
     <string name="ix_pay_sandbox">Test mode – no real money is charged</string>
-    <string name="ix_ai_tools_title">AI travel tools</string>
+    <string name="ix_ai_tools_title">AI Travel Tools</string>
     <string name="ix_ai_tools_subtitle">Recommendations, itineraries, currency and more</string>
     <string name="ix_ai_tool_recommend">For you</string>
     <string name="ix_ai_tool_itinerary">Itinerary</string>
@@ -112,13 +109,8 @@ Date: %3$s</string>
     <string name="ix_ai_too_long">Keep it under 500 characters</string>
     <string name="ix_default_city">Siem Reap</string>
     <string name="ix_default_origin">Phnom Penh</string>
-    <string name="ix_tools_title">Travel tools</string>
-    <string name="ix_tools_subtitle">Weather, money, transport and help</string>
-    <string name="ix_tools_emergency">Emergency numbers</string>
-    <string name="ix_tools_police">Police</string>
-    <string name="ix_tools_tourist_police">Tourist police</string>
-    <string name="ix_tools_ambulance">Ambulance</string>
-    <string name="ix_tools_fire">Fire</string>
+    <string name="ix_tools_title">Travel Tools</string>
+    <string name="ix_tools_subtitle">AI planning, weather, money, transport and festivals</string>
     <string name="ix_tools_terms">Terms of service</string>
     <string name="ix_tools_privacy">Privacy policy</string>
     <string name="ix_tools_version">Portal version</string>
@@ -126,6 +118,7 @@ Date: %3$s</string>
     <string name="ix_tools_weather">Weather</string>
     <string name="ix_tools_check">Check</string>
     <string name="ix_tools_currency">Exchange rate</string>
+    <string name="ix_tools_convert_amount">Convert an amount</string>
     <string name="ix_tools_transport">Getting around</string>
     <string name="ix_tools_from">From</string>
     <string name="ix_tools_to">To</string>
@@ -189,10 +182,9 @@ Date: %3$s</string>
     <string name="ix_pref_device_off">Blocked</string>
     <string name="ix_pref_device_hint">Alerts appear while the app is open or running. Background delivery with the app closed is not available yet.</string>
     <string name="ix_pref_device_enable">Allow alerts</string>
-    <string name="ix_profile_saved">Saved places</string>
-    <string name="ix_profile_saved_sub">Your wishlist and visited places</string>
-    <string name="ix_profile_ai_sub">Plans, picks, currency and summaries</string>
-    <string name="ix_profile_tools_sub">Weather, transport, emergency numbers</string>
+    <string name="ix_profile_saved">Wishlist</string>
+    <string name="ix_profile_saved_sub">Saved destinations and visited places</string>
+    <string name="ix_profile_tools_sub">AI plans, weather, money and transport</string>
     <string name="ix_profile_notif_sub">Choose what you hear about</string>
     <string name="ix_google_not_configured">Google sign-in isn’t set up in this build yet. Please use email and password.</string>
     <string name="ix_google_failed">Google sign-in didn’t complete. Please try again.</string>
@@ -236,10 +228,6 @@ Date: %3$s</string>
     <string name="ix_lang_en_sub">English interface</string>
     <string name="ix_lang_km_sub">Khmer interface</string>
     <string name="ix_home_see_all_places">See all %1$d places</string>
-    <string name="ix_tools_support">Help &amp; support</string>
-    <string name="ix_tools_support_call">Call support</string>
-    <string name="ix_tools_support_email">Email support</string>
-    <string name="ix_tools_tap_to_call">Tap to call</string>
     <string name="ix_tools_humidity">Humidity %1$d%%</string>
     <string name="ix_tools_forecast">Next days</string>
     <string name="ix_today">Today</string>
@@ -249,12 +237,12 @@ Date: %3$s</string>
     <string name="ix_tools_rate_inverse">%1$s = %2$s</string>
     <string name="ix_tools_rate_updated">Updated %1$s</string>
     <string name="ix_tools_route_title">%1$s → %2$s</string>
+    <string name="ix_tools_book_via">Book via %1$s</string>
     <string name="ix_tools_route_people">%1$d travellers</string>
     <string name="ix_tools_unavailable">This information is unavailable right now.</string>
     <string name="ix_tools_events_unavailable">Festival listings are unavailable right now. Please try again later.</string>
     <string name="ix_tools_events_empty">No festivals found for this search.</string>
     <string name="ix_tools_try_again">Try again</string>
-    <string name="ix_tools_ai_offline">Some live travel info may be out of date while our travel service reconnects.</string>
     <string name="ix_settings_subtitle">Permissions and security</string>
     <string name="ix_settings_permissions">Permissions</string>
     <string name="ix_settings_security">Security</string>

@@ -9,22 +9,25 @@
     android:background="@color/traveller_screen_bg"
     tools:context=".ui.splash.SplashActivity">
 
-    <!-- Same background and logo spot as the system splash (Theme.SmartTourismApp.Splash), which
-         draws the icon centered in a 288dp box, so the hand-over does not jump. -->
+    <!-- Starts exactly where the system splash (Theme.SmartTourismApp.Splash) drew the logo: a
+         288dp box at the window center. SplashActivity then lifts it by
+         @dimen/splash_logo_lift so logo + name + tagline are centered as one group. -->
     <ImageView
         android:id="@+id/imageView"
         android:layout_width="288dp"
         android:layout_height="288dp"
         android:layout_gravity="center"
         android:contentDescription="@string/app_name"
-        android:src="@drawable/ic_app_launcher" />
+        android:src="@drawable/splash_logo" />
 
-    <!-- Name and tagline just under the logo. -->
+    <!-- Name and tagline in their final place under the lifted logo; faded in by SplashActivity. -->
     <LinearLayout
+        android:id="@+id/splashTexts"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_marginTop="140dp"
+        android:layout_marginTop="72dp"
+        android:alpha="0"
         android:gravity="center_horizontal"
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/spacing_xl">
@@ -32,7 +35,9 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
             android:gravity="center"
+            android:letterSpacing="0.01"
             android:text="@string/app_name"
             android:textColor="@color/traveller_text_dark"
             android:textSize="26sp"
@@ -54,10 +59,11 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="56dp"
+        android:layout_marginBottom="64dp"
+        android:alpha="0"
         android:indeterminate="true"
         app:indicatorColor="@color/traveller_navy"
-        app:indicatorSize="28dp"
+        app:indicatorSize="26dp"
         app:trackColor="@color/app_icon_circle_bg"
         app:trackCornerRadius="2dp"
         app:trackThickness="3dp" />

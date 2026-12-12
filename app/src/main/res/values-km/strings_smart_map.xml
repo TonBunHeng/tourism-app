@@ -62,8 +62,6 @@
     <string name="sm_ai_fastest">ផ្លូវលឿនបំផុត</string>
 
     <string name="sm_away">ចម្ងាយ %1$s</string>
-    <string name="sm_ins_spotlight">AI ណែនាំ៖ %1$s</string>
-    <string name="sm_ins_surprise">ការរកឃើញភ្ញាក់ផ្អើល៖ %1$s</string>
     <string name="sm_ins_none_title">មិនទាន់មានកន្លែងនៅឡើយ</string>
     <string name="sm_ins_none_body">សូមរង់ចាំការផ្ទុកកន្លែងនៅជិត ឬប្ដូរចំណុចចាប់ផ្ដើម។</string>
     <string name="sm_ins_no_dest_title">មិនមានគោលដៅ</string>
@@ -74,11 +72,6 @@
     <string name="sm_ins_attr_top">ជម្រើសល្អបំផុត៖ %1$s (%2$s)</string>
     <string name="sm_ins_attr_none_title">គ្មានកន្លែងទេសចរណ៍ក្នុងរង្វង់ 5 គ.ម</string>
     <string name="sm_ins_attr_none_body">សាកល្បងចម្ងាយធំជាងនេះ ឬទីក្រុងដូចជាសៀមរាប ឬភ្នំពេញ។</string>
-    <string name="sm_ins_nearest_cafe">ហាងកាហ្វេជិតបំផុត៖ %1$s</string>
-    <string name="sm_ins_restaurant">ភោជនីយដ្ឋានណែនាំ៖ %1$s</string>
-    <string name="sm_ins_hotel">សណ្ឋាគារជិត៖ %1$s</string>
-    <string name="sm_ins_temple">ប្រាសាទជិត៖ %1$s</string>
-    <string name="sm_ins_park">សួន និងធម្មជាតិ៖ %1$s</string>
     <string name="sm_ins_none_found_title">រកមិនឃើញ «%1$s»</string>
     <string name="sm_ins_none_found_body">គ្មានអ្វីត្រូវគ្នានៅជុំវិញចំណុចនេះទេ។ សូមប្ដូរចំណុចចាប់ផ្ដើម ឬជ្រើសទីក្រុងផ្សេង។</string>
 
@@ -110,6 +103,8 @@
     <string name="sm_notice_speed">រយៈពេល និងពេលមកដល់ប្រើល្បឿនរបស់អ្នក %1$d គ.ម/ម៉ោង។</string>
     <string name="sm_live_tracking">តាមដានផ្ទាល់៖ ផ្លូវធ្វើបច្ចុប្បន្នភាពពេលអ្នកធ្វើដំណើរ។</string>
     <string name="sm_open_maps">ណែនាំផ្លូវ</string>
+    <string name="sm_zoom_in">ពង្រីក</string>
+    <string name="sm_zoom_out">បង្រួម</string>
     <string name="sm_fit_route">បង្ហាញផ្លូវទាំងមូល</string>
 
     <string name="sm_navigate_here">ទៅទីនេះ</string>

@@ -404,8 +404,10 @@ public final class ActionMessage {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP
         );
-        int horizontalMargin = dp(context, 16);
-        int baseTopMargin = dp(context, 12);
+        // The layout root pads 8dp sideways and 4dp on top for the card's shadow, so these
+        // margins keep the card itself 16dp from the sides and 12dp below the status bar.
+        int horizontalMargin = dp(context, 8);
+        int baseTopMargin = dp(context, 8);
         params.setMargins(horizontalMargin, baseTopMargin, horizontalMargin, 0);
 
         WindowInsetsCompat rootInsets = ViewCompat.getRootWindowInsets(container);

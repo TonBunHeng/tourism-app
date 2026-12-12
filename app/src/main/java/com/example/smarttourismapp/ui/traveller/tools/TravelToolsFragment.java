@@ -1,10 +1,7 @@
 package com.example.smarttourismapp.ui.traveller.tools;
 
-import android.content.ActivityNotFoundException;
 import android.content.Context;
-import android.content.Intent;
 import android.content.res.ColorStateList;
-import android.net.Uri;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.text.format.DateUtils;
@@ -26,8 +23,9 @@ import androidx.core.content.ContextCompat;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.remote.ApiClient;
 import com.example.smarttourismapp.data.remote.JsonCall;
-import com.example.smarttourismapp.ui.common.message.ActionMessage;
+import com.example.smarttourismapp.ui.traveller.ai.AiToolsFragment;
 import com.example.smarttourismapp.ui.traveller.base.BaseDetailFragment;
+import com.example.smarttourismapp.ui.traveller.base.TravellerNav;
 import com.example.smarttourismapp.ui.traveller.base.UiKit;
 import com.example.smarttourismapp.utils.Json;
 import com.example.smarttourismapp.utils.KeyboardUtils;
@@ -48,10 +46,10 @@ import java.util.regex.Pattern;
 import retrofit2.Call;
 
 /**
- * Travel utilities on one page: emergency & support contacts ({@code travel/settings}), weather
+ * Travel utilities on one page: links into the AI tools ({@link AiToolsFragment}), weather
  * ({@code travel/weather}), exchange rate ({@code travel/currency}), transport options
  * ({@code travel/transport}) and festivals from the AI events index ({@code travel/ai/events}).
- * {@code travel/ai/status} only raises a quiet notice when the live travel service is offline.
+ * {@code travel/settings} only raises a notice when maintenance mode is on.
  * Every card loads on its own, so one failing source never blanks the page, and failures show a
  * plain message with a retry instead of the server's error text.
  */
@@ -88,34 +86,43 @@ public class TravelToolsFragment extends BaseDetailFragment {
         notices.setOrientation(LinearLayout.VERTICAL);
         content.addView(notices);
 
-        // Emergency numbers first: the one thing a traveller may need in a hurry.
-        content.addView(UiKit.groupLabel(c, getString(R.string.ix_tools_emergency), false));
-        LinearLayout emergency = UiKit.groupCard(c);
-        content.addView(emergency);
-
+        buildAiTools(c, false);
         buildWeather(c);
         buildCurrency(c);
         buildTransport(c);
         buildEvents(c);
 
-        // Support links last, filled from the same settings call as the emergency card.
-        TextView supportLabel = UiKit.groupLabel(c, getString(R.string.ix_tools_support), true);
-        LinearLayout support = UiKit.groupCard(c);
-        TextView organisation = UiKit.caption(c, null);
-        ((LinearLayout.LayoutParams) organisation.getLayoutParams()).topMargin = UiKit.dp(c, 8);
-        organisation.setPadding(UiKit.dp(c, 4), 0, UiKit.dp(c, 4), 0);
-        supportLabel.setVisibility(View.GONE);
-        support.setVisibility(View.GONE);
-        organisation.setVisibility(View.GONE);
-        content.addView(supportLabel);
-        content.addView(support);
-        content.addView(organisation);
-
-        loadSettings(emergency, supportLabel, support, organisation);
-        loadServiceStatus();
+        loadMaintenanceNotice();
     }
 
     // ------------------------------------------------------------------ sections
+
+    /** The AI tools, each opening its own form on the AI tools screen. */
+    private void buildAiTools(Context c, boolean spaced) {
+        content.addView(UiKit.groupLabel(c, getString(R.string.ix_ai_tools_title), spaced));
+        LinearLayout card = UiKit.groupCard(c);
+        addAiRow(card, AiToolsFragment.TOOL_RECOMMEND, R.drawable.ic_ai_sparkle,
+                R.string.ix_ai_tool_recommend, R.string.ix_ai_desc_recommend, true);
+        addAiRow(card, AiToolsFragment.TOOL_ITINERARY, R.drawable.ic_calendar,
+                R.string.ix_ai_tool_itinerary, R.string.ix_ai_desc_itinerary, false);
+        addAiRow(card, AiToolsFragment.TOOL_SEARCH, R.drawable.ic_search,
+                R.string.ix_ai_tool_search, R.string.ix_ai_desc_search, false);
+        addAiRow(card, AiToolsFragment.TOOL_SUMMARY, R.drawable.ic_document,
+                R.string.ix_ai_tool_summary, R.string.ix_ai_desc_summary, false);
+        content.addView(card);
+    }
+
+    private void addAiRow(LinearLayout card, String tool, @DrawableRes int icon, @StringRes int title,
+                          @StringRes int hint, boolean first) {
+        Context c = card.getContext();
+        if (!first) {
+            card.addView(UiKit.groupDivider(c));
+        }
+        LinearLayout row = UiKit.iconRow(c, icon, getString(title), getString(hint), false);
+        row.addView(UiKit.chevron(c));
+        UiKit.makeTappable(row, v -> TravellerNav.push(this, AiToolsFragment.newInstance(tool)));
+        card.addView(row);
+    }
 
     private void buildWeather(Context c) {
         content.addView(UiKit.groupLabel(c, getString(R.string.ix_tools_weather), true));
@@ -144,6 +151,12 @@ public class TravelToolsFragment extends BaseDetailFragment {
         LinearLayout card = paddedCard(c);
         LinearLayout result = holder(c, 0);
         card.addView(result);
+        // The AI converter works out any USD/KHR amount, so it lives with the rate.
+        TextView convert = retryLink(c);
+        convert.setText(R.string.ix_tools_convert_amount);
+        convert.setOnClickListener(v -> TravellerNav.push(this,
+                AiToolsFragment.newInstance(AiToolsFragment.TOOL_CURRENCY)));
+        card.addView(convert);
         content.addView(card);
         fetch(result, ApiClient.getTravelApi().getCurrencyRate(), this::renderCurrency, R.string.ix_tools_unavailable);
     }
@@ -392,28 +405,45 @@ public class TravelToolsFragment extends BaseDetailFragment {
             h.setPadding(0, UiKit.dp(c, 12), 0, UiKit.dp(c, 2));
             holder.addView(h);
         }
+        boolean khmer = isKhmer();
+        // The AI service sends type / best_for / pricing_model; the backend's offline fallback
+        // sends mode / suitable_for / estimated_price. Read either.
         for (JsonObject option : options) {
-            String mode = Json.str(option, "mode");
+            String mode = khmer ? Json.str(option, "type_km", "type", "mode")
+                    : Json.str(option, "type", "mode", "type_km");
             LinearLayout tile = new LinearLayout(c);
             tile.setOrientation(LinearLayout.HORIZONTAL);
             tile.setBackground(UiKit.rounded(c, R.color.app_surface_subtle, 14));
             int pad = UiKit.dp(c, 12);
             tile.setPadding(pad, pad, pad, pad);
-            tile.addView(UiKit.iconCircle(c, modeIcon(mode), 36, false));
+            tile.addView(UiKit.iconCircle(c, modeIcon(Json.str(option, "type", "mode")), 36, false));
             LinearLayout texts = new LinearLayout(c);
             texts.setOrientation(LinearLayout.VERTICAL);
             texts.addView(UiKit.text(c, mode, 14f, R.color.traveller_text_dark, true));
-            String suitable = Json.str(option, "suitable_for");
+            String suitable = Json.str(option, "best_for", "suitable_for");
             if (!suitable.isEmpty()) {
                 TextView s = UiKit.text(c, suitable, 12f, R.color.traveller_text_hint, false);
                 s.setPadding(0, UiKit.dp(c, 2), 0, 0);
                 texts.addView(s);
             }
-            String price = Json.str(option, "estimated_price");
+            String price = Json.str(option, "pricing_model", "estimated_price", "price");
             if (!price.isEmpty()) {
                 TextView p = UiKit.text(c, price, 13.5f, R.color.traveller_navy, true);
                 p.setPadding(0, UiKit.dp(c, 6), 0, 0);
                 texts.addView(p);
+            }
+            String details = joinNonEmpty(" · ", Json.str(option, "speed", "duration"), Json.str(option, "capacity"));
+            if (!details.isEmpty()) {
+                TextView d = UiKit.text(c, details, 12.5f, R.color.traveller_text_muted, false);
+                d.setPadding(0, UiKit.dp(c, 4), 0, 0);
+                texts.addView(d);
+            }
+            List<String> booking = Json.strings(option, "booking_methods");
+            if (!booking.isEmpty()) {
+                TextView b = UiKit.text(c, getString(R.string.ix_tools_book_via, TextUtils.join(", ", booking)),
+                        12.5f, R.color.traveller_text_muted, false);
+                b.setPadding(0, UiKit.dp(c, 2), 0, 0);
+                texts.addView(b);
             }
             LinearLayout.LayoutParams xlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             xlp.setMarginStart(UiKit.dp(c, 12));
@@ -422,6 +452,36 @@ public class TravelToolsFragment extends BaseDetailFragment {
             lp.topMargin = UiKit.dp(c, 8);
             holder.addView(tile, lp);
         }
+        String advice = khmer ? Json.str(t, "advice_km", "advice_en", "advice")
+                : Json.str(t, "advice_en", "advice", "advice_km");
+        if (!advice.isEmpty()) {
+            View box = notice(c, R.drawable.ic_msg_info, advice, false);
+            ((LinearLayout.LayoutParams) box.getLayoutParams()).topMargin = UiKit.dp(c, 12);
+            holder.addView(box);
+        }
+        String source = Json.str(t, "verified_source", "source");
+        if (!source.isEmpty()) {
+            TextView f = UiKit.caption(c, source);
+            ((LinearLayout.LayoutParams) f.getLayoutParams()).topMargin = UiKit.dp(c, advice.isEmpty() ? 10 : 2);
+            holder.addView(f);
+        }
+    }
+
+    private boolean isKhmer() {
+        return "km".equals(getResources().getConfiguration().locale.getLanguage());
+    }
+
+    private static String joinNonEmpty(String separator, String... parts) {
+        StringBuilder out = new StringBuilder();
+        for (String part : parts) {
+            if (part != null && !part.isEmpty()) {
+                if (out.length() > 0) {
+                    out.append(separator);
+                }
+                out.append(part);
+            }
+        }
+        return out.toString();
     }
 
     private void renderEvents(@NonNull LinearLayout holder, @NonNull JsonElement data) {
@@ -481,127 +541,24 @@ public class TravelToolsFragment extends BaseDetailFragment {
 
     // ------------------------------------------------------------------ settings & status
 
-    /** Emergency numbers (tap to call), support contacts, legal links and the maintenance notice. */
-    private void loadSettings(LinearLayout emergency, TextView supportLabel, LinearLayout support, TextView organisation) {
-        Context c = requireContext();
-        emergency.removeAllViews();
-        emergency.addView(rowMessage(c, getString(R.string.rv_loading), null));
+    /** Shows the admin's maintenance message, if maintenance mode is on. */
+    private void loadMaintenanceNotice() {
         JsonCall.enqueue(this, ApiClient.getTravelApi().getPublicSettings(), new JsonCall.Result() {
             @Override
             public void onSuccess(@NonNull JsonObject body) {
-                emergency.removeAllViews();
                 JsonObject s = JsonCall.dataObject(body);
-                if (Json.bool(s, "maintenance_mode")) {
+                if (notices != null && isAdded() && Json.bool(s, "maintenance_mode")) {
                     String message = Json.str(s, "maintenance_message");
-                    notices.addView(notice(c, R.drawable.ic_msg_warning,
+                    notices.addView(notice(requireContext(), R.drawable.ic_msg_warning,
                             message.isEmpty() ? getString(R.string.ix_tools_maintenance) : message, true));
                 }
-
-                JsonObject contacts = Json.obj(s, "emergency_contacts");
-                addCallRow(emergency, R.string.ix_tools_tourist_police, Json.str(contacts, "tourist_police"));
-                addCallRow(emergency, R.string.ix_tools_police, Json.str(contacts, "police"));
-                addCallRow(emergency, R.string.ix_tools_ambulance, Json.str(contacts, "ambulance"));
-                addCallRow(emergency, R.string.ix_tools_fire, Json.str(contacts, "fire"));
-                if (emergency.getChildCount() == 0) {
-                    emergency.addView(rowMessage(c, getString(R.string.ix_tools_unavailable), null));
-                }
-
-                support.removeAllViews();
-                String phone = Json.str(s, "support_phone");
-                String email = Json.str(s, "support_email");
-                JsonObject legal = Json.obj(s, "legal");
-                addSupportRow(support, R.drawable.ic_profile_phone, getString(R.string.ix_tools_support_call), phone,
-                        phone.isEmpty() ? null : "tel:" + dialable(phone), false);
-                addSupportRow(support, R.drawable.ic_profile_mail, getString(R.string.ix_tools_support_email), email,
-                        email.isEmpty() ? null : "mailto:" + email, false);
-                String terms = Json.str(legal, "terms_url");
-                addSupportRow(support, R.drawable.ic_profile_shield, getString(R.string.ix_tools_terms), null,
-                        terms.isEmpty() ? null : terms, true);
-                String privacy = Json.str(legal, "privacy_url");
-                addSupportRow(support, R.drawable.ic_biz_lock, getString(R.string.ix_tools_privacy), null,
-                        privacy.isEmpty() ? null : privacy, true);
-                boolean hasSupport = support.getChildCount() > 0;
-                supportLabel.setVisibility(hasSupport ? View.VISIBLE : View.GONE);
-                support.setVisibility(hasSupport ? View.VISIBLE : View.GONE);
-                String org = Json.str(s, "organization_name");
-                organisation.setText(org);
-                organisation.setVisibility(hasSupport && !org.isEmpty() ? View.VISIBLE : View.GONE);
             }
 
             @Override
             public void onError(@NonNull String message) {
-                emergency.removeAllViews();
-                emergency.addView(rowMessage(c, getString(R.string.ix_tools_unavailable),
-                        () -> loadSettings(emergency, supportLabel, support, organisation)));
+                // The notice is optional; the rest of the page does not depend on it.
             }
         });
-    }
-
-    /** Raises one quiet notice when the live travel service reports it is not online. */
-    private void loadServiceStatus() {
-        JsonCall.enqueue(this, ApiClient.getTravelApi().getAiStatus(), new JsonCall.Result() {
-            @Override
-            public void onSuccess(@NonNull JsonObject body) {
-                String status = Json.str(JsonCall.dataObject(body), "status");
-                if (!status.isEmpty() && !"online".equalsIgnoreCase(status)) {
-                    showOfflineNotice();
-                }
-            }
-
-            @Override
-            public void onError(@NonNull String message) {
-                showOfflineNotice();
-            }
-        });
-    }
-
-    private void showOfflineNotice() {
-        if (notices != null && isAdded()) {
-            notices.addView(notice(requireContext(), R.drawable.ic_wifi_off, getString(R.string.ix_tools_ai_offline), false));
-        }
-    }
-
-    private void addCallRow(LinearLayout card, @StringRes int label, @Nullable String number) {
-        if (number == null || number.isEmpty()) {
-            return;
-        }
-        Context c = card.getContext();
-        if (card.getChildCount() > 0) {
-            card.addView(UiKit.groupDivider(c));
-        }
-        LinearLayout row = UiKit.iconRow(c, R.drawable.ic_profile_phone, getString(label),
-                getString(R.string.ix_tools_tap_to_call), true);
-        TextView value = UiKit.text(c, number, 15f, R.color.traveller_navy, true);
-        row.addView(value);
-        row.setContentDescription(getString(label) + " " + number);
-        UiKit.makeTappable(row, v -> openUri("tel:" + dialable(number)));
-        card.addView(row);
-    }
-
-    private void addSupportRow(LinearLayout card, @DrawableRes int icon, String title, @Nullable String value,
-                               @Nullable String uri, boolean chevron) {
-        if (uri == null) {
-            return;
-        }
-        Context c = card.getContext();
-        if (card.getChildCount() > 0) {
-            card.addView(UiKit.groupDivider(c));
-        }
-        LinearLayout row = UiKit.iconRow(c, icon, title, value, false);
-        if (chevron) {
-            row.addView(UiKit.chevron(c));
-        }
-        row.setContentDescription(value == null ? title : title + " " + value);
-        UiKit.makeTappable(row, v -> openUri(uri));
-        card.addView(row);
-    }
-
-    private void openUri(String uri) {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(uri)));
-        } catch (ActivityNotFoundException e) {
-            ActionMessage.showInfo(this, getString(R.string.parity_no_app));
-        }
     }
 
     // ------------------------------------------------------------------ loading
@@ -720,22 +677,6 @@ public class TravelToolsFragment extends BaseDetailFragment {
         return box;
     }
 
-    /** One padded line inside a row card (loading or error), with an optional retry. */
-    private View rowMessage(Context c, CharSequence text, @Nullable Runnable retry) {
-        LinearLayout box = new LinearLayout(c);
-        box.setOrientation(LinearLayout.VERTICAL);
-        int pad = UiKit.dp(c, 16);
-        box.setPadding(pad, UiKit.dp(c, 14), pad, UiKit.dp(c, 14));
-        TextView tv = UiKit.text(c, text, 13.5f, R.color.traveller_text_muted, false);
-        box.addView(tv);
-        if (retry != null) {
-            TextView link = retryLink(c);
-            link.setOnClickListener(v -> retry.run());
-            box.addView(link);
-        }
-        return box;
-    }
-
     private TextView retryLink(Context c) {
         TextView link = UiKit.text(c, getString(R.string.ix_tools_try_again), 13.5f, R.color.app_dialog_accent, true);
         link.setPadding(0, UiKit.dp(c, 10), UiKit.dp(c, 12), UiKit.dp(c, 4));
@@ -765,6 +706,21 @@ public class TravelToolsFragment extends BaseDetailFragment {
         String m = mode == null ? "" : mode.toLowerCase(Locale.US);
         if (m.contains("boat") || m.contains("ferry") || m.contains("cruise")) {
             return R.drawable.ic_ferry;
+        }
+        if (m.contains("flight") || m.contains("air") || m.contains("plane")) {
+            return R.drawable.ic_mode_plane;
+        }
+        if (m.contains("bus") || m.contains("van") || m.contains("coach")) {
+            return R.drawable.ic_mode_bus;
+        }
+        if (m.contains("tuk") || m.contains("moto") || m.contains("remorque")) {
+            return R.drawable.ic_mode_motorbike;
+        }
+        if (m.contains("taxi") || m.contains("car") || m.contains("suv") || m.contains("driver")) {
+            return R.drawable.ic_mode_car;
+        }
+        if (m.contains("bike") || m.contains("bicycle")) {
+            return R.drawable.ic_mode_bicycle;
         }
         return R.drawable.ic_profile_map;
     }
@@ -802,10 +758,6 @@ public class TravelToolsFragment extends BaseDetailFragment {
             }
         }
         return Json.date(raw);
-    }
-
-    private static String dialable(String number) {
-        return number.replaceAll("[^0-9+]", "");
     }
 
     private static String text(EditText e) {

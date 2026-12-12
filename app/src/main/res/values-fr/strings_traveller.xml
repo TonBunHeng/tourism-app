@@ -81,6 +81,7 @@
 
     <!-- Content Descriptions -->
     <string name="cd_notifications">Notifications</string>
+    <string name="cd_my_tickets">Mes billets</string>
     <string name="cd_user_avatar">Photo de profil</string>
     <string name="cd_filter">Filtrer les destinations</string>
     <string name="cd_clear_search">Effacer la recherche</string>
@@ -89,7 +90,7 @@
     <string name="cd_bookmark">Marquer la destination</string>
 
     <!-- Save Explore Screen -->
-    <string name="saved_header_title">Lieux enregistrés</string>
+    <string name="saved_header_title">Liste de souhaits</string>
     <string name="saved_search_hint">Rechercher parmi les lieux enregistrés…</string>
     <string name="saved_search_empty_title">Aucun lieu enregistré correspondant</string>
     <string name="saved_search_empty_subtitle">Essayez un autre mot-clé ou effacez votre recherche.</string>
@@ -124,7 +125,7 @@
     <string name="profile_menu_language_subtitle">Choisissez votre langue préférée</string>
     <string name="profile_menu_appearance_title">Apparence</string>
     <string name="profile_menu_appearance_subtitle">Mode clair ou sombre</string>
-    <string name="profile_menu_help_title">Aide &amp; Support</string>
+    <string name="profile_menu_help_title">Aide et assistance</string>
     <string name="profile_menu_help_subtitle">Obtenez de l\'aide ou contactez-nous</string>
     <string name="profile_menu_about_title">À propos</string>
     <string name="profile_menu_about_subtitle">Version de l\'application et informations</string>

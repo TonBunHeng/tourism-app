@@ -62,8 +62,6 @@
     <string name="sm_ai_fastest">Itinéraire le plus rapide</string>
 
     <string name="sm_away">à %1$s</string>
-    <string name="sm_ins_spotlight">À la une : %1$s</string>
-    <string name="sm_ins_surprise">Découverte surprise : %1$s</string>
     <string name="sm_ins_none_title">Aucun lieu pour l’instant</string>
     <string name="sm_ins_none_body">Attendez la fin du chargement ou changez de point de départ.</string>
     <string name="sm_ins_no_dest_title">Aucune destination</string>
@@ -74,11 +72,6 @@
     <string name="sm_ins_attr_top">Meilleur choix : %1$s (%2$s)</string>
     <string name="sm_ins_attr_none_title">Aucune attraction à moins de 5 km</string>
     <string name="sm_ins_attr_none_body">Élargissez la distance ou choisissez une ville comme Siem Reap ou Phnom Penh.</string>
-    <string name="sm_ins_nearest_cafe">Café le plus proche : %1$s</string>
-    <string name="sm_ins_restaurant">Restaurant recommandé : %1$s</string>
-    <string name="sm_ins_hotel">Hôtel proche : %1$s</string>
-    <string name="sm_ins_temple">Temple proche : %1$s</string>
-    <string name="sm_ins_park">Parc et nature : %1$s</string>
     <string name="sm_ins_none_found_title">Rien trouvé pour « %1$s »</string>
     <string name="sm_ins_none_found_body">Rien de correspondant autour de ce point. Déplacez votre départ ou choisissez une autre ville.</string>
 
@@ -110,6 +103,8 @@
     <string name="sm_notice_speed">Durée et arrivée calculées à votre vitesse de %1$d km/h.</string>
     <string name="sm_live_tracking">Suivi en direct : l’itinéraire se met à jour quand vous bougez.</string>
     <string name="sm_open_maps">Guidage</string>
+    <string name="sm_zoom_in">Zoom avant</string>
+    <string name="sm_zoom_out">Zoom arrière</string>
     <string name="sm_fit_route">Voir tout l’itinéraire</string>
 
     <string name="sm_navigate_here">Y aller</string>

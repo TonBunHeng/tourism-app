@@ -7,7 +7,13 @@
     android:layout_height="wrap_content"
     android:clipChildren="false"
     android:clipToPadding="false"
-    android:elevation="24dp">
+    android:elevation="24dp"
+    android:paddingHorizontal="8dp"
+    android:paddingTop="4dp"
+    android:paddingBottom="16dp">
+
+    <!-- The padding leaves room for the card's shadow: the screen clips this root to its own
+         bounds, so without it the shadow is cut into a square box around the rounded card. -->
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardActionMessage"
@@ -15,7 +21,7 @@
         android:layout_height="wrap_content"
         app:cardBackgroundColor="@color/msg_card_bg"
         app:cardCornerRadius="16dp"
-        app:cardElevation="10dp"
+        app:cardElevation="6dp"
         app:strokeColor="@color/msg_info_stroke"
         app:strokeWidth="1dp">
 

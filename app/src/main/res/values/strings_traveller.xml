@@ -81,6 +81,7 @@
 
     <!-- Content Descriptions -->
     <string name="cd_notifications">Notifications</string>
+    <string name="cd_my_tickets">My Tickets</string>
     <string name="cd_user_avatar">User profile avatar</string>
     <string name="cd_filter">Filter destinations</string>
     <string name="cd_clear_search">Clear search</string>
@@ -121,7 +122,7 @@
     <string name="cd_chat_ai_avatar">AI Travel Guide avatar</string>
 
     <!-- Save Explore Screen -->
-    <string name="saved_header_title">Saved Places</string>
+    <string name="saved_header_title">Wishlist</string>
     <string name="saved_search_hint">Search saved places…</string>
     <string name="saved_search_empty_title">No matching saved places</string>
     <string name="saved_search_empty_subtitle">Try a different keyword or clear your search filter.</string>

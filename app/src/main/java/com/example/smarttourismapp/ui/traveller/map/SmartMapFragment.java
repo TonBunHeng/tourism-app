@@ -36,6 +36,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
@@ -248,6 +249,8 @@ public class SmartMapFragment extends Fragment {
     private String activeAiKey;
     @Nullable
     private String[] insight;
+    /** AI picks rank by rating only among places this close (km). */
+    private static final double AI_PICK_RADIUS_KM = 10;
     private boolean spotlightDone;
 
     @Nullable
@@ -598,6 +601,8 @@ public class SmartMapFragment extends Fragment {
         mv.getZoomController().setVisibility(CustomZoomButtonsController.Visibility.NEVER);
         mv.setTilesScaledToDpi(true);
         mv.setMinZoomLevel(5.0);
+        // Past the deepest tiles the map is blank, so stop "+" there.
+        mv.setMaxZoomLevel((double) TILES.getMaximumZoomLevel());
         mv.getController().setZoom(7.0);
         mv.getController().setCenter(new GeoPoint(12.5657, 104.9910));
         mv.setContentDescription(getString(R.string.ix_map_title));
@@ -660,11 +665,79 @@ public class SmartMapFragment extends Fragment {
         fabs.addView(locateFab);
         fabs.addView(pickFab);
         fabs.addView(fitFab);
+        fabs.addView(zoomControls(c, mv));
         FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
         flp.setMargins(0, dp(8), dp(10), 0);
         layer.addView(fabs, flp);
         return layer;
+    }
+
+    /** "+" over "−" in one white pill as wide as the round buttons above it. */
+    private View zoomControls(Context c, MapView mv) {
+        LinearLayout pill = new LinearLayout(c);
+        pill.setOrientation(LinearLayout.VERTICAL);
+        pill.setBackground(rounded(Color.WHITE, 20));
+        pill.setElevation(dp(3));
+        ImageButton in = zoomButton(c, R.drawable.ic_add, R.string.sm_zoom_in, v -> stepZoom(mv, 1));
+        ImageButton out = zoomButton(c, R.drawable.ic_minus, R.string.sm_zoom_out, v -> stepZoom(mv, -1));
+        pill.addView(in);
+        View line = new View(c);
+        line.setBackgroundColor(color(R.color.app_divider));
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(dp(24), dp(1));
+        llp.gravity = Gravity.CENTER_HORIZONTAL;
+        pill.addView(line, llp);
+        pill.addView(out);
+        // Dim a button once the map cannot zoom further that way.
+        Runnable sync = () -> {
+            in.setEnabled(mv.canZoomIn());
+            in.setAlpha(mv.canZoomIn() ? 1f : 0.35f);
+            out.setEnabled(mv.canZoomOut());
+            out.setAlpha(mv.canZoomOut() ? 1f : 0.35f);
+        };
+        mv.addMapListener(new org.osmdroid.events.MapListener() {
+            @Override
+            public boolean onScroll(org.osmdroid.events.ScrollEvent event) {
+                return false;
+            }
+
+            @Override
+            public boolean onZoom(org.osmdroid.events.ZoomEvent event) {
+                sync.run();
+                return false;
+            }
+        });
+        sync.run();
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(40), ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(dp(4), dp(8), dp(4), dp(4));
+        pill.setLayoutParams(lp);
+        return pill;
+    }
+
+    /**
+     * One whole zoom level, applied at once. While the map follows GPS every location update
+     * restarts the camera animation, which would cancel an animated zoom halfway.
+     */
+    private static void stepZoom(MapView mv, int delta) {
+        double target = Math.round(mv.getZoomLevelDouble()) + delta;
+        target = Math.max(mv.getMinZoomLevel(), Math.min(mv.getMaxZoomLevel(), target));
+        mv.getController().setZoom(target);
+    }
+
+    private ImageButton zoomButton(Context c, @DrawableRes int icon, @StringRes int description,
+                                   View.OnClickListener click) {
+        ImageButton b = new ImageButton(c);
+        b.setImageResource(icon);
+        b.setImageTintList(ColorStateList.valueOf(color(R.color.traveller_navy)));
+        b.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        b.setPadding(dp(10), dp(10), dp(10), dp(10));
+        android.util.TypedValue ripple = new android.util.TypedValue();
+        c.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true);
+        b.setBackgroundResource(ripple.resourceId);
+        b.setContentDescription(getString(description));
+        b.setOnClickListener(click);
+        b.setLayoutParams(new LinearLayout.LayoutParams(dp(40), dp(40)));
+        return b;
     }
 
     private FloatingActionButton fab(Context c, int icon, @StringRes int description, View.OnClickListener click) {
@@ -1756,37 +1829,29 @@ public class SmartMapFragment extends Fragment {
 
     /** A random spot within 15 km (else among the nearest), as the website shows on open. */
     private void pickRandomSpotlight(boolean fly) {
-        if (ranked.isEmpty()) {
+        // Follow the category, distance and search filters; with nothing matching, use every place.
+        List<Ranked> source = filtered.isEmpty() ? ranked : filtered;
+        if (source.isEmpty()) {
             return;
         }
         List<Ranked> pool = new ArrayList<>();
-        for (Ranked r : ranked) {
+        for (Ranked r : source) {
             if (r.distanceKm <= 15 && pool.size() < 15) {
                 pool.add(r);
             }
         }
         if (pool.isEmpty()) {
-            pool.addAll(ranked.subList(0, Math.min(15, ranked.size())));
+            pool.addAll(source.subList(0, Math.min(15, source.size())));
         }
         Ranked pick = pool.get(random.nextInt(pool.size()));
         selected = pick.place;
-        insight = new String[]{getString(R.string.sm_ins_spotlight, pick.place.name), summary(pick.place, pick.distanceKm),
-                ratingText(pick.place.rating)};
+        // No insight box: the selected place's card already shows the same name, distance and rating.
+        insight = null;
         refreshMarkers();
         if (fly) {
             flyTo(pick.place.lat, pick.place.lng, 14.0);
         }
         renderAll();
-    }
-
-    private String summary(@NonNull MapPlace p, double km) {
-        List<String> parts = new ArrayList<>();
-        parts.add(categoryLabel(p));
-        parts.add(getString(R.string.sm_away, SmartMapData.formatDistance(km)));
-        if (!p.address.isEmpty()) {
-            parts.add(p.address);
-        }
-        return SmartMapData.join(" • ", parts);
     }
 
     /** "4.3", or empty without a rating; shown next to a star icon. */
@@ -1812,8 +1877,8 @@ public class SmartMapFragment extends Fragment {
             }
             Ranked pick = pool.get(random.nextInt(pool.size()));
             setFilters(SmartMapData.CAT_ALL, 0);
-            insight = new String[]{getString(R.string.sm_ins_surprise, pick.place.name), summary(pick.place, pick.distanceKm),
-                    ratingText(pick.place.rating)};
+            // The picked place's card says it all; no insight box repeating it.
+            insight = null;
             selectPlace(pick.place, true);
             return;
         }
@@ -1877,8 +1942,12 @@ public class SmartMapFragment extends Fragment {
         }
         Ranked bestPick = matches.get(0);
         if (!"nearest_cafe".equals(rec.key)) {
-            // Best rated of the six nearest, nearer first on a tie.
+            // Best rated of the six nearest within 10 km, nearer first on a tie. With nothing that
+            // close, the nearest match stays the pick, never a better-rated one far away.
             for (Ranked r : matches.subList(0, Math.min(6, matches.size()))) {
+                if (r.distanceKm > AI_PICK_RADIUS_KM) {
+                    break;
+                }
                 double a = r.place.rating > 0 ? r.place.rating : 4.2;
                 double b = bestPick.place.rating > 0 ? bestPick.place.rating : 4.2;
                 if (a > b) {
@@ -1886,21 +1955,8 @@ public class SmartMapFragment extends Fragment {
                 }
             }
         }
-        int title;
-        switch (rec.key) {
-            case "nearest_cafe": title = R.string.sm_ins_nearest_cafe; break;
-            case "nearby_restaurants": title = R.string.sm_ins_restaurant; break;
-            case "nearby_hotels": title = R.string.sm_ins_hotel; break;
-            case "nearest_temple": title = R.string.sm_ins_temple; break;
-            default: title = R.string.sm_ins_park; break;
-        }
-        List<String> parts = new ArrayList<>();
-        parts.add(getString(R.string.sm_away, SmartMapData.formatDistance(bestPick.distanceKm)));
-        if (!bestPick.place.address.isEmpty()) {
-            parts.add(bestPick.place.address);
-        }
-        insight = new String[]{getString(title, bestPick.place.name), SmartMapData.join(" • ", parts),
-                ratingText(bestPick.place.rating)};
+        // The picked place's card shows its name, distance and rating; no insight box repeating it.
+        insight = null;
         applyFilters();
         selectPlace(bestPick.place, true);
     }
@@ -2069,6 +2125,23 @@ public class SmartMapFragment extends Fragment {
         radius.setCompoundDrawablePadding(dp(6));
         radius.setOnClickListener(this::showRadiusMenu);
         row.addView(radius);
+
+        // Random: jumps to a random nearby place and reshuffles the AI picks. Icon only, so the
+        // row still fits Reset on screen; the label stays for screen readers and long-press.
+        TextView shuffle = UiKit.chip(c, "", false);
+        shuffle.setCompoundDrawablesRelative(icon(R.drawable.ic_refresh, 16, color(R.color.traveller_text_dark)),
+                null, null, null);
+        shuffle.setGravity(Gravity.CENTER);
+        shuffle.setPadding(dp(13), shuffle.getPaddingTop(), dp(13), shuffle.getPaddingBottom());
+        shuffle.setContentDescription(getString(R.string.sm_ai_random));
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(shuffle, getString(R.string.sm_ai_random));
+        shuffle.setOnClickListener(v -> {
+            aiPicks = randomPicks();
+            activeAiKey = null;
+            pickRandomSpotlight(true);
+            revealSheetTop();
+        });
+        row.addView(shuffle);
 
         if (hasActiveFilters()) {
             TextView reset = UiKit.chip(c, getString(R.string.sm_reset), false);
@@ -2529,18 +2602,22 @@ public class SmartMapFragment extends Fragment {
 
         LinearLayout actions = new LinearLayout(c);
         actions.setOrientation(LinearLayout.HORIZONTAL);
-        MaterialButton nav = UiKit.button(c, getString(R.string.sm_navigate_here), true);
+        actions.setBaselineAligned(false);
+        MaterialButton nav = actionButton(c, getString(R.string.sm_navigate_here), true);
         nav.setOnClickListener(v -> startNavigation(p));
         boolean details = p.hasDetails() && (p.json != null || SmartMapData.TYPE_BUSINESS.equals(p.entityType));
         boolean save = SmartMapData.TYPE_PLACE.equals(p.entityType);
-        actions.addView(nav, weighted(details || save));
+        // Navigate has the longest label, so it gets a wider share of a three-button row.
+        LinearLayout.LayoutParams navLp = weighted(details || save);
+        navLp.weight = details && save ? 1.4f : 1f;
+        actions.addView(nav, navLp);
         if (details) {
-            MaterialButton d = UiKit.button(c, getString(R.string.ix_map_details), false);
+            MaterialButton d = actionButton(c, getString(R.string.ix_map_details), false);
             d.setOnClickListener(v -> openDetails(p));
             actions.addView(d, weighted(save));
         }
         if (save) {
-            MaterialButton sv = UiKit.button(c, getString(R.string.ix_map_save), false);
+            MaterialButton sv = actionButton(c, getString(R.string.ix_map_save), false);
             sv.setOnClickListener(v -> toggleSaved(p, sv));
             actions.addView(sv, weighted(false));
         }
@@ -2569,16 +2646,6 @@ public class SmartMapFragment extends Fragment {
             chip.setOnClickListener(v -> onAiPick(rec));
             row.addView(chip);
         }
-        TextView shuffle = UiKit.chip(c, getString(R.string.sm_ai_random), false);
-        shuffle.setTextSize(12f);
-        startIcon(shuffle, R.drawable.ic_refresh, 14, color(R.color.traveller_text_dark));
-        shuffle.setOnClickListener(v -> {
-            aiPicks = randomPicks();
-            activeAiKey = null;
-            pickRandomSpotlight(true);
-            revealSheetTop();
-        });
-        row.addView(shuffle);
         scroll.addView(row);
         s.addView(scroll);
     }
@@ -2993,6 +3060,15 @@ public class SmartMapFragment extends Fragment {
 
     private static LinearLayout.LayoutParams weight1() {
         return new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+    }
+
+    /** Card action button: one line with tighter padding, so labels fit three to a row. */
+    private MaterialButton actionButton(Context c, String text, boolean primary) {
+        MaterialButton b = UiKit.button(c, text, primary);
+        b.setMaxLines(1);
+        b.setEllipsize(TextUtils.TruncateAt.END);
+        b.setPadding(dp(8), b.getPaddingTop(), dp(8), b.getPaddingBottom());
+        return b;
     }
 
     private LinearLayout.LayoutParams weighted(boolean gapAfter) {

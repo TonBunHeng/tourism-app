@@ -47,6 +47,30 @@ public class SmartMapHelpersTest {
     }
 
     @Test
+    public void classifyCategory_matchesWholeWordsOnly() {
+        // "barefoot" is not a bar, "dinner" is not an inn.
+        assertEquals(SmartMapData.CAT_HOTEL, SmartMapData.classifyCategory("Resort & Hotel", "Song Saa Private Island",
+                "Cambodia's premier barefoot luxury private island sanctuary"));
+        assertEquals(SmartMapData.CAT_PARK, SmartMapData.classifyCategory("", "Barefoot Beach", ""));
+        assertEquals(SmartMapData.CAT_ATTRACTION, SmartMapData.classifyCategory("", "Dinner Show", ""));
+        assertEquals(SmartMapData.CAT_RESTAURANT, SmartMapData.classifyCategory("", "Miss Wong Bar", ""));
+        assertEquals(SmartMapData.CAT_HOTEL, SmartMapData.classifyCategory("", "Golden Inn", ""));
+        // The name still decides between listing types, as on the website.
+        assertEquals(SmartMapData.CAT_CAFE, SmartMapData.classifyCategory("Dining", "Brown Coffee Roastery BKK1", ""));
+    }
+
+    @Test
+    public void classifyCategory_descriptionCannotMakeFoodOrStays() {
+        assertEquals(SmartMapData.CAT_ATTRACTION, SmartMapData.classifyCategory("Local Markets & Shopping",
+                "Central Market (Phsar Thmey)", "Art Deco market with silk textiles and Cambodian street food stalls."));
+        assertEquals(SmartMapData.CAT_HOTEL, SmartMapData.classifyCategory("Resort & Hotel",
+                "Kampot Pepper Plantation & Eco Lodge", "Pepper farm tours and traditional farm-to-table dining."));
+        // Temples and parks may still come from the description.
+        assertEquals(SmartMapData.CAT_TEMPLE, SmartMapData.classifyCategory("Historical Site", "Bayon",
+                "Late 12th-century temple at the centre of Angkor Thom."));
+    }
+
+    @Test
     public void catalogPlace_usesProvinceCenterWithoutCoordinates() {
         JsonObject p = JsonParser.parseString(
                 "{\"id\":7,\"name\":\"Bayon\",\"province\":\"Siem Reap\",\"rating\":4.8}").getAsJsonObject();

@@ -2,9 +2,9 @@
 <!-- Generated: travel API integration screens (provinces, AI tools, utilities, map, notifications). -->
 <resources>
     <string name="ix_day_n">Jour %1$s</string>
-    <string name="ix_provinces_title">Provinces</string>
+    <string name="ix_provinces_title">25 provinces</string>
     <string name="ix_provinces_subtitle">Découvrez le Cambodge province par province</string>
-    <string name="ix_categories_title">Catégories</string>
+    <string name="ix_categories_title">Styles de voyage</string>
     <string name="ix_categories_subtitle">Temples, plages, nature et plus</string>
     <string name="ix_places_count">%1$d lieux</string>
     <string name="ix_events_count">%1$d événements</string>
@@ -21,9 +21,6 @@
     <string name="ix_business_gallery">Photos (%1$d)</string>
     <string name="ix_photo">Photo</string>
     <string name="ix_business_events">Événements de cet établissement</string>
-    <string name="ix_gallery_live_stats">%1$d vues • %2$d j’aime • %3$d commentaires</string>
-    <string name="ix_react_like">👍 %1$d</string>
-    <string name="ix_react_dislike">👎 %1$d</string>
     <string name="ix_reply">Répondre</string>
     <string name="ix_reply_to">Répondre à %1$s</string>
     <string name="ix_review_title">Avis</string>
@@ -113,12 +110,7 @@ Date : %3$s</string>
     <string name="ix_default_city">Siem Reap</string>
     <string name="ix_default_origin">Phnom Penh</string>
     <string name="ix_tools_title">Outils de voyage</string>
-    <string name="ix_tools_subtitle">Météo, argent, transport et aide</string>
-    <string name="ix_tools_emergency">Numéros d\'urgence</string>
-    <string name="ix_tools_police">Police</string>
-    <string name="ix_tools_tourist_police">Police touristique</string>
-    <string name="ix_tools_ambulance">Ambulance</string>
-    <string name="ix_tools_fire">Pompiers</string>
+    <string name="ix_tools_subtitle">Planification IA, météo, argent, transport et festivals</string>
     <string name="ix_tools_terms">Conditions d’utilisation</string>
     <string name="ix_tools_privacy">Politique de confidentialité</string>
     <string name="ix_tools_version">Version du portail</string>
@@ -126,6 +118,7 @@ Date : %3$s</string>
     <string name="ix_tools_weather">Météo</string>
     <string name="ix_tools_check">Vérifier</string>
     <string name="ix_tools_currency">Taux de change</string>
+    <string name="ix_tools_convert_amount">Convertir un montant</string>
     <string name="ix_tools_transport">Se déplacer</string>
     <string name="ix_tools_from">Départ</string>
     <string name="ix_tools_to">Arrivée</string>
@@ -189,10 +182,9 @@ Date : %3$s</string>
     <string name="ix_pref_device_off">Bloquées</string>
     <string name="ix_pref_device_hint">Les alertes s’affichent quand l’app est ouverte. La réception app fermée n’est pas encore disponible.</string>
     <string name="ix_pref_device_enable">Autoriser les alertes</string>
-    <string name="ix_profile_saved">Lieux enregistrés</string>
-    <string name="ix_profile_saved_sub">Vos envies et lieux visités</string>
-    <string name="ix_profile_ai_sub">Plans, suggestions, devises et résumés</string>
-    <string name="ix_profile_tools_sub">Météo, transport, numéros d’urgence</string>
+    <string name="ix_profile_saved">Liste de souhaits</string>
+    <string name="ix_profile_saved_sub">Destinations enregistrées et lieux visités</string>
+    <string name="ix_profile_tools_sub">Plans IA, météo, argent et transport</string>
     <string name="ix_profile_notif_sub">Choisissez vos notifications</string>
     <string name="ix_google_not_configured">La connexion Google n’est pas encore configurée. Utilisez e-mail et mot de passe.</string>
     <string name="ix_google_failed">La connexion Google a échoué. Réessayez.</string>
@@ -236,10 +228,6 @@ Date : %3$s</string>
     <string name="ix_lang_en_sub">Interface en anglais</string>
     <string name="ix_lang_km_sub">Interface en khmer</string>
     <string name="ix_home_see_all_places">Voir les %1$d lieux</string>
-    <string name="ix_tools_support">Aide et assistance</string>
-    <string name="ix_tools_support_call">Appeler l\'assistance</string>
-    <string name="ix_tools_support_email">Écrire à l\'assistance</string>
-    <string name="ix_tools_tap_to_call">Touchez pour appeler</string>
     <string name="ix_tools_humidity">Humidité %1$d %%</string>
     <string name="ix_tools_forecast">Prochains jours</string>
     <string name="ix_today">Aujourd\'hui</string>
@@ -249,12 +237,12 @@ Date : %3$s</string>
     <string name="ix_tools_rate_inverse">%1$s = %2$s</string>
     <string name="ix_tools_rate_updated">Mis à jour %1$s</string>
     <string name="ix_tools_route_title">%1$s → %2$s</string>
+    <string name="ix_tools_book_via">Réserver via %1$s</string>
     <string name="ix_tools_route_people">%1$d voyageurs</string>
     <string name="ix_tools_unavailable">Ces informations sont indisponibles pour le moment.</string>
     <string name="ix_tools_events_unavailable">La liste des festivals est indisponible pour le moment. Réessayez plus tard.</string>
     <string name="ix_tools_events_empty">Aucun festival trouvé pour cette recherche.</string>
     <string name="ix_tools_try_again">Réessayer</string>
-    <string name="ix_tools_ai_offline">Certaines infos de voyage peuvent être obsolètes pendant la reconnexion de notre service.</string>
     <string name="ix_settings_subtitle">Autorisations et sécurité</string>
     <string name="ix_settings_permissions">Autorisations</string>
     <string name="ix_settings_security">Sécurité</string>

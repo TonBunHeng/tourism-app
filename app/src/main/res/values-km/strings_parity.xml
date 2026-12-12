@@ -80,6 +80,9 @@
     <string name="bk_list_title">ការកក់របស់ខ្ញុំ</string>
     <string name="bk_list_subtitle">ការកក់ ប័ណ្ណ និងការសងប្រាក់វិញ</string>
     <string name="bk_list_empty">មិនទាន់មានការកក់ទេ។ កក់កន្លែង ដំណើរកម្សាន្ត មគ្គុទ្ទេសក៍ ឬអាជីវកម្ម ដើម្បីឃើញវានៅទីនេះ។</string>
+    <string name="bk_tickets_subtitle">ចុចលើសំបុត្រ ដើម្បីបង្ហាញកូដ QR</string>
+    <string name="bk_tickets_empty">មិនទាន់មានសំបុត្រទេ។ ការកក់ដែលបានបញ្ជាក់ និងបង់ប្រាក់ នឹងបង្ហាញនៅទីនេះ ជាមួយកូដ QR។</string>
+    <string name="bk_tickets_all_bookings">មើលការកក់ទាំងអស់</string>
     <string name="bk_status_pending">កំពុងរង់ចាំ</string>
     <string name="bk_status_confirmed">បានបញ្ជាក់</string>
     <string name="bk_status_completed">បានបញ្ចប់</string>
@@ -152,13 +155,13 @@
     <!-- Discover -->
     <string name="dc_tours_title">កញ្ចប់ដំណើរកម្សាន្ត</string>
     <string name="dc_tours_subtitle">ដំណើរកម្សាន្តមួយថ្ងៃ និងច្រើនថ្ងៃ</string>
-    <string name="dc_guides_title">មគ្គុទ្ទេសក៍ទេសចរណ៍</string>
+    <string name="dc_guides_title">មគ្គុទ្ទេសក៍ក្នុងស្រុក</string>
     <string name="dc_guides_subtitle">មគ្គុទ្ទេសក៍មានអាជ្ញាប័ណ្ណពីក្រសួង</string>
     <string name="dc_events_title">ព្រឹត្តិការណ៍ និងពិធីបុណ្យ</string>
     <string name="dc_events_subtitle">អ្វីដែលកំពុងកើតឡើងទូទាំងកម្ពុជា</string>
     <string name="dc_businesses_title">អាជីវកម្មក្នុងស្រុក</string>
     <string name="dc_businesses_subtitle">សណ្ឋាគារ ភោជនីយដ្ឋាន ការដឹកជញ្ជូន និងច្រើនទៀត</string>
-    <string name="dc_gallery_title">វិចិត្រសាល</string>
+    <string name="dc_gallery_title">វិចិត្រសាលរូបភាព</string>
     <string name="dc_gallery_subtitle">រូបថត និងវីដេអូពីអ្នកដំណើរ</string>
     <string name="dc_empty">មិនទាន់មានអ្វីបង្ហាញទេ។ ទាញចុះក្រោមដើម្បីផ្ទុកឡើងវិញ។</string>
     <string name="dc_sort_top_rated">ពិន្ទុខ្ពស់បំផុត</string>
@@ -169,7 +172,6 @@
     <string name="dc_gallery_photos">រូបថត</string>
     <string name="dc_gallery_videos">វីដេអូ</string>
     <string name="dc_gallery_video_badge">វីដេអូ</string>
-    <string name="dc_gallery_stats">♥ %1$d • 💬 %2$d • 👁 %3$d</string>
     <string name="dc_years_experience">បទពិសោធន៍ %1$d ឆ្នាំ</string>
     <string name="dc_reviews_count">%1$d មតិ</string>
     <string name="dc_verified">បានផ្ទៀងផ្ទាត់</string>
@@ -205,6 +207,8 @@
     <string name="dc_attendees">អ្នកចូលរួម</string>
     <string name="dc_open_map">ផែនទី</string>
     <string name="dc_share">ចែករំលែក</string>
+    <string name="dc_like_action">ចូលចិត្ត</string>
+    <string name="dc_liked_action">បានចូលចិត្ត</string>
     <string name="dc_website">គេហទំព័រ</string>
     <string name="dc_services">សេវាកម្ម</string>
     <string name="dc_minutes">%1$d នាទី</string>
@@ -215,9 +219,6 @@
     <string name="dc_until">រហូតដល់ %1$s</string>
     <string name="dc_book_business">ធ្វើការកក់</string>
     <string name="dc_play_video">ចាក់វីដេអូ</string>
-    <string name="dc_views">%1$d ដងមើល</string>
-    <string name="dc_like">♡ ចូលចិត្ត (%1$d)</string>
-    <string name="dc_liked">♥ បានចូលចិត្ត (%1$d)</string>
     <string name="dc_comments">មតិយោបល់</string>
     <string name="dc_comments_count">មតិយោបល់ (%1$d)</string>
     <string name="dc_comments_empty">មិនទាន់មានមតិយោបល់ទេ។ ក្លាយជាអ្នកដំបូង!</string>
@@ -245,7 +246,7 @@
         <item quantity="other">%1$d ផ្កាយ</item>
     </plurals>
     <!-- Trips -->
-    <string name="tp_list_title">ដំណើររបស់ខ្ញុំ</string>
+    <string name="tp_list_title">កម្មវិធីរៀបចំដំណើរ</string>
     <string name="tp_list_subtitle">រៀបចំថ្ងៃ កន្លែងឈប់ និងថវិកា</string>
     <string name="tp_list_empty">មិនទាន់មានដំណើរទេ។ រៀបចំដំណើរដំបូងរបស់អ្នក ដើម្បីរក្សាថ្ងៃ កន្លែងឈប់ និងថវិកានៅកន្លែងតែមួយ។</string>
     <string name="tp_new">ថ្មី</string>
@@ -320,7 +321,7 @@
     </plurals>
 
     <!-- Achievements -->
-    <string name="ac_title">សមិទ្ធផល</string>
+    <string name="ac_title">ផ្លាកសញ្ញាធ្វើដំណើរ</string>
     <string name="ac_subtitle">ផ្លាកសញ្ញាដែលអ្នកទទួលបានពេលរុករក</string>
     <string name="ac_progress">បានដោះសោ %1$d ក្នុងចំណោម %2$d • %3$d ពិន្ទុ</string>
     <string name="ac_unlocked">បានដោះសោ</string>
@@ -330,7 +331,7 @@
     <string name="ac_empty">មិនទាន់មានសមិទ្ធផលទេ។</string>
 
     <!-- Help center -->
-    <string name="hc_title">មជ្ឈមណ្ឌលជំនួយ</string>
+    <string name="hc_title">ជំនួយ និងការគាំទ្រ</string>
     <string name="hc_subtitle">លេខបន្ទាន់ សំណួរញឹកញាប់ និងការគាំទ្រ</string>
     <string name="hc_hotlines">លេខទូរស័ព្ទបន្ទាន់ និងទេសចរណ៍</string>
     <string name="hc_faqs">សំណួរដែលសួរញឹកញាប់</string>
@@ -378,30 +379,30 @@
     <string name="rv_empty_place">មិនទាន់មានមតិទេ។ ចែករំលែកបទពិសោធន៍របស់អ្នកជាមុនគេ!</string>
     <!-- Entry points in existing screens -->
     <string name="home_discover_title">រៀបចំ &amp; កក់</string>
-    <string name="home_plan_book_subtitle">រុករកដំណើរកម្សាន្ត មគ្គុទ្ទេសក៍ ព្រឹត្តិការណ៍ អាជីវកម្ម និងដំណើររបស់អ្នក</string>
+    <string name="home_plan_book_subtitle">អ្វីៗសម្រាប់ដំណើរកម្ពុជារបស់អ្នក នៅកន្លែងតែមួយ</string>
     <string name="home_plan_show_all">បង្ហាញទាំងអស់</string>
-    <string name="home_tile_tours">ដំណើរកម្សាន្ត</string>
-    <string name="home_tile_tours_desc">កញ្ចប់ដំណើរកម្សាន្ត</string>
-    <string name="home_tile_guides">មគ្គុទ្ទេសក៍</string>
-    <string name="home_tile_guides_desc">អ្នកជំនាញក្នុងស្រុក</string>
-    <string name="home_tile_events">ព្រឹត្តិការណ៍</string>
-    <string name="home_tile_events_desc">ពិធីបុណ្យ &amp; ការសម្តែង</string>
-    <string name="home_tile_businesses">អាជីវកម្ម</string>
-    <string name="home_tile_businesses_desc">សណ្ឋាគារ &amp; ភោជនីយដ្ឋាន</string>
-    <string name="home_tile_gallery">វិចិត្រសាល</string>
-    <string name="home_tile_gallery_desc">រូបភាព &amp; វីដេអូ</string>
-    <string name="home_tile_trips">ដំណើររបស់ខ្ញុំ</string>
-    <string name="home_tile_trips_desc">ផែនការដំណើរកម្សាន្ត</string>
-    <string name="home_tile_bookings">ការកក់</string>
+    <string name="home_tile_tours">កញ្ចប់ដំណើរកម្សាន្ត</string>
+    <string name="home_tile_tours_desc">ដំណើរ និងផ្លូវកម្សាន្តដែលបានជ្រើសរើស</string>
+    <string name="home_tile_guides">មគ្គុទ្ទេសក៍ក្នុងស្រុក</string>
+    <string name="home_tile_guides_desc">មគ្គុទ្ទេសក៍មានវិញ្ញាបនបត្រ និងអាជ្ញាប័ណ្ណ</string>
+    <string name="home_tile_events">ពិធីបុណ្យ</string>
+    <string name="home_tile_events_desc">ពិធីបុណ្យ និងការប្រារព្ធវប្បធម៌</string>
+    <string name="home_tile_businesses">អាជីវកម្មក្នុងស្រុក</string>
+    <string name="home_tile_businesses_desc">សណ្ឋាគារ និងភោជនីយដ្ឋាន</string>
+    <string name="home_tile_gallery">វិចិត្រសាលរូបភាព</string>
+    <string name="home_tile_gallery_desc">ទេសភាព និងរូបថតប្រាសាទ</string>
+    <string name="home_tile_trips">រៀបចំដំណើរ</string>
+    <string name="home_tile_trips_desc">ផែនការដំណើរប្រចាំថ្ងៃតាមចិត្ត</string>
+    <string name="home_tile_bookings">ការកក់របស់ខ្ញុំ</string>
     <string name="home_tile_bookings_desc">ការកក់ ប័ណ្ណ និងការបង្វិលសង</string>
     <string name="profile_menu_bookings_title">ការកក់របស់ខ្ញុំ</string>
     <string name="profile_menu_bookings_subtitle">ការកក់ ប័ណ្ណ និងការសងប្រាក់វិញ</string>
-    <string name="profile_menu_trips_title">ដំណើររបស់ខ្ញុំ</string>
+    <string name="profile_menu_trips_title">កម្មវិធីរៀបចំដំណើរ</string>
     <string name="profile_menu_trips_subtitle">រៀបចំថ្ងៃ និងកន្លែងឈប់</string>
     <string name="profile_menu_payments_title">ប្រវត្តិបង់ប្រាក់</string>
     <string name="profile_menu_payments_subtitle">ការបង់ប្រាក់តាម KHQR និងកាត</string>
-    <string name="profile_menu_achievements_title">សមិទ្ធផល</string>
-    <string name="profile_menu_achievements_subtitle">ផ្លាកសញ្ញា និងពិន្ទុ</string>
+    <string name="profile_menu_achievements_title">ផ្លាកសញ្ញាធ្វើដំណើរ</string>
+    <string name="profile_menu_achievements_subtitle">ផ្លាកសញ្ញាអ្នករុករក និងសមិទ្ធផល</string>
     <string name="profile_menu_delete_title">ស្នើសុំលុបគណនី</string>
     <string name="profile_menu_delete_subtitle">លុបគណនី និងទិន្នន័យរបស់អ្នកជាអចិន្ត្រៃយ៍</string>
     <string name="detail_reviews_button">មតិវាយតម្លៃ</string>
@@ -412,4 +413,23 @@
     <string name="notif_delete_action">លុបការជូនដំណឹង</string>
     <string name="notif_delete_title">លុបការជូនដំណឹងនេះ?</string>
     <string name="notif_deleted">បានលុបការជូនដំណឹង។</string>
+    <string name="pb_section_discover">ស្វែងរក</string>
+    <string name="pb_section_plan">រៀបចំដំណើររបស់អ្នក</string>
+    <string name="pb_section_book">កក់ និងបង់ប្រាក់</string>
+    <string name="pb_section_you">អ្នក</string>
+    <string name="pb_ai_planner_title">រៀបចំដំណើរជាមួយ AI</string>
+    <string name="pb_ai_planner_sub">ប្រាប់ចំនួនថ្ងៃ ថវិកា និងចំណូលចិត្ត ដើម្បីទទួលបានផែនការប្រចាំថ្ងៃ។</string>
+    <string name="pb_provinces_sub">ស្វែងរកតាមខេត្ត</string>
+    <string name="pb_categories_sub">កន្លែងប្រវត្តិសាស្ត្រ ធម្មជាតិ និងឆ្នេរ</string>
+    <string name="pb_map_sub">ផែនទី GPS ផ្ទាល់ និងផ្លូវធ្វើដំណើរ</string>
+    <string name="pb_ai_chat_title">ជំនួយការ AI</string>
+    <string name="pb_ai_chat_sub">សួរអំពីកន្លែង តម្លៃ និងផែនការ</string>
+    <string name="pb_ai_tools_sub">ការណែនាំ ផែនការដំណើរ ការស្វែងរក និងសេចក្តីសង្ខេប</string>
+    <string name="pb_tools_sub">អាកាសធាតុ លុយ ការធ្វើដំណើរ និងពិធីបុណ្យ</string>
+    <string name="pb_bookings_sub">មើល និងគ្រប់គ្រងការកក់</string>
+    <string name="pb_tickets_sub">កូដ QR សម្រាប់ចុះឈ្មោះចូល</string>
+    <string name="pb_payments_title">ការបង់ប្រាក់</string>
+    <string name="pb_saved_sub">គោលដៅដែលបានរក្សាទុក</string>
+    <string name="pb_notifications_sub">ព័ត៌មានថ្មីពីការកក់ និងដំណើរ</string>
+    <string name="pb_help_title">ជំនួយ និងការគាំទ្រ</string>
 </resources>

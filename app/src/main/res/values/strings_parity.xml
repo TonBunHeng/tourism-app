@@ -78,9 +78,12 @@
     <string name="bk_error_title">Booking failed</string>
 
     <!-- Bookings list / detail -->
-    <string name="bk_list_title">My bookings</string>
+    <string name="bk_list_title">My Bookings</string>
     <string name="bk_list_subtitle">Reservations, vouchers and refunds</string>
     <string name="bk_list_empty">No bookings yet. Book a place, tour, guide or business to see it here.</string>
+    <string name="bk_tickets_subtitle">Tap a ticket to show its QR code</string>
+    <string name="bk_tickets_empty">No tickets yet. Confirmed and paid bookings show up here with their QR code.</string>
+    <string name="bk_tickets_all_bookings">See all bookings</string>
     <string name="bk_status_pending">Pending</string>
     <string name="bk_status_confirmed">Confirmed</string>
     <string name="bk_status_completed">Completed</string>
@@ -151,15 +154,15 @@
     <string name="parity_no_app">No app on this phone can open this.</string>
 
     <!-- Discover -->
-    <string name="dc_tours_title">Tour packages</string>
+    <string name="dc_tours_title">Tour Packages</string>
     <string name="dc_tours_subtitle">Curated multi-day and day tours</string>
-    <string name="dc_guides_title">Tour guides</string>
+    <string name="dc_guides_title">Local Guides</string>
     <string name="dc_guides_subtitle">Licensed, Ministry-certified guides</string>
-    <string name="dc_events_title">Events &amp; festivals</string>
+    <string name="dc_events_title">Events &amp; Festivals</string>
     <string name="dc_events_subtitle">What\'s on across Cambodia</string>
-    <string name="dc_businesses_title">Local businesses</string>
+    <string name="dc_businesses_title">Local Business</string>
     <string name="dc_businesses_subtitle">Hotels, restaurants, transport and more</string>
-    <string name="dc_gallery_title">Gallery</string>
+    <string name="dc_gallery_title">Photo Gallery</string>
     <string name="dc_gallery_subtitle">Photos and videos from travellers</string>
     <string name="dc_empty">Nothing to show yet. Pull down to refresh.</string>
     <string name="dc_sort_top_rated">Top rated</string>
@@ -170,7 +173,6 @@
     <string name="dc_gallery_photos">Photos</string>
     <string name="dc_gallery_videos">Videos</string>
     <string name="dc_gallery_video_badge">Video</string>
-    <string name="dc_gallery_stats">♥ %1$d • 💬 %2$d • 👁 %3$d</string>
     <string name="dc_years_experience">%1$d yrs experience</string>
     <string name="dc_reviews_count">%1$d reviews</string>
     <string name="dc_verified">Verified</string>
@@ -206,6 +208,8 @@
     <string name="dc_attendees">Going</string>
     <string name="dc_open_map">Map</string>
     <string name="dc_share">Share</string>
+    <string name="dc_like_action">Like</string>
+    <string name="dc_liked_action">Liked</string>
     <string name="dc_website">Website</string>
     <string name="dc_services">Services</string>
     <string name="dc_minutes">%1$d min</string>
@@ -216,9 +220,6 @@
     <string name="dc_until">until %1$s</string>
     <string name="dc_book_business">Book a reservation</string>
     <string name="dc_play_video">Play video</string>
-    <string name="dc_views">%1$d views</string>
-    <string name="dc_like">♡ Like (%1$d)</string>
-    <string name="dc_liked">♥ Liked (%1$d)</string>
     <string name="dc_comments">Comments</string>
     <string name="dc_comments_count">Comments (%1$d)</string>
     <string name="dc_comments_empty">No comments yet. Be the first!</string>
@@ -247,7 +248,7 @@
         <item quantity="other">%1$d stars</item>
     </plurals>
     <!-- Trips -->
-    <string name="tp_list_title">My trips</string>
+    <string name="tp_list_title">Trip Planner</string>
     <string name="tp_list_subtitle">Plan days, stops and budgets</string>
     <string name="tp_list_empty">No trips yet. Plan your first one to keep your days, stops and budget in one place.</string>
     <string name="tp_new">New</string>
@@ -325,7 +326,7 @@
     </plurals>
 
     <!-- Achievements -->
-    <string name="ac_title">Achievements</string>
+    <string name="ac_title">Travel Badges</string>
     <string name="ac_subtitle">Badges you earn while exploring</string>
     <string name="ac_progress">%1$d of %2$d unlocked • %3$d points</string>
     <string name="ac_unlocked">Unlocked</string>
@@ -335,7 +336,7 @@
     <string name="ac_empty">No achievements available yet.</string>
 
     <!-- Help center -->
-    <string name="hc_title">Help center</string>
+    <string name="hc_title">Help &amp; Support</string>
     <string name="hc_subtitle">Hotlines, FAQs and support</string>
     <string name="hc_hotlines">Emergency &amp; tourist hotlines</string>
     <string name="hc_faqs">Frequently asked questions</string>
@@ -383,30 +384,30 @@
     <string name="rv_empty_place">No reviews yet. Share your experience first!</string>
     <!-- Entry points in existing screens -->
     <string name="home_discover_title">Plan &amp; book</string>
-    <string name="home_plan_book_subtitle">Explore tours, guides, events, businesses &amp; trips</string>
+    <string name="home_plan_book_subtitle">Everything for your Cambodia trip in one place</string>
     <string name="home_plan_show_all">Show all</string>
-    <string name="home_tile_tours">Tours</string>
-    <string name="home_tile_tours_desc">Curated packages</string>
-    <string name="home_tile_guides">Guides</string>
-    <string name="home_tile_guides_desc">Local experts</string>
-    <string name="home_tile_events">Events</string>
-    <string name="home_tile_events_desc">Festivals &amp; shows</string>
-    <string name="home_tile_businesses">Businesses</string>
+    <string name="home_tile_tours">Tour Packages</string>
+    <string name="home_tile_tours_desc">Curated itineraries &amp; circuits</string>
+    <string name="home_tile_guides">Local Guides</string>
+    <string name="home_tile_guides_desc">Certified &amp; licensed guides</string>
+    <string name="home_tile_events">Festivals</string>
+    <string name="home_tile_events_desc">Cultural festivals &amp; celebrations</string>
+    <string name="home_tile_businesses">Local Business</string>
     <string name="home_tile_businesses_desc">Hotels &amp; dining</string>
-    <string name="home_tile_gallery">Gallery</string>
-    <string name="home_tile_gallery_desc">Photos &amp; videos</string>
-    <string name="home_tile_trips">My trips</string>
-    <string name="home_tile_trips_desc">Custom itineraries</string>
-    <string name="home_tile_bookings">Bookings</string>
+    <string name="home_tile_gallery">Photo Gallery</string>
+    <string name="home_tile_gallery_desc">Scenic views &amp; temple photos</string>
+    <string name="home_tile_trips">Trip Planner</string>
+    <string name="home_tile_trips_desc">Custom day-by-day itineraries</string>
+    <string name="home_tile_bookings">My Bookings</string>
     <string name="home_tile_bookings_desc">Reservations, vouchers &amp; refunds</string>
-    <string name="profile_menu_bookings_title">My bookings</string>
+    <string name="profile_menu_bookings_title">My Bookings</string>
     <string name="profile_menu_bookings_subtitle">Reservations, vouchers and refunds</string>
-    <string name="profile_menu_trips_title">My trips</string>
+    <string name="profile_menu_trips_title">Trip Planner</string>
     <string name="profile_menu_trips_subtitle">Plan your days and stops</string>
-    <string name="profile_menu_payments_title">Payment history</string>
+    <string name="profile_menu_payments_title">Payment History</string>
     <string name="profile_menu_payments_subtitle">KHQR and card payments</string>
-    <string name="profile_menu_achievements_title">Achievements</string>
-    <string name="profile_menu_achievements_subtitle">Badges and points</string>
+    <string name="profile_menu_achievements_title">Travel Badges</string>
+    <string name="profile_menu_achievements_subtitle">Explorer badges &amp; milestones</string>
     <string name="profile_menu_delete_title">Request account deletion</string>
     <string name="profile_menu_delete_subtitle">Permanently remove your account and data</string>
     <string name="detail_reviews_button">Reviews</string>
@@ -417,4 +418,23 @@
     <string name="notif_delete_action">Delete notification</string>
     <string name="notif_delete_title">Delete this notification?</string>
     <string name="notif_deleted">Notification deleted.</string>
+    <string name="pb_section_discover">Discover</string>
+    <string name="pb_section_plan">Plan your trip</string>
+    <string name="pb_section_book">Book &amp; pay</string>
+    <string name="pb_section_you">You</string>
+    <string name="pb_ai_planner_title">Plan a trip with AI</string>
+    <string name="pb_ai_planner_sub">Share your days, budget and interests and get a day-by-day plan.</string>
+    <string name="pb_provinces_sub">Explore by province</string>
+    <string name="pb_categories_sub">Historical, eco &amp; coastal spots</string>
+    <string name="pb_map_sub">Live GPS map &amp; route planner</string>
+    <string name="pb_ai_chat_title">AI Assistant</string>
+    <string name="pb_ai_chat_sub">Ask about places, prices and plans</string>
+    <string name="pb_ai_tools_sub">Picks, itineraries, search and summaries</string>
+    <string name="pb_tools_sub">Weather, money, transport and festivals</string>
+    <string name="pb_bookings_sub">View &amp; manage reservations</string>
+    <string name="pb_tickets_sub">QR codes for check-in</string>
+    <string name="pb_payments_title">Payments</string>
+    <string name="pb_saved_sub">Saved destinations</string>
+    <string name="pb_notifications_sub">Booking and trip updates</string>
+    <string name="pb_help_title">Help &amp; Support</string>
 </resources>

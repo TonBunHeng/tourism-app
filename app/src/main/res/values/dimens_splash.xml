@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- How far the splash logo rises after the system splash, so the logo (about 126dp tall in its
+         288dp box), an 18dp gap and the name + tagline (about 60dp) are centered together. -->
+    <dimen name="splash_logo_lift">38dp</dimen>
+</resources>

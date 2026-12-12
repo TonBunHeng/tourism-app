@@ -63,8 +63,6 @@
     <string name="sm_ai_fastest">Fastest route</string>
 
     <string name="sm_away">%1$s away</string>
-    <string name="sm_ins_spotlight">AI spotlight: %1$s</string>
-    <string name="sm_ins_surprise">Surprise discovery: %1$s</string>
     <string name="sm_ins_none_title">No places available yet</string>
     <string name="sm_ins_none_body">Wait for nearby places to finish loading or change your starting point.</string>
     <string name="sm_ins_no_dest_title">No destination available</string>
@@ -75,11 +73,6 @@
     <string name="sm_ins_attr_top">Top pick: %1$s (%2$s)</string>
     <string name="sm_ins_attr_none_title">No attractions within 5 km</string>
     <string name="sm_ins_attr_none_body">Try a wider distance or a city such as Siem Reap or Phnom Penh.</string>
-    <string name="sm_ins_nearest_cafe">Nearest cafe: %1$s</string>
-    <string name="sm_ins_restaurant">Recommended restaurant: %1$s</string>
-    <string name="sm_ins_hotel">Nearby hotel: %1$s</string>
-    <string name="sm_ins_temple">Nearby temple: %1$s</string>
-    <string name="sm_ins_park">Park &amp; nature pick: %1$s</string>
     <string name="sm_ins_none_found_title">Nothing found for “%1$s”</string>
     <string name="sm_ins_none_found_body">Nothing matching around this point. Move your starting point or choose another city.</string>
 
@@ -111,6 +104,8 @@
     <string name="sm_notice_speed">Travel time and arrival use your speed of %1$d km/h.</string>
     <string name="sm_live_tracking">Live tracking: the route updates as you move.</string>
     <string name="sm_open_maps">Turn-by-turn</string>
+    <string name="sm_zoom_in">Zoom in</string>
+    <string name="sm_zoom_out">Zoom out</string>
     <string name="sm_fit_route">Show whole route</string>
 
     <string name="sm_navigate_here">Navigate here</string>

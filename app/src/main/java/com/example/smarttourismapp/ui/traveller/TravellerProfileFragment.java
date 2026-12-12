@@ -116,8 +116,6 @@ public class TravellerProfileFragment extends Fragment {
         // Guests see the badge catalog; signed-in travellers their progress.
         view.findViewById(R.id.rowAchievements).setOnClickListener(v -> TravellerNav.push(this, new AchievementsFragment()));
         view.findViewById(R.id.rowSavedPlaces).setOnClickListener(v -> TravellerNav.push(this, new TravellerSavedFragment()));
-        view.findViewById(R.id.rowAiTools).setOnClickListener(v -> TravellerNav.push(this,
-                com.example.smarttourismapp.ui.traveller.ai.AiToolsFragment.newInstance(null)));
         view.findViewById(R.id.rowTravelTools).setOnClickListener(v -> TravellerNav.push(this,
                 new com.example.smarttourismapp.ui.traveller.tools.TravelToolsFragment()));
         view.findViewById(R.id.rowAiChat).setOnClickListener(v -> {

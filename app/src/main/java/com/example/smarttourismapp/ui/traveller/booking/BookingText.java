@@ -132,6 +132,20 @@ final class BookingText {
         }
     }
 
+    /**
+     * Whether this booking has an entry voucher to show: it has a QR token, is not void, and is
+     * confirmed, under way or paid. The backend's {@code tickets=1} filter uses the same rule.
+     */
+    static boolean voucherReady(@Nullable com.google.gson.JsonObject booking) {
+        if (booking == null) {
+            return false;
+        }
+        String status = key(Json.str(booking, "status"));
+        return !Json.str(booking, "qr_code_token").isEmpty() && !voucherVoid(status)
+                && ("confirmed".equals(status) || "in_progress".equals(status)
+                || "paid".equals(key(Json.str(booking, "payment_status"))));
+    }
+
     @NonNull
     private static String key(@Nullable String raw) {
         return raw == null ? "" : raw.trim().toLowerCase(Locale.US);

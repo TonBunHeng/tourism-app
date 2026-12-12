@@ -1,5 +1,7 @@
 package com.example.smarttourismapp.ui.traveller.booking;
 
+import android.content.Context;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -66,23 +68,29 @@ public class BookingsFragment extends BaseListFragment {
     protected List<CardItem> parse(@NonNull JsonObject body) {
         List<CardItem> out = new ArrayList<>();
         for (JsonObject b : Json.list(JsonCall.data(body), "bookings", "data")) {
-            JsonObject business = Json.obj(b, "business");
-            String status = Json.str(b, "status");
-            String service = Json.str(b, "service_name");
-            String businessName = Json.str(business, "name");
-            // What was booked leads; who provides it sits underneath. The reference is on the detail.
-            boolean hasService = !service.isEmpty();
-            out.add(CardItem.of(Json.id(b), b)
-                    .title(hasService ? service : businessName)
-                    .subtitle(hasService ? businessName : "")
-                    .meta(DateText.dayAndTime(requireContext(), Json.str(b, "check_in_date", "booking_date"), Json.str(b, "booking_time")))
-                    .metaIcon(R.drawable.ic_calendar)
-                    .value(Json.money(Json.num(b, "total_price", "total_amount"), Json.str(b, "currency")))
-                    .badge(BookingText.status(requireContext(), status), UiKit.toneFor(status))
-                    .image(Json.str(business, "cover_image_url"))
-                    .build());
+            out.add(card(requireContext(), b));
         }
         return out;
+    }
+
+    /** One booking as a list card; shared with {@link TicketsFragment}. */
+    @NonNull
+    static CardItem card(@NonNull Context c, @NonNull JsonObject b) {
+        JsonObject business = Json.obj(b, "business");
+        String status = Json.str(b, "status");
+        String service = Json.str(b, "service_name");
+        String businessName = Json.str(business, "name");
+        // What was booked leads; who provides it sits underneath. The reference is on the detail.
+        boolean hasService = !service.isEmpty();
+        return CardItem.of(Json.id(b), b)
+                .title(hasService ? service : businessName)
+                .subtitle(hasService ? businessName : "")
+                .meta(DateText.dayAndTime(c, Json.str(b, "check_in_date", "booking_date"), Json.str(b, "booking_time")))
+                .metaIcon(R.drawable.ic_calendar)
+                .value(Json.money(Json.num(b, "total_price", "total_amount"), Json.str(b, "currency")))
+                .badge(BookingText.status(c, status), UiKit.toneFor(status))
+                .image(Json.str(business, "cover_image_url"))
+                .build();
     }
 
     @NonNull

@@ -3,6 +3,7 @@ package com.example.smarttourismapp.ui.traveller.base;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -34,6 +35,11 @@ import com.google.zxing.EncodeHintType;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Locale;
@@ -405,22 +411,9 @@ public final class UiKit {
             return;
         }
         target.setImageResource(R.drawable.bg_shimmer_image_placeholder);
+        File cacheDir = new File(target.getContext().getApplicationContext().getCacheDir(), "video_thumbs");
         VIDEO_THUMB_EXECUTOR.execute(() -> {
-            Bitmap frame = null;
-            MediaMetadataRetriever retriever = new MediaMetadataRetriever();
-            try {
-                retriever.setDataSource(resolvedUrl, new HashMap<>());
-                frame = retriever.getFrameAtTime(1_000_000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
-                if (frame == null) {
-                    frame = retriever.getFrameAtTime(0L);
-                }
-            } catch (Exception ignored) {
-            } finally {
-                try {
-                    retriever.release();
-                } catch (Exception ignored) {
-                }
-            }
+            Bitmap frame = videoFrame(resolvedUrl, cacheDir);
             if (frame != null) {
                 VIDEO_THUMB_CACHE.put(resolvedUrl, frame);
             }
@@ -438,6 +431,124 @@ public final class UiKit {
                 }
             });
         });
+    }
+
+    /** Videos larger than this are not downloaded just for a thumbnail. */
+    private static final long VIDEO_THUMB_MAX_DOWNLOAD = 40L * 1024 * 1024;
+    /** Thumbnails are kept this wide; a list cell is under 100dp. */
+    private static final int VIDEO_THUMB_WIDTH = 480;
+
+    /**
+     * A still from a video, from the disk cache when there is one. Streaming the frame works when
+     * the file's index (moov) comes first; when it is at the end and the server cannot serve byte
+     * ranges (php artisan serve), streaming fails, so the video is downloaded once to read it.
+     * The frame is saved as a JPEG either way, so each video is only read once.
+     */
+    @Nullable
+    private static Bitmap videoFrame(@NonNull String url, @NonNull File cacheDir) {
+        String key = Integer.toHexString(url.hashCode());
+        File jpeg = new File(cacheDir, key + ".jpg");
+        if (jpeg.isFile()) {
+            Bitmap saved = BitmapFactory.decodeFile(jpeg.getAbsolutePath());
+            if (saved != null) {
+                return saved;
+            }
+        }
+        Bitmap frame = null;
+        MediaMetadataRetriever streamed = new MediaMetadataRetriever();
+        try {
+            streamed.setDataSource(url, new HashMap<>());
+            frame = grabFrame(streamed);
+        } catch (Exception e) {
+            android.util.Log.d("UiKit", "Streaming video thumbnail failed, downloading: " + e.getMessage());
+        } finally {
+            releaseQuietly(streamed);
+        }
+        if (frame == null) {
+            frame = frameFromDownload(url, new File(cacheDir, key + "-" + Thread.currentThread().getId() + ".part"));
+        }
+        if (frame == null) {
+            return null;
+        }
+        frame = scaleToWidth(frame, VIDEO_THUMB_WIDTH);
+        if (cacheDir.isDirectory() || cacheDir.mkdirs()) {
+            try (FileOutputStream out = new FileOutputStream(jpeg)) {
+                frame.compress(Bitmap.CompressFormat.JPEG, 85, out);
+            } catch (Exception ignored) {
+                // Only the disk copy is lost; the frame is still shown and kept in memory.
+            }
+        }
+        return frame;
+    }
+
+    @Nullable
+    private static Bitmap frameFromDownload(@NonNull String url, @NonNull File part) {
+        File dir = part.getParentFile();
+        if (dir == null || (!dir.isDirectory() && !dir.mkdirs())) {
+            return null;
+        }
+        HttpURLConnection conn = null;
+        MediaMetadataRetriever local = new MediaMetadataRetriever();
+        try {
+            conn = (HttpURLConnection) new URL(url).openConnection();
+            conn.setConnectTimeout(10_000);
+            conn.setReadTimeout(20_000);
+            if (conn.getResponseCode() != HttpURLConnection.HTTP_OK
+                    || conn.getContentLengthLong() > VIDEO_THUMB_MAX_DOWNLOAD) {
+                return null;
+            }
+            long total = 0;
+            try (InputStream in = conn.getInputStream(); FileOutputStream out = new FileOutputStream(part)) {
+                byte[] buf = new byte[64 * 1024];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    total += n;
+                    if (total > VIDEO_THUMB_MAX_DOWNLOAD) {
+                        return null;
+                    }
+                    out.write(buf, 0, n);
+                }
+            }
+            local.setDataSource(part.getAbsolutePath());
+            return grabFrame(local);
+        } catch (Exception e) {
+            android.util.Log.w("UiKit", "Video thumbnail download failed: " + e.getMessage());
+            return null;
+        } finally {
+            releaseQuietly(local);
+            if (conn != null) {
+                conn.disconnect();
+            }
+            //noinspection ResultOfMethodCallIgnored
+            part.delete();
+        }
+    }
+
+    /** A frame one second in (past black intros), else the first one. */
+    @Nullable
+    private static Bitmap grabFrame(@NonNull MediaMetadataRetriever retriever) {
+        Bitmap frame = retriever.getFrameAtTime(1_000_000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+        return frame != null ? frame : retriever.getFrameAtTime(0L);
+    }
+
+    @NonNull
+    private static Bitmap scaleToWidth(@NonNull Bitmap frame, int width) {
+        if (frame.getWidth() <= width) {
+            return frame;
+        }
+        int height = Math.max(1, Math.round(frame.getHeight() * (width / (float) frame.getWidth())));
+        Bitmap scaled = Bitmap.createScaledBitmap(frame, width, height, true);
+        if (scaled != frame) {
+            frame.recycle();
+        }
+        return scaled;
+    }
+
+    private static void releaseQuietly(@NonNull MediaMetadataRetriever retriever) {
+        try {
+            retriever.release();
+        } catch (Exception ignored) {
+        }
     }
 
     // ------------------------------------------------------------------ grouped rows

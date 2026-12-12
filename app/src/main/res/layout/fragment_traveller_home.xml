@@ -51,6 +51,18 @@
 
         </LinearLayout>
 
+        <!-- All tickets from past bookings; each opens its booking and QR voucher. -->
+        <ImageButton
+            android:id="@+id/btnMyTickets"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_my_tickets"
+            android:padding="8dp"
+            android:src="@drawable/ic_ticket"
+            app:tint="@color/traveller_text_dark" />
+
         <!-- Bell + unread count badge (badge hidden when there is nothing unread) -->
         <include layout="@layout/view_notification_bell" />
 

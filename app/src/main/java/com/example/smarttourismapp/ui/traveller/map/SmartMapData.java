@@ -51,21 +51,30 @@ public final class SmartMapData {
     public static final String TYPE_BUSINESS = "business";
     public static final String TYPE_OSM = "osm";
 
-    private static final Pattern CAFE = Pattern.compile("cafe|café|coffee|bakery|espresso|tea house|roastery");
-    private static final Pattern RESTAURANT = Pattern.compile("restaurant|dining|food|cuisine|bistro|eatery|noodle|kitchen|grill|bar");
-    private static final Pattern HOTEL = Pattern.compile("hotel|resort|hostel|guesthouse|guest house|villa|lodge|inn|accommodation|stay");
-    private static final Pattern TEMPLE = Pattern.compile("temple|wat\\b|pagoda|angkor|shrine|monastery|sanctuary|heritage");
-    private static final Pattern PARK = Pattern.compile("park|garden|forest|waterfall|beach|island|nature|reserve|mountain|lake|eco");
+    // Keywords match from the start of a word ("bar" must not match "barefoot", "inn" not "dinner").
+    private static final Pattern CAFE = Pattern.compile("\\b(?:cafe|café|coffee|bakery|espresso|tea house|roastery)");
+    private static final Pattern RESTAURANT = Pattern.compile("\\b(?:restaurant|dining|food|cuisine|bistro|eatery|noodle|kitchen|grill|bar\\b)");
+    private static final Pattern HOTEL = Pattern.compile("\\b(?:hotel|resort|hostel|guesthouse|guest house|villa|lodge|inn\\b|accommodation|stay)");
+    private static final Pattern TEMPLE = Pattern.compile("\\b(?:temple|wat\\b|pagoda|angkor|shrine|monastery|sanctuary|heritage)");
+    private static final Pattern PARK = Pattern.compile("\\b(?:park|garden|forest|waterfall|beach|island|nature|reserve|mountain|lake|eco)");
 
-    /** Same keyword rules as the website's {@code classifyCategory}. */
+    /**
+     * The website's {@code classifyCategory} keywords, matched as whole words. Only the listing's own
+     * category and name can make it a cafe, restaurant or hotel: descriptions mention food, dining
+     * or coffee too often ("street food stalls", "farm-to-table dining") to decide those. The
+     * description can still place a listing as a temple or a park.
+     */
     @NonNull
     public static String classifyCategory(@Nullable String rawCategory, @Nullable String name, @Nullable String description) {
-        String haystack = (nz(rawCategory) + " " + nz(name) + " " + nz(description)).toLowerCase(Locale.US);
-        if (CAFE.matcher(haystack).find()) return CAT_CAFE;
-        if (RESTAURANT.matcher(haystack).find()) return CAT_RESTAURANT;
-        if (HOTEL.matcher(haystack).find()) return CAT_HOTEL;
-        if (TEMPLE.matcher(haystack).find()) return CAT_TEMPLE;
-        if (PARK.matcher(haystack).find()) return CAT_PARK;
+        String own = (nz(rawCategory) + " " + nz(name)).toLowerCase(Locale.US);
+        if (CAFE.matcher(own).find()) return CAT_CAFE;
+        if (RESTAURANT.matcher(own).find()) return CAT_RESTAURANT;
+        if (HOTEL.matcher(own).find()) return CAT_HOTEL;
+        if (TEMPLE.matcher(own).find()) return CAT_TEMPLE;
+        if (PARK.matcher(own).find()) return CAT_PARK;
+        String all = own + " " + nz(description).toLowerCase(Locale.US);
+        if (TEMPLE.matcher(all).find()) return CAT_TEMPLE;
+        if (PARK.matcher(all).find()) return CAT_PARK;
         return CAT_ATTRACTION;
     }
 

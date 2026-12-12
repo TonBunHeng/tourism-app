@@ -47,6 +47,10 @@ public class GalleryDetailFragment extends JsonDetailFragment {
 
     private boolean liked;
     private int likes;
+    private int views;
+    private int commentCount;
+    @Nullable
+    private MaterialButton likeButton;
     private boolean viewRecorded;
     private LinearLayout commentsCard;
     @Nullable
@@ -79,7 +83,6 @@ public class GalleryDetailFragment extends JsonDetailFragment {
         Context c = requireContext();
         recordViewOnce();
         String title = Json.str(g, "title");
-        setHeaderSubtitle(title);
         boolean video = "video".equalsIgnoreCase(Json.str(g, "type", "media_type"));
         String url = Json.str(g, "url", "media_url");
         if (url.isEmpty()) {
@@ -100,7 +103,10 @@ public class GalleryDetailFragment extends JsonDetailFragment {
         main.addView(UiKit.title(c, title));
         String place = Json.str(g, "place", "category");
         if (!place.isEmpty()) {
-            main.addView(UiKit.caption(c, place));
+            TextView placeView = UiKit.caption(c, place);
+            setStartIcon(placeView, R.drawable.ic_location_pin, R.color.traveller_text_muted, 14);
+            placeView.setPadding(0, UiKit.dp(c, 4), 0, 0);
+            main.addView(placeView);
         }
         String description = Json.str(g, "description");
         if (!description.isEmpty()) {
@@ -108,12 +114,36 @@ public class GalleryDetailFragment extends JsonDetailFragment {
         }
         liked = Json.bool(g, "is_liked", "isLiked", "liked");
         likes = Json.integer(g, "likes_count", "like_count");
-        TextView stats = UiKit.caption(c, getString(R.string.dc_views, Json.integer(g, "views_count", "views")));
+        views = Json.integer(g, "views_count", "views");
+        commentCount = Json.integer(g, "comments_count", "comment_count");
+        TextView stats = UiKit.caption(c, "");
+        stats.setPadding(0, UiKit.dp(c, 8), 0, 0);
         statsView = stats;
         main.addView(stats);
-        MaterialButton like = UiKit.button(c, likeLabel(), liked);
+        showStats();
+
+        // Like and Share side by side, as pill buttons with icons.
+        LinearLayout actions = new LinearLayout(c);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        alp.topMargin = UiKit.dp(c, 14);
+        actions.setLayoutParams(alp);
+        MaterialButton like = pillButton(c);
+        likeButton = like;
+        styleLike(like);
         like.setOnClickListener(v -> toggleLike(like));
-        main.addView(like);
+        actions.addView(like, new LinearLayout.LayoutParams(0, UiKit.dp(c, 46), 1f));
+        MaterialButton share = pillButton(c);
+        share.setText(R.string.dc_share);
+        share.setIconResource(R.drawable.ic_share);
+        tintPill(share, R.color.traveller_text_dark, R.color.traveller_card_bg, R.color.traveller_card_stroke);
+        String shareUrl = ApiClient.resolveMediaUrl(url);
+        share.setOnClickListener(v -> shareItem(title, place, shareUrl));
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, UiKit.dp(c, 46), 1f);
+        slp.setMarginStart(UiKit.dp(c, 10));
+        actions.addView(share, slp);
+        main.addView(actions);
         content.addView(main);
 
         commentsCard = UiKit.card(c);
@@ -141,10 +171,10 @@ public class GalleryDetailFragment extends JsonDetailFragment {
                 if (update == null || !isAdded() || statsView == null) {
                     return;
                 }
-                statsView.setText(getString(R.string.ix_gallery_live_stats,
-                        Json.integer(update, "views_count", "views"),
-                        Json.integer(update, "likes_count", "likes"),
-                        Json.integer(update, "comments_count")));
+                views = Json.integer(update, "views_count", "views");
+                likes = Json.integer(update, "likes_count", "likes");
+                commentCount = Json.integer(update, "comments_count");
+                showStats();
             }
 
             @Override
@@ -278,6 +308,7 @@ public class GalleryDetailFragment extends JsonDetailFragment {
     @Override
     public void onDestroyView() {
         statsView = null;
+        likeButton = null;
         if (activeVideoView != null) {
             try {
                 activeVideoView.stopPlayback();
@@ -288,8 +319,75 @@ public class GalleryDetailFragment extends JsonDetailFragment {
         super.onDestroyView();
     }
 
-    private String likeLabel() {
-        return getString(liked ? R.string.dc_liked : R.string.dc_like, likes);
+    private void showStats() {
+        if (statsView != null && isAdded()) {
+            statsView.setText(DiscoverListFragment.galleryStatsLine(requireContext(), liked, likes, commentCount, views));
+        }
+    }
+
+    @NonNull
+    private static MaterialButton pillButton(@NonNull Context c) {
+        MaterialButton b = new MaterialButton(c, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        b.setAllCaps(false);
+        b.setTextSize(14f);
+        b.setCornerRadius(UiKit.dp(c, 23));
+        b.setInsetTop(0);
+        b.setInsetBottom(0);
+        b.setIconSize(UiKit.dp(c, 18));
+        b.setIconPadding(UiKit.dp(c, 8));
+        b.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
+        b.setStrokeWidth(UiKit.dp(c, 1));
+        return b;
+    }
+
+    private static void tintPill(@NonNull MaterialButton b, int fg, int bg, int stroke) {
+        Context c = b.getContext();
+        int fgColor = ContextCompat.getColor(c, fg);
+        b.setTextColor(fgColor);
+        b.setIconTint(ColorStateList.valueOf(fgColor));
+        b.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(c, bg)));
+        b.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(c, stroke)));
+    }
+
+    /** Liked: red heart on a soft red pill. Not liked: outline heart on white. */
+    private void styleLike(@NonNull MaterialButton b) {
+        b.setText(liked ? R.string.dc_liked_action : R.string.dc_like_action);
+        b.setIconResource(liked ? R.drawable.ic_saved_heart_filled : R.drawable.ic_saved_heart_outline);
+        if (liked) {
+            tintPill(b, R.color.app_danger, R.color.app_danger_bg, R.color.app_danger_bg);
+        } else {
+            tintPill(b, R.color.traveller_text_dark, R.color.traveller_card_bg, R.color.traveller_card_stroke);
+        }
+    }
+
+    private void shareItem(@NonNull String title, @NonNull String place, @Nullable String link) {
+        StringBuilder text = new StringBuilder(title);
+        if (!place.isEmpty()) {
+            text.append(" — ").append(place);
+        }
+        if (link != null && !link.isEmpty()) {
+            text.append('\n').append(link);
+        }
+        android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(android.content.Intent.EXTRA_SUBJECT, title)
+                .putExtra(android.content.Intent.EXTRA_TEXT, text.toString());
+        startActivity(android.content.Intent.createChooser(send, getString(R.string.dc_share)));
+    }
+
+    /** Icon before a text view's text, tinted and sized. */
+    private static void setStartIcon(@NonNull TextView tv, int icon, int tint, int sizeDp) {
+        android.graphics.drawable.Drawable d = ContextCompat.getDrawable(tv.getContext(), icon);
+        if (d == null) {
+            return;
+        }
+        d = d.mutate();
+        d.setTint(ContextCompat.getColor(tv.getContext(), tint));
+        int size = UiKit.dp(tv.getContext(), sizeDp);
+        d.setBounds(0, 0, size, size);
+        tv.setCompoundDrawablesRelative(d, null, null, null);
+        tv.setCompoundDrawablePadding(UiKit.dp(tv.getContext(), 6));
+        tv.setGravity(Gravity.CENTER_VERTICAL);
     }
 
     private void recordViewOnce() {
@@ -319,12 +417,9 @@ public class GalleryDetailFragment extends JsonDetailFragment {
                 JsonObject data = JsonCall.dataObject(body);
                 liked = Json.bool(data, "is_liked", "isLiked", "liked");
                 likes = Json.integer(data, "likes_count", "like_count", "likes");
-                int index = ((LinearLayout) button.getParent()).indexOfChild(button);
-                LinearLayout parent = (LinearLayout) button.getParent();
-                parent.removeView(button);
-                MaterialButton fresh = UiKit.button(requireContext(), likeLabel(), liked);
-                fresh.setOnClickListener(v -> toggleLike(fresh));
-                parent.addView(fresh, index);
+                button.setEnabled(true);
+                styleLike(button);
+                showStats();
             }
 
             @Override
@@ -356,6 +451,14 @@ public class GalleryDetailFragment extends JsonDetailFragment {
         Context c = requireContext();
         commentsCard.removeAllViews();
         commentsCard.addView(UiKit.sectionTitle(c, getString(R.string.dc_comments_count, comments.size())));
+        int total = comments.size();
+        for (JsonObject cm : comments) {
+            total += Json.list(cm, "replies").size();
+        }
+        if (total != commentCount) {
+            commentCount = total;
+            showStats();
+        }
         User me = SessionManager.getInstance(c).getUser();
         long myId = me != null ? me.getId() : -1;
         if (comments.isEmpty()) {
@@ -381,9 +484,20 @@ public class GalleryDetailFragment extends JsonDetailFragment {
         EditText input = UiKit.input(c, getString(R.string.dc_comment_hint),
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         input.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        MaterialButton send = UiKit.button(c, getString(R.string.dc_post), true);
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        slp.setMarginStart(UiKit.dp(c, 8));
+        // Round send button, like the AI chat's.
+        ImageView send = new ImageView(c);
+        send.setImageResource(R.drawable.ic_chat_send_up);
+        send.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+        send.setScaleType(ImageView.ScaleType.CENTER);
+        GradientDrawable sendBg = new GradientDrawable();
+        sendBg.setShape(GradientDrawable.OVAL);
+        sendBg.setColor(ContextCompat.getColor(c, R.color.traveller_navy));
+        send.setBackground(sendBg);
+        send.setContentDescription(getString(R.string.dc_post));
+        send.setClickable(true);
+        send.setFocusable(true);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(UiKit.dp(c, 46), UiKit.dp(c, 46));
+        slp.setMarginStart(UiKit.dp(c, 10));
         send.setLayoutParams(slp);
         send.setOnClickListener(v -> postComment(input, send));
         composer.addView(input);
@@ -391,49 +505,116 @@ public class GalleryDetailFragment extends JsonDetailFragment {
         commentsCard.addView(composer);
     }
 
-    /** One comment or reply: author, text, 👍/👎 counts, Reply (top level) and Delete (own). */
+    /**
+     * One comment or reply: avatar, name and time, the text, then thumbs up/down with counts,
+     * Reply (top level only) and a trash icon on the traveller's own comments.
+     */
     private void addComment(Context c, JsonObject cm, long myId, boolean isReply) {
-        LinearLayout box = new LinearLayout(c);
-        box.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = UiKit.dp(c, isReply ? 10 : 12);
         if (isReply) {
-            lp.setMarginStart(UiKit.dp(c, 20));
-            lp.topMargin = UiKit.dp(c, 8);
+            lp.setMarginStart(UiKit.dp(c, 46));
         }
-        box.setLayoutParams(lp);
+        row.setLayoutParams(lp);
+
         String author = Json.str(cm, "user_name", "author_name", "author", "name");
-        box.addView(UiKit.text(c, DiscoverListFragment.join((isReply ? "↳ " : "") + author,
-                Json.str(cm, "created_at_human", "date")), 12.5f, R.color.traveller_text_muted, true));
-        box.addView(UiKit.body(c, Json.str(cm, "comment", "text", "content", "message")));
+        JsonObject user = Json.obj(cm, "user");
+        String avatarUrl = Json.str(cm, "avatar_url", "user_avatar", "avatar");
+        if (avatarUrl.isEmpty()) {
+            avatarUrl = Json.str(user, "avatar_url", "avatar");
+        }
+        row.addView(avatar(c, author, avatarUrl, isReply ? 28 : 36));
+
+        LinearLayout col = new LinearLayout(c);
+        col.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        colLp.setMarginStart(UiKit.dp(c, 10));
+        row.addView(col, colLp);
+
+        // Name in bold, then the time in grey on the same line.
+        android.text.SpannableStringBuilder head = new android.text.SpannableStringBuilder(author);
+        head.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, head.length(),
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        head.setSpan(new android.text.style.ForegroundColorSpan(ContextCompat.getColor(c, R.color.traveller_text_dark)),
+                0, head.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        String when = Json.str(cm, "created_at_human", "date");
+        if (!when.isEmpty()) {
+            head.append("  ·  ").append(when);
+        }
+        col.addView(UiKit.text(c, head, 13f, R.color.traveller_text_hint, false));
+        TextView text = UiKit.text(c, Json.str(cm, "comment", "text", "content", "message"), 14f,
+                R.color.traveller_text_dark, false);
+        text.setPadding(0, UiKit.dp(c, 3), 0, 0);
+        text.setLineSpacing(UiKit.dp(c, 2), 1f);
+        col.addView(text);
 
         long commentId = Json.id(cm);
         String myReaction = Json.str(cm, "user_reaction");
         LinearLayout actions = new LinearLayout(c);
         actions.setOrientation(LinearLayout.HORIZONTAL);
-        actions.setPadding(0, UiKit.dp(c, 6), 0, UiKit.dp(c, 2));
-        actions.addView(action(c, getString(R.string.ix_react_like, Json.integer(cm, "likes_count")),
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+        actions.setPadding(0, UiKit.dp(c, 4), 0, 0);
+        actions.addView(action(c, R.drawable.ic_chat_thumbs_up, String.valueOf(Json.integer(cm, "likes_count")),
                 "like".equals(myReaction), v -> react(commentId, "like")));
-        actions.addView(action(c, getString(R.string.ix_react_dislike, Json.integer(cm, "dislikes_count")),
+        actions.addView(action(c, R.drawable.ic_chat_thumbs_down, String.valueOf(Json.integer(cm, "dislikes_count")),
                 "dislike".equals(myReaction), v -> react(commentId, "dislike")));
         if (!isReply) {
-            actions.addView(action(c, getString(R.string.ix_reply), false, v -> promptReply(commentId, author)));
+            actions.addView(action(c, 0, getString(R.string.ix_reply), false, v -> promptReply(commentId, author)));
         }
         if (Json.id(cm, "user_id") == myId && myId > 0) {
-            TextView delete = action(c, getString(R.string.dc_delete_comment), false, v ->
-                    Pickers.confirm(c, getString(R.string.dc_delete_comment),
-                            getString(R.string.dc_delete_comment_message), getString(R.string.dc_delete), true,
-                            () -> deleteComment(commentId)));
-            delete.setTextColor(androidx.core.content.ContextCompat.getColor(c, R.color.app_danger));
-            actions.addView(delete);
+            View spacer = new View(c);
+            actions.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
+            ImageView delete = new ImageView(c);
+            delete.setImageResource(R.drawable.ic_chat_trash);
+            delete.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(c, R.color.traveller_text_hint)));
+            delete.setScaleType(ImageView.ScaleType.CENTER);
+            delete.setContentDescription(getString(R.string.dc_delete_comment));
+            UiKit.makeTappable(delete, v -> Pickers.confirm(c, getString(R.string.dc_delete_comment),
+                    getString(R.string.dc_delete_comment_message), getString(R.string.dc_delete), true,
+                    () -> deleteComment(commentId)));
+            actions.addView(delete, new LinearLayout.LayoutParams(UiKit.dp(c, 32), UiKit.dp(c, 32)));
         }
-        box.addView(actions);
-        commentsCard.addView(box);
+        col.addView(actions);
+        commentsCard.addView(row);
     }
 
-    private TextView action(Context c, String label, boolean active, View.OnClickListener listener) {
-        TextView tv = UiKit.text(c, label, 12.5f, active ? R.color.app_dialog_accent : R.color.traveller_text_hint, active);
-        tv.setPadding(0, UiKit.dp(c, 4), UiKit.dp(c, 16), UiKit.dp(c, 4));
+    /** Photo avatar when there is one, else the first letter on a soft navy circle. */
+    @NonNull
+    private static View avatar(@NonNull Context c, @NonNull String name, @NonNull String url, int sizeDp) {
+        int size = UiKit.dp(c, sizeDp);
+        FrameLayout box = new FrameLayout(c);
+        box.setLayoutParams(new LinearLayout.LayoutParams(size, size));
+        GradientDrawable circle = new GradientDrawable();
+        circle.setShape(GradientDrawable.OVAL);
+        circle.setColor(ContextCompat.getColor(c, R.color.app_icon_circle_bg));
+        box.setBackground(circle);
+        String initial = name.trim().isEmpty() ? "?" : name.trim().substring(0, 1).toUpperCase(java.util.Locale.ROOT);
+        TextView letter = UiKit.text(c, initial, sizeDp * 0.42f, R.color.traveller_navy, true);
+        letter.setGravity(Gravity.CENTER);
+        box.addView(letter, new FrameLayout.LayoutParams(size, size));
+        String resolved = ApiClient.resolveMediaUrl(url);
+        if (resolved != null && !resolved.isEmpty()) {
+            ImageView photo = new ImageView(c);
+            box.addView(photo, new FrameLayout.LayoutParams(size, size));
+            com.bumptech.glide.Glide.with(c).load(resolved).circleCrop().into(photo);
+        }
+        return box;
+    }
+
+    /** Small tappable action: optional icon and a label, navy when it is the traveller's choice. */
+    private TextView action(Context c, int icon, String label, boolean active, View.OnClickListener listener) {
+        int color = active ? R.color.app_dialog_accent : R.color.traveller_text_hint;
+        TextView tv = UiKit.text(c, label, 12.5f, color, active);
+        if (icon != 0) {
+            setStartIcon(tv, icon, color, 16);
+            tv.setCompoundDrawablePadding(UiKit.dp(c, 5));
+        }
+        tv.setGravity(Gravity.CENTER_VERTICAL);
+        tv.setMinHeight(UiKit.dp(c, 32));
+        tv.setPadding(0, 0, UiKit.dp(c, 18), 0);
         tv.setOnClickListener(listener);
         return tv;
     }
@@ -481,7 +662,7 @@ public class GalleryDetailFragment extends JsonDetailFragment {
                 });
     }
 
-    private void postComment(EditText input, MaterialButton send) {
+    private void postComment(EditText input, View send) {
         String text = input.getText().toString().trim();
         if (text.isEmpty() || !TravellerNav.isSignedIn(this)) {
             return;

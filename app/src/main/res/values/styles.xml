@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Splash screen -->
+    <!-- Splash screen. activity_splash.xml draws the same logo in the same spot, then lifts it so
+         the logo, name and tagline sit together in the middle of the screen. -->
     <style name="Theme.SmartTourismApp.Splash" parent="Theme.SplashScreen">
 
         <!-- Window background for system WindowManager on API < 31 -->
@@ -10,8 +11,14 @@
         <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/traveller_screen_bg</item>
         <item name="windowSplashScreenBackground">@color/traveller_screen_bg</item>
 
-        <!-- App Icon -->
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_app_launcher</item>
+        <!-- App logo, inset so it sits well inside the splash icon area -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+
+        <!-- Dark bar icons on the light background, light ones in dark mode -->
+        <item name="android:windowLightStatusBar">@bool/splash_light_bars</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">@bool/splash_light_bars</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
 
         <!-- Theme after splash -->
         <item name="postSplashScreenTheme">@style/Theme.SmartTourismApp</item>

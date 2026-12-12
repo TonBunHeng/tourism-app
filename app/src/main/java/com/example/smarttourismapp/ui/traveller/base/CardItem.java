@@ -13,8 +13,9 @@ public final class CardItem {
     public final String title;
     @NonNull
     public final String subtitle;
+    /** May carry spans, such as the gallery's icon stats. */
     @NonNull
-    public final String meta;
+    public final CharSequence meta;
     @NonNull
     public final String value;
     @NonNull
@@ -27,6 +28,15 @@ public final class CardItem {
     public final boolean showImage;
     /** Small icon before the meta line (0 = none). */
     public final int metaIcon;
+    /**
+     * The item's own color (a category's, from the API), or 0. With no image it fills the image
+     * column with a tinted panel holding {@link #accentIcon} on a solid tile, and dots the meta
+     * line, like the website's category cards.
+     */
+    public final int accentColor;
+    public final int accentIcon;
+    /** Shows a play mark over the picture. */
+    public final boolean video;
     @NonNull
     public final JsonObject source;
 
@@ -41,6 +51,9 @@ public final class CardItem {
         this.imageUrl = b.imageUrl;
         this.showImage = b.showImage;
         this.metaIcon = b.metaIcon;
+        this.accentColor = b.accentColor;
+        this.accentIcon = b.accentIcon;
+        this.video = b.video;
         this.source = b.source;
     }
 
@@ -53,13 +66,16 @@ public final class CardItem {
         private final JsonObject source;
         private String title = "";
         private String subtitle = "";
-        private String meta = "";
+        private CharSequence meta = "";
         private String value = "";
         private String badge = "";
         private UiKit.Tone badgeTone = UiKit.Tone.NEUTRAL;
         private String imageUrl;
         private boolean showImage = true;
         private int metaIcon;
+        private int accentColor;
+        private int accentIcon;
+        private boolean video;
 
         private Builder(long id, JsonObject source) {
             this.id = id;
@@ -76,8 +92,13 @@ public final class CardItem {
             return this;
         }
 
-        public Builder meta(@Nullable String v) {
+        public Builder meta(@Nullable CharSequence v) {
             meta = v == null ? "" : v;
+            return this;
+        }
+
+        public Builder video(boolean v) {
+            video = v;
             return this;
         }
 
@@ -99,6 +120,13 @@ public final class CardItem {
 
         public Builder metaIcon(int drawableRes) {
             metaIcon = drawableRes;
+            return this;
+        }
+
+        /** See {@link CardItem#accentColor}; a color of 0 means none. */
+        public Builder accent(int color, int iconRes) {
+            accentColor = color;
+            accentIcon = iconRes;
             return this;
         }
 

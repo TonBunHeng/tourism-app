@@ -1,9 +1,18 @@
 package com.example.smarttourismapp.ui.traveller.discover;
 
+import android.content.Context;
+import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.os.Bundle;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ImageSpan;
 
+import androidx.annotation.ColorRes;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.remote.ApiClient;
@@ -16,6 +25,7 @@ import com.example.smarttourismapp.ui.traveller.base.UiKit;
 import com.example.smarttourismapp.utils.Json;
 import com.google.gson.JsonObject;
 
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -194,20 +204,23 @@ public class DiscoverListFragment extends BaseListFragment {
                         .noImage()
                         .build();
             case KIND_CATEGORIES:
+                // Each travel style carries its own color, as on the website's category cards.
                 return b.title(Json.str(o, "name"))
                         .subtitle(Json.str(o, "description"))
                         .meta(getString(R.string.ix_places_count, Json.integer(o, "places_count")))
-                        .noImage()
+                        .image(Json.str(o, "image_url", "image"))
+                        .accent(categoryColor(Json.str(o, "color")), R.drawable.ic_tag)
                         .build();
-            case KIND_GALLERIES:
+            case KIND_GALLERIES: {
+                boolean video = "video".equalsIgnoreCase(Json.str(o, "type", "media_type"));
                 return b.title(Json.str(o, "title"))
                         .subtitle(Json.str(o, "place", "category"))
-                        .meta(getString(R.string.dc_gallery_stats, Json.integer(o, "likes_count", "likes"),
-                                Json.integer(o, "comments_count"), Json.integer(o, "views_count", "views")))
-                        .badge("video".equalsIgnoreCase(Json.str(o, "type", "media_type"))
-                                ? getString(R.string.dc_gallery_video_badge) : "", UiKit.Tone.INFO)
+                        .meta(galleryStats(requireContext(), o))
+                        .badge(video ? getString(R.string.dc_gallery_video_badge) : "", UiKit.Tone.INFO)
                         .image(galleryThumb(o))
+                        .video(video)
                         .build();
+            }
             default:
                 return b.title(Json.str(o, "title"))
                         .subtitle(join(Json.str(o, "destination", "province"), Json.str(o, "duration")))
@@ -226,6 +239,49 @@ public class DiscoverListFragment extends BaseListFragment {
         String time = Json.str(o, "start_time");
         String dates = end.isEmpty() || end.equals(start) ? start : start + " – " + end;
         return time.isEmpty() ? dates : dates + " • " + (time.length() >= 5 ? time.substring(0, 5) : time);
+    }
+
+    /**
+     * Likes, comments and views with the app's line icons (a filled red heart when the traveller
+     * liked it), instead of emoji that render differently on every phone.
+     */
+    @NonNull
+    private static CharSequence galleryStats(@NonNull Context c, @NonNull JsonObject o) {
+        return galleryStatsLine(c, Json.bool(o, "is_liked") || Json.bool(o, "liked"),
+                Json.integer(o, "likes_count", "likes"), Json.integer(o, "comments_count", "comment_count"),
+                Json.integer(o, "views_count", "views"));
+    }
+
+    /** Shared with the gallery detail screen. */
+    @NonNull
+    static CharSequence galleryStatsLine(@NonNull Context c, boolean liked, int likes, int comments, int views) {
+        SpannableStringBuilder out = new SpannableStringBuilder();
+        appendStat(c, out, liked ? R.drawable.ic_saved_heart_filled : R.drawable.ic_saved_heart_outline,
+                liked ? R.color.app_danger : R.color.traveller_text_hint, likes);
+        appendStat(c, out, R.drawable.ic_chat_message_square, R.color.traveller_text_hint, comments);
+        appendStat(c, out, R.drawable.ic_eye, R.color.traveller_text_hint, views);
+        return out;
+    }
+
+    private static void appendStat(@NonNull Context c, @NonNull SpannableStringBuilder out,
+                                   @DrawableRes int icon, @ColorRes int tint, int count) {
+        Drawable d = ContextCompat.getDrawable(c, icon);
+        if (d == null) {
+            return;
+        }
+        if (out.length() > 0) {
+            out.append("    ");
+        }
+        d = d.mutate();
+        d.setTint(ContextCompat.getColor(c, tint));
+        int size = UiKit.dp(c, 14);
+        d.setBounds(0, 0, size, size);
+        int start = out.length();
+        out.append('\u2009');
+        int align = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                ? ImageSpan.ALIGN_CENTER : ImageSpan.ALIGN_BASELINE;
+        out.setSpan(new ImageSpan(d, align), start, start + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        out.append(' ').append(NumberFormat.getIntegerInstance().format(count));
     }
 
     /** Returns the image URL, or for videos the poster/thumbnail falling back to the video URL. */
@@ -292,5 +348,36 @@ public class DiscoverListFragment extends BaseListFragment {
                 TravellerNav.push(this, TourDetailFragment.newInstance(item.id));
                 break;
         }
+    }
+
+    /** The website's fallback when a category has no usable color (its navy). */
+    static final int DEFAULT_CATEGORY_COLOR = 0xFF002D62;
+
+    /**
+     * A category's CSS hex color as an Android color: #RGB, #RGBA, #RRGGBB or #RRGGBBAA (CSS puts
+     * alpha last). Anything else gives {@link #DEFAULT_CATEGORY_COLOR}, like the website.
+     */
+    static int categoryColor(@Nullable String css) {
+        String hex = css == null ? "" : css.trim();
+        if (!hex.matches("#[0-9A-Fa-f]{3,8}")) {
+            return DEFAULT_CATEGORY_COLOR;
+        }
+        hex = hex.substring(1);
+        if (hex.length() == 3 || hex.length() == 4) {
+            StringBuilder full = new StringBuilder();
+            for (char ch : hex.toCharArray()) {
+                full.append(ch).append(ch);
+            }
+            hex = full.toString();
+        }
+        if (hex.length() == 6) {
+            return 0xFF000000 | Integer.parseInt(hex, 16);
+        }
+        if (hex.length() == 8) {
+            long rgba = Long.parseLong(hex, 16);
+            int alpha = (int) (rgba & 0xFF);
+            return (alpha << 24) | (int) (rgba >>> 8);
+        }
+        return DEFAULT_CATEGORY_COLOR;
     }
 }

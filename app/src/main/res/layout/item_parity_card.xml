@@ -9,14 +9,33 @@
     android:orientation="horizontal"
     android:padding="12dp">
 
-    <ImageView
-        android:id="@+id/ivImage"
+    <!-- Picture with rounded corners (clipped in CardAdapter) and a play mark for videos. -->
+    <FrameLayout
+        android:id="@+id/imageFrame"
         android:layout_width="84dp"
         android:layout_height="84dp"
-        android:layout_marginEnd="12dp"
-        android:background="@drawable/bg_shimmer_image_placeholder"
-        android:contentDescription="@null"
-        android:scaleType="centerCrop" />
+        android:layout_marginEnd="12dp">
+
+        <ImageView
+            android:id="@+id/ivImage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_shimmer_image_placeholder"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop" />
+
+        <ImageView
+            android:id="@+id/ivPlay"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_play_badge"
+            android:contentDescription="@null"
+            android:padding="7dp"
+            android:paddingStart="8dp"
+            android:src="@drawable/ic_play_arrow"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"

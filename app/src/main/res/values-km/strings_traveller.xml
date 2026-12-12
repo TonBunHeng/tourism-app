@@ -81,6 +81,7 @@
 
     <!-- Content Descriptions -->
     <string name="cd_notifications">ការជូនដំណឹង</string>
+    <string name="cd_my_tickets">សំបុត្ររបស់ខ្ញុំ</string>
     <string name="cd_user_avatar">រូបតំណាងអ្នកប្រើប្រាស់</string>
     <string name="cd_filter">ចម្រាញ់គោលដៅទេសចរណ៍</string>
     <string name="cd_clear_search">សម្អាតការស្វែងរក</string>
@@ -121,7 +122,7 @@
     <string name="cd_chat_ai_avatar">រូបតំណាងមគ្គុទ្ទេសក៍ AI</string>
 
     <!-- Save Explore Screen -->
-    <string name="saved_header_title">កន្លែងដែលបានរក្សាទុក</string>
+    <string name="saved_header_title">បញ្ជីប្រាថ្នា</string>
     <string name="saved_search_hint">ស្វែងរកកន្លែងដែលបានរក្សាទុក…</string>
     <string name="saved_search_empty_title">មិនមានកន្លែងរក្សាទុកដែលត្រូវគ្នាទេ</string>
     <string name="saved_search_empty_subtitle">សូមសាកល្បងពាក្យគន្លឹះផ្សេង ឬសម្អាតការស្វែងរករបស់អ្នក។</string>
@@ -156,7 +157,7 @@
     <string name="profile_menu_language_subtitle">ជ្រើសរើសភាសាដែលអ្នកពេញចិត្ត</string>
     <string name="profile_menu_appearance_title">ទម្រង់បង្ហាញ</string>
     <string name="profile_menu_appearance_subtitle">ទម្រង់ពន្លឺ ឬទម្រង់ងងឹត</string>
-    <string name="profile_menu_help_title">ជំនួយ &amp; គាំទ្រ</string>
+    <string name="profile_menu_help_title">ជំនួយ និងការគាំទ្រ</string>
     <string name="profile_menu_help_subtitle">ទទួលបានជំនួយ ឬទាក់ទងមកយើង</string>
     <string name="profile_menu_about_title">អំពីកម្មវិធី</string>
     <string name="profile_menu_about_subtitle">កំណែកម្មវិធី និងព័ត៌មានលម្អិត</string>

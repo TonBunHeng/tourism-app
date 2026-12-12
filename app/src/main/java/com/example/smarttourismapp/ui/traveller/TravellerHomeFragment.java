@@ -3,6 +3,7 @@ package com.example.smarttourismapp.ui.traveller;
 import com.example.smarttourismapp.ui.traveller.account.HelpCenterFragment;
 import com.example.smarttourismapp.ui.traveller.base.TravellerNav;
 import com.example.smarttourismapp.ui.traveller.booking.BookingsFragment;
+import com.example.smarttourismapp.ui.traveller.booking.TicketsFragment;
 import com.example.smarttourismapp.ui.traveller.discover.BusinessDetailFragment;
 import com.example.smarttourismapp.ui.traveller.discover.DiscoverListFragment;
 import com.example.smarttourismapp.ui.traveller.discover.EventDetailFragment;
@@ -386,6 +387,9 @@ public class TravellerHomeFragment extends Fragment {
         });
 
         btnNotification.setOnClickListener(v -> openNotifications());
+        View btnMyTickets = view.findViewById(R.id.btnMyTickets);
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(btnMyTickets, getString(R.string.cd_my_tickets));
+        btnMyTickets.setOnClickListener(v -> TravellerNav.pushSignedIn(this, new TicketsFragment()));
         btnFilter.setOnClickListener(v -> showFilterBottomSheet());
         btnResetEmpty.setOnClickListener(v -> resetAllFilters());
 
