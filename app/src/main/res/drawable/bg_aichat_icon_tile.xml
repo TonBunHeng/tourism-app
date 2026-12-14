@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Topic icon tile (web: w-7 h-7 rounded-lg zinc-100) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/aichat_icon_tile" />
+    <corners android:radius="8dp" />
+</shape>

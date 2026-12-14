@@ -1,98 +1,311 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Assistant message, styled like the live web chat (angkorvers.vercel.app): name + Online badge,
+     a white bubble (rounded-2xl, sharp top-left) at most 85% wide holding the answer, the
+     "AI Tourism Source" cards and the follow-up topics, then copy / regenerate / thumbs. -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingStart="16dp"
-    android:paddingEnd="16dp"
-    android:paddingBottom="16dp">
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="20dp">
 
-    <!-- Main Message Card -->
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="match_parent"
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideAiEnd"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="@color/traveller_card_bg"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="0dp"
-        app:strokeColor="@color/chat_input_stroke"
-        app:strokeWidth="1dp">
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.85" />
 
+    <LinearLayout
+        android:id="@+id/layoutAiContent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintEnd_toEndOf="@id/guideAiEnd"
+        app:layout_constraintHorizontal_bias="0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <!-- AngkorVers AI • (wifi Online) -->
         <LinearLayout
-            android:layout_width="match_parent"
+            android:id="@+id/layoutAiHeader"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:layout_marginBottom="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="4dp">
 
             <TextView
-                android:id="@+id/tvMessage"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:lineSpacingExtra="4dp"
-                android:textColor="@color/traveller_text_dark"
-                android:textSize="14.5sp"
-                tools:text="Hello! 👋 I am AngkorVers AI Assistant KH..." />
+                android:text="@string/chat_ai_name"
+                android:textColor="@color/aichat_text"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="6dp"
+                android:text="•"
+                android:textColor="@color/aichat_text_hint"
+                android:textSize="11sp"
+                tools:ignore="HardcodedText" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_aichat_online_pill"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp">
+
+                <ImageView
+                    android:layout_width="9dp"
+                    android:layout_height="9dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_ai_wifi"
+                    app:tint="@color/aichat_online_text" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/chat_status_online"
+                    android:textColor="@color/aichat_online_text"
+                    android:textSize="10sp" />
+
+            </LinearLayout>
 
         </LinearLayout>
 
-    </com.google.android.material.card.MaterialCardView>
+        <!-- Bubble -->
+        <LinearLayout
+            android:id="@+id/bubbleAi"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_aichat_bubble_ai"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp">
 
-    <!-- Bottom Action Bar (Copy, Regenerate, Thumbs Up, Thumbs Down) -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+            <TextView
+                android:id="@+id/tvMessage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:lineSpacingMultiplier="1.2"
+                android:textColor="@color/aichat_text"
+                android:textColorLink="@color/aichat_link"
+                android:textSize="14.5sp"
+                tools:text="**Recommended 3-Day Siem Reap Travel Itinerary**" />
 
-        <ImageButton
-            android:id="@+id/btnCopyAiMessage"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cd_chat_menu"
-            android:padding="6dp"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_chat_copy"
-            app:tint="@color/traveller_text_hint" />
+            <!-- AI Tourism Source: (AI Grounded) + up to two source cards -->
+            <LinearLayout
+                android:id="@+id/layoutSources"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible">
 
-        <ImageButton
-            android:id="@+id/btnRegenerateAiMessage"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_marginStart="4dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/chat_reset"
-            android:padding="6dp"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_chat_refresh"
-            app:tint="@color/traveller_text_hint" />
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@color/aichat_slate_divider" />
 
-        <ImageButton
-            android:id="@+id/btnThumbsUp"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_marginStart="4dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cd_chat_menu"
-            android:padding="6dp"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_chat_thumbs_up"
-            app:tint="@color/traveller_text_hint" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="2dp">
 
-        <ImageButton
-            android:id="@+id/btnThumbsDown"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_marginStart="4dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/cd_chat_menu"
-            android:padding="6dp"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_chat_thumbs_down"
-            app:tint="@color/traveller_text_hint" />
+                    <ImageView
+                        android:layout_width="11dp"
+                        android:layout_height="11dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_ai_sparkles"
+                        app:tint="@color/aichat_sparkle" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:letterSpacing="0.05"
+                        android:text="@string/chat_ai_source"
+                        android:textAllCaps="true"
+                        android:textColor="@color/aichat_slate_label"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_aichat_navy_pill"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="2dp"
+                        android:text="@string/chat_ai_grounded"
+                        android:textColor="@color/aichat_navy"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/layoutSourceCards"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+            </LinearLayout>
+
+            <!-- Follow-up topics of the latest answer (web: suggestions inside the bubble) -->
+            <LinearLayout
+                android:id="@+id/layoutBubbleSuggestions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@color/aichat_slate_divider" />
+
+                <include
+                    android:id="@+id/headerBubbleSuggestions"
+                    layout="@layout/layout_chat_suggestions_header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="8dp" />
+
+                <LinearLayout
+                    android:id="@+id/layoutBubbleChips"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- "AngkorVers AI is thinking..." with three pulsing dots (web TypingIndicator) -->
+        <LinearLayout
+            android:id="@+id/layoutThinking"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_aichat_bubble_ai"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/chat_ai_thinking"
+                android:textColor="@color/aichat_text_muted"
+                android:textSize="13sp" />
+
+            <View
+                android:id="@+id/dotThinking1"
+                android:layout_width="6dp"
+                android:layout_height="6dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_aichat_typing_dot"
+                android:backgroundTint="@color/aichat_text_hint" />
+
+            <View
+                android:id="@+id/dotThinking2"
+                android:layout_width="6dp"
+                android:layout_height="6dp"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_aichat_typing_dot"
+                android:backgroundTint="@color/aichat_icon" />
+
+            <View
+                android:id="@+id/dotThinking3"
+                android:layout_width="6dp"
+                android:layout_height="6dp"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_aichat_typing_dot"
+                android:backgroundTint="@color/aichat_text" />
+
+        </LinearLayout>
+
+        <!-- Copy, Regenerate, Thumbs Up, Thumbs Down -->
+        <LinearLayout
+            android:id="@+id/layoutAiActions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnCopyAiMessage"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:background="@drawable/bg_aichat_ghost_btn"
+                android:contentDescription="@string/cd_chat_copy_message"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_chat_copy"
+                app:tint="@color/aichat_text_hint" />
+
+            <ImageButton
+                android:id="@+id/btnRegenerateAiMessage"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_aichat_ghost_btn"
+                android:contentDescription="@string/chat_reset"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_chat_refresh"
+                app:tint="@color/aichat_text_hint" />
+
+            <ImageButton
+                android:id="@+id/btnThumbsUp"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_aichat_ghost_btn"
+                android:contentDescription="@string/chat_feedback_thanks"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_chat_thumbs_up"
+                app:tint="@color/aichat_text_hint" />
+
+            <ImageButton
+                android:id="@+id/btnThumbsDown"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_aichat_ghost_btn"
+                android:contentDescription="@string/chat_feedback_recorded"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_chat_thumbs_down"
+                app:tint="@color/aichat_text_hint" />
+
+        </LinearLayout>
 
     </LinearLayout>
 
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AI chat texts shared with the web chat (tourism-travel AIChat). -->
+<resources>
+    <string name="chat_ai_thinking">AngkorVers AI កំពុងគិត...</string>
+    <string name="chat_disclaimer">AngkorVers AI អាចមានកំហុសឆ្គង។ សូមផ្ទៀងផ្ទាត់ព័ត៌មានសំខាន់ៗ។</string>
+    <string name="chat_welcome_badge">ជំនួយការឆ្លាតវៃ AngkorVers AI</string>
+    <string name="chat_suggested_topics">ប្រធានបទណែនាំ</string>
+    <string name="chat_ai_source">ប្រភពយោង AI ទេសចរណ៍៖</string>
+    <string name="chat_source_website">គេហទំព័រ</string>
+    <string name="chat_source_photo">រូបភាព</string>
+    <string name="chat_source_maps">មើលផែនទី</string>
+    <string name="chat_refreshing">កំពុងផ្ទុក...</string>
+    <!-- Welcome topics, as on the web: 4 random picks; Refresh swaps in others. -->
+    <string-array name="chat_welcome_topic_titles">
+        <item>រៀបចំគម្រោងដើរលេង ៣ ថ្ងៃនៅសៀមរាប</item>
+        <item>ទស្សនាប្រាសាទអង្គរវត្ត និងមើលថ្ងៃរះ</item>
+        <item>ដើរលេងរាជធានីភ្នំពេញ និងព្រះបរមរាជវាំង</item>
+        <item>ដំណើរកម្សាន្តកោះរ៉ុង និងឆ្នេរសមុទ្រ</item>
+        <item>ម្ហូបខ្មែរប្រពៃណី និងអាមុកត្រីឆ្ងាញ់ៗ</item>
+        <item>ក្តាមឆាម្រេចខ្ចីនៅកែប និងភ្នំបូកគោ</item>
+        <item>ជិះឡូរី និងមើលហ្វូងប្រចៀវបាត់ដំបង</item>
+        <item>ការប៉ាន់ស្មានថវិកា និងការចាយប្រាក់រៀល</item>
+        <item>ទឹកធ្លាក់ប៊ូស្រា និងទេសចរណ៍មណ្ឌលគិរី</item>
+        <item>រដូវកាលល្អបំផុតសម្រាប់ដើរលេងនៅកម្ពុជា</item>
+    </string-array>
+    <string-array name="chat_welcome_topic_prompts">
+        <item>រៀបចំគម្រោងដើរលេង ៣ ថ្ងៃនៅសៀមរាប រួមទាំងប្រាសាទបុរាណ ការស្នាក់នៅ និងការប៉ាន់ស្មានថវិកា។</item>
+        <item>តើប្រវត្តិសាស្ត្រអង្គរវត្ត កន្លែងមើលថ្ងៃរះ និងតម្លៃសំបុត្រទស្សនាមានអ្វីខ្លះ?</item>
+        <item>តើនៅភ្នំពេញមានកន្លែងកម្សាន្ត ព្រះបរមរាជវាំង និងមាត់ទន្លេណាខ្លះគួរទៅដើរលេង?</item>
+        <item>តើត្រូវធ្វើដំណើរទៅកោះរ៉ុងយ៉ាងដូចម្តេច និងមានឆ្នេរខ្សាច់ណាស្អាតខ្លះ?</item>
+        <item>តើម្ហូបខ្មែរប្រពៃណីណាខ្លះដូចជាអាមុក ឡុកឡាក់ និងក្តាមឆាម្រេចដែលត្រូវតែភ្លក្ស?</item>
+        <item>សូមប្រាប់អំពីក្តាមឆាម្រេចខ្ចីនៅកែប និងការដើរលេងឧទ្យានជាតិភ្នំបូកគោ ខេត្តកំពត។</item>
+        <item>សូមណែនាំដំណើរកម្សាន្តជិះឡូរីបាត់ដំបង និងទស្សនាហ្វូងប្រចៀវរាប់លាននៅភ្នំសំពៅ។</item>
+        <item>តើការចាយវាយថវិកាដើរលេង និងការចាយប្រាក់រៀលធៀបដុល្លារនៅកម្ពុជាត្រូវដឹងអ្វីខ្លះ?</item>
+        <item>តើដំណើរកម្សាន្តទៅមណ្ឌលគិរី ទឹកធ្លាក់ប៊ូស្រា និងជម្រកដំរីមានអ្វីគួរចាប់អារម្មណ៍?</item>
+        <item>តើរដូវកាលណាដែលល្អបំផុតសម្រាប់ធ្វើដំណើរកម្សាន្តនៅប្រទេសកម្ពុជា?</item>
+    </string-array>
+</resources>

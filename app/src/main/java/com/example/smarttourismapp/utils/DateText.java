@@ -40,7 +40,20 @@ public final class DateText {
             // keep the raw date
         }
         String time = rawTime == null ? "" : rawTime.trim();
-        if (time.length() >= 5) {
+        java.util.regex.Matcher twelve = java.util.regex.Pattern
+                .compile("^(\\d{1,2}:\\d{2})\\s*([AaPp])\\.?[Mm]").matcher(time);
+        if (twelve.find()) {
+            // "02:30 PM": read as 12-hour, or the PM is lost.
+            try {
+                Date t = new SimpleDateFormat("h:mm a", Locale.US)
+                        .parse(twelve.group(1) + " " + twelve.group(2).toUpperCase(Locale.US) + "M");
+                if (t != null) {
+                    time = DateFormat.getTimeFormat(c).format(t);
+                }
+            } catch (ParseException ignored) {
+                // keep the raw time
+            }
+        } else if (time.length() >= 5) {
             try {
                 Date t = new SimpleDateFormat("HH:mm", Locale.US).parse(time.substring(0, 5));
                 if (t != null) {

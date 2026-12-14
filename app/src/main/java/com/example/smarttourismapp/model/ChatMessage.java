@@ -1,6 +1,7 @@
 package com.example.smarttourismapp.model;
 
 import com.example.smarttourismapp.data.remote.response.AiPlaceSuggestion;
+import com.example.smarttourismapp.data.remote.response.AiSource;
 
 import java.util.Collections;
 import java.util.List;
@@ -23,6 +24,8 @@ public class ChatMessage {
     private final String duration;
     private final List<String> suggestedQueries;
     private final List<AiPlaceSuggestion> placeSuggestions;
+    /** Grounding sources shown inside an AI answer bubble. */
+    private final List<AiSource> sources;
 
     private ChatMessage(
             int type,
@@ -32,7 +35,8 @@ public class ChatMessage {
             String title,
             String duration,
             List<String> suggestedQueries,
-            List<AiPlaceSuggestion> placeSuggestions
+            List<AiPlaceSuggestion> placeSuggestions,
+            List<AiSource> sources
     ) {
         this.type = type;
         this.message = message;
@@ -46,26 +50,33 @@ public class ChatMessage {
         this.placeSuggestions = placeSuggestions == null
                 ? Collections.emptyList()
                 : Collections.unmodifiableList(placeSuggestions);
+        this.sources = sources == null
+                ? Collections.emptyList()
+                : Collections.unmodifiableList(sources);
     }
 
     public static ChatMessage dateDivider(String dateLabel) {
-        return new ChatMessage(TYPE_DATE_DIVIDER, dateLabel, "", "", "", "", null, null);
+        return new ChatMessage(TYPE_DATE_DIVIDER, dateLabel, "", "", "", "", null, null, null);
     }
 
     public static ChatMessage aiText(String message, String timestamp) {
-        return new ChatMessage(TYPE_AI_TEXT, message, timestamp, "", "", "", null, null);
+        return aiText(message, timestamp, null);
+    }
+
+    public static ChatMessage aiText(String message, String timestamp, List<AiSource> sources) {
+        return new ChatMessage(TYPE_AI_TEXT, message, timestamp, "", "", "", null, null, sources);
     }
 
     public static ChatMessage suggestedQueries(List<String> queries) {
-        return new ChatMessage(TYPE_SUGGESTED_QUERIES, "", "", "", "", "", queries, null);
+        return new ChatMessage(TYPE_SUGGESTED_QUERIES, "", "", "", "", "", queries, null, null);
     }
 
     public static ChatMessage userText(String message, String timestamp) {
-        return new ChatMessage(TYPE_USER_TEXT, message, timestamp, "", "", "", null, null);
+        return new ChatMessage(TYPE_USER_TEXT, message, timestamp, "", "", "", null, null, null);
     }
 
     public static ChatMessage aiPlaces(List<AiPlaceSuggestion> places) {
-        return new ChatMessage(TYPE_AI_PLACES, "", "", "", "", "", null, places);
+        return new ChatMessage(TYPE_AI_PLACES, "", "", "", "", "", null, places, null);
     }
 
     public static ChatMessage aiItinerary(
@@ -75,7 +86,7 @@ public class ChatMessage {
             String body,
             String timestamp
     ) {
-        return new ChatMessage(TYPE_AI_ITINERARY, body, timestamp, badge, title, duration, null, null);
+        return new ChatMessage(TYPE_AI_ITINERARY, body, timestamp, badge, title, duration, null, null, null);
     }
 
     public int getType() {
@@ -108,5 +119,9 @@ public class ChatMessage {
 
     public List<AiPlaceSuggestion> getPlaceSuggestions() {
         return placeSuggestions;
+    }
+
+    public List<AiSource> getSources() {
+        return sources;
     }
 }

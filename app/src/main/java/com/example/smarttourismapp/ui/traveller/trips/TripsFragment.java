@@ -112,7 +112,7 @@ public class TripsFragment extends BaseListFragment {
                     .meta(TripUi.summary(requireContext(), t))
                     .value(Json.num(t, "budget") > 0 ? Json.money(Json.num(t, "budget"), Json.str(t, "currency")) : "")
                     .badge(TripUi.statusLabel(requireContext(), status), UiKit.toneFor(status))
-                    .image(Json.str(t, "cover_image"))
+                    .image(TripCovers.coverFor(t))
                     .build());
         }
         return out;

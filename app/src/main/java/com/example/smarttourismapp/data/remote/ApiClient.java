@@ -41,8 +41,8 @@ public final class ApiClient {
      * - Physical device via USB (`adb reverse tcp:8000 tcp:8000`): http://127.0.0.1:8000/api/
      * AI requests go through the same Laravel API ({@code travel/ai/*}), see {@link AiApiService}.
      */
-    private static final String CUSTOM_BASE_URL = null;
-    private static final String EMULATOR_BASE_URL = "http://10.0.2.2:8000/api/";
+    private static final String CUSTOM_BASE_URL = "http://10.20.2.184:8000/api/";
+    private static final String EMULATOR_BASE_URL = "http://10.20.2.184:8000/api/";
     private static final String LOCAL_LOOPBACK_URL = "http://127.0.0.1:8000/api/";
 
     public static final String REVERB_APP_KEY = "xkzgm2uqbfwzfzmwucs0";
@@ -114,6 +114,34 @@ public final class ApiClient {
         return isEmulator() ? "10.0.2.2" : "127.0.0.1";
     }
 
+    /**
+     * Laravel builds file URLs from its APP_URL, which in development is usually
+     * {@code http://localhost:8000}. On a phone "localhost" is the phone itself, so such URLs
+     * never load. Point them at the server the app is actually talking to instead.
+     */
+    static String rehostLoopback(String url) {
+        Uri uri;
+        Uri base;
+        try {
+            uri = Uri.parse(url);
+            base = Uri.parse(getBaseUrl());
+        } catch (Exception e) {
+            return url;
+        }
+        String host = uri.getHost();
+        String baseHost = base.getHost();
+        if (host == null || baseHost == null || host.equalsIgnoreCase(baseHost)) {
+            return url;
+        }
+        boolean loopback = host.equalsIgnoreCase("localhost") || host.equals("127.0.0.1")
+                || host.equals("0.0.0.0") || host.equals("10.0.2.2") || host.equals("[::1]");
+        if (!loopback) {
+            return url;
+        }
+        String authority = base.getPort() > 0 ? baseHost + ":" + base.getPort() : baseHost;
+        return uri.buildUpon().scheme(base.getScheme()).encodedAuthority(authority).build().toString();
+    }
+
     public static String resolveMediaUrl(String pathOrUrl) {
         if (pathOrUrl == null) {
             return null;
@@ -128,7 +156,7 @@ public final class ApiClient {
             trimmed = "https://images.unsplash.com/" + trimmed.substring("http://imges.unsplash.com/".length());
         }
         if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-            return trimmed;
+            return rehostLoopback(trimmed);
         }
         String baseUrl = getBaseUrl();
         String origin = baseUrl.endsWith("/api/")

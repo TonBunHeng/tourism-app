@@ -97,7 +97,7 @@ public class TravelToolsFragment extends BaseDetailFragment {
 
     // ------------------------------------------------------------------ sections
 
-    /** The AI tools, each opening its own form on the AI tools screen. */
+    /** The AI tools, each opening on its own screen. */
     private void buildAiTools(Context c, boolean spaced) {
         content.addView(UiKit.groupLabel(c, getString(R.string.ix_ai_tools_title), spaced));
         LinearLayout card = UiKit.groupCard(c);
@@ -241,16 +241,31 @@ public class TravelToolsFragment extends BaseDetailFragment {
 
     // ------------------------------------------------------------------ renderers
 
+    /**
+     * Two payload shapes reach this card. The live AI service nests the reading under
+     * {@code current} (temperature_c, humidity_percent, condition/condition_km, rain_probability,
+     * wind_speed_kmh) with forecast days as {@code date, max_temp_c, min_temp_c}, plus
+     * {@code travel_suitability} and {@code travel_advice_en/_km}. Laravel's offline fallback is
+     * flat (temperature_c, humidity_pct, advisory) with forecast days as {@code day, temp}.
+     */
     private void renderWeather(@NonNull LinearLayout holder, @NonNull JsonElement data) {
         Context c = holder.getContext();
         JsonObject w = Json.obj(data);
+        if (w == null) {
+            return;
+        }
+        JsonObject now = Json.obj(w, "current");
+        if (now == null) {
+            now = w;
+        }
+        boolean khmer = isKhmer();
 
         LinearLayout hero = new LinearLayout(c);
         hero.setOrientation(LinearLayout.HORIZONTAL);
         hero.setGravity(Gravity.CENTER_VERTICAL);
         hero.addView(UiKit.iconCircle(c, R.drawable.ic_profile_sun, 48, false));
-        if (Json.has(w, "temperature_c")) {
-            TextView temp = UiKit.text(c, Math.round(Json.num(w, "temperature_c")) + "°", 36f,
+        if (Json.has(now, "temperature_c")) {
+            TextView temp = UiKit.text(c, Math.round(Json.num(now, "temperature_c")) + "°", 36f,
                     R.color.traveller_text_dark, true);
             temp.setIncludeFontPadding(false);
             LinearLayout.LayoutParams tlp = wrap();
@@ -259,15 +274,13 @@ public class TravelToolsFragment extends BaseDetailFragment {
         }
         LinearLayout texts = new LinearLayout(c);
         texts.setOrientation(LinearLayout.VERTICAL);
-        texts.addView(UiKit.text(c, Json.str(w, "condition"), 16f, R.color.traveller_text_dark, true));
-        StringBuilder meta = new StringBuilder(Json.str(w, "province"));
-        if (Json.has(w, "humidity_pct")) {
-            if (meta.length() > 0) {
-                meta.append(" · ");
-            }
-            meta.append(getString(R.string.ix_tools_humidity, (int) Math.round(Json.num(w, "humidity_pct"))));
-        }
-        if (meta.length() > 0) {
+        texts.addView(UiKit.text(c, localized(now, "condition", khmer), 16f, R.color.traveller_text_dark, true));
+        String province = localized(w, "province", khmer);
+        String humidity = Json.has(now, "humidity_percent", "humidity_pct")
+                ? getString(R.string.ix_tools_humidity, (int) Math.round(Json.num(now, "humidity_percent", "humidity_pct")))
+                : "";
+        String meta = joinNonEmpty(" · ", province, humidity);
+        if (!meta.isEmpty()) {
             TextView m = UiKit.text(c, meta, 12.5f, R.color.traveller_text_hint, false);
             m.setPadding(0, UiKit.dp(c, 2), 0, 0);
             texts.addView(m);
@@ -277,10 +290,31 @@ public class TravelToolsFragment extends BaseDetailFragment {
         hero.addView(texts, xlp);
         holder.addView(hero);
 
-        String advisory = Json.str(w, "advisory");
+        LinearLayout pills = UiKit.pillRow(c);
+        if (Json.has(now, "rain_probability")) {
+            UiKit.addPill(pills, getString(R.string.ix_tools_rain, (int) Math.round(Json.num(now, "rain_probability"))),
+                    UiKit.Tone.INFO);
+        }
+        if (Json.has(now, "wind_speed_kmh")) {
+            UiKit.addPill(pills, getString(R.string.ix_tools_wind, Math.round(Json.num(now, "wind_speed_kmh"))),
+                    UiKit.Tone.NEUTRAL);
+        }
+        String suitability = Json.str(w, "travel_suitability");
+        if (!suitability.isEmpty()) {
+            String lower = suitability.toLowerCase(Locale.US);
+            boolean caution = lower.contains("caution") || lower.contains("avoid") || lower.contains("warning");
+            UiKit.addPill(pills, suitability, caution ? UiKit.Tone.WARNING : UiKit.Tone.SUCCESS);
+        }
+        if (pills.getChildCount() > 0) {
+            ((LinearLayout.LayoutParams) pills.getLayoutParams()).topMargin = UiKit.dp(c, 12);
+            holder.addView(pills);
+        }
+
+        String advisory = khmer ? Json.str(w, "travel_advice_km", "travel_advice_en", "advisory")
+                : Json.str(w, "travel_advice_en", "advisory", "travel_advice_km");
         if (!advisory.isEmpty()) {
             View box = notice(c, R.drawable.ic_msg_info, advisory, false);
-            ((LinearLayout.LayoutParams) box.getLayoutParams()).topMargin = UiKit.dp(c, 14);
+            ((LinearLayout.LayoutParams) box.getLayoutParams()).topMargin = UiKit.dp(c, 12);
             holder.addView(box);
         }
 
@@ -292,32 +326,78 @@ public class TravelToolsFragment extends BaseDetailFragment {
             LinearLayout row = new LinearLayout(c);
             row.setOrientation(LinearLayout.HORIZONTAL);
             for (int i = 0; i < days.size(); i++) {
-                row.addView(forecastTile(c, days.get(i)), weighted(1f, i == 0 ? 0 : UiKit.dp(c, 8)));
+                row.addView(forecastTile(c, days.get(i), i, khmer), weighted(1f, i == 0 ? 0 : UiKit.dp(c, 8)));
             }
             holder.addView(row);
         }
+
+        String source = Json.str(w, "source");
+        if (!source.isEmpty()) {
+            TextView f = UiKit.caption(c, source);
+            ((LinearLayout.LayoutParams) f.getLayoutParams()).topMargin = UiKit.dp(c, 12);
+            holder.addView(f);
+        }
     }
 
-    private View forecastTile(Context c, JsonObject day) {
+    private View forecastTile(Context c, JsonObject day, int index, boolean khmer) {
         LinearLayout tile = new LinearLayout(c);
         tile.setOrientation(LinearLayout.VERTICAL);
         tile.setGravity(Gravity.CENTER_HORIZONTAL);
         tile.setBackground(UiKit.rounded(c, R.color.app_surface_subtle, 14));
         int pad = UiKit.dp(c, 10);
         tile.setPadding(pad, UiKit.dp(c, 12), pad, UiKit.dp(c, 12));
-        TextView name = UiKit.text(c, dayLabel(Json.str(day, "day")), 12f, R.color.traveller_text_hint, true);
+        String when = Json.has(day, "day") ? dayLabel(Json.str(day, "day")) : dateLabel(Json.str(day, "date"), index);
+        TextView name = UiKit.text(c, when, 12f, R.color.traveller_text_hint, true);
         name.setGravity(Gravity.CENTER_HORIZONTAL);
         tile.addView(name);
-        TextView temp = UiKit.text(c, Json.str(day, "temp").replace("°C", "°"), 14f, R.color.traveller_text_dark, true);
+        String range = Json.str(day, "temp").replace("°C", "°");
+        if (range.isEmpty() && Json.has(day, "max_temp_c")) {
+            range = Math.round(Json.num(day, "max_temp_c")) + "°";
+            if (Json.has(day, "min_temp_c")) {
+                range += " / " + Math.round(Json.num(day, "min_temp_c")) + "°";
+            }
+        }
+        TextView temp = UiKit.text(c, range, 14f, R.color.traveller_text_dark, true);
         temp.setPadding(0, UiKit.dp(c, 6), 0, UiKit.dp(c, 4));
         temp.setGravity(Gravity.CENTER_HORIZONTAL);
         tile.addView(temp);
-        TextView cond = UiKit.text(c, Json.str(day, "condition"), 11.5f, R.color.traveller_text_muted, false);
+        TextView cond = UiKit.text(c, localized(day, "condition", khmer), 11.5f, R.color.traveller_text_muted, false);
         cond.setGravity(Gravity.CENTER_HORIZONTAL);
         cond.setMaxLines(2);
         cond.setEllipsize(TextUtils.TruncateAt.END);
         tile.addView(cond);
+        if (Json.has(day, "rain_probability")) {
+            TextView rain = UiKit.text(c, getString(R.string.ix_tools_rain, (int) Math.round(Json.num(day, "rain_probability"))),
+                    11f, R.color.traveller_navy, false);
+            rain.setGravity(Gravity.CENTER_HORIZONTAL);
+            rain.setPadding(0, UiKit.dp(c, 4), 0, 0);
+            tile.addView(rain);
+        }
         return tile;
+    }
+
+    /** The {@code key_km} value in Khmer when present, else {@code key}. */
+    private static String localized(@Nullable JsonObject o, String key, boolean khmer) {
+        return khmer ? Json.str(o, key + "_km", key) : Json.str(o, key, key + "_km");
+    }
+
+    /** "2026-12-15" → Today / Tomorrow / short weekday; the tile's position if the date is unreadable. */
+    private String dateLabel(String raw, int index) {
+        try {
+            Date d = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(raw);
+            if (d != null) {
+                if (DateUtils.isToday(d.getTime())) {
+                    return getString(R.string.ix_today);
+                }
+                if (DateUtils.isToday(d.getTime() - DateUtils.DAY_IN_MILLIS)) {
+                    return getString(R.string.ix_tomorrow);
+                }
+                return new SimpleDateFormat("EEE d", Locale.getDefault()).format(d);
+            }
+        } catch (ParseException | IllegalArgumentException ignored) {
+            // fall through
+        }
+        return index == 0 ? getString(R.string.ix_today) : getString(R.string.ix_tools_day_n, index + 1);
     }
 
     private void renderCurrency(@NonNull LinearLayout holder, @NonNull JsonElement data) {

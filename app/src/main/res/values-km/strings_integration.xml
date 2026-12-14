@@ -359,4 +359,16 @@
     <string name="ix_trip_duplicate_sub">ចម្លងដំណើរនេះ និងកន្លែងឈប់</string>
     <string name="ix_trip_hours">%1$d ម៉ោង</string>
     <string name="ix_trip_hours_minutes">%1$d ម៉ោង %2$d នាទី</string>
+    <string name="ix_ai_save_pdf">រក្សាទុកជា PDF</string>
+    <string name="ix_ai_pdf_saved">បានរក្សាទុក PDF</string>
+    <string name="ix_ai_pdf_open">បើក</string>
+    <string name="ix_ai_pdf_failed">មិនអាចរក្សាទុក PDF បានទេ។ សូមព្យាយាមម្តងទៀត។</string>
+    <string name="ix_ai_pdf_generated">បានបង្កើតនៅ %1$s</string>
+    <string name="ix_ai_pdf_recommend_title">កន្លែងដែលបានណែនាំ</string>
+    <string name="ix_tools_rain">ភ្លៀង %1$d%%</string>
+    <string name="ix_tools_wind">ខ្យល់ %1$d គ.ម/ម៉ោង</string>
+    <string name="ix_ai_save_trip">រក្សាទុកក្នុងដំណើរ</string>
+    <string name="ix_ai_trip_new_sub">%1$s · %2$d កន្លែងឈប់</string>
+    <string name="ix_ai_trip_partial">បានបញ្ចូលតែ %1$d ក្នុងចំណោម %2$d កន្លែងឈប់ប៉ុណ្ណោះ។ សូមព្យាយាមម្តងទៀត។</string>
+    <string name="ix_ai_trip_start">តើដំណើរចាប់ផ្តើមនៅថ្ងៃណា?</string>
 </resources>

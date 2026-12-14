@@ -359,4 +359,16 @@ Date: %3$s</string>
     <string name="ix_trip_duplicate_sub">Copy this trip and its stops</string>
     <string name="ix_trip_hours">%1$d h</string>
     <string name="ix_trip_hours_minutes">%1$d h %2$d min</string>
+    <string name="ix_ai_save_pdf">Save as PDF</string>
+    <string name="ix_ai_pdf_saved">PDF saved</string>
+    <string name="ix_ai_pdf_open">Open</string>
+    <string name="ix_ai_pdf_failed">Couldn\'t save the PDF. Please try again.</string>
+    <string name="ix_ai_pdf_generated">Generated %1$s</string>
+    <string name="ix_ai_pdf_recommend_title">Recommended places</string>
+    <string name="ix_tools_rain">Rain %1$d%%</string>
+    <string name="ix_tools_wind">Wind %1$d km/h</string>
+    <string name="ix_ai_save_trip">Save to trip</string>
+    <string name="ix_ai_trip_new_sub">%1$s · %2$d stops</string>
+    <string name="ix_ai_trip_partial">Only %1$d of %2$d stops were added. Please try again.</string>
+    <string name="ix_ai_trip_start">When does the trip start?</string>
 </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Follow-up topic icon tile (web: rounded-lg slate-100) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/aichat_slate_tile" />
+    <corners android:radius="8dp" />
+</shape>

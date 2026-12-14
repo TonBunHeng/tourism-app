@@ -29,6 +29,10 @@ public class AiChatResponseData {
     @SerializedName("related_places")
     private List<AiPlaceSuggestion> relatedPlaces;
 
+    /** Grounding sources ("AI Tourism Source" cards on the web chat). */
+    @SerializedName("sources")
+    private List<AiSource> sources;
+
     /** Structured day-by-day plan, present for itinerary requests. */
     @SerializedName("itinerary")
     private AiItineraryData itinerary;
@@ -62,6 +66,10 @@ public class AiChatResponseData {
             return recommendations;
         }
         return relatedPlaces != null ? relatedPlaces : Collections.emptyList();
+    }
+
+    public List<AiSource> getSources() {
+        return sources != null ? sources : Collections.emptyList();
     }
 
     public AiItineraryData getItinerary() {

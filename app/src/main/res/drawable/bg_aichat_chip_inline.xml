@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Follow-up topic card in a reply (web: rounded-xl, slate-200 border; navy when pressed) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/aichat_surface" />
+            <stroke android:width="1dp" android:color="@color/aichat_navy" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/aichat_surface" />
+            <stroke android:width="1dp" android:color="@color/aichat_slate_border" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+</selector>

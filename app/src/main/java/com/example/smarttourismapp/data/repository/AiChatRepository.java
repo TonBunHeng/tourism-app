@@ -15,6 +15,7 @@ import com.example.smarttourismapp.data.remote.requests.AiChatRequest;
 import com.example.smarttourismapp.data.remote.response.AiChatResponseData;
 import com.example.smarttourismapp.data.remote.response.AiItineraryData;
 import com.example.smarttourismapp.data.remote.response.AiPlaceSuggestion;
+import com.example.smarttourismapp.data.remote.response.AiSource;
 import com.example.smarttourismapp.data.remote.response.AiSuggestionsResponse;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -115,6 +116,7 @@ public final class AiChatRepository {
         private final List<AiPlaceSuggestion> places;
         private final AiItineraryData itinerary;
         private final List<String> suggestions;
+        private final List<AiSource> sources;
 
         private AiReply(
                 boolean success,
@@ -123,7 +125,8 @@ public final class AiChatRepository {
                 @Nullable String sessionId,
                 @Nullable List<AiPlaceSuggestion> places,
                 @Nullable AiItineraryData itinerary,
-                @Nullable List<String> suggestions
+                @Nullable List<String> suggestions,
+                @Nullable List<AiSource> sources
         ) {
             this.success = success;
             this.networkError = networkError;
@@ -132,6 +135,7 @@ public final class AiChatRepository {
             this.places = places != null ? places : Collections.emptyList();
             this.itinerary = itinerary;
             this.suggestions = suggestions != null ? suggestions : Collections.emptyList();
+            this.sources = sources != null ? sources : Collections.emptyList();
         }
 
         static AiReply success(@NonNull AiChatResponseData data) {
@@ -142,12 +146,13 @@ public final class AiChatRepository {
                     data.getSessionId(),
                     data.getPlaceSuggestions(),
                     data.getItinerary(),
-                    data.getSuggestions()
+                    data.getSuggestions(),
+                    data.getSources()
             );
         }
 
         static AiReply failure(boolean networkError) {
-            return new AiReply(false, networkError, "", null, null, null, null);
+            return new AiReply(false, networkError, "", null, null, null, null, null);
         }
 
         public boolean isSuccess() {
@@ -179,6 +184,10 @@ public final class AiChatRepository {
 
         public List<String> getSuggestions() {
             return suggestions;
+        }
+
+        public List<AiSource> getSources() {
+            return sources;
         }
     }
 

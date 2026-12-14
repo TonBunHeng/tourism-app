@@ -26,7 +26,6 @@ import androidx.core.view.WindowInsetsAnimationCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -66,13 +65,17 @@ import java.util.Locale;
 public class TravellerChatFragment extends Fragment {
 
     /** Placeholder bubble shown while a request is in flight or queued for a retry. */
-    private static final String THINKING_PLACEHOLDER = "Thinking...";
+    private static final String THINKING_PLACEHOLDER = ChatMessageAdapter.THINKING_PLACEHOLDER;
 
     /** Number of previous turns sent with each question (same as the web client). */
     private static final int HISTORY_TURNS = 10;
 
     private final List<ChatMessage> messages = new ArrayList<>();
     private final List<String> quickSuggestions = new ArrayList<>();
+    /** The 4 welcome topics on screen, picked from {@code chat_welcome_topic_titles} like the web. */
+    private final List<String> welcomeTopics = new ArrayList<>();
+    private String[] welcomeTopicTitles = new String[0];
+    private String[] welcomeTopicPrompts = new String[0];
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private ChatMessageAdapter adapter;
@@ -80,6 +83,11 @@ public class TravellerChatFragment extends Fragment {
     private RecyclerView rvChatMessages;
     private View layoutEmptyState;
     private EditText etMessage;
+    /** The composer box; sits in the welcome screen while empty, docked at the bottom after. */
+    private View cardComposer;
+    private ViewGroup composerSlotCentered;
+    private ViewGroup composerSlotBottom;
+    private View layoutComposer;
     /** History key of the open conversation (web: currentSessionId). */
     @Nullable
     private String currentSessionId;
@@ -136,6 +144,10 @@ public class TravellerChatFragment extends Fragment {
         etMessage = view.findViewById(R.id.etMessage);
         rvChatMessages = view.findViewById(R.id.rvChatMessages);
         layoutEmptyState = view.findViewById(R.id.layoutEmptyState);
+        cardComposer = view.findViewById(R.id.cardComposer);
+        composerSlotCentered = view.findViewById(R.id.composerSlotCentered);
+        composerSlotBottom = view.findViewById(R.id.composerSlotBottom);
+        layoutComposer = view.findViewById(R.id.layoutComposer);
         RecyclerView rvEmptySuggestedTopics = view.findViewById(R.id.rvEmptySuggestedTopics);
         View btnRefreshEmptySuggestions = view.findViewById(R.id.btnRefreshEmptySuggestions);
 
@@ -181,22 +193,34 @@ public class TravellerChatFragment extends Fragment {
         // A request cancelled by leaving the screen must not leave a stuck placeholder behind.
         resolveAbandonedPlaceholders();
 
+        // Welcome topics come from a local pool in the current language (web: 4 random picks).
+        welcomeTopicTitles = getResources().getStringArray(R.array.chat_welcome_topic_titles);
+        welcomeTopicPrompts = getResources().getStringArray(R.array.chat_welcome_topic_prompts);
+        pickWelcomeTopics();
+
         if (rvEmptySuggestedTopics != null) {
-            rvEmptySuggestedTopics.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+            // One column, like the web topic grid on phone widths.
+            rvEmptySuggestedTopics.setLayoutManager(new LinearLayoutManager(requireContext()));
             emptySuggestedAdapter = new ChatMessageAdapter.QueryChipAdapter(
-                    quickSuggestions,
-                    this::handleSuggestedQueryClick
+                    welcomeTopics,
+                    this::handleWelcomeTopicClick
             );
             rvEmptySuggestedTopics.setAdapter(emptySuggestedAdapter);
         }
 
         if (btnRefreshEmptySuggestions != null) {
+            View refreshIcon = view.findViewById(R.id.ivRefreshEmptySuggestions);
             btnRefreshEmptySuggestions.setOnClickListener(v -> {
-                Collections.shuffle(quickSuggestions);
+                // Web: instant swap to 4 other topics while the icon turns half a circle.
+                pickWelcomeTopics();
                 if (emptySuggestedAdapter != null) {
                     emptySuggestedAdapter.notifyDataSetChanged();
                 }
-                fetchAiSuggestions(true);
+                if (refreshIcon != null) {
+                    refreshIcon.animate().cancel();
+                    refreshIcon.setRotation(0f);
+                    refreshIcon.animate().rotation(-180f).setDuration(500).start();
+                }
             });
         }
 
@@ -254,6 +278,25 @@ public class TravellerChatFragment extends Fragment {
         });
 
         btnSend.setOnClickListener(v -> submitTypedMessage());
+        // Web: the send button is greyed out until there is something to send.
+        btnSend.setEnabled(false);
+        btnSend.setAlpha(0.3f);
+        etMessage.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                boolean canSend = s.toString().trim().length() > 0;
+                btnSend.setEnabled(canSend);
+                btnSend.setAlpha(canSend ? 1f : 0.3f);
+            }
+        });
 
         etMessage.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEND) {
@@ -284,10 +327,40 @@ public class TravellerChatFragment extends Fragment {
             activeChatRequest.cancel();
             activeChatRequest = null;
         }
+        cancelSuggestionsRequest();
+    }
+
+    /** Stops a running suggestions request and the Refresh spinner it may be showing. */
+    private void cancelSuggestionsRequest() {
         if (activeSuggestionsRequest != null) {
             activeSuggestionsRequest.cancel();
             activeSuggestionsRequest = null;
         }
+        if (adapter != null) {
+            adapter.setRefreshingSuggestions(null);
+        }
+    }
+
+    /** Four random welcome topics, avoiding the ones on screen when the pool allows (web). */
+    private void pickWelcomeTopics() {
+        List<String> pool = new ArrayList<>(Arrays.asList(welcomeTopicTitles));
+        List<String> fresh = new ArrayList<>(pool);
+        fresh.removeAll(welcomeTopics);
+        List<String> source = fresh.size() >= 4 ? fresh : pool;
+        Collections.shuffle(source);
+        welcomeTopics.clear();
+        welcomeTopics.addAll(source.subList(0, Math.min(4, source.size())));
+    }
+
+    /** Welcome topics send their full prompt, as on the web, not the short title. */
+    private void handleWelcomeTopicClick(String title) {
+        int index = Arrays.asList(welcomeTopicTitles).indexOf(title);
+        if (index >= 0 && index < welcomeTopicPrompts.length) {
+            KeyboardUtils.hideKeyboard(etMessage);
+            sendUserMessage(welcomeTopicPrompts[index]);
+            return;
+        }
+        handleSuggestedQueryClick(title);
     }
 
     /**
@@ -311,20 +384,38 @@ public class TravellerChatFragment extends Fragment {
     }
 
     private void updateEmptyStateVisibility() {
-        if (messages.isEmpty()) {
-            if (layoutEmptyState != null) {
-                layoutEmptyState.setVisibility(View.VISIBLE);
+        boolean empty = messages.isEmpty();
+        if (layoutEmptyState != null) {
+            layoutEmptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
+        }
+        if (rvChatMessages != null) {
+            rvChatMessages.setVisibility(empty ? View.GONE : View.VISIBLE);
+        }
+        placeComposer(empty);
+    }
+
+    /**
+     * Web layout: on the welcome screen the composer sits under the headline; once the chat has
+     * messages it is docked at the bottom with the disclaimer under it.
+     */
+    private void placeComposer(boolean centered) {
+        if (cardComposer == null || composerSlotCentered == null || composerSlotBottom == null) {
+            return;
+        }
+        ViewGroup target = centered ? composerSlotCentered : composerSlotBottom;
+        if (cardComposer.getParent() != target) {
+            boolean hadFocus = etMessage != null && etMessage.hasFocus();
+            ViewGroup parent = (ViewGroup) cardComposer.getParent();
+            if (parent != null) {
+                parent.removeView(cardComposer);
             }
-            if (rvChatMessages != null) {
-                rvChatMessages.setVisibility(View.GONE);
+            target.addView(cardComposer);
+            if (hadFocus) {
+                etMessage.requestFocus();
             }
-        } else {
-            if (layoutEmptyState != null) {
-                layoutEmptyState.setVisibility(View.GONE);
-            }
-            if (rvChatMessages != null) {
-                rvChatMessages.setVisibility(View.VISIBLE);
-            }
+        }
+        if (layoutComposer != null) {
+            layoutComposer.setVisibility(centered ? View.GONE : View.VISIBLE);
         }
     }
 
@@ -657,7 +748,7 @@ public class TravellerChatFragment extends Fragment {
         for (int i = messages.size() - 1; i >= 0; i--) {
             if (messages.get(i).getType() == ChatMessage.TYPE_SUGGESTED_QUERIES) {
                 messages.set(i, ChatMessage.suggestedQueries(new ArrayList<>(quickSuggestions)));
-                adapter.notifyItemChanged(i);
+                adapter.notifySuggestionsChanged(i);
                 return;
             }
         }
@@ -668,9 +759,7 @@ public class TravellerChatFragment extends Fragment {
      * the default questions from {@code chat_default_suggestions} stay visible.
      */
     private void fetchAiSuggestions(boolean forceRefresh) {
-        if (activeSuggestionsRequest != null) {
-            activeSuggestionsRequest.cancel();
-        }
+        cancelSuggestionsRequest();
         activeSuggestionsRequest = AiChatRepository.getInstance().fetchSuggestions(
                 lastUserMessage,
                 lastAnswer,
@@ -708,9 +797,9 @@ public class TravellerChatFragment extends Fragment {
             return;
         }
         List<String> currentChips = new ArrayList<>(row.getSuggestedQueries());
-        if (activeSuggestionsRequest != null) {
-            activeSuggestionsRequest.cancel();
-        }
+        cancelSuggestionsRequest();
+        // Web: the icon spins, the label reads "Refreshing..." and the chips fade until new ones arrive.
+        adapter.setRefreshingSuggestions(row);
         activeSuggestionsRequest = AiChatRepository.getInstance().fetchSuggestions(
                 lastUserMessage,
                 lastAnswer,
@@ -721,19 +810,28 @@ public class TravellerChatFragment extends Fragment {
                     if (!isAdded() || getView() == null) {
                         return;
                     }
+                    activeSuggestionsRequest = null;
+                    adapter.setRefreshingSuggestions(null);
                     if (suggestions.isEmpty()) {
                         // Never leave the tap without feedback.
                         ActionMessage.showInfo(TravellerChatFragment.this,
                                 getString(R.string.chat_suggestions_refresh_failed));
                         return;
                     }
-                    if (position >= messages.size()
-                            || messages.get(position).getType() != ChatMessage.TYPE_SUGGESTED_QUERIES) {
+                    // Rows may have moved while loading: find the refreshed row again.
+                    int rowIndex = -1;
+                    for (int i = 0; i < messages.size(); i++) {
+                        if (messages.get(i) == row) {
+                            rowIndex = i;
+                            break;
+                        }
+                    }
+                    if (rowIndex < 0) {
                         return;
                     }
-                    messages.set(position,
+                    messages.set(rowIndex,
                             ChatMessage.suggestedQueries(new ArrayList<>(suggestions)));
-                    adapter.notifyItemChanged(position);
+                    adapter.notifySuggestionsChanged(rowIndex);
                     persistConversation();
                 });
     }
@@ -821,6 +919,7 @@ public class TravellerChatFragment extends Fragment {
         messages.add(typingMsg);
         int typingPos = messages.size() - 1;
         adapter.notifyItemInserted(typingPos);
+        adapter.refreshSuggestionVisibility();
         rvChatMessages.smoothScrollToPosition(typingPos);
 
         sendAiChatApi(userText, typingPos);
@@ -922,7 +1021,10 @@ public class TravellerChatFragment extends Fragment {
 
         ChatMessage primary;
         if (!answer.isEmpty()) {
-            primary = ChatMessage.aiText(answer, timestamp);
+            // Web: source cards sit in the answer bubble when no other card is attached.
+            boolean hasCards = hasItinerary || !places.isEmpty();
+            primary = ChatMessage.aiText(answer, timestamp,
+                    hasCards ? null : new ArrayList<>(reply.getSources()));
         } else if (hasItinerary) {
             primary = buildItineraryMessage(itinerary, timestamp);
         } else {
@@ -942,6 +1044,7 @@ public class TravellerChatFragment extends Fragment {
             extras.add(ChatMessage.suggestedQueries(new ArrayList<>(chips)));
         }
         insertReplyExtras(primaryIndex + 1, extras);
+        adapter.refreshSuggestionVisibility();
 
         if (!extras.isEmpty()) {
             rvChatMessages.smoothScrollToPosition(primaryIndex + extras.size());

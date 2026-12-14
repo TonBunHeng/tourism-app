@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AI chat texts shared with the web chat (tourism-travel AIChat). -->
+<resources>
+    <string name="chat_ai_thinking">AngkorVers AI réfléchit...</string>
+    <string name="chat_disclaimer">AngkorVers AI peut se tromper. Vérifiez les informations importantes.</string>
+    <string name="chat_welcome_badge">Assistant AngkorVers AI</string>
+    <string name="chat_suggested_topics">Sujets suggérés</string>
+    <string name="chat_ai_source">Source touristique IA :</string>
+    <string name="chat_source_website">Site web</string>
+    <string name="chat_source_photo">Photo</string>
+    <string name="chat_source_maps">Carte</string>
+    <string name="chat_refreshing">Actualisation...</string>
+    <!-- Welcome topics, as on the web: 4 random picks; Refresh swaps in others. -->
+    <string-array name="chat_welcome_topic_titles">
+        <item>Prévoir 3 jours à Siem Reap</item>
+        <item>Angkor Wat et lever du soleil</item>
+        <item>Les incontournables de Phnom Penh</item>
+        <item>Koh Rong et escapades sur les îles</item>
+        <item>Plats khmers et cuisine de rue</item>
+        <item>Marché aux crabes de Kep et mont Bokor</item>
+        <item>Train de bambou et grottes de Battambang</item>
+        <item>Budget de voyage et monnaie au Cambodge</item>
+        <item>Cascades et écotourisme au Mondulkiri</item>
+        <item>Meilleure saison pour visiter le Cambodge</item>
+    </string-array>
+    <string-array name="chat_welcome_topic_prompts">
+        <item>Prépare un voyage de 3 jours à Siem Reap avec des recommandations, des sites culturels et un budget estimé.</item>
+        <item>Quelle est l\'histoire d\'Angkor Wat, le meilleur endroit pour le lever du soleil et les options de billets ?</item>
+        <item>Quelles sont les principales attractions, les horaires du Palais royal et les sites du bord du fleuve à Phnom Penh ?</item>
+        <item>Comment aller à Koh Rong, et quelles sont les plus belles plages et les ferries rapides ?</item>
+        <item>Quels plats khmers authentiques comme l\'amok de poisson, le lok lak et le crabe au poivre faut-il goûter ?</item>
+        <item>Parle-moi du crabe au poivre de Kampot à Kep et de la visite du parc national de Bokor.</item>
+        <item>Parle-moi du train de bambou, du patrimoine colonial français et des grottes aux chauves-souris de Battambang.</item>
+        <item>Que faut-il savoir sur le coût du voyage, le change (USD ou riel) et les pourboires au Cambodge ?</item>
+        <item>Quelles sont les plus belles cascades, les sanctuaires d\'éléphants et les sites d\'écotourisme au Mondulkiri ?</item>
+        <item>Quelle est la meilleure période pour visiter le Cambodge selon la météo, les saisons et les festivals ?</item>
+    </string-array>
+</resources>

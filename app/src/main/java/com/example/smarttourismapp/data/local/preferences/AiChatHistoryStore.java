@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.example.smarttourismapp.data.remote.response.AiPlaceSuggestion;
+import com.example.smarttourismapp.data.remote.response.AiSource;
 import com.example.smarttourismapp.model.AiChatSession;
 import com.example.smarttourismapp.model.ChatMessage;
 import com.example.smarttourismapp.model.User;
@@ -354,6 +355,8 @@ public final class AiChatHistoryStore {
         List<String> suggestedQueries;
         @SerializedName("places")
         List<AiPlaceSuggestion> placeSuggestions;
+        @SerializedName("sources")
+        List<AiSource> sources;
 
         static StoredMessage from(@NonNull ChatMessage m) {
             StoredMessage s = new StoredMessage();
@@ -367,6 +370,7 @@ public final class AiChatHistoryStore {
                     ? null : new ArrayList<>(m.getSuggestedQueries());
             s.placeSuggestions = m.getPlaceSuggestions().isEmpty()
                     ? null : new ArrayList<>(m.getPlaceSuggestions());
+            s.sources = m.getSources().isEmpty() ? null : new ArrayList<>(m.getSources());
             return s;
         }
 
@@ -378,7 +382,7 @@ public final class AiChatHistoryStore {
                 case ChatMessage.TYPE_USER_TEXT:
                     return ChatMessage.userText(text, time);
                 case ChatMessage.TYPE_AI_TEXT:
-                    return ChatMessage.aiText(text, time);
+                    return ChatMessage.aiText(text, time, sources);
                 case ChatMessage.TYPE_AI_ITINERARY:
                     return ChatMessage.aiItinerary(badge, title, duration, text, time);
                 case ChatMessage.TYPE_AI_PLACES:

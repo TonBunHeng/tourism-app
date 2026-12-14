@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Source card (web: slate-50 rounded-xl, slate-200 border) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/aichat_source_bg" />
+    <stroke
+        android:width="1dp"
+        android:color="@color/aichat_slate_border" />
+    <corners android:radius="12dp" />
+</shape>

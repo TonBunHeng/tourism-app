@@ -14,6 +14,10 @@ public class SmartTourismApp extends Application {
     public void onCreate() {
         super.onCreate();
         ApiClient.init(this);
+        // Glide gives up on an image after 2.5 s by default. Uploaded photos are often 1 MB+
+        // and the dev server answers one request at a time, so they failed intermittently.
+        com.bumptech.glide.Glide.init(this, new com.bumptech.glide.GlideBuilder()
+                .setDefaultRequestOptions(new com.bumptech.glide.request.RequestOptions().timeout(15_000)));
         NetworkStatusMonitor.init(this);
         DestinationRepository.init(this);
         ThemeManager.applySavedTheme(this);

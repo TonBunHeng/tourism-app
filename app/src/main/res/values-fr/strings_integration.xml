@@ -359,4 +359,16 @@ Date : %3$s</string>
     <string name="ix_trip_duplicate_sub">Copier ce voyage et ses étapes</string>
     <string name="ix_trip_hours">%1$d h</string>
     <string name="ix_trip_hours_minutes">%1$d h %2$d min</string>
+    <string name="ix_ai_save_pdf">Enregistrer en PDF</string>
+    <string name="ix_ai_pdf_saved">PDF enregistré</string>
+    <string name="ix_ai_pdf_open">Ouvrir</string>
+    <string name="ix_ai_pdf_failed">Impossible d\'enregistrer le PDF. Veuillez réessayer.</string>
+    <string name="ix_ai_pdf_generated">Généré le %1$s</string>
+    <string name="ix_ai_pdf_recommend_title">Lieux recommandés</string>
+    <string name="ix_tools_rain">Pluie %1$d %%</string>
+    <string name="ix_tools_wind">Vent %1$d km/h</string>
+    <string name="ix_ai_save_trip">Ajouter au voyage</string>
+    <string name="ix_ai_trip_new_sub">%1$s · %2$d étapes</string>
+    <string name="ix_ai_trip_partial">Seules %1$d étapes sur %2$d ont été ajoutées. Veuillez réessayer.</string>
+    <string name="ix_ai_trip_start">Quand commence le voyage ?</string>
 </resources>

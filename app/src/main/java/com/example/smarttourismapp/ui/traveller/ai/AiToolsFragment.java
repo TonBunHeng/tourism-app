@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
@@ -17,11 +16,12 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
-import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -36,15 +36,22 @@ import com.example.smarttourismapp.data.remote.JsonCall;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.traveller.base.BaseDetailFragment;
 import com.example.smarttourismapp.ui.traveller.base.JsonViews;
+import com.example.smarttourismapp.ui.traveller.base.TravellerNav;
+import com.example.smarttourismapp.ui.traveller.trips.SaveToTrip;
 import com.example.smarttourismapp.ui.traveller.base.UiKit;
 import com.example.smarttourismapp.utils.Json;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.example.smarttourismapp.utils.LocaleHelper;
+import com.example.smarttourismapp.utils.PdfBuilder;
+import com.google.android.material.button.MaterialButton;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import java.io.OutputStream;
+import java.text.DateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -53,11 +60,12 @@ import java.util.regex.Pattern;
 import retrofit2.Call;
 
 /**
- * AI travel tools beside the chat: personalised recommendations ({@code travel/ai/recommendations}),
+ * One AI travel tool per screen: personalised recommendations ({@code travel/ai/recommendations}),
  * itinerary generation ({@code travel/ai/itineraries}), USD/KHR conversion
  * ({@code travel/ai/currency/convert}), knowledge search ({@code travel/ai/search}) and topic
  * summaries ({@code travel/ai/summary}). Inputs are checked against the backend's validation
  * rules before sending, and only one request runs at a time (the AI routes are rate limited).
+ * Opened without a tool, the screen is a menu that opens each tool on its own screen.
  *
  * <p>No budget or summary length is sent: the backend accepts them but the AI service either
  * ignores them or (for itineraries) rejects the word budget and the backend then answers with a
@@ -72,12 +80,19 @@ public class AiToolsFragment extends BaseDetailFragment {
     public static final String TOOL_SUMMARY = "summary";
 
     private static final String ARG_TOOL = "tool";
+    private static final String STATE_SAVABLE = "savable";
+    private static final String STATE_SAVABLE_TOOL = "savable_tool";
     private static final Pattern BOLD = Pattern.compile("\\*\\*(.+?)\\*\\*");
+    /**
+     * A "Label:" line with nothing after it, or only N/A. Khmer text uses its own colon (៖),
+     * so both are matched.
+     */
+    private static final Pattern EMPTY_FIELD = Pattern.compile("(?i).*[:៖]\\s*(n/?a|-)?\\s*");
 
     private String tool = TOOL_RECOMMEND;
-    private final List<TextView> toolChips = new ArrayList<>();
+    /** No tool was given: show the list of tools instead of a form. */
+    private boolean menu;
 
-    // Form state survives switching tools within the screen.
     private EditText place;
     private EditText style;
     private EditText interests;
@@ -90,6 +105,20 @@ public class AiToolsFragment extends BaseDetailFragment {
     private LinearLayout results;
     @Nullable
     private Call<JsonObject> inFlight;
+
+    // The last itinerary or recommendations shown, kept so they can be saved as a PDF.
+    @Nullable
+    private JsonElement savable;
+    @Nullable
+    private String savableTool;
+    private boolean saving;
+    /** Trip length asked for in the last request; recommended places are spread over it. */
+    private int requestDays = 1;
+    private int savableDays = 1;
+
+    /** Lets the traveller pick where the PDF goes (Downloads, Drive, ...); needs no storage permission. */
+    private final ActivityResultLauncher<String> createPdf = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument("application/pdf"), this::writePdf);
 
     /** Draws one tool's successful payload into {@link #results}. */
     private interface Renderer {
@@ -105,10 +134,38 @@ public class AiToolsFragment extends BaseDetailFragment {
         return f;
     }
 
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        String given = getArguments() == null ? null : getArguments().getString(ARG_TOOL);
+        menu = given == null;
+        if (given != null) {
+            tool = given;
+        }
+        // The file picker may outlive this instance (rotation, low memory); keep what it is saving.
+        if (savedInstanceState != null && savedInstanceState.getString(STATE_SAVABLE) != null) {
+            try {
+                savable = com.google.gson.JsonParser.parseString(savedInstanceState.getString(STATE_SAVABLE));
+                savableTool = savedInstanceState.getString(STATE_SAVABLE_TOOL);
+            } catch (RuntimeException ignored) {
+                savable = null;
+            }
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (savable != null) {
+            outState.putString(STATE_SAVABLE, savable.toString());
+            outState.putString(STATE_SAVABLE_TOOL, savableTool);
+        }
+    }
+
     @NonNull
     @Override
     protected String screenTitle() {
-        return getString(R.string.ix_ai_tools_title);
+        return getString(menu ? R.string.ix_ai_tools_title : toolName(tool));
     }
 
     @Override
@@ -118,15 +175,14 @@ public class AiToolsFragment extends BaseDetailFragment {
 
     @Override
     protected void load() {
-        if (getArguments() != null && getArguments().getString(ARG_TOOL) != null) {
-            tool = getArguments().getString(ARG_TOOL);
-        }
-        setHeaderSubtitle(getString(R.string.ix_ai_tools_subtitle));
         Context c = requireContext();
         content.removeAllViews();
-        toolChips.clear();
-        content.addView(toolPicker(c));
-
+        if (menu) {
+            setHeaderSubtitle(getString(R.string.ix_ai_tools_subtitle));
+            setPrimary(null, null);
+            renderMenu(c);
+            return;
+        }
         place = UiKit.input(c, null, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         style = UiKit.input(c, getString(R.string.ix_ai_style_hint), InputType.TYPE_CLASS_TEXT);
         interests = UiKit.input(c, getString(R.string.ix_ai_interests_hint), InputType.TYPE_CLASS_TEXT);
@@ -135,6 +191,7 @@ public class AiToolsFragment extends BaseDetailFragment {
         query = UiKit.input(c, null, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
 
         formCard = paddedCard(c);
+        ((LinearLayout.LayoutParams) formCard.getLayoutParams()).topMargin = UiKit.dp(c, 4);
         content.addView(formCard);
         results = new LinearLayout(c);
         results.setOrientation(LinearLayout.VERTICAL);
@@ -142,55 +199,40 @@ public class AiToolsFragment extends BaseDetailFragment {
         renderForm();
     }
 
-    // ------------------------------------------------------------------ tool picker & form
+    // ------------------------------------------------------------------ menu & form
 
-    /** Chips with icons that scroll edge to edge, so the last one is never cut by the padding. */
-    private View toolPicker(Context c) {
-        HorizontalScrollView scroll = new HorizontalScrollView(c);
-        scroll.setHorizontalScrollBarEnabled(false);
-        scroll.setClipToPadding(false);
-        int edge = UiKit.dp(c, 20);
-        scroll.setPadding(edge, 0, edge, 0);
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        slp.setMargins(-edge, UiKit.dp(c, 4), -edge, UiKit.dp(c, 14));
-        scroll.setLayoutParams(slp);
-        LinearLayout chips = new LinearLayout(c);
-        chips.setOrientation(LinearLayout.HORIZONTAL);
-        scroll.addView(chips);
-        addToolChip(c, chips, TOOL_RECOMMEND, R.string.ix_ai_tool_recommend, R.drawable.ic_ai_sparkle);
-        addToolChip(c, chips, TOOL_ITINERARY, R.string.ix_ai_tool_itinerary, R.drawable.ic_calendar);
-        addToolChip(c, chips, TOOL_CURRENCY, R.string.ix_ai_tool_currency, R.drawable.ic_biz_wallet);
-        addToolChip(c, chips, TOOL_SEARCH, R.string.ix_ai_tool_search, R.drawable.ic_search);
-        addToolChip(c, chips, TOOL_SUMMARY, R.string.ix_ai_tool_summary, R.drawable.ic_document);
-        return scroll;
+    /** The tools as rows, each opening its own screen. */
+    private void renderMenu(Context c) {
+        LinearLayout card = UiKit.groupCard(c);
+        ((LinearLayout.LayoutParams) card.getLayoutParams()).topMargin = UiKit.dp(c, 4);
+        addMenuRow(card, TOOL_RECOMMEND, R.drawable.ic_ai_sparkle, R.string.ix_ai_desc_recommend);
+        addMenuRow(card, TOOL_ITINERARY, R.drawable.ic_calendar, R.string.ix_ai_desc_itinerary);
+        addMenuRow(card, TOOL_SEARCH, R.drawable.ic_search, R.string.ix_ai_desc_search);
+        addMenuRow(card, TOOL_SUMMARY, R.drawable.ic_document, R.string.ix_ai_desc_summary);
+        addMenuRow(card, TOOL_CURRENCY, R.drawable.ic_biz_wallet, R.string.ix_ai_currency_note);
+        content.addView(card);
     }
 
-    private void addToolChip(Context c, LinearLayout row, String key, int label, @DrawableRes int icon) {
-        TextView chip = UiKit.chip(c, getString(label), key.equals(tool));
-        Drawable d = ContextCompat.getDrawable(c, icon);
-        if (d != null) {
-            d = d.mutate();
-            int size = UiKit.dp(c, 16);
-            d.setBounds(0, 0, size, size);
-            chip.setCompoundDrawablesRelative(d, null, null, null);
-            chip.setCompoundDrawablePadding(UiKit.dp(c, 6));
-            chip.setCompoundDrawableTintList(chip.getTextColors());
+    private void addMenuRow(LinearLayout card, String key, @DrawableRes int icon, @StringRes int hint) {
+        Context c = card.getContext();
+        if (card.getChildCount() > 0) {
+            card.addView(UiKit.groupDivider(c));
         }
-        chip.setOnClickListener(v -> {
-            if (key.equals(tool)) {
-                return;
-            }
-            tool = key;
-            for (TextView t : toolChips) {
-                UiKit.setChipSelected(t, t == chip);
-                t.setCompoundDrawableTintList(t.getTextColors());
-            }
-            results.removeAllViews();
-            renderForm();
-        });
-        toolChips.add(chip);
-        row.addView(chip);
+        LinearLayout row = UiKit.iconRow(c, icon, getString(toolName(key)), getString(hint), false);
+        row.addView(UiKit.chevron(c));
+        UiKit.makeTappable(row, v -> TravellerNav.push(this, newInstance(key)));
+        card.addView(row);
+    }
+
+    @StringRes
+    private static int toolName(String key) {
+        switch (key) {
+            case TOOL_ITINERARY: return R.string.ix_ai_tool_itinerary;
+            case TOOL_CURRENCY: return R.string.ix_ai_tool_currency;
+            case TOOL_SEARCH: return R.string.ix_ai_tool_search;
+            case TOOL_SUMMARY: return R.string.ix_ai_tool_summary;
+            default: return R.string.ix_ai_tool_recommend;
+        }
     }
 
     /** Re-adds the shared inputs for the selected tool; typed values are kept. */
@@ -239,25 +281,14 @@ public class AiToolsFragment extends BaseDetailFragment {
         }
     }
 
-    /** Icon circle, tool name and one line on what it does. */
+    /** The screen title already names the tool, so the header subtitle says what it does. */
     private void formHeader(Context c, @DrawableRes int icon, @StringRes int title, @StringRes int description) {
-        LinearLayout row = new LinearLayout(c);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.addView(UiKit.iconCircle(c, icon, 40, false));
-        LinearLayout texts = new LinearLayout(c);
-        texts.setOrientation(LinearLayout.VERTICAL);
-        texts.addView(UiKit.text(c, getString(title), 15.5f, R.color.traveller_text_dark, true));
-        TextView d = UiKit.text(c, getString(description), 12.5f, R.color.traveller_text_hint, false);
-        d.setPadding(0, UiKit.dp(c, 2), 0, 0);
-        texts.addView(d);
-        row.addView(texts, weighted(UiKit.dp(c, 14)));
-        formCard.addView(row);
+        setHeaderSubtitle(getString(description));
     }
 
     private void field(Context c, int label, EditText input, @Nullable String hint, boolean first) {
         TextView l = UiKit.label(c, getString(label));
-        ((LinearLayout.LayoutParams) l.getLayoutParams()).topMargin = UiKit.dp(c, first ? 18 : 14);
+        ((LinearLayout.LayoutParams) l.getLayoutParams()).topMargin = UiKit.dp(c, first ? 0 : 14);
         formCard.addView(l);
         if (hint != null) {
             input.setHint(hint);
@@ -299,6 +330,7 @@ public class AiToolsFragment extends BaseDetailFragment {
             return;
         }
         KeyboardUtils.hideKeyboard(formCard);
+        requestDays = Math.max(1, Json.integer(body, "duration_days", "days"));
         AiApiService ai = ApiClient.getAiApiService();
         Call<JsonObject> call;
         Renderer renderer;
@@ -317,6 +349,7 @@ public class AiToolsFragment extends BaseDetailFragment {
         setBusy(true);
         Context c = requireContext();
         results.removeAllViews();
+        savable = null;
         results.addView(loadingCard(c));
         String toolAtStart = tool;
         JsonCall.enqueue(this, call, new JsonCall.Result() {
@@ -333,6 +366,16 @@ public class AiToolsFragment extends BaseDetailFragment {
                     return;
                 }
                 renderer.render(c, data);
+                // Only the itinerary and recommendation layouts are worth keeping; the raw
+                // fallback below has no shape to lay out on paper.
+                boolean canSave = results.getChildCount() > 0
+                        && (TOOL_ITINERARY.equals(toolAtStart) || TOOL_RECOMMEND.equals(toolAtStart));
+                if (canSave) {
+                    savable = data;
+                    savableTool = toolAtStart;
+                    savableDays = requestDays;
+                    results.addView(saveActions(c), 0);
+                }
                 if (results.getChildCount() == 0) {
                     LinearLayout card = paddedCard(c);
                     JsonViews.render(card, data);
@@ -453,7 +496,7 @@ public class AiToolsFragment extends BaseDetailFragment {
             LinearLayout texts = new LinearLayout(c);
             texts.setOrientation(LinearLayout.VERTICAL);
             texts.addView(UiKit.text(c, local(p, "name"), 15.5f, R.color.traveller_text_dark, true));
-            String meta = join(" · ", capitalize(Json.str(p, "category")), local(p, "province"));
+            String meta = placeMeta(p);
             if (!meta.isEmpty()) {
                 TextView m = UiKit.text(c, meta, 12.5f, R.color.traveller_text_hint, false);
                 m.setPadding(0, UiKit.dp(c, 2), 0, 0);
@@ -470,10 +513,7 @@ public class AiToolsFragment extends BaseDetailFragment {
             }
             card.addView(top);
 
-            String description = local(p, "description");
-            if (description.isEmpty()) {
-                description = Json.str(p, "highlight", "summary");
-            }
+            String description = placeDescription(p);
             if (!description.isEmpty()) {
                 TextView d = UiKit.text(c, description, 13f, R.color.traveller_text_muted, false);
                 d.setLineSpacing(UiKit.dp(c, 2), 1f);
@@ -523,17 +563,8 @@ public class AiToolsFragment extends BaseDetailFragment {
         }
 
         LinearLayout summary = paddedCard(c);
-        String title = Json.str(plan, "title");
-        String destination = Json.str(plan, "destination", "primary_destination");
-        summary.addView(UiKit.text(c, title.isEmpty() ? destination : title, 17f, R.color.traveller_text_dark, true));
-        int length = Json.integer(plan, "duration_days", "duration");
-        if (length <= 0) {
-            length = dayList.size();
-        }
-        int travellers = Json.integer(plan, "travelers");
-        String meta = join(" · ", getString(R.string.ix_ai_plan_days, length), title.isEmpty() ? "" : destination,
-                travellers > 0 ? getString(R.string.ix_tools_route_people, travellers) : "");
-        TextView m = UiKit.text(c, meta, 12.5f, R.color.traveller_text_hint, false);
+        summary.addView(UiKit.text(c, planTitle(plan), 17f, R.color.traveller_text_dark, true));
+        TextView m = UiKit.text(c, planMeta(plan, dayList.size()), 12.5f, R.color.traveller_text_hint, false);
         m.setPadding(0, UiKit.dp(c, 3), 0, 0);
         summary.addView(m);
         String note = Json.str(plan, "recommendation_note");
@@ -620,12 +651,7 @@ public class AiToolsFragment extends BaseDetailFragment {
                 d.setPadding(0, UiKit.dp(c, 3), 0, 0);
                 card.addView(d);
             }
-            String cost = Json.str(a, "cost", "estimated_cost");
-            if (cost.matches("[0-9.]+")) {
-                double value = Json.num(a, "cost", "estimated_cost");
-                cost = value > 0 ? Json.money(value, "USD") : getString(R.string.ix_free);
-            }
-            String facts = join(" · ", Json.str(a, "transport", "transportation"), cost, Json.str(a, "duration"));
+            String facts = activityFacts(a);
             if (!facts.isEmpty()) {
                 TextView f = UiKit.text(c, facts, 12f, R.color.traveller_text_hint, false);
                 f.setPadding(0, UiKit.dp(c, 4), 0, 0);
@@ -730,6 +756,12 @@ public class AiToolsFragment extends BaseDetailFragment {
         results.addView(card);
     }
 
+    /** True for a "Label:" / "Label៖" line whose value is missing or N/A. */
+    @VisibleForTesting
+    static boolean isEmptyField(@NonNull String line) {
+        return EMPTY_FIELD.matcher(line.replace("**", "").trim()).matches();
+    }
+
     /** **bold** → bold; drops "#" headings marks and empty "Label: N/A" lines the AI leaves in. */
     @VisibleForTesting
     static CharSequence markdownLite(@NonNull String raw) {
@@ -737,7 +769,7 @@ public class AiToolsFragment extends BaseDetailFragment {
         for (String line : raw.split("\n")) {
             String l = line.replaceFirst("^#+\\s*", "").trim();
             String plain = l.replace("**", "").trim();
-            if (plain.endsWith(":") || plain.endsWith(": N/A") || plain.endsWith(":N/A")) {
+            if (isEmptyField(plain)) {
                 continue;
             }
             if (out.length() > 0) {
@@ -765,6 +797,317 @@ public class AiToolsFragment extends BaseDetailFragment {
             flat = out.toString();
         }
         return out;
+    }
+
+    // ------------------------------------------------------------------ save to trip / PDF
+
+    /** "Save to trip" and "Save as PDF", side by side above the result. */
+    private View saveActions(Context c) {
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = UiKit.dp(c, 10);
+        row.setLayoutParams(rlp);
+
+        MaterialButton trip = actionButton(c, R.string.ix_ai_save_trip, R.drawable.ic_profile_map, true);
+        trip.setOnClickListener(v -> {
+            if (savable == null) {
+                return;
+            }
+            try {
+                JsonObject newTrip = TOOL_ITINERARY.equals(savableTool)
+                        ? tripFromItinerary(Json.obj(savable)) : tripFromRecommendations(savable);
+                SaveToTrip.start(this, newTrip);
+            } catch (RuntimeException e) {
+                ActionMessage.showError(this, getString(R.string.ix_ai_no_result));
+            }
+        });
+        MaterialButton pdf = actionButton(c, R.string.ix_ai_save_pdf, R.drawable.ic_document, false);
+        pdf.setOnClickListener(v -> {
+            if (!saving && savable != null) {
+                try {
+                    createPdf.launch(pdfFileName());
+                } catch (ActivityNotFoundException e) {
+                    ActionMessage.showInfo(this, getString(R.string.parity_no_app));
+                }
+            }
+        });
+        row.addView(trip, weighted(0));
+        row.addView(pdf, weighted(UiKit.dp(c, 10)));
+        return row;
+    }
+
+    private MaterialButton actionButton(Context c, @StringRes int label, @DrawableRes int icon, boolean primary) {
+        MaterialButton b = UiKit.button(c, getString(label), primary);
+        b.setIconResource(icon);
+        b.setIconSize(UiKit.dp(c, 18));
+        b.setIconTint(ColorStateList.valueOf(primary ? android.graphics.Color.WHITE
+                : ContextCompat.getColor(c, R.color.app_dialog_accent)));
+        b.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
+        b.setIconPadding(UiKit.dp(c, 6));
+        b.setMaxLines(1);
+        b.setEllipsize(TextUtils.TruncateAt.END);
+        b.setPadding(UiKit.dp(c, 12), 0, UiKit.dp(c, 12), 0);
+        return b;
+    }
+
+    /** The generated plan as a new trip: one stop per activity, on its own day. */
+    private JsonObject tripFromItinerary(@NonNull JsonObject plan) {
+        JsonObject trip = new JsonObject();
+        trip.addProperty("title", SaveToTrip.cut(planTitle(plan), 150));
+        String destination = Json.str(plan, "destination", "primary_destination");
+        if (destination.isEmpty() && place != null) {
+            destination = place.getText().toString().trim();
+        }
+        if (!destination.isEmpty()) {
+            trip.addProperty("destination", SaveToTrip.cut(destination, 150));
+        }
+        int travellers = Json.integer(plan, "travelers");
+        if (travellers >= 1 && travellers <= 50) {
+            trip.addProperty("travelers", travellers);
+        }
+        JsonObject budget = Json.obj(plan, "budget", "estimated_budget");
+        double total = Json.num(budget, "total_usd", "total");
+        String currency = Json.str(budget, "currency");
+        if (total > 0) {
+            trip.addProperty("budget", Math.round(total * 100d) / 100d);
+            trip.addProperty("currency", Json.has(budget, "total_usd") || currency.isEmpty() ? "USD" : currency);
+        }
+        trip.addProperty("status", "planning");
+        StringBuilder notes = new StringBuilder(Json.str(plan, "recommendation_note"));
+        for (String tip : Json.strings(plan, "practical_tips", "tips")) {
+            notes.append(notes.length() > 0 ? "\n• " : "• ").append(tip);
+        }
+        if (notes.length() > 0) {
+            trip.addProperty("notes", SaveToTrip.cut(notes.toString(), 2000));
+        }
+
+        List<JsonObject> stops = new ArrayList<>();
+        List<JsonObject> dayList = Json.list(plan.get("days"));
+        for (int d = 0; d < dayList.size(); d++) {
+            JsonObject day = dayList.get(d);
+            int number = Json.integer(day, "day");
+            for (JsonObject a : Json.list(day, "activities", "items")) {
+                String cost = Json.str(a, "cost", "estimated_cost");
+                String notesText = join("\n", Json.str(a, "description"),
+                        join(" · ", Json.str(a, "transport", "transportation"), cost.matches("[0-9.]+") ? "" : cost));
+                stops.add(SaveToTrip.stop(number > 0 ? number : d + 1, Json.str(a, "title", "activity", "place"),
+                        Json.str(a, "time"), SaveToTrip.parseCost(cost), SaveToTrip.parseMinutes(Json.str(a, "duration")),
+                        notesText));
+            }
+        }
+        trip.add("itineraries", SaveToTrip.array(stops));
+        return trip;
+    }
+
+    /** The recommended places as a trip, spread in order over the days that were asked for. */
+    private JsonObject tripFromRecommendations(@NonNull JsonElement data) {
+        List<JsonObject> places = Json.list(data, "recommendations", "data", "items", "results");
+        String where = place == null ? "" : place.getText().toString().trim();
+        JsonObject trip = new JsonObject();
+        trip.addProperty("title", SaveToTrip.cut(join(" - ", getString(R.string.ix_ai_pdf_recommend_title), where), 150));
+        if (!where.isEmpty()) {
+            trip.addProperty("destination", SaveToTrip.cut(where, 150));
+        }
+        trip.addProperty("status", "planning");
+        int dayCount = Math.max(1, Math.min(savableDays, places.size()));
+        List<JsonObject> stops = new ArrayList<>();
+        for (int i = 0; i < places.size(); i++) {
+            JsonObject p = places.get(i);
+            int day = i * dayCount / places.size() + 1;
+            String best = Json.str(p, "best_time");
+            String notesText = join("\n", placeMeta(p), placeDescription(p),
+                    best.isEmpty() ? "" : getString(R.string.ix_ai_best_time, best));
+            stops.add(SaveToTrip.stop(day, local(p, "name"), "", Json.num(p, "estimated_cost_usd", "price"),
+                    Json.integer(p, "estimated_visit_minutes"), notesText));
+        }
+        trip.add("itineraries", SaveToTrip.array(stops));
+        return trip;
+    }
+
+    /** Lays the saved result out and writes it to {@code uri} off the main thread. */
+    private void writePdf(@Nullable Uri uri) {
+        if (uri == null) {
+            return; // picker cancelled
+        }
+        PdfBuilder pdf = null;
+        if (savable != null && savableTool != null) {
+            try {
+                pdf = TOOL_ITINERARY.equals(savableTool) ? itineraryPdf(savable) : recommendationsPdf(savable);
+            } catch (RuntimeException ignored) {
+                // Unexpected payload shape: reported below like any other failure.
+            }
+        }
+        Context app = requireContext().getApplicationContext();
+        if (pdf == null) {
+            deleteQuietly(app, uri);
+            ActionMessage.showError(this, getString(R.string.ix_ai_pdf_failed));
+            return;
+        }
+        saving = true;
+        PdfBuilder document = pdf;
+        new Thread(() -> {
+            boolean ok = false;
+            try (OutputStream out = app.getContentResolver().openOutputStream(uri)) {
+                if (out != null) {
+                    document.writeTo(out);
+                    ok = true;
+                }
+            } catch (Exception ignored) {
+                // Reported below.
+            }
+            if (!ok) {
+                deleteQuietly(app, uri);
+            }
+            boolean success = ok;
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                saving = false;
+                if (!isAdded()) {
+                    return;
+                }
+                if (success) {
+                    ActionMessage.showSuccessWithAction(this, null, getString(R.string.ix_ai_pdf_saved),
+                            getString(R.string.ix_ai_pdf_open), () -> openPdf(uri));
+                } else {
+                    ActionMessage.showError(this, getString(R.string.ix_ai_pdf_failed));
+                }
+            });
+        }, "ai-tools-pdf").start();
+    }
+
+    /** Removes the empty file the picker created when writing failed. */
+    private static void deleteQuietly(Context c, Uri uri) {
+        try {
+            android.provider.DocumentsContract.deleteDocument(c.getContentResolver(), uri);
+        } catch (Exception ignored) {
+            // Not every provider supports deletion; an empty file is left behind.
+        }
+    }
+
+    private void openPdf(Uri uri) {
+        Intent view = new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/pdf")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivity(view);
+        } catch (ActivityNotFoundException e) {
+            ActionMessage.showInfo(this, getString(R.string.parity_no_app));
+        }
+    }
+
+    /** "Itinerary - Siem Reap.pdf"; characters file systems reject are dropped. */
+    private String pdfFileName() {
+        String subject = "";
+        if (TOOL_ITINERARY.equals(savableTool) && savable != null) {
+            subject = planTitle(Json.obj(savable));
+        } else if (place != null) {
+            subject = place.getText().toString().trim();
+        }
+        String kind = getString(TOOL_ITINERARY.equals(savableTool) ? R.string.ix_ai_tool_itinerary : R.string.ix_ai_pdf_recommend_title);
+        String name = join(" - ", kind, subject).replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]+", " ").replaceAll("\\s+", " ").trim();
+        if (name.length() > 80) {
+            name = name.substring(0, 80).trim();
+        }
+        return (name.isEmpty() ? "AI travel plan" : name) + ".pdf";
+    }
+
+    private PdfBuilder newPdf() {
+        PdfBuilder pdf = new PdfBuilder(getString(R.string.app_name) + " · " + getString(R.string.ix_ai_tools_title));
+        String date = DateFormat.getDateInstance(DateFormat.LONG, Locale.getDefault()).format(new Date());
+        pdf.note(getString(R.string.ix_ai_pdf_generated, date));
+        pdf.space(6f);
+        return pdf;
+    }
+
+    private PdfBuilder itineraryPdf(@NonNull JsonElement data) {
+        JsonObject plan = Json.obj(data);
+        List<JsonObject> dayList = Json.list(plan.get("days"));
+        PdfBuilder pdf = newPdf();
+        pdf.title(planTitle(plan));
+        pdf.subtitle(planMeta(plan, dayList.size()));
+        String note = Json.str(plan, "recommendation_note");
+        if (!note.isEmpty()) {
+            pdf.space(6f).text(note);
+        }
+
+        for (JsonObject day : dayList) {
+            String dayLabel = getString(R.string.ix_tools_day_n, Json.integer(day, "day"));
+            pdf.heading(join(" — ", dayLabel, Json.str(day, "theme", "title")));
+            List<JsonObject> stops = Json.list(day, "activities", "items");
+            for (int i = 0; i < stops.size(); i++) {
+                JsonObject a = stops.get(i);
+                if (i > 0) {
+                    pdf.divider();
+                }
+                pdf.label(Json.str(a, "time"));
+                pdf.subheading(Json.str(a, "title", "activity", "place"));
+                pdf.text(Json.str(a, "description"));
+                pdf.muted(activityFacts(a));
+            }
+        }
+
+        JsonObject budget = Json.obj(plan, "budget", "estimated_budget");
+        if (budget != null && Json.has(budget, "total", "total_usd")) {
+            pdf.heading(getString(R.string.ix_ai_budget_title));
+            budgetPdfRow(pdf, R.string.ix_ai_budget_transport, budget, "transportation", false);
+            budgetPdfRow(pdf, R.string.ix_ai_budget_stay, budget, "accommodation", false);
+            budgetPdfRow(pdf, R.string.ix_ai_budget_food, budget, "food", false);
+            budgetPdfRow(pdf, R.string.ix_ai_budget_activities, budget, "activities", false);
+            budgetPdfRow(pdf, R.string.ix_ai_budget_other, budget, "other", false);
+            pdf.divider();
+            budgetPdfRow(pdf, R.string.ix_ai_budget_total, budget, Json.has(budget, "total_usd") ? "total_usd" : "total", true);
+            if (Json.num(budget, "total_khr") > 0) {
+                pdf.row("", "≈ " + Json.money(Json.num(budget, "total_khr"), "KHR"), false);
+            }
+        }
+
+        List<String> tips = Json.strings(plan, "practical_tips", "tips");
+        if (!tips.isEmpty()) {
+            pdf.heading(getString(R.string.ix_ai_tips));
+            for (String tip : tips) {
+                pdf.bullet(tip);
+            }
+        }
+        pdf.space(16f).note(getString(R.string.ix_ai_disclaimer));
+        return pdf;
+    }
+
+    private void budgetPdfRow(PdfBuilder pdf, @StringRes int label, JsonObject budget, String key, boolean total) {
+        if (Json.has(budget, key)) {
+            pdf.row(getString(label), Json.money(Json.num(budget, key), Json.str(budget, "currency")), total);
+        }
+    }
+
+    private PdfBuilder recommendationsPdf(@NonNull JsonElement data) {
+        List<JsonObject> places = Json.list(data, "recommendations", "data", "items", "results");
+        PdfBuilder pdf = newPdf();
+        pdf.title(getString(R.string.ix_ai_pdf_recommend_title));
+        String where = place == null ? "" : place.getText().toString().trim();
+        pdf.subtitle(join(" · ", getString(R.string.ix_ai_places_count, places.size()), where));
+
+        for (int i = 0; i < places.size(); i++) {
+            JsonObject p = places.get(i);
+            String name = (i + 1) + ". " + local(p, "name");
+            if (Json.has(p, "match_score")) {
+                name += "  (" + getString(R.string.ix_ai_match, (int) Math.round(Json.num(p, "match_score"))) + ")";
+            }
+            pdf.heading(name);
+            pdf.muted(placeMeta(p));
+            pdf.space(2f).text(placeDescription(p));
+            int minutes = Json.integer(p, "estimated_visit_minutes");
+            pdf.muted(join(" · ", priceLabel(p), minutes > 0 ? durationLabel(minutes) : ""));
+            String best = Json.str(p, "best_time");
+            if (!best.isEmpty()) {
+                pdf.muted(getString(R.string.ix_ai_best_time, best));
+            }
+            String maps = Json.str(p, "google_maps_url");
+            if (maps.startsWith("https://") || maps.startsWith("http://")) {
+                pdf.note(maps);
+            }
+        }
+        pdf.space(16f).note(getString(R.string.ix_ai_disclaimer));
+        return pdf;
     }
 
     // ------------------------------------------------------------------ small views
@@ -817,6 +1160,42 @@ public class AiToolsFragment extends BaseDetailFragment {
     private String local(JsonObject o, String key) {
         boolean khmer = "km".equals(getResources().getConfiguration().locale.getLanguage());
         return khmer ? Json.str(o, key + "_km", key) : Json.str(o, key);
+    }
+
+    private static String planTitle(@Nullable JsonObject plan) {
+        String title = Json.str(plan, "title");
+        return title.isEmpty() ? Json.str(plan, "destination", "primary_destination") : title;
+    }
+
+    /** "3-day plan · Siem Reap · 2 people"; the destination is left out when it is already the title. */
+    private String planMeta(@NonNull JsonObject plan, int dayCount) {
+        int length = Json.integer(plan, "duration_days", "duration");
+        if (length <= 0) {
+            length = dayCount;
+        }
+        int travellers = Json.integer(plan, "travelers");
+        String destination = Json.str(plan, "title").isEmpty() ? "" : Json.str(plan, "destination", "primary_destination");
+        return join(" · ", getString(R.string.ix_ai_plan_days, length), destination,
+                travellers > 0 ? getString(R.string.ix_tools_route_people, travellers) : "");
+    }
+
+    /** "Tuk-tuk · $5.00 · 2 hours" for one stop of a day. */
+    private String activityFacts(@NonNull JsonObject a) {
+        String cost = Json.str(a, "cost", "estimated_cost");
+        if (cost.matches("[0-9.]+")) {
+            double value = Json.num(a, "cost", "estimated_cost");
+            cost = value > 0 ? Json.money(value, "USD") : getString(R.string.ix_free);
+        }
+        return join(" · ", Json.str(a, "transport", "transportation"), cost, Json.str(a, "duration"));
+    }
+
+    private String placeMeta(@NonNull JsonObject p) {
+        return join(" · ", capitalize(Json.str(p, "category")), local(p, "province"));
+    }
+
+    private String placeDescription(@NonNull JsonObject p) {
+        String description = local(p, "description");
+        return description.isEmpty() ? Json.str(p, "highlight", "summary") : description;
     }
 
     private String priceLabel(JsonObject p) {
@@ -913,7 +1292,6 @@ public class AiToolsFragment extends BaseDetailFragment {
             inFlight.cancel();
             inFlight = null;
         }
-        toolChips.clear();
         super.onDestroyView();
     }
 }

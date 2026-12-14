@@ -101,7 +101,7 @@ public class TripDetailFragment extends JsonDetailFragment {
         setHeaderAction(getString(R.string.tp_edit), v -> TravellerNav.push(this, TripFormFragment.edit(t)));
         String currency = Json.str(t, "currency");
 
-        String cover = Json.str(t, "cover_image");
+        String cover = TripCovers.coverFor(t);
         boolean hasCover = !cover.isEmpty();
         if (hasCover) {
             content.addView(UiKit.heroImage(c, cover, 170));
@@ -205,7 +205,8 @@ public class TripDetailFragment extends JsonDetailFragment {
         for (List<JsonObject> l : days.values()) {
             stopCount += l.size();
         }
-        addStat(stats, Math.max(1, Json.integer(t, "duration_days")), getString(R.string.ix_trip_days));
+        // A trip without dates reports 1 day; its stops may still run over several.
+        addStat(stats, Math.max(Math.max(1, Json.integer(t, "duration_days")), nextDay()), getString(R.string.ix_trip_days));
         addStat(stats, stopCount, getString(R.string.ix_trip_stops));
         addStat(stats, Math.max(1, Json.integer(t, "travelers")), getString(R.string.ix_trip_travellers));
         card.addView(stats);

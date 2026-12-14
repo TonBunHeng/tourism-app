@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AI chat texts shared with the web chat (tourism-travel AIChat). -->
+<resources>
+    <string name="chat_ai_thinking">AngkorVers AI is thinking...</string>
+    <string name="chat_disclaimer">AngkorVers AI can make mistakes. Verify important facts.</string>
+    <string name="chat_welcome_badge">AngkorVers AI Assistant</string>
+    <string name="chat_suggested_topics">Suggested Topics</string>
+    <string name="chat_ai_name" translatable="false">AngkorVers AI</string>
+    <string name="chat_ai_source">AI Tourism Source:</string>
+    <string name="chat_source_website">Website</string>
+    <string name="chat_source_photo">Photo</string>
+    <string name="chat_source_maps">Maps</string>
+    <string name="chat_ai_grounded" translatable="false">AI Grounded</string>
+    <string name="chat_refreshing">Refreshing...</string>
+    <!-- Welcome topics, as on the web: 4 random picks; Refresh swaps in others. -->
+    <string-array name="chat_welcome_topic_titles">
+        <item>Plan a 3-day trip to Siem Reap</item>
+        <item>Explore Angkor Wat &amp; sunrise spots</item>
+        <item>Discover Phnom Penh highlights</item>
+        <item>Koh Rong &amp; island paradise getaways</item>
+        <item>Authentic Khmer dishes &amp; street food</item>
+        <item>Kep crab market &amp; Bokor Mountain</item>
+        <item>Battambang Bamboo Train &amp; bat caves</item>
+        <item>Cambodia travel budget &amp; currency tips</item>
+        <item>Mondulkiri waterfalls &amp; eco-tourism</item>
+        <item>Best time to visit Cambodia &amp; seasons</item>
+    </string-array>
+    <string-array name="chat_welcome_topic_prompts">
+        <item>Plan a 3-day trip to Siem Reap with travel recommendations, cultural sites, and estimated budget.</item>
+        <item>What is the history, best sunrise spot, and ticket options for visiting Angkor Wat?</item>
+        <item>What are the top attractions, Royal Palace hours, and riverfront sights in Phnom Penh?</item>
+        <item>How do I travel to Koh Rong, and what are the best beaches and speed ferries?</item>
+        <item>What authentic Khmer dishes like Fish Amok, Lok Lak, and pepper crab are must-try?</item>
+        <item>Tell me about fresh Kampot pepper crab in Kep and visiting Bokor National Park.</item>
+        <item>Tell me about the Bamboo Train, French colonial heritage, and bat caves in Battambang.</item>
+        <item>What should I know about travel costs, currency exchange (USD vs Riel), and tipping in Cambodia?</item>
+        <item>What are the top waterfalls, elephant sanctuaries, and eco-tourism spots in Mondulkiri?</item>
+        <item>What is the best time of year to visit Cambodia in terms of weather, seasons, and festivals?</item>
+    </string-array>
+</resources>

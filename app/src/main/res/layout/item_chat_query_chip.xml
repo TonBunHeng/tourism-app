@@ -1,32 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Topic card (web: suggested topic button): zinc icon tile + title, white, rounded-md border. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/cardQueryChip"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="4dp"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_aichat_chip"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
-    app:cardBackgroundColor="@color/traveller_card_bg"
-    app:cardCornerRadius="14dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/chat_input_stroke"
-    app:strokeWidth="1dp">
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="10dp">
+
+    <FrameLayout
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:background="@drawable/bg_aichat_icon_tile">
+
+        <ImageView
+            android:id="@+id/ivQueryChipIcon"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_ai_compass"
+            app:tint="@color/aichat_icon" />
+
+    </FrameLayout>
 
     <TextView
         android:id="@+id/tvQueryChip"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
         android:ellipsize="end"
         android:fontFamily="sans-serif-medium"
+        android:lineSpacingMultiplier="1.1"
         android:maxLines="2"
-        android:minHeight="54dp"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="12dp"
-        android:textColor="@color/traveller_text_dark"
+        android:textColor="@color/aichat_text_secondary"
         android:textSize="13sp"
-        tools:text="📅 3-day itinerary for visiting Siem Reap" />
+        tools:text="Plan a 3-day trip to Siem Reap and Angkor" />
 
-</com.google.android.material.card.MaterialCardView>
+</LinearLayout>
