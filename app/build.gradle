@@ -64,7 +64,9 @@ dependencies {
     implementation libs.swiperefreshlayout
 
     // QR codes for KHQR payments and booking vouchers
-    implementation 'com.google.zxing:core:3.3.3'
+    implementation 'com.google.zxing:core:3.4.1'
+    // Camera QR scanner for business ticket check-in (POST business/bookings/verify-qr)
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
 
     // Real-time WebSockets (Laravel Reverb / Pusher protocol)
     implementation libs.pusher.java.client

@@ -96,7 +96,7 @@
     <string name="biz_stat_locations_val">4</string>
     <string name="biz_stat_locations_lbl">Locations</string>
     <string name="biz_stat_revenue_val">$12.4k</string>
-    <string name="biz_stat_revenue_lbl">Monthly Revenue</string>
+    <string name="biz_stat_revenue_lbl">Total Revenue</string>
     <string name="biz_btn_manage_settings">Manage Business Settings</string>
 
     <!-- Business Settings Section -->

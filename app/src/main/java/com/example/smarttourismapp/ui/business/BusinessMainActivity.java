@@ -24,6 +24,8 @@ import androidx.fragment.app.FragmentTransaction;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.remote.RealtimeProfileManager;
+import com.example.smarttourismapp.ui.business.owner.OwnerDashboardFragment;
+import com.example.smarttourismapp.ui.business.owner.OwnerReviewsTabFragment;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.common.network.NetworkStatusBannerHelper;
 
@@ -226,9 +228,9 @@ public class BusinessMainActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             activeTab = TAB_HOME;
             homeFragment = new BusinessHomeFragment();
-            dashboardFragment = new BusinessDashboardFragment();
+            dashboardFragment = new OwnerDashboardFragment();
 //            messageFragment = new BusinessMessageFragment();
-            reviewFragment = new BusinessReviewFragment();
+            reviewFragment = new OwnerReviewsTabFragment();
             profileFragment = new BusinessProfileFragment();
 
             fm.beginTransaction()
@@ -242,7 +244,7 @@ public class BusinessMainActivity extends AppCompatActivity {
             }
             dashboardFragment = fm.findFragmentByTag("BIZ_DASHBOARD");
             if (dashboardFragment == null) {
-                dashboardFragment = new BusinessDashboardFragment();
+                dashboardFragment = new OwnerDashboardFragment();
             }
 //            messageFragment = fm.findFragmentByTag("BIZ_MESSAGE");
 //            if (messageFragment == null) {
@@ -250,7 +252,7 @@ public class BusinessMainActivity extends AppCompatActivity {
 //            }
             reviewFragment = fm.findFragmentByTag("BIZ_REVIEW");
             if (reviewFragment == null) {
-                reviewFragment = new BusinessReviewFragment();
+                reviewFragment = new OwnerReviewsTabFragment();
             }
             profileFragment = fm.findFragmentByTag("BIZ_PROFILE");
             if (profileFragment == null) {

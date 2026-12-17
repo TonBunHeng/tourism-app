@@ -189,7 +189,7 @@
     <string name="biz_stat_locations_val">4</string>
     <string name="biz_stat_locations_lbl">Sites</string>
     <string name="biz_stat_revenue_val">12,4k $</string>
-    <string name="biz_stat_revenue_lbl">Revenu mensuel</string>
+    <string name="biz_stat_revenue_lbl">Revenu total</string>
     <string name="biz_btn_manage_settings">Gérer les paramètres d\'entreprise</string>
 
     <!-- Business Settings Section -->

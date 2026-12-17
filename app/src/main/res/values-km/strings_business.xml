@@ -189,7 +189,7 @@
     <string name="biz_stat_locations_val">4</string>
     <string name="biz_stat_locations_lbl">ទីតាំង</string>
     <string name="biz_stat_revenue_val">$12.4k</string>
-    <string name="biz_stat_revenue_lbl">ចំណូលប្រចាំខែ</string>
+    <string name="biz_stat_revenue_lbl">ចំណូលសរុប</string>
     <string name="biz_btn_manage_settings">គ្រប់គ្រងការកំណត់អាជីវកម្ម</string>
 
     <!-- Business Settings Section -->

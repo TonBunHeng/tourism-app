@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Business Owner management screens (ui/business/owner). -->
+<resources>
+    <!-- Navigation & sections -->
+    <string name="owner_dashboard_title">Business Dashboard</string>
+    <string name="owner_overview">Overview</string>
+    <string name="owner_manage">Manage</string>
+    <string name="owner_account">Account</string>
+    <string name="owner_hello">Hello, %1$s</string>
+    <string name="owner_businesses_count">Businesses: %1$d</string>
+    <string name="owner_pending_bookings">Waiting for your decision</string>
+    <string name="owner_no_pending">No bookings are waiting for confirmation.</string>
+    <string name="owner_my_businesses">My Businesses</string>
+    <string name="owner_my_businesses_hint">Create, edit and verify your listings</string>
+    <string name="owner_bookings">Bookings</string>
+    <string name="owner_bookings_hint">Confirm, reject and complete bookings</string>
+    <string name="owner_scan_title">Verify Ticket</string>
+    <string name="owner_scan_short">Scan</string>
+    <string name="owner_scan_hint">Scan a guest\'s QR voucher to check them in</string>
+    <string name="owner_staff">Staff</string>
+    <string name="owner_staff_hint">Add employees and manage their roles</string>
+    <string name="owner_finance">Finance &amp; Payouts</string>
+    <string name="owner_finance_hint">Balance, earnings and payout requests</string>
+    <string name="owner_reports">Reports &amp; Analytics</string>
+    <string name="owner_reports_hint">Revenue, bookings and CSV / JSON export</string>
+    <string name="owner_account_info">Account information</string>
+    <string name="owner_account_info_hint">Name, email, phone and photo</string>
+    <string name="owner_security">Password &amp; security</string>
+    <string name="owner_security_hint">Change your password</string>
+
+    <!-- KPIs -->
+    <string name="owner_kpi_total">Total bookings</string>
+    <string name="owner_kpi_pending">Pending</string>
+    <string name="owner_kpi_upcoming">Upcoming</string>
+    <string name="owner_kpi_completed">Completed</string>
+    <string name="owner_kpi_cancelled">Cancelled</string>
+    <string name="owner_kpi_revenue">Revenue</string>
+    <string name="owner_kpi_guests">Guests</string>
+    <string name="owner_kpi_rating">Rating</string>
+    <string name="owner_kpi_reviews">Reviews</string>
+    <string name="owner_kpi_active_promos">Active promotions</string>
+
+    <!-- Common actions -->
+    <string name="owner_new">New</string>
+    <string name="owner_add">Add</string>
+    <string name="owner_edit">Edit</string>
+    <string name="owner_save">Save</string>
+    <string name="owner_create">Create</string>
+    <string name="owner_submit">Submit</string>
+    <string name="owner_delete">Delete</string>
+    <string name="owner_remove">Remove</string>
+    <string name="owner_done">Done</string>
+    <string name="owner_copy">Copy</string>
+    <string name="owner_copied">Copied to clipboard</string>
+    <string name="owner_saved">Saved</string>
+    <string name="owner_deleted">Deleted</string>
+    <string name="owner_choose">Choose…</string>
+    <string name="owner_none">None</string>
+    <string name="owner_load_more">Load more</string>
+    <string name="owner_activate">Activate</string>
+    <string name="owner_deactivate">Deactivate</string>
+    <string name="owner_active">Active</string>
+    <string name="owner_inactive">Inactive</string>
+    <string name="owner_available">Available</string>
+    <string name="owner_unavailable">Unavailable</string>
+    <string name="owner_open">Open</string>
+    <string name="owner_lookup_unavailable">The list could not be loaded. Check your connection and try again.</string>
+    <string name="owner_no_data">No data for this period.</string>
+
+    <!-- Validation -->
+    <string name="owner_error_number">Enter a valid number</string>
+    <string name="owner_error_email">Enter a valid email address</string>
+    <string name="owner_error_max">Must be at most %1$d characters</string>
+    <string name="owner_error_min">Must be at least %1$d</string>
+    <string name="owner_error_range">Must be between %1$d and %2$d</string>
+    <string name="owner_error_password_min">Password must be at least %1$d characters</string>
+    <string name="owner_error_end_before_start">The end date must be on or after the start date.</string>
+    <string name="owner_error_start_date_required">Choose a start date.</string>
+    <string name="owner_error_exceeds_balance">More than your available balance (%1$s)</string>
+
+    <!-- Businesses -->
+    <string name="owner_business">Business</string>
+    <string name="owner_all_businesses">All businesses</string>
+    <string name="owner_create_business">Create business</string>
+    <string name="owner_edit_business">Edit business</string>
+    <string name="owner_no_businesses">You have no businesses yet.</string>
+    <string name="owner_create_business_first">Create a business first.</string>
+    <string name="owner_business_counts">%1$d services • %2$d photos</string>
+    <string name="owner_verification_pending">Pending review</string>
+    <string name="owner_verification_approved">Approved</string>
+    <string name="owner_verification_rejected">Rejected</string>
+    <string name="owner_verification_label">Verification: %1$s</string>
+    <string name="owner_rejection_reason">Rejection reason: %1$s</string>
+    <string name="owner_new_business_note">New businesses are reviewed by an administrator before travellers can book them.</string>
+    <string name="owner_statistics">Statistics</string>
+    <string name="owner_details">Details</string>
+    <string name="owner_delete_business">Delete business</string>
+    <string name="owner_delete_business_msg">Delete \"%1$s\" and everything attached to it? This cannot be undone.</string>
+    <string name="owner_hint_business_name">e.g. Angkor Riverside Hotel</string>
+    <string name="owner_field_name">Name</string>
+    <string name="owner_field_description">Description</string>
+    <string name="owner_field_category">Category</string>
+    <string name="owner_field_province">Province</string>
+    <string name="owner_field_address">Address</string>
+    <string name="owner_field_phone">Phone</string>
+    <string name="owner_field_email">Email</string>
+    <string name="owner_field_website">Website</string>
+    <string name="owner_field_price_range">Price range</string>
+    <string name="owner_field_latitude">Latitude</string>
+    <string name="owner_field_longitude">Longitude</string>
+    <string name="owner_field_status">Status</string>
+
+    <!-- Images -->
+    <string name="owner_images">Photos</string>
+    <string name="owner_upload_photo">Upload photo</string>
+    <string name="owner_add_to_gallery">Add to gallery</string>
+    <string name="owner_set_as_cover">Upload as cover photo</string>
+    <string name="owner_cover">Cover</string>
+    <string name="owner_no_images">No photos yet. Upload one to show travellers your business.</string>
+    <string name="owner_image_unreadable">This image could not be read. Choose another one.</string>
+    <string name="owner_delete_photo">Delete photo</string>
+    <string name="owner_delete_photo_msg">Remove this photo from your business?</string>
+
+    <!-- Services -->
+    <string name="owner_services">Services</string>
+    <string name="owner_service">Service</string>
+    <string name="owner_add_service">Add service</string>
+    <string name="owner_edit_service">Edit service</string>
+    <string name="owner_delete_service">Delete service</string>
+    <string name="owner_no_services">No services yet.</string>
+    <string name="owner_mark_available">Mark available</string>
+    <string name="owner_mark_unavailable">Mark unavailable</string>
+    <string name="owner_minutes">%1$d min</string>
+    <string name="owner_field_price">Price</string>
+    <string name="owner_field_currency">Currency</string>
+    <string name="owner_field_duration">Duration (minutes)</string>
+
+    <!-- Hours -->
+    <string name="owner_hours">Opening hours</string>
+    <string name="owner_hours_hint">Switch a day off to mark it closed.</string>
+    <string name="owner_opens_at">Opens at</string>
+    <string name="owner_closes_at">Closes at</string>
+    <string name="owner_hours_invalid">%1$s: the closing time must be after the opening time.</string>
+    <string-array name="owner_days">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
+    </string-array>
+
+    <!-- Promotions -->
+    <string name="owner_promotions">Promotions</string>
+    <string name="owner_add_promotion">Add promotion</string>
+    <string name="owner_edit_promotion">Edit promotion</string>
+    <string name="owner_delete_promotion">Delete promotion</string>
+    <string name="owner_no_promotions">No promotions yet.</string>
+    <string name="owner_percent_off">%1$s%% off</string>
+    <string name="owner_amount_off">%1$s off</string>
+    <string name="owner_code">Code %1$s</string>
+    <string name="owner_field_title">Title</string>
+    <string name="owner_field_discount_pct">Discount (%)</string>
+    <string name="owner_field_discount_amount">Discount amount (USD)</string>
+    <string name="owner_field_promo_code">Promo code</string>
+    <string name="owner_field_start_date">Start date</string>
+    <string name="owner_field_end_date">End date</string>
+
+    <!-- Reviews -->
+    <string name="owner_reviews">Reviews</string>
+    <string name="owner_reviews_tab_hint">Choose a business to read and answer reviews</string>
+    <string name="owner_no_reviews">No reviews yet.</string>
+    <string name="owner_guest">Guest</string>
+    <string name="owner_replied">Replied</string>
+    <string name="owner_awaiting_reply">Awaiting reply</string>
+    <string name="owner_reply_to">Reply to %1$s</string>
+    <string name="owner_reply_by">Reply by %1$s:</string>
+    <string name="owner_reply_hint">Write a public reply</string>
+    <string name="owner_send_reply">Send reply</string>
+    <plurals name="owner_review_count">
+        <item quantity="one">%d review</item>
+        <item quantity="other">%d reviews</item>
+    </plurals>
+
+    <!-- Events -->
+    <string name="owner_events">Events</string>
+    <string name="owner_add_event">Add event</string>
+    <string name="owner_no_events">No events yet.</string>
+    <string name="owner_field_location">Location</string>
+    <string name="owner_hint_event_category">e.g. Festival, Workshop</string>
+    <string name="owner_hint_event_price">e.g. Free or $10</string>
+
+    <!-- Bookings -->
+    <string name="owner_booking">Booking</string>
+    <string name="owner_booking_details">Booking details</string>
+    <string name="owner_customer">Customer</string>
+    <string name="owner_reference">Reference</string>
+    <string name="owner_no_bookings">No bookings here yet.</string>
+    <string name="owner_no_bookings_search">No bookings match your search.</string>
+    <string name="owner_search">Search</string>
+    <string name="owner_search_active">Search: %1$s</string>
+    <string name="owner_search_bookings">Search bookings</string>
+    <string name="owner_search_bookings_hint">Reference, customer name, email, phone or business. Leave empty to clear.</string>
+    <string name="owner_status_pending">Pending</string>
+    <string name="owner_status_confirmed">Confirmed</string>
+    <string name="owner_status_in_progress">In progress</string>
+    <string name="owner_status_completed">Completed</string>
+    <string name="owner_status_refund_pending">Refund requested</string>
+    <string name="owner_status_cancelled">Cancelled</string>
+    <string name="owner_status_rejected">Rejected</string>
+    <string name="owner_payment">Payment</string>
+    <string name="owner_payment_label">Payment: %1$s</string>
+    <string name="owner_reason">Reason: %1$s</string>
+    <string name="owner_reason_label">Reason</string>
+    <string name="owner_reason_hint">Reason shown to the traveller</string>
+    <string name="owner_field_type">Type</string>
+    <string name="owner_field_date">Date</string>
+    <string name="owner_field_time">Time</string>
+    <string name="owner_field_check_in">Check-in</string>
+    <string name="owner_field_check_out">Check-out</string>
+    <string name="owner_field_guests">Guests</string>
+    <string name="owner_field_pickup">Pickup</string>
+    <string name="owner_field_dropoff">Drop-off</string>
+    <string name="owner_field_requests">Special requests</string>
+    <string name="owner_field_checked_in_at">Checked in</string>
+    <string name="owner_field_total">Total</string>
+    <string name="owner_field_paid">Paid</string>
+    <string name="owner_field_remaining">Remaining</string>
+    <string name="owner_assigned_staff">Assigned staff</string>
+    <string name="owner_refunds">Refunds</string>
+    <string name="owner_confirm">Confirm</string>
+    <string name="owner_reject">Reject</string>
+    <string name="owner_reject_msg">Tell the traveller why you can\'t accept this booking.</string>
+    <string name="owner_start">Start service</string>
+    <string name="owner_complete">Mark completed</string>
+    <string name="owner_complete_payment_q">Has the guest paid in full?</string>
+    <string name="owner_paid_in_full">Yes, paid in full</string>
+    <string name="owner_not_paid">No, still unpaid</string>
+    <string name="owner_cancel_booking">Cancel booking</string>
+    <string name="owner_cancel_msg">The traveller is notified with your reason.</string>
+    <string name="owner_more_actions">More actions</string>
+    <string name="owner_operational_status">Operational status</string>
+    <string name="owner_assign_staff">Assign staff</string>
+    <string name="owner_no_active_staff">This business has no active staff. Add staff first.</string>
+    <string name="owner_review_refund">Review refund</string>
+    <string name="owner_approve_refund">Approve refund</string>
+    <string name="owner_approve_refund_msg">Refund the traveller and adjust your balance?</string>
+    <string name="owner_decline_refund">Decline refund</string>
+    <plurals name="owner_guests">
+        <item quantity="one">%d guest</item>
+        <item quantity="other">%d guests</item>
+    </plurals>
+
+    <!-- Ticket verification -->
+    <string name="owner_scan_intro">Scan the QR code on the traveller\'s voucher, or type the code under it. Only confirmed bookings for your businesses can be checked in, and each ticket only once.</string>
+    <string name="owner_scan_camera">Scan QR code</string>
+    <string name="owner_scan_manual">Enter code</string>
+    <string name="owner_scan_manual_msg">Type the ticket code printed under the QR code.</string>
+    <string name="owner_scan_code_hint">Ticket code</string>
+    <string name="owner_scan_prompt">Point the camera at the voucher QR code</string>
+    <string name="owner_verify">Verify</string>
+    <string name="owner_ticket_valid">Ticket verified</string>
+    <string name="owner_ticket_checked_in">Checked in</string>
+    <string name="owner_ticket_rejected">Not accepted</string>
+    <string name="owner_open_booking">Open booking</string>
+
+    <!-- Staff -->
+    <string name="owner_add_staff">Add staff member</string>
+    <string name="owner_no_staff">No staff members yet.</string>
+    <string name="owner_change_role">Change role</string>
+    <string name="owner_remove_staff">Remove staff member</string>
+    <string name="owner_remove_staff_msg">Remove %1$s from your team?</string>
+    <string name="owner_field_role">Role</string>
+    <string name="owner_field_password">Password</string>
+    <string name="owner_hint_staff_password">Optional, at least 8 characters</string>
+    <string name="owner_staff_password_note">Only used when this email has no account yet. Leave it empty and a one-time password is created for you to share.</string>
+    <string name="owner_temp_password_title">Temporary password</string>
+    <string name="owner_temp_password_msg">An account was created for %1$s.\n\nTemporary password: %2$s\n\nShare it with your employee. It is shown only this once; they should change it after signing in.</string>
+
+    <!-- Finance -->
+    <string name="owner_balance">Balance</string>
+    <string name="owner_available_balance">Available</string>
+    <string name="owner_pending_balance">Pending payout</string>
+    <string name="owner_total_earnings">Total earnings</string>
+    <string name="owner_commission_paid">Commission paid</string>
+    <string name="owner_total_withdrawn">Withdrawn</string>
+    <string name="owner_gross_revenue">Gross revenue</string>
+    <string name="owner_recent_commissions">Recent earnings</string>
+    <string name="owner_no_commissions">No earnings recorded yet.</string>
+    <string name="owner_commission_line">Net %1$s • fee %2$s</string>
+    <string name="owner_payout_history">Payout history</string>
+    <string name="owner_no_payouts">No payouts yet.</string>
+    <string name="owner_payout">Payout</string>
+    <string name="owner_request_payout">Request payout</string>
+    <string name="owner_available_now">Available now: %1$s (minimum $5)</string>
+    <string name="owner_field_amount">Amount (USD)</string>
+    <string name="owner_field_account_name">Account name</string>
+    <string name="owner_field_account_number">Account number</string>
+    <string name="owner_field_bank">Bank</string>
+    <string name="owner_field_method">Payout method</string>
+
+    <!-- Reports -->
+    <string name="owner_export">Export</string>
+    <string name="owner_export_csv">CSV spreadsheet</string>
+    <string name="owner_export_json">JSON data</string>
+    <string name="owner_export_saved">Saved %1$s</string>
+    <string name="owner_export_saved_downloads">Saved %1$s to Downloads</string>
+    <string name="owner_share_report">Share report</string>
+    <string name="owner_paid_revenue">Paid revenue</string>
+    <string name="owner_pending_revenue">Pending revenue</string>
+    <string name="owner_avg_booking_value">Avg. booking</string>
+    <string name="owner_completion_rate">Completion rate</string>
+    <string name="owner_cancellation_rate">Cancellation rate</string>
+    <string name="owner_booking_status_breakdown">Bookings by status</string>
+    <string name="owner_payment_breakdown">Payments</string>
+    <string name="owner_top_services">Top services</string>
+    <string name="owner_customers">Customers</string>
+    <string name="owner_unique_customers">Unique customers</string>
+    <string name="owner_repeat_customers">Repeat customers</string>
+    <string name="owner_repeat_rate">Repeat rate</string>
+    <string name="owner_response_rate">Reply rate</string>
+    <string name="owner_count_pct">%1$d (%2$.1f%%)</string>
+    <string name="owner_count_amount">%1$d • %2$s</string>
+    <string-array name="owner_timeframes">
+        <item>This month</item>
+        <item>Last month</item>
+        <item>This year</item>
+        <item>Last year</item>
+        <item>All time</item>
+    </string-array>
+
+    <!-- Home: recent activity card, fed by the latest booking -->
+    <string name="biz_activity_initials_loading">…</string>
+    <string name="biz_activity_loading_title">Loading recent activity…</string>
+    <string name="biz_activity_loading_sub">Your latest booking will show here.</string>
+    <string name="biz_activity_empty_title">No bookings yet</string>
+    <string name="biz_activity_empty_sub">New bookings will appear here as soon as they arrive.</string>
+    <string name="biz_activity_guest">Guest</string>
+    <string name="biz_activity_title_fmt">%1$s · %2$s</string>
+    <string name="biz_activity_sub_fmt">%1$s · %2$s · %3$s</string>
+
+    <!-- Security screen: real, non-invented copy -->
+    <string name="biz_security_access_scope_real">Full access to your businesses, bookings and payouts</string>
+    <string name="biz_security_pwd_hint_real">Change the password you use to sign in</string>
+    <string name="biz_security_session_device_real">This Android device</string>
+    <string name="biz_security_session_device_meta_real">Signed in • Active now</string>
+</resources>

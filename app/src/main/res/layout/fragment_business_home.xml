@@ -406,12 +406,13 @@
                     android:padding="16dp">
 
                     <TextView
+                        android:id="@+id/tvActivityInitials"
                         android:layout_width="46dp"
                         android:layout_height="46dp"
                         android:background="@drawable/bg_biz_avatar_soft_lavender"
                         android:fontFamily="sans-serif-medium"
                         android:gravity="center"
-                        android:text="@string/biz_activity_initials"
+                        android:text="@string/biz_activity_initials_loading"
                         android:textColor="@color/traveller_text_dark"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
@@ -424,19 +425,21 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tvActivityTitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
-                            android:text="@string/biz_activity_title"
+                            android:text="@string/biz_activity_loading_title"
                             android:textColor="@color/traveller_text_dark"
                             android:textSize="14.5sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvActivitySubtitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="@string/biz_activity_subtitle"
+                            android:text="@string/biz_activity_loading_sub"
                             android:textColor="@color/traveller_text_muted"
                             android:textSize="13sp" />
 

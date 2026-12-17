@@ -20,12 +20,19 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.ApiClient;
+import com.example.smarttourismapp.data.remote.JsonCall;
 import com.example.smarttourismapp.data.remote.NetworkStatusMonitor;
 import com.example.smarttourismapp.data.remote.RealtimeSyncBus;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.BusinessBookingStatsDto;
 import com.example.smarttourismapp.data.remote.response.BusinessProfileData;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
+import com.example.smarttourismapp.ui.business.owner.OwnerBookingDetailFragment;
+import com.example.smarttourismapp.ui.business.owner.OwnerBookingsFragment;
+import com.example.smarttourismapp.ui.business.owner.OwnerUi;
+import com.example.smarttourismapp.utils.DateText;
+import com.example.smarttourismapp.utils.Json;
+import com.google.gson.JsonObject;
 import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.utils.KeyboardUtils;
@@ -53,6 +60,12 @@ public class BusinessHomeFragment extends Fragment {
     private BusinessProfileData remoteProfile;
     private BusinessBookingStatsDto remoteStats;
     private int remoteUnreadCount = 0;
+
+    private TextView tvActivityInitials;
+    private TextView tvActivityTitle;
+    private TextView tvActivitySubtitle;
+    /** Latest booking shown in the Recent activity card, or 0 when there is none. */
+    private long latestBookingId = 0;
 
     public BusinessHomeFragment() {
     }
@@ -123,25 +136,23 @@ public class BusinessHomeFragment extends Fragment {
             });
         }
 
+        tvActivityInitials = view.findViewById(R.id.tvActivityInitials);
+        tvActivityTitle = view.findViewById(R.id.tvActivityTitle);
+        tvActivitySubtitle = view.findViewById(R.id.tvActivitySubtitle);
+
         if (cardRecentActivity != null) {
-            cardRecentActivity.setOnClickListener(v ->
-                    BusinessModernDialog.showInfoDialog(
-                            requireContext(),
-                            R.drawable.ic_biz_receipt,
-                            getString(R.string.biz_section_recent_activity),
-                            getString(R.string.biz_activity_title),
-                            getString(R.string.biz_activity_subtitle),
-                            buildLiveSummaryLines(),
-                            getString(R.string.common_open_dashboard),
-                            () -> {
-                                if (getActivity() instanceof BusinessMainActivity) {
-                                    ((BusinessMainActivity) getActivity()).openDashboardTab();
-                                }
-                            },
-                            getString(R.string.common_close),
-                            false
-                    )
-            );
+            // Opens the latest booking itself, or the bookings list when there is none yet.
+            cardRecentActivity.setOnClickListener(v -> {
+                if (!(getActivity() instanceof BusinessMainActivity)) {
+                    return;
+                }
+                BusinessMainActivity host = (BusinessMainActivity) getActivity();
+                if (latestBookingId > 0) {
+                    host.openSubScreen(OwnerUi.withId(new OwnerBookingDetailFragment(), latestBookingId), "OWNER_BOOKING");
+                } else {
+                    host.openSubScreen(new OwnerBookingsFragment(), "OWNER_BOOKINGS");
+                }
+            });
         }
 
         if (btnClearHomeSearch != null) {
@@ -169,23 +180,10 @@ public class BusinessHomeFragment extends Fragment {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 String query = etHomeSearch.getText().toString().trim();
                 KeyboardUtils.hideKeyboard(etHomeSearch);
-                if (!query.isEmpty()) {
-                    BusinessModernDialog.showInfoDialog(
-                            requireContext(),
-                            R.drawable.ic_search,
-                            getString(R.string.biz_dialog_search_eyebrow),
-                            getString(R.string.biz_home_search_title, query),
-                            getString(R.string.biz_home_search_sub),
-                            buildLiveSummaryLines(),
-                            getString(R.string.common_open_dashboard),
-                            () -> {
-                                if (getActivity() instanceof BusinessMainActivity) {
-                                    ((BusinessMainActivity) getActivity()).openDashboardTab();
-                                }
-                            },
-                            getString(R.string.common_close),
-                            false
-                    );
+                if (!query.isEmpty() && getActivity() instanceof BusinessMainActivity) {
+                    // Searches bookings by reference, customer name, email or phone (GET business/bookings?search=).
+                    ((BusinessMainActivity) getActivity()).openSubScreen(
+                            OwnerBookingsFragment.withSearch(query), "OWNER_BOOKINGS_SEARCH");
                 }
                 return true;
             }
@@ -366,6 +364,75 @@ public class BusinessHomeFragment extends Fragment {
             public void onFailure(@NonNull Call<ApiResponse<BusinessBookingStatsDto>> call, @NonNull Throwable t) {
             }
         });
+
+        fetchRecentActivity();
+    }
+
+    /** Fills the Recent activity card with the most recently updated booking. */
+    private void fetchRecentActivity() {
+        JsonCall.enqueue(this, OwnerUi.api().bookings(OwnerUi.query(
+                "page", "1", "per_page", "1", "sort", "latest")), new JsonCall.Result() {
+            @Override
+            public void onSuccess(@NonNull JsonObject body) {
+                List<JsonObject> bookings = Json.list(JsonCall.data(body), "bookings");
+                bindRecentActivity(bookings.isEmpty() ? null : bookings.get(0));
+            }
+
+            @Override
+            public void onError(@NonNull String message) {
+                // Keep whatever the card already shows; the next refresh retries.
+            }
+        });
+    }
+
+    private void bindRecentActivity(@Nullable JsonObject booking) {
+        if (tvActivityTitle == null || tvActivitySubtitle == null || tvActivityInitials == null) {
+            return;
+        }
+        if (booking == null) {
+            latestBookingId = 0;
+            tvActivityInitials.setText("–");
+            tvActivityTitle.setText(R.string.biz_activity_empty_title);
+            tvActivitySubtitle.setText(R.string.biz_activity_empty_sub);
+            return;
+        }
+        latestBookingId = Json.id(booking, "id");
+        String customer = Json.str(booking, "customer_name");
+        if (customer.isEmpty()) {
+            customer = Json.str(Json.obj(booking, "user"), "name");
+        }
+        if (customer.isEmpty()) {
+            customer = getString(R.string.biz_activity_guest);
+        }
+        tvActivityInitials.setText(initials(customer));
+
+        String when = "";
+        long millis = DateText.epochMillis(Json.str(booking, "updated_at", "created_at"));
+        if (millis > 0) {
+            when = android.text.format.DateUtils.getRelativeTimeSpanString(
+                    millis, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString();
+        }
+        tvActivityTitle.setText(when.isEmpty() ? customer : getString(R.string.biz_activity_title_fmt, customer, when));
+
+        String service = Json.str(booking, "service_name");
+        if (service.isEmpty()) {
+            service = Json.str(Json.obj(booking, "business"), "name");
+        }
+        tvActivitySubtitle.setText(getString(R.string.biz_activity_sub_fmt,
+                Json.str(booking, "booking_reference"),
+                OwnerUi.status(Json.str(booking, "status")),
+                service));
+    }
+
+    @NonNull
+    private static String initials(@NonNull String name) {
+        StringBuilder out = new StringBuilder();
+        for (String part : name.trim().split("\\s+")) {
+            if (!part.isEmpty() && out.length() < 2) {
+                out.appendCodePoint(Character.toUpperCase(part.codePointAt(0)));
+            }
+        }
+        return out.length() == 0 ? "?" : out.toString();
     }
 
     private void updateLiveCards() {

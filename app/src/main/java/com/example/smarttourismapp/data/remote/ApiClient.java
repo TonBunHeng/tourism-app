@@ -10,14 +10,12 @@ import android.os.Build;
 import androidx.annotation.Nullable;
 
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
-import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.repository.SavedRepository;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -35,14 +33,16 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public final class ApiClient {
 
     /**
-     * Set to your PC's LAN IP (e.g. "http://192.168.1.50:8000/api/") when testing
-     * wirelessly on a physical device. Leave null to auto-select:
-     * - Emulator: http://10.0.2.2:8000/api/
-     * - Physical device via USB (`adb reverse tcp:8000 tcp:8000`): http://127.0.0.1:8000/api/
+     * Physical device over Wi-Fi: your Mac's current LAN IP (it changes when you switch
+     * networks; check with {@code ipconfig getifaddr en0}). Leave null to use
+     * http://127.0.0.1:8000/api/ with a USB cable and {@code adb reverse tcp:8000 tcp:8000}.
+     * The emulator ignores this and always uses 10.0.2.2, its fixed alias for the host Mac,
+     * so Wi-Fi changes never break it.
      * AI requests go through the same Laravel API ({@code travel/ai/*}), see {@link AiApiService}.
      */
     private static final String CUSTOM_BASE_URL = "http://10.20.2.184:8000/api/";
-    private static final String EMULATOR_BASE_URL = "http://10.20.2.184:8000/api/";
+//    private static final String CUSTOM_BASE_URL = null;
+    private static final String EMULATOR_BASE_URL = "http://10.0.2.2:8000/api/";
     private static final String LOCAL_LOOPBACK_URL = "http://127.0.0.1:8000/api/";
 
     public static final String REVERB_APP_KEY = "xkzgm2uqbfwzfzmwucs0";
@@ -53,6 +53,7 @@ public final class ApiClient {
     private static volatile OkHttpClient httpClientInstance;
     private static volatile ApiService apiService;
     private static volatile TravelApi travelApi;
+    private static volatile BusinessApi businessApi;
     private static volatile Retrofit aiRetrofit;
     private static volatile AiApiService aiApiService;
     private static Context appContext;
@@ -90,10 +91,13 @@ public final class ApiClient {
     }
 
     public static String getBaseUrl() {
+        if (isEmulator()) {
+            return EMULATOR_BASE_URL;
+        }
         if (CUSTOM_BASE_URL != null && !CUSTOM_BASE_URL.isEmpty()) {
             return CUSTOM_BASE_URL;
         }
-        return isEmulator() ? EMULATOR_BASE_URL : LOCAL_LOOPBACK_URL;
+        return LOCAL_LOOPBACK_URL;
     }
 
     /** {@code GET travel/galleries/{id}/media}: serves the stored file or redirects to its remote URL. */
@@ -282,6 +286,18 @@ public final class ApiClient {
         return travelApi;
     }
 
+    /** Business Owner endpoints ({@code /api/business/*}). */
+    public static BusinessApi getBusinessApi() {
+        if (businessApi == null) {
+            synchronized (ApiClient.class) {
+                if (businessApi == null) {
+                    businessApi = getRetrofit().create(BusinessApi.class);
+                }
+            }
+        }
+        return businessApi;
+    }
+
     /**
      * Retrofit for the Laravel AI endpoints: shares the main client's interceptors (Bearer token,
      * Accept header, 401 handling) but waits longer, since AI answers take 15-25 s and the
@@ -328,17 +344,24 @@ public final class ApiClient {
             if (raw.isEmpty()) {
                 return fallback;
             }
-            ApiResponse<?> parsed = gson.fromJson(raw, ApiResponse.class);
-            if (parsed != null) {
-                if (parsed.getErrors() != null && !parsed.getErrors().isEmpty()) {
-                    for (Map.Entry<String, List<String>> entry : parsed.getErrors().entrySet()) {
-                        if (entry.getValue() != null && !entry.getValue().isEmpty()) {
-                            return entry.getValue().get(0);
+            // Parsed loosely: "errors" is usually {field: [messages]}, but some endpoints
+            // (e.g. business/bookings/verify-qr) put an object of details there instead.
+            com.google.gson.JsonElement root = com.google.gson.JsonParser.parseString(raw);
+            if (root != null && root.isJsonObject()) {
+                com.google.gson.JsonObject obj = root.getAsJsonObject();
+                com.google.gson.JsonElement errors = obj.get("errors");
+                if (errors != null && errors.isJsonObject()) {
+                    for (Map.Entry<String, com.google.gson.JsonElement> entry : errors.getAsJsonObject().entrySet()) {
+                        com.google.gson.JsonElement value = entry.getValue();
+                        if (value != null && value.isJsonArray() && value.getAsJsonArray().size() > 0
+                                && value.getAsJsonArray().get(0).isJsonPrimitive()) {
+                            return value.getAsJsonArray().get(0).getAsString();
                         }
                     }
                 }
-                if (parsed.getMessage() != null && !parsed.getMessage().isEmpty()) {
-                    return parsed.getMessage();
+                com.google.gson.JsonElement message = obj.get("message");
+                if (message != null && message.isJsonPrimitive() && !message.getAsString().isEmpty()) {
+                    return message.getAsString();
                 }
             }
         } catch (IOException | RuntimeException ignored) {

@@ -28,6 +28,9 @@ import com.example.smarttourismapp.data.remote.response.BusinessBookingStatsDto;
 import com.example.smarttourismapp.data.remote.response.BusinessProfileData;
 import com.example.smarttourismapp.data.repository.AuthRepository;
 import com.example.smarttourismapp.data.repository.BusinessRepository;
+import com.example.smarttourismapp.ui.business.owner.OwnerBusinessesFragment;
+import com.example.smarttourismapp.ui.business.owner.OwnerFinanceFragment;
+import com.example.smarttourismapp.ui.business.owner.OwnerStaffFragment;
 import com.example.smarttourismapp.model.User;
 import com.example.smarttourismapp.ui.auth.SignInActivity;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
@@ -201,17 +204,18 @@ public class BusinessProfileFragment extends Fragment {
             btnProfileNotifications.setOnClickListener(v -> openSubScreen(new BusinessNotificationFragment(), "BIZ_NOTIFICATIONS"));
         }
         btnProfileQuickSettings.setOnClickListener(v -> openSubScreen(new BusinessSettingsFragment(), "BIZ_SETTINGS"));
-        btnManageBusinessSettings.setOnClickListener(v -> openSubScreen(new BusinessSettingsFragment(), "BIZ_SETTINGS"));
-        rowBusinessProfileHours.setOnClickListener(v -> openSubScreen(new BusinessSettingsFragment(), "BIZ_SETTINGS"));
+        // Business details, hours, photos etc. live on the server: manage them per business.
+        btnManageBusinessSettings.setOnClickListener(v -> openSubScreen(new OwnerBusinessesFragment(), "OWNER_BUSINESSES"));
+        rowBusinessProfileHours.setOnClickListener(v -> openSubScreen(new OwnerBusinessesFragment(), "OWNER_BUSINESSES"));
 
         if (rowOwnerAccountInfo != null) {
             rowOwnerAccountInfo.setOnClickListener(v -> openSubScreen(new BusinessOwnerEditProfileFragment(), "BIZ_EDIT_PROFILE"));
         }
-        rowSettlementCurrency.setOnClickListener(v -> openSubScreen(new BusinessPayoutsFragment(), "BIZ_PAYOUTS"));
+        rowSettlementCurrency.setOnClickListener(v -> openSubScreen(new OwnerFinanceFragment(), "OWNER_FINANCE"));
         rowNotificationCenter.setOnClickListener(v -> openSubScreen(new BusinessNotificationFragment(), "BIZ_NOTIFICATIONS"));
-        rowTeamManagement.setOnClickListener(v -> openSubScreen(new BusinessTeamFragment(), "BIZ_TEAM"));
-        rowBranchDirectory.setOnClickListener(v -> openSubScreen(new BusinessBranchesFragment(), "BIZ_BRANCHES"));
-        rowPayoutsBilling.setOnClickListener(v -> openSubScreen(new BusinessPayoutsFragment(), "BIZ_PAYOUTS"));
+        rowTeamManagement.setOnClickListener(v -> openSubScreen(new OwnerStaffFragment(), "OWNER_STAFF"));
+        rowBranchDirectory.setOnClickListener(v -> openSubScreen(new OwnerBusinessesFragment(), "OWNER_BUSINESSES"));
+        rowPayoutsBilling.setOnClickListener(v -> openSubScreen(new OwnerFinanceFragment(), "OWNER_FINANCE"));
         rowSecurityAccess.setOnClickListener(v -> openSubScreen(new BusinessSecurityFragment(), "BIZ_SECURITY"));
         rowOwnerSupport.setOnClickListener(v -> openSubScreen(new BusinessSupportFragment(), "BIZ_SUPPORT"));
 
