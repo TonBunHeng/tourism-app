@@ -8,7 +8,7 @@
     <string name="auth_msg_welcome_back_body">សូមស្វាគមន៍ការត្រឡប់មកវិញ %s!</string>
     <string name="auth_msg_sign_in_failed_title">ការចូលគណនីបរាជ័យ</string>
     <string name="auth_msg_account_created_title">បានបង្កើតគណនី</string>
-    <string name="auth_msg_account_created_body">សូមស្វាគមន៍មកកាន់ Smart Tourism, %s!</string>
+    <string name="auth_msg_account_created_body">សូមស្វាគមន៍មកកាន់ AngkorVerses, %s!</string>
     <string name="auth_msg_register_failed_title">ការចុះឈ្មោះបរាជ័យ</string>
     <string name="auth_msg_reset_code_body">សេចក្តីណែនាំកំណត់ពាក្យសម្ងាត់ឡើងវិញត្រូវបានផ្ញើទៅ %s។</string>
     <string name="auth_msg_password_updated_title">បានធ្វើបច្ចុប្បន្នភាពពាក្យសម្ងាត់</string>

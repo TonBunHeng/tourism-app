@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Smart Tourism App"
+rootProject.name = "AngkorVerses"
 include ':app'

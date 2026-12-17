@@ -45,7 +45,7 @@
     <string name="auth_msg_welcome_back_body">Welcome back, %s!</string>
     <string name="auth_msg_sign_in_failed_title">Sign In Failed</string>
     <string name="auth_msg_account_created_title">Account Created</string>
-    <string name="auth_msg_account_created_body">Welcome to Smart Tourism, %s!</string>
+    <string name="auth_msg_account_created_body">Welcome to AngkorVerses, %s!</string>
     <string name="auth_msg_register_failed_title">Registration Failed</string>
     <string name="auth_msg_reset_code_body">Reset instructions were sent to %s.</string>
     <string name="auth_msg_password_updated_title">Password Updated</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Common -->
-    <string name="app_name">Smart Tourism App</string>
+    <string name="app_name">AngkorVerses</string>
     <string name="string">\@string/</string>
 
     <!-- Sign In Screen -->
