@@ -16,7 +16,7 @@
             android:layout_width="match_parent"
             android:layout_height="220dp"
             android:layout_marginHorizontal="20dp"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="@dimen/screen_header_content_gap"
             android:background="@drawable/bg_skeleton_rect_lg" />
 
         <!-- Location Pill -->

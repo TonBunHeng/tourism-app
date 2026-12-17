@@ -50,11 +50,6 @@ public abstract class BaseListFragment extends Fragment {
     @NonNull
     protected abstract String screenTitle();
 
-    @Nullable
-    protected String screenSubtitle() {
-        return null;
-    }
-
     /** Filter chips as {key, label} pairs; the first one is selected initially. */
     @Nullable
     protected List<String[]> filters() {
@@ -117,12 +112,6 @@ public abstract class BaseListFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         ((TextView) view.findViewById(R.id.tvHeaderTitle)).setText(screenTitle());
-        TextView subtitle = view.findViewById(R.id.tvHeaderSubtitle);
-        String sub = screenSubtitle();
-        if (sub != null && !sub.isEmpty()) {
-            subtitle.setText(sub);
-            subtitle.setVisibility(View.VISIBLE);
-        }
         View back = view.findViewById(R.id.btnBack);
         back.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
         if (isTabRoot()) {

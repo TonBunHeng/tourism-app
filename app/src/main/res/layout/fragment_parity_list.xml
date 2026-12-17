@@ -23,7 +23,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:paddingHorizontal="20dp"
-            android:paddingTop="12dp"
+            android:paddingTop="@dimen/screen_header_content_gap"
             android:paddingBottom="4dp" />
     </HorizontalScrollView>
 
@@ -43,7 +43,7 @@
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
                 android:paddingHorizontal="20dp"
-                android:paddingTop="12dp"
+                android:paddingTop="@dimen/screen_header_content_gap"
                 android:paddingBottom="24dp" />
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 

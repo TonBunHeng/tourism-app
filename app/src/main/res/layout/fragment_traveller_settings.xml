@@ -12,11 +12,11 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="74dp"
+        android:minHeight="@dimen/screen_header_min_height"
         android:background="@color/traveller_screen_bg"
         android:paddingHorizontal="18dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="16dp">
+        android:paddingTop="@dimen/screen_header_padding_top"
+        android:paddingBottom="@dimen/screen_header_padding_bottom">
 
         <ImageButton
             android:id="@+id/btnBack"
@@ -50,13 +50,6 @@
                 android:textSize="19sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="@string/ix_settings_subtitle"
-                android:textColor="@color/traveller_text_muted"
-                android:textSize="12sp" />
 
         </LinearLayout>
 
@@ -76,7 +69,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="20dp"
-            android:paddingTop="10dp"
+            android:paddingTop="@dimen/screen_header_content_gap"
             android:paddingBottom="24dp" />
 
     </androidx.core.widget.NestedScrollView>

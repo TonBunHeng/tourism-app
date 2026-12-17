@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sm_subtitle">Cafés, hôtels, restaurants, temples et itinéraires à proximité</string>
     <string name="sm_search_hint">Rechercher un lieu, café, temple, hôtel…</string>
     <string name="sm_clear_search">Effacer la recherche</string>
 

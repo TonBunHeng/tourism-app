@@ -13,13 +13,13 @@
             android:id="@+id/detailHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="74dp"
+            android:minHeight="@dimen/screen_header_min_height"
             android:background="@color/traveller_screen_bg"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="18dp"
-            android:paddingTop="14dp"
-            android:paddingBottom="16dp">
+            android:paddingTop="@dimen/screen_header_padding_top"
+            android:paddingBottom="@dimen/screen_header_padding_bottom">
 
             <ImageButton
                 android:id="@+id/btnBack"
@@ -107,7 +107,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="220dp"
                     android:layout_marginHorizontal="20dp"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="@dimen/screen_header_content_gap"
                     app:cardCornerRadius="18dp"
                     app:cardElevation="2dp"
                     app:strokeWidth="0dp">

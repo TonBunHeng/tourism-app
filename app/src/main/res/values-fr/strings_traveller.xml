@@ -25,7 +25,6 @@
     <string name="traveller_apply_filters">Appliquer</string>
     <string name="traveller_live_geo_discovery">Découverte géo en direct</string>
     <string name="traveller_explore_on_map">Explorer sur la carte</string>
-    <string name="traveller_explore_map_desc">Trouvez temples, plages et points de vue près de vous.</string>
     <string name="traveller_view_spots_on_map">Voir 34 lieux sur la carte</string>
     <string name="traveller_pin_koh_rong">Koh Rong</string>
     <string name="traveller_pin_angkor">Angkor</string>
@@ -55,7 +54,6 @@
     <string name="category_entertainment">Divertissement</string>
     <string name="category_palace">Palais</string>
     <string name="traveller_must_try_food">Cuisine incontournable de Siem Reap</string>
-    <string name="traveller_must_try_food_desc">Saveurs khmères authentiques près de Pub Street</string>
     <string name="traveller_must_try_food_see_all">Voir tout</string>
     <string name="traveller_food_badge_signature">Plat signature</string>
     <string name="traveller_food_badge_morning">Spécial matin</string>
@@ -135,7 +133,6 @@
 
     <!-- Edit Profile Screen -->
     <string name="edit_profile_title">Modifier le profil</string>
-    <string name="edit_profile_subtitle">Détails personnels &amp; Préférences</string>
     <string name="edit_profile_save">Enregistrer</string>
     <string name="edit_profile_change_photo">Changer la photo</string>
     <string name="edit_profile_remove_photo">Supprimer</string>
@@ -282,14 +279,12 @@
     <string name="home_see_all">Tout voir</string>
     <string name="home_tours_eyebrow">CIRCUITS GUIDÉS</string>
     <string name="home_tours_title">Circuits &amp; forfaits organisés</string>
-    <string name="home_tours_desc">Expéditions guidées aux temples &amp; escapades insulaires</string>
     <string name="home_tour_view">Voir le circuit</string>
     <string name="home_per_person">/ pers.</string>
     <string name="home_tour_default_desc">Circuit guidé tout compris couvrant les sites majeurs avec guide local.</string>
 
     <string name="home_events_eyebrow">AGENDA CULTUREL</string>
     <string name="home_events_title">Festivals &amp; événements à venir</string>
-    <string name="home_events_desc">Cérémonies khmères traditionnelles, festivals &amp; spectacles</string>
     <string name="home_event_details">Détails</string>
     <string name="home_event_free">Entrée gratuite</string>
     <string name="home_event_default_category">Festival culturel</string>
@@ -297,12 +292,10 @@
 
     <string name="home_ai_badge">Assistant de voyage IA</string>
     <string name="home_ai_title">Planifiez votre voyage au Cambodge avec l\'IA</string>
-    <string name="home_ai_desc">Obtenez des réponses sur les codes vestimentaires d\'Angkor, les levers de soleil, les tarifs tuk-tuk, la devise USD/KHR &amp; des itinéraires.</string>
     <string name="home_ai_cta">Discuter avec l\'assistant IA</string>
 
     <string name="home_businesses_eyebrow">HOSPITALITÉ &amp; SERVICES</string>
     <string name="home_businesses_title">Partenaires locaux vérifiés</string>
-    <string name="home_businesses_desc">Hôtels de charme, cuisine khmère, transports &amp; boutiques artisanales</string>
     <string name="home_business_details">Détails</string>
     <string name="home_business_default_desc">Établissement local vérifié accueillant les voyageurs au Cambodge.</string>
 

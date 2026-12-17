@@ -58,7 +58,6 @@ public class AchievementsFragment extends BaseDetailFragment {
     /** Signed in: {@code achievements/my} (progress); guest: {@code achievements} (catalog). */
     @Override
     protected void load() {
-        setHeaderSubtitle(getString(R.string.ac_subtitle));
         boolean member = signedIn();
         Call<JsonObject> call = member
                 ? ApiClient.getTravelApi().getMyAchievements()

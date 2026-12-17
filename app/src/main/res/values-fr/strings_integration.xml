@@ -3,9 +3,7 @@
 <resources>
     <string name="ix_day_n">Jour %1$s</string>
     <string name="ix_provinces_title">25 provinces</string>
-    <string name="ix_provinces_subtitle">Découvrez le Cambodge province par province</string>
     <string name="ix_categories_title">Styles de voyage</string>
-    <string name="ix_categories_subtitle">Temples, plages, nature et plus</string>
     <string name="ix_places_count">%1$d lieux</string>
     <string name="ix_events_count">%1$d événements</string>
     <string name="ix_province_title">Province</string>
@@ -64,7 +62,6 @@ Date : %3$s</string>
     <string name="ix_pay_qr_lifetime">QR valable %1$d min</string>
     <string name="ix_pay_sandbox">Mode test – aucun débit réel</string>
     <string name="ix_ai_tools_title">Outils IA de voyage</string>
-    <string name="ix_ai_tools_subtitle">Recommandations, itinéraires, devises et plus</string>
     <string name="ix_ai_tool_recommend">Pour vous</string>
     <string name="ix_ai_tool_itinerary">Itinéraire</string>
     <string name="ix_ai_tool_currency">Devises</string>
@@ -110,7 +107,6 @@ Date : %3$s</string>
     <string name="ix_default_city">Siem Reap</string>
     <string name="ix_default_origin">Phnom Penh</string>
     <string name="ix_tools_title">Outils de voyage</string>
-    <string name="ix_tools_subtitle">Planification IA, météo, argent, transport et festivals</string>
     <string name="ix_tools_terms">Conditions d’utilisation</string>
     <string name="ix_tools_privacy">Politique de confidentialité</string>
     <string name="ix_tools_version">Version du portail</string>
@@ -190,11 +186,7 @@ Date : %3$s</string>
     <string name="ix_google_failed">La connexion Google a échoué. Réessayez.</string>
     <string name="ix_google_misconfigured">Connexion Google mal configurée (ID client ou SHA-1).</string>
     <string name="ix_map_outside_area">Votre position est hors du Cambodge : impossible de calculer les lieux proches et les temps de trajet. Touchez une épingle pour voir ses détails.</string>
-    <string name="ix_home_subtitle">Préparez votre prochain voyage au Cambodge</string>
-    <string name="ix_explore_subtitle">Temples, nature et culture à découvrir</string>
-    <string name="ix_profile_subtitle">Vos réservations, voyages et réglages</string>
     <string name="ix_splash_tagline">Découvrez le Cambodge à votre façon</string>
-    <string name="ix_privacy_subtitle">Mot de passe, verrouillage et données</string>
     <string name="ix_privacy_section_security">SÉCURITÉ</string>
     <string name="ix_privacy_section_data">CONFIDENTIALITÉ ET DONNÉES</string>
     <string name="ix_privacy_email_title">E-mail du compte</string>
@@ -243,7 +235,6 @@ Date : %3$s</string>
     <string name="ix_tools_events_unavailable">La liste des festivals est indisponible pour le moment. Réessayez plus tard.</string>
     <string name="ix_tools_events_empty">Aucun festival trouvé pour cette recherche.</string>
     <string name="ix_tools_try_again">Réessayer</string>
-    <string name="ix_settings_subtitle">Autorisations et sécurité</string>
     <string name="ix_settings_permissions">Autorisations</string>
     <string name="ix_settings_security">Sécurité</string>
     <string name="ix_settings_notifications">Notifications</string>

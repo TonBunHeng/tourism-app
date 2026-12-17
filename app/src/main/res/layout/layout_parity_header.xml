@@ -4,11 +4,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="74dp"
+    android:minHeight="@dimen/screen_header_min_height"
     android:background="@color/traveller_screen_bg"
     android:paddingHorizontal="18dp"
-    android:paddingTop="14dp"
-    android:paddingBottom="16dp">
+    android:paddingTop="@dimen/screen_header_padding_top"
+    android:paddingBottom="@dimen/screen_header_padding_bottom">
 
     <ImageButton
         android:id="@+id/btnBack"

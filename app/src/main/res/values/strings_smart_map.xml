@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Smart Map tab: search, filters, live GPS tracking, routes, AI picks and recent places (same features as the website). -->
 <resources>
-    <string name="sm_subtitle">Nearby cafes, hotels, food, temples and routes</string>
     <string name="sm_search_hint">Search place name, cafe, temple, hotel…</string>
     <string name="sm_clear_search">Clear search</string>
 

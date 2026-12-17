@@ -35,12 +35,6 @@ public class BookingsFragment extends BaseListFragment {
 
     @Nullable
     @Override
-    protected String screenSubtitle() {
-        return getString(R.string.bk_list_subtitle);
-    }
-
-    @Nullable
-    @Override
     protected List<String[]> filters() {
         return Arrays.asList(
                 new String[]{"all", getString(R.string.parity_filter_all)},

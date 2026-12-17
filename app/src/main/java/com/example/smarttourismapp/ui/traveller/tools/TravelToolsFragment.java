@@ -78,7 +78,6 @@ public class TravelToolsFragment extends BaseDetailFragment {
     @Override
     protected void load() {
         Context c = requireContext();
-        setHeaderSubtitle(getString(R.string.ix_tools_subtitle));
         content.removeAllViews();
         showLoading(false);
 

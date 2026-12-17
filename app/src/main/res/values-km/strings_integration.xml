@@ -3,9 +3,7 @@
 <resources>
     <string name="ix_day_n">ថ្ងៃទី %1$s</string>
     <string name="ix_provinces_title">២៥ ខេត្ត</string>
-    <string name="ix_provinces_subtitle">ស្វែងរកកម្ពុជាតាមខេត្តនីមួយៗ</string>
     <string name="ix_categories_title">រចនាប័ទ្មធ្វើដំណើរ</string>
-    <string name="ix_categories_subtitle">ប្រាសាទ ឆ្នេរ ធម្មជាតិ និងច្រើនទៀត</string>
     <string name="ix_places_count">%1$d កន្លែង</string>
     <string name="ix_events_count">%1$d ព្រឹត្តិការណ៍</string>
     <string name="ix_province_title">ខេត្ត</string>
@@ -64,7 +62,6 @@
     <string name="ix_pay_qr_lifetime">QR មានសុពលភាព %1$d នាទី</string>
     <string name="ix_pay_sandbox">របៀបសាកល្បង – មិនកាត់ប្រាក់ពិតទេ</string>
     <string name="ix_ai_tools_title">ឧបករណ៍ AI សម្រាប់ធ្វើដំណើរ</string>
-    <string name="ix_ai_tools_subtitle">ការណែនាំ ផែនការដំណើរ រូបិយប័ណ្ណ និងច្រើនទៀត</string>
     <string name="ix_ai_tool_recommend">សម្រាប់អ្នក</string>
     <string name="ix_ai_tool_itinerary">ផែនការដំណើរ</string>
     <string name="ix_ai_tool_currency">រូបិយប័ណ្ណ</string>
@@ -110,7 +107,6 @@
     <string name="ix_default_city">សៀមរាប</string>
     <string name="ix_default_origin">ភ្នំពេញ</string>
     <string name="ix_tools_title">ឧបករណ៍ធ្វើដំណើរ</string>
-    <string name="ix_tools_subtitle">ផែនការ AI អាកាសធាតុ ប្រាក់ ការធ្វើដំណើរ និងពិធីបុណ្យ</string>
     <string name="ix_tools_terms">លក្ខខណ្ឌប្រើប្រាស់</string>
     <string name="ix_tools_privacy">គោលការណ៍ឯកជនភាព</string>
     <string name="ix_tools_version">កំណែវិបផតថល</string>
@@ -190,11 +186,7 @@
     <string name="ix_google_failed">ការចូលដោយ Google មិនបានសម្រេច។ សូមព្យាយាមម្តងទៀត។</string>
     <string name="ix_google_misconfigured">ការកំណត់ Google សម្រាប់កម្មវិធីនេះមិនត្រឹមត្រូវ (Client ID ឬ SHA-1)។</string>
     <string name="ix_map_outside_area">ទីតាំងរបស់អ្នកនៅក្រៅប្រទេសកម្ពុជា ដូច្នេះមិនអាចគណនាកន្លែងជិត និងរយៈពេលធ្វើដំណើរបានទេ។ ចុចលើម្ជុលដើម្បីមើលព័ត៌មាន។</string>
-    <string name="ix_home_subtitle">រៀបចំដំណើរបន្ទាប់របស់អ្នកនៅកម្ពុជា</string>
-    <string name="ix_explore_subtitle">ប្រាសាទ ធម្មជាតិ និងវប្បធម៌សម្រាប់ស្វែងរក</string>
-    <string name="ix_profile_subtitle">ការកក់ ដំណើរ និងការកំណត់របស់អ្នក</string>
     <string name="ix_splash_tagline">ស្វែងយល់ពីកម្ពុជាតាមរបៀបរបស់អ្នក</string>
-    <string name="ix_privacy_subtitle">ពាក្យសម្ងាត់ ការចាក់សោកម្មវិធី និងទិន្នន័យរបស់អ្នក</string>
     <string name="ix_privacy_section_security">សុវត្ថិភាព</string>
     <string name="ix_privacy_section_data">ឯកជនភាព និងទិន្នន័យ</string>
     <string name="ix_privacy_email_title">អ៊ីមែលគណនី</string>
@@ -243,7 +235,6 @@
     <string name="ix_tools_events_unavailable">បញ្ជីពិធីបុណ្យមិនអាចប្រើបានទេឥឡូវនេះ។ សូមព្យាយាមម្តងទៀតពេលក្រោយ។</string>
     <string name="ix_tools_events_empty">រកមិនឃើញពិធីបុណ្យសម្រាប់ការស្វែងរកនេះទេ។</string>
     <string name="ix_tools_try_again">ព្យាយាមម្តងទៀត</string>
-    <string name="ix_settings_subtitle">ការអនុញ្ញាត និងសុវត្ថិភាព</string>
     <string name="ix_settings_permissions">ការអនុញ្ញាត</string>
     <string name="ix_settings_security">សុវត្ថិភាព</string>
     <string name="ix_settings_notifications">ការជូនដំណឹង</string>

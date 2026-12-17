@@ -78,9 +78,7 @@
 
     <!-- Bookings list / detail -->
     <string name="bk_list_title">Mes réservations</string>
-    <string name="bk_list_subtitle">Réservations, bons et remboursements</string>
     <string name="bk_list_empty">Aucune réservation. Réservez un lieu, un circuit, un guide ou un établissement pour le voir ici.</string>
-    <string name="bk_tickets_subtitle">Touchez un billet pour afficher son code QR</string>
     <string name="bk_tickets_empty">Aucun billet pour le moment. Les réservations confirmées et payées apparaissent ici avec leur code QR.</string>
     <string name="bk_tickets_all_bookings">Voir toutes les réservations</string>
     <string name="bk_status_pending">En attente</string>
@@ -148,21 +146,15 @@
     <string name="pay_success_message">Votre réservation est payée et garantie.</string>
     <string name="pay_view_booking">Voir la réservation</string>
     <string name="pay_history_title">Historique des paiements</string>
-    <string name="pay_history_subtitle">Tous vos paiements</string>
     <string name="pay_history_empty">Aucun paiement pour le moment.</string>
     <string name="parity_no_app">Aucune application de ce téléphone ne peut ouvrir ceci.</string>
 
     <!-- Discover -->
     <string name="dc_tours_title">Circuits touristiques</string>
-    <string name="dc_tours_subtitle">Circuits d\'une ou plusieurs journées</string>
     <string name="dc_guides_title">Guides locaux</string>
-    <string name="dc_guides_subtitle">Guides agréés par le ministère</string>
     <string name="dc_events_title">Événements et festivals</string>
-    <string name="dc_events_subtitle">Ce qui se passe au Cambodge</string>
     <string name="dc_businesses_title">Commerces locaux</string>
-    <string name="dc_businesses_subtitle">Hôtels, restaurants, transports et plus</string>
     <string name="dc_gallery_title">Galerie photo</string>
-    <string name="dc_gallery_subtitle">Photos et vidéos de voyageurs</string>
     <string name="dc_empty">Rien à afficher. Tirez vers le bas pour actualiser.</string>
     <string name="dc_sort_top_rated">Mieux notés</string>
     <string name="dc_sort_price_low">Prix le plus bas</string>
@@ -249,7 +241,6 @@
     </plurals>
     <!-- Trips -->
     <string name="tp_list_title">Planificateur de voyage</string>
-    <string name="tp_list_subtitle">Planifiez jours, étapes et budget</string>
     <string name="tp_list_empty">Aucun voyage pour l\'instant. Planifiez le premier pour réunir jours, étapes et budget.</string>
     <string name="tp_new">Nouveau</string>
     <string name="tp_new_title">Nouveau voyage</string>
@@ -330,7 +321,6 @@
 
     <!-- Achievements -->
     <string name="ac_title">Badges de voyage</string>
-    <string name="ac_subtitle">Badges gagnés en explorant</string>
     <string name="ac_progress">%1$d sur %2$d débloqués • %3$d points</string>
     <string name="ac_unlocked">Débloqué</string>
     <string name="ac_locked">Verrouillé</string>
@@ -340,7 +330,6 @@
 
     <!-- Help center -->
     <string name="hc_title">Aide et assistance</string>
-    <string name="hc_subtitle">Numéros d\'urgence, FAQ et assistance</string>
     <string name="hc_hotlines">Numéros d\'urgence et touristiques</string>
     <string name="hc_faqs">Questions fréquentes</string>
     <string name="hc_contact">Contacter l\'assistance</string>
@@ -387,7 +376,6 @@
     <string name="rv_empty_place">Aucun avis. Soyez le premier à partager votre expérience !</string>
     <!-- Entry points in existing screens -->
     <string name="home_discover_title">Planifier et réserver</string>
-    <string name="home_plan_book_subtitle">Tout pour votre voyage au Cambodge, au même endroit</string>
     <string name="home_plan_show_all">Tout afficher</string>
     <string name="home_tile_tours">Circuits touristiques</string>
     <string name="home_tile_tours_desc">Itinéraires et circuits sélectionnés</string>

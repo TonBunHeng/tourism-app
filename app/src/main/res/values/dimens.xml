@@ -48,4 +48,11 @@
     <dimen name="input_corner_radius">12dp</dimen>
     <dimen name="input_padding_horizontal">16dp</dimen>
     <dimen name="input_padding_vertical">14dp</dimen>
+
+    <!-- Top header shared by every traveller screen (sits right under the status bar). -->
+    <dimen name="screen_header_min_height">46dp</dimen>
+    <dimen name="screen_header_padding_top">0dp</dimen>
+    <dimen name="screen_header_padding_bottom">6dp</dimen>
+    <!-- Space between the header and the first thing under it (search bar, chips, content). -->
+    <dimen name="screen_header_content_gap">2dp</dimen>
 </resources>

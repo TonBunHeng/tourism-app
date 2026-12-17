@@ -57,7 +57,6 @@ public class HelpCenterFragment extends JsonDetailFragment {
     @Override
     protected void render(@NonNull JsonObject data) {
         Context c = requireContext();
-        setHeaderSubtitle(getString(R.string.hc_subtitle));
         boolean first = true;
 
         List<JsonObject> hotlines = Json.list(data, "hotlines");

@@ -80,20 +80,6 @@ public class DiscoverListFragment extends BaseListFragment {
 
     @Nullable
     @Override
-    protected String screenSubtitle() {
-        switch (kind()) {
-            case KIND_GUIDES: return getString(R.string.dc_guides_subtitle);
-            case KIND_EVENTS: return getString(R.string.dc_events_subtitle);
-            case KIND_BUSINESSES: return getString(R.string.dc_businesses_subtitle);
-            case KIND_GALLERIES: return getString(R.string.dc_gallery_subtitle);
-            case KIND_PROVINCES: return getString(R.string.ix_provinces_subtitle);
-            case KIND_CATEGORIES: return getString(R.string.ix_categories_subtitle);
-            default: return getString(R.string.dc_tours_subtitle);
-        }
-    }
-
-    @Nullable
-    @Override
     protected List<String[]> filters() {
         switch (kind()) {
             case KIND_TOURS:

@@ -25,7 +25,7 @@
             android:clipToPadding="false"
             android:orientation="vertical"
             android:paddingHorizontal="18dp"
-            android:paddingTop="4dp"
+            android:paddingTop="@dimen/screen_header_content_gap"
             android:paddingBottom="28dp" />
 
     </androidx.core.widget.NestedScrollView>

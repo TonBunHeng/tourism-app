@@ -491,9 +491,6 @@ public class SmartMapFragment extends Fragment {
         View top = inflater.inflate(R.layout.layout_parity_header, header, false);
         top.findViewById(R.id.btnBack).setVisibility(View.GONE);
         ((TextView) top.findViewById(R.id.tvHeaderTitle)).setText(R.string.ix_map_title);
-        TextView subtitle = top.findViewById(R.id.tvHeaderSubtitle);
-        subtitle.setText(R.string.sm_subtitle);
-        subtitle.setVisibility(View.VISIBLE);
         top.setPadding(top.getPaddingLeft(), top.getPaddingTop(), top.getPaddingRight(), dp(8));
         header.addView(top);
 

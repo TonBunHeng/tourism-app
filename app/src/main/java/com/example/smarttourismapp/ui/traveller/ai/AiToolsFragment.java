@@ -178,7 +178,6 @@ public class AiToolsFragment extends BaseDetailFragment {
         Context c = requireContext();
         content.removeAllViews();
         if (menu) {
-            setHeaderSubtitle(getString(R.string.ix_ai_tools_subtitle));
             setPrimary(null, null);
             renderMenu(c);
             return;
@@ -281,9 +280,9 @@ public class AiToolsFragment extends BaseDetailFragment {
         }
     }
 
-    /** The screen title already names the tool, so the header subtitle says what it does. */
+    /** The screen title already names the tool; no subtitle is shown under it. */
     private void formHeader(Context c, @DrawableRes int icon, @StringRes int title, @StringRes int description) {
-        setHeaderSubtitle(getString(description));
+        setHeaderSubtitle(null);
     }
 
     private void field(Context c, int label, EditText input, @Nullable String hint, boolean first) {

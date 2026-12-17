@@ -12,13 +12,13 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="74dp"
+        android:minHeight="@dimen/screen_header_min_height"
         android:background="@color/traveller_screen_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="18dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="16dp">
+        android:paddingTop="@dimen/screen_header_padding_top"
+        android:paddingBottom="@dimen/screen_header_padding_bottom">
 
         <ImageButton
             android:id="@+id/ivBack"
@@ -112,7 +112,7 @@
         android:layout_height="wrap_content"
         android:clipToPadding="false"
         android:paddingHorizontal="20dp"
-        android:paddingTop="14dp"
+        android:paddingTop="@dimen/screen_header_content_gap"
         android:paddingBottom="8dp"
         android:scrollbars="none">
 

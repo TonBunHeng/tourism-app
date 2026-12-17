@@ -32,12 +32,6 @@ public class TripsFragment extends BaseListFragment {
         return getString(R.string.tp_list_title);
     }
 
-    @Nullable
-    @Override
-    protected String screenSubtitle() {
-        return getString(R.string.tp_list_subtitle);
-    }
-
     @Override
     protected void configureHeaderAction(@NonNull TextView action) {
         action.setText(getString(R.string.ix_new_trip));

@@ -79,9 +79,7 @@
 
     <!-- Bookings list / detail -->
     <string name="bk_list_title">My Bookings</string>
-    <string name="bk_list_subtitle">Reservations, vouchers and refunds</string>
     <string name="bk_list_empty">No bookings yet. Book a place, tour, guide or business to see it here.</string>
-    <string name="bk_tickets_subtitle">Tap a ticket to show its QR code</string>
     <string name="bk_tickets_empty">No tickets yet. Confirmed and paid bookings show up here with their QR code.</string>
     <string name="bk_tickets_all_bookings">See all bookings</string>
     <string name="bk_status_pending">Pending</string>
@@ -149,21 +147,15 @@
     <string name="pay_success_message">Your booking is paid and secured.</string>
     <string name="pay_view_booking">View booking</string>
     <string name="pay_history_title">Payment history</string>
-    <string name="pay_history_subtitle">All your payments</string>
     <string name="pay_history_empty">No payments yet.</string>
     <string name="parity_no_app">No app on this phone can open this.</string>
 
     <!-- Discover -->
     <string name="dc_tours_title">Tour Packages</string>
-    <string name="dc_tours_subtitle">Curated multi-day and day tours</string>
     <string name="dc_guides_title">Local Guides</string>
-    <string name="dc_guides_subtitle">Licensed, Ministry-certified guides</string>
     <string name="dc_events_title">Events &amp; Festivals</string>
-    <string name="dc_events_subtitle">What\'s on across Cambodia</string>
     <string name="dc_businesses_title">Local Business</string>
-    <string name="dc_businesses_subtitle">Hotels, restaurants, transport and more</string>
     <string name="dc_gallery_title">Photo Gallery</string>
-    <string name="dc_gallery_subtitle">Photos and videos from travellers</string>
     <string name="dc_empty">Nothing to show yet. Pull down to refresh.</string>
     <string name="dc_sort_top_rated">Top rated</string>
     <string name="dc_sort_price_low">Lowest price</string>
@@ -249,7 +241,6 @@
     </plurals>
     <!-- Trips -->
     <string name="tp_list_title">Trip Planner</string>
-    <string name="tp_list_subtitle">Plan days, stops and budgets</string>
     <string name="tp_list_empty">No trips yet. Plan your first one to keep your days, stops and budget in one place.</string>
     <string name="tp_new">New</string>
     <string name="tp_new_title">New trip</string>
@@ -327,7 +318,6 @@
 
     <!-- Achievements -->
     <string name="ac_title">Travel Badges</string>
-    <string name="ac_subtitle">Badges you earn while exploring</string>
     <string name="ac_progress">%1$d of %2$d unlocked • %3$d points</string>
     <string name="ac_unlocked">Unlocked</string>
     <string name="ac_locked">Locked</string>
@@ -337,7 +327,6 @@
 
     <!-- Help center -->
     <string name="hc_title">Help &amp; Support</string>
-    <string name="hc_subtitle">Hotlines, FAQs and support</string>
     <string name="hc_hotlines">Emergency &amp; tourist hotlines</string>
     <string name="hc_faqs">Frequently asked questions</string>
     <string name="hc_contact">Contact support</string>
@@ -384,7 +373,6 @@
     <string name="rv_empty_place">No reviews yet. Share your experience first!</string>
     <!-- Entry points in existing screens -->
     <string name="home_discover_title">Plan &amp; book</string>
-    <string name="home_plan_book_subtitle">Everything for your Cambodia trip in one place</string>
     <string name="home_plan_show_all">Show all</string>
     <string name="home_tile_tours">Tour Packages</string>
     <string name="home_tile_tours_desc">Curated itineraries &amp; circuits</string>

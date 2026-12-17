@@ -78,9 +78,7 @@
 
     <!-- Bookings list / detail -->
     <string name="bk_list_title">ការកក់របស់ខ្ញុំ</string>
-    <string name="bk_list_subtitle">ការកក់ ប័ណ្ណ និងការសងប្រាក់វិញ</string>
     <string name="bk_list_empty">មិនទាន់មានការកក់ទេ។ កក់កន្លែង ដំណើរកម្សាន្ត មគ្គុទ្ទេសក៍ ឬអាជីវកម្ម ដើម្បីឃើញវានៅទីនេះ។</string>
-    <string name="bk_tickets_subtitle">ចុចលើសំបុត្រ ដើម្បីបង្ហាញកូដ QR</string>
     <string name="bk_tickets_empty">មិនទាន់មានសំបុត្រទេ។ ការកក់ដែលបានបញ្ជាក់ និងបង់ប្រាក់ នឹងបង្ហាញនៅទីនេះ ជាមួយកូដ QR។</string>
     <string name="bk_tickets_all_bookings">មើលការកក់ទាំងអស់</string>
     <string name="bk_status_pending">កំពុងរង់ចាំ</string>
@@ -148,21 +146,15 @@
     <string name="pay_success_message">ការកក់របស់អ្នកត្រូវបានបង់ និងធានារួចរាល់។</string>
     <string name="pay_view_booking">មើលការកក់</string>
     <string name="pay_history_title">ប្រវត្តិបង់ប្រាក់</string>
-    <string name="pay_history_subtitle">ការបង់ប្រាក់ទាំងអស់របស់អ្នក</string>
     <string name="pay_history_empty">មិនទាន់មានការបង់ប្រាក់ទេ។</string>
     <string name="parity_no_app">គ្មានកម្មវិធីនៅលើទូរស័ព្ទនេះអាចបើកវាបានទេ។</string>
 
     <!-- Discover -->
     <string name="dc_tours_title">កញ្ចប់ដំណើរកម្សាន្ត</string>
-    <string name="dc_tours_subtitle">ដំណើរកម្សាន្តមួយថ្ងៃ និងច្រើនថ្ងៃ</string>
     <string name="dc_guides_title">មគ្គុទ្ទេសក៍ក្នុងស្រុក</string>
-    <string name="dc_guides_subtitle">មគ្គុទ្ទេសក៍មានអាជ្ញាប័ណ្ណពីក្រសួង</string>
     <string name="dc_events_title">ព្រឹត្តិការណ៍ និងពិធីបុណ្យ</string>
-    <string name="dc_events_subtitle">អ្វីដែលកំពុងកើតឡើងទូទាំងកម្ពុជា</string>
     <string name="dc_businesses_title">អាជីវកម្មក្នុងស្រុក</string>
-    <string name="dc_businesses_subtitle">សណ្ឋាគារ ភោជនីយដ្ឋាន ការដឹកជញ្ជូន និងច្រើនទៀត</string>
     <string name="dc_gallery_title">វិចិត្រសាលរូបភាព</string>
-    <string name="dc_gallery_subtitle">រូបថត និងវីដេអូពីអ្នកដំណើរ</string>
     <string name="dc_empty">មិនទាន់មានអ្វីបង្ហាញទេ។ ទាញចុះក្រោមដើម្បីផ្ទុកឡើងវិញ។</string>
     <string name="dc_sort_top_rated">ពិន្ទុខ្ពស់បំផុត</string>
     <string name="dc_sort_price_low">តម្លៃទាបបំផុត</string>
@@ -247,7 +239,6 @@
     </plurals>
     <!-- Trips -->
     <string name="tp_list_title">កម្មវិធីរៀបចំដំណើរ</string>
-    <string name="tp_list_subtitle">រៀបចំថ្ងៃ កន្លែងឈប់ និងថវិកា</string>
     <string name="tp_list_empty">មិនទាន់មានដំណើរទេ។ រៀបចំដំណើរដំបូងរបស់អ្នក ដើម្បីរក្សាថ្ងៃ កន្លែងឈប់ និងថវិកានៅកន្លែងតែមួយ។</string>
     <string name="tp_new">ថ្មី</string>
     <string name="tp_new_title">ដំណើរថ្មី</string>
@@ -322,7 +313,6 @@
 
     <!-- Achievements -->
     <string name="ac_title">ផ្លាកសញ្ញាធ្វើដំណើរ</string>
-    <string name="ac_subtitle">ផ្លាកសញ្ញាដែលអ្នកទទួលបានពេលរុករក</string>
     <string name="ac_progress">បានដោះសោ %1$d ក្នុងចំណោម %2$d • %3$d ពិន្ទុ</string>
     <string name="ac_unlocked">បានដោះសោ</string>
     <string name="ac_locked">ជាប់សោ</string>
@@ -332,7 +322,6 @@
 
     <!-- Help center -->
     <string name="hc_title">ជំនួយ និងការគាំទ្រ</string>
-    <string name="hc_subtitle">លេខបន្ទាន់ សំណួរញឹកញាប់ និងការគាំទ្រ</string>
     <string name="hc_hotlines">លេខទូរស័ព្ទបន្ទាន់ និងទេសចរណ៍</string>
     <string name="hc_faqs">សំណួរដែលសួរញឹកញាប់</string>
     <string name="hc_contact">ទាក់ទងផ្នែកគាំទ្រ</string>
@@ -379,7 +368,6 @@
     <string name="rv_empty_place">មិនទាន់មានមតិទេ។ ចែករំលែកបទពិសោធន៍របស់អ្នកជាមុនគេ!</string>
     <!-- Entry points in existing screens -->
     <string name="home_discover_title">រៀបចំ &amp; កក់</string>
-    <string name="home_plan_book_subtitle">អ្វីៗសម្រាប់ដំណើរកម្ពុជារបស់អ្នក នៅកន្លែងតែមួយ</string>
     <string name="home_plan_show_all">បង្ហាញទាំងអស់</string>
     <string name="home_tile_tours">កញ្ចប់ដំណើរកម្សាន្ត</string>
     <string name="home_tile_tours_desc">ដំណើរ និងផ្លូវកម្សាន្តដែលបានជ្រើសរើស</string>

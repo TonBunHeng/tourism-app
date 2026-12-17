@@ -30,12 +30,6 @@ public class PaymentsFragment extends BaseListFragment {
         return getString(R.string.pay_history_title);
     }
 
-    @Nullable
-    @Override
-    protected String screenSubtitle() {
-        return getString(R.string.pay_history_subtitle);
-    }
-
     @NonNull
     @Override
     protected Call<JsonObject> request(int page, @Nullable String filterKey) {

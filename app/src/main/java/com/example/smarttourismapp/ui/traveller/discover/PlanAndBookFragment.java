@@ -80,9 +80,6 @@ public class PlanAndBookFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         ((TextView) view.findViewById(R.id.tvHeaderTitle)).setText(R.string.home_discover_title);
-        TextView subtitle = view.findViewById(R.id.tvHeaderSubtitle);
-        subtitle.setText(R.string.home_plan_book_subtitle);
-        subtitle.setVisibility(View.VISIBLE);
         view.findViewById(R.id.btnBack).setOnClickListener(v ->
                 requireActivity().getOnBackPressedDispatcher().onBackPressed());
 

@@ -3,9 +3,7 @@
 <resources>
     <string name="ix_day_n">Day %1$s</string>
     <string name="ix_provinces_title">25 Provinces</string>
-    <string name="ix_provinces_subtitle">Explore Cambodia province by province</string>
     <string name="ix_categories_title">Travel Styles</string>
-    <string name="ix_categories_subtitle">Temples, beaches, nature and more</string>
     <string name="ix_places_count">%1$d places</string>
     <string name="ix_events_count">%1$d events</string>
     <string name="ix_province_title">Province</string>
@@ -64,7 +62,6 @@ Date: %3$s</string>
     <string name="ix_pay_qr_lifetime">QR valid for %1$d min</string>
     <string name="ix_pay_sandbox">Test mode – no real money is charged</string>
     <string name="ix_ai_tools_title">AI Travel Tools</string>
-    <string name="ix_ai_tools_subtitle">Recommendations, itineraries, currency and more</string>
     <string name="ix_ai_tool_recommend">For you</string>
     <string name="ix_ai_tool_itinerary">Itinerary</string>
     <string name="ix_ai_tool_currency">Currency</string>
@@ -110,7 +107,6 @@ Date: %3$s</string>
     <string name="ix_default_city">Siem Reap</string>
     <string name="ix_default_origin">Phnom Penh</string>
     <string name="ix_tools_title">Travel Tools</string>
-    <string name="ix_tools_subtitle">AI planning, weather, money, transport and festivals</string>
     <string name="ix_tools_terms">Terms of service</string>
     <string name="ix_tools_privacy">Privacy policy</string>
     <string name="ix_tools_version">Portal version</string>
@@ -190,11 +186,7 @@ Date: %3$s</string>
     <string name="ix_google_failed">Google sign-in didn’t complete. Please try again.</string>
     <string name="ix_google_misconfigured">Google sign-in is misconfigured for this app (client ID or SHA-1).</string>
     <string name="ix_map_outside_area">Your location is outside Cambodia, so nearby places and travel times can’t be worked out. Tap a pin to see its details.</string>
-    <string name="ix_home_subtitle">Plan your next trip around Cambodia</string>
-    <string name="ix_explore_subtitle">Temples, nature and culture to discover</string>
-    <string name="ix_profile_subtitle">Your bookings, trips and settings</string>
     <string name="ix_splash_tagline">Discover Cambodia, your way</string>
-    <string name="ix_privacy_subtitle">Password, app lock and your data</string>
     <string name="ix_privacy_section_security">SECURITY</string>
     <string name="ix_privacy_section_data">PRIVACY &amp; DATA</string>
     <string name="ix_privacy_email_title">Account email</string>
@@ -243,7 +235,6 @@ Date: %3$s</string>
     <string name="ix_tools_events_unavailable">Festival listings are unavailable right now. Please try again later.</string>
     <string name="ix_tools_events_empty">No festivals found for this search.</string>
     <string name="ix_tools_try_again">Try again</string>
-    <string name="ix_settings_subtitle">Permissions and security</string>
     <string name="ix_settings_permissions">Permissions</string>
     <string name="ix_settings_security">Security</string>
     <string name="ix_settings_notifications">Notifications</string>

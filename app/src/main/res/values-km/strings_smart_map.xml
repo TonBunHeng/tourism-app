@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sm_subtitle">ហាងកាហ្វេ សណ្ឋាគារ ម្ហូប ប្រាសាទ និងផ្លូវជុំវិញអ្នក</string>
     <string name="sm_search_hint">ស្វែងរកឈ្មោះកន្លែង ហាងកាហ្វេ ប្រាសាទ សណ្ឋាគារ…</string>
     <string name="sm_clear_search">សម្អាតការស្វែងរក</string>
 

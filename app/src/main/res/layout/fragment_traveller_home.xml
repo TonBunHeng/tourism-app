@@ -13,13 +13,13 @@
         android:id="@+id/headerContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="74dp"
+        android:minHeight="@dimen/screen_header_min_height"
         android:background="@color/traveller_screen_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="20dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="16dp">
+        android:paddingTop="@dimen/screen_header_padding_top"
+        android:paddingBottom="@dimen/screen_header_padding_bottom">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -38,16 +38,6 @@
                 android:textSize="19sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/tvHeaderSubtitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/ix_home_subtitle"
-                android:textColor="@color/traveller_text_muted"
-                android:textSize="12sp" />
 
         </LinearLayout>
 
@@ -73,7 +63,7 @@
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginHorizontal="20dp"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="@dimen/screen_header_content_gap"
         android:layout_marginBottom="10dp"
         android:background="@drawable/bg_search_bar"
         android:gravity="center_vertical"
@@ -232,14 +222,6 @@
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
 
-                            <TextView
-                                android:id="@+id/tvMapSubtitle"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/traveller_explore_map_desc"
-                                android:textColor="#CBD5E1"
-                                android:textSize="12.5sp" />
                         </LinearLayout>
 
                         <FrameLayout
@@ -506,13 +488,6 @@
                                 android:textSize="18sp"
                                 android:textStyle="bold" />
 
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/home_tours_desc"
-                                android:textColor="@color/traveller_text_muted"
-                                android:textSize="12sp" />
 
                         </LinearLayout>
 
@@ -575,13 +550,6 @@
                                 android:textSize="18sp"
                                 android:textStyle="bold" />
 
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/traveller_must_try_food_desc"
-                                android:textColor="@color/traveller_text_muted"
-                                android:textSize="12sp" />
 
                         </LinearLayout>
 
@@ -770,13 +738,6 @@
                                 android:textSize="18sp"
                                 android:textStyle="bold" />
 
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/home_events_desc"
-                                android:textColor="@color/traveller_text_muted"
-                                android:textSize="12sp" />
 
                         </LinearLayout>
 
@@ -857,14 +818,6 @@
                         android:textSize="18.5sp"
                         android:textStyle="bold" />
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:lineSpacingExtra="2dp"
-                        android:text="@string/home_ai_desc"
-                        android:textColor="#E0E7FF"
-                        android:textSize="12.5sp" />
 
                     <LinearLayout
                         android:id="@+id/btnHomeAiChat"
@@ -959,13 +912,6 @@
                                 android:textSize="18sp"
                                 android:textStyle="bold" />
 
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/home_businesses_desc"
-                                android:textColor="@color/traveller_text_muted"
-                                android:textSize="12sp" />
 
                         </LinearLayout>
 

@@ -31,12 +31,6 @@ public class TicketsFragment extends BaseListFragment {
         return getString(R.string.cd_my_tickets);
     }
 
-    @Nullable
-    @Override
-    protected String screenSubtitle() {
-        return getString(R.string.bk_tickets_subtitle);
-    }
-
     @NonNull
     @Override
     protected Call<JsonObject> request(int page, @Nullable String filterKey) {
