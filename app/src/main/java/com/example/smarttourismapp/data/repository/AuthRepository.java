@@ -5,6 +5,7 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.remote.ApiClient;
 import com.example.smarttourismapp.data.remote.ApiService;
@@ -53,8 +54,7 @@ public class AuthRepository {
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
                     AuthData data = response.body().getData();
                     if (data != null && data.getUser() != null && data.getToken() != null) {
-                        sessionManager.saveAuthSession(data.getToken(), data.getUser());
-                        callback.onSuccess(data.getUser());
+                        completeTravellerSignIn(data, callback);
                         return;
                     }
                 }
@@ -84,8 +84,7 @@ public class AuthRepository {
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
                     AuthData data = response.body().getData();
                     if (data != null && data.getUser() != null && data.getToken() != null) {
-                        sessionManager.saveAuthSession(data.getToken(), data.getUser());
-                        callback.onSuccess(data.getUser());
+                        completeTravellerSignIn(data, callback);
                         return;
                     }
                 }
@@ -127,8 +126,7 @@ public class AuthRepository {
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
                     AuthData data = response.body().getData();
                     if (data != null && data.getUser() != null && data.getToken() != null) {
-                        sessionManager.saveAuthSession(data.getToken(), data.getUser());
-                        callback.onSuccess(data.getUser());
+                        completeTravellerSignIn(data, callback);
                         return;
                     }
                 }
@@ -314,6 +312,28 @@ public class AuthRepository {
                         callback.onError("Network error: " + (t.getMessage() != null ? t.getMessage() : "Unable to connect to server."));
                     }
                 });
+    }
+
+    /**
+     * The mobile app is for travellers only. A business owner account is signed out again
+     * at once (its new token revoked, nothing saved) and told to use the web Business Hub.
+     */
+    private void completeTravellerSignIn(@NonNull AuthData data, @NonNull AuthCallback<User> callback) {
+        if (data.getUser().isBusinessOwner()) {
+            apiService.logoutToken("Bearer " + data.getToken()).enqueue(new Callback<ApiResponse<Object>>() {
+                @Override
+                public void onResponse(@NonNull Call<ApiResponse<Object>> call, @NonNull Response<ApiResponse<Object>> response) {
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<ApiResponse<Object>> call, @NonNull Throwable t) {
+                }
+            });
+            callback.onError(appContext.getString(R.string.auth_business_account_web));
+            return;
+        }
+        sessionManager.saveAuthSession(data.getToken(), data.getUser());
+        callback.onSuccess(data.getUser());
     }
 
     public void logout(@NonNull Runnable onComplete) {

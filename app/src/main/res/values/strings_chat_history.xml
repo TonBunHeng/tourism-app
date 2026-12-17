@@ -15,7 +15,6 @@
     <string name="chat_new_started">New chat started</string>
     <string name="chat_editing_message">Editing message…</string>
     <string name="chat_account_tourist">Tourist Account</string>
-    <string name="chat_account_business">Business Owner</string>
     <string name="chat_account_guest">Guest · saved on this device</string>
     <string name="chat_guest_name">Traveler</string>
     <string name="cd_chat_history">Open chat history</string>

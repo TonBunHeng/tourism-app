@@ -14,7 +14,6 @@
     <string name="chat_new_started">Nouvelle discussion démarrée</string>
     <string name="chat_editing_message">Modification du message…</string>
     <string name="chat_account_tourist">Compte voyageur</string>
-    <string name="chat_account_business">Propriétaire d\'entreprise</string>
     <string name="chat_account_guest">Invité · enregistré sur cet appareil</string>
     <string name="chat_guest_name">Voyageur</string>
     <string name="cd_chat_history">Ouvrir l\'historique des discussions</string>

@@ -21,7 +21,6 @@ import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
 import com.example.smarttourismapp.data.repository.AuthRepository;
 import com.example.smarttourismapp.model.User;
-import com.example.smarttourismapp.ui.business.BusinessMainActivity;
 import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.traveller.TravellerMainActivity;
 import com.example.smarttourismapp.utils.KeyboardUtils;
@@ -188,11 +187,7 @@ public class SignInActivity extends AppCompatActivity {
                     return;
                 }
                 setLoading(false);
-                ActionMessage.showError(
-                        SignInActivity.this,
-                        getString(R.string.auth_msg_sign_in_failed_title),
-                        message
-                );
+                showSignInError(message);
             }
         });
     }
@@ -214,17 +209,24 @@ public class SignInActivity extends AppCompatActivity {
                     return;
                 }
                 setLoading(false);
-                ActionMessage.showError(SignInActivity.this, getString(R.string.auth_msg_sign_in_failed_title), message);
+                showSignInError(message);
             }
         });
     }
 
+    /** Business owner accounts are not an error: they are pointed to the web Business Hub. */
+    private void showSignInError(String message) {
+        String businessMessage = getString(R.string.auth_business_account_web);
+        if (businessMessage.equals(message)) {
+            ActionMessage.showInfo(this, getString(R.string.auth_business_account_title), message);
+        } else {
+            ActionMessage.showError(this, getString(R.string.auth_msg_sign_in_failed_title), message);
+        }
+    }
+
     private void openHome(User user, String fallbackName) {
         String displayName = !TextUtils.isEmpty(user.getName()) ? user.getName() : fallbackName;
-        Class<?> target = user.isBusinessOwner()
-                ? BusinessMainActivity.class
-                : TravellerMainActivity.class;
-        Intent intent = new Intent(SignInActivity.this, target);
+        Intent intent = new Intent(SignInActivity.this, TravellerMainActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         ActionMessage.putPendingSuccess(
                 intent,

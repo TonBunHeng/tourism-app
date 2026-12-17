@@ -51,7 +51,9 @@
     <string name="auth_msg_password_updated_title">Password Updated</string>
     <string name="auth_msg_signed_out_title">Signed Out</string>
     <string name="auth_msg_signed_out_traveller">You have signed out of your traveller account.</string>
-    <string name="auth_msg_signed_out_business">You have signed out of your business account.</string>
     <string name="auth_msg_social_soon">%s sign-in is coming soon.</string>
     <string name="auth_msg_validation_title">Check Your Input</string>
+    <!-- Business owners use the web Business Hub; the mobile app is for travellers only. -->
+    <string name="auth_business_account_title">Business account</string>
+    <string name="auth_business_account_web">This app is for travellers. Please sign in to the AngkorVerses website (Business Hub) to manage your business.</string>
 </resources>

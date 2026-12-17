@@ -14,7 +14,9 @@
     <string name="auth_msg_password_updated_title">បានធ្វើបច្ចុប្បន្នភាពពាក្យសម្ងាត់</string>
     <string name="auth_msg_signed_out_title">បានចាកចេញពីគណនី</string>
     <string name="auth_msg_signed_out_traveller">អ្នកបានចាកចេញពីគណនីអ្នកដំណើរហើយ។</string>
-    <string name="auth_msg_signed_out_business">អ្នកបានចាកចេញពីគណនីអាជីវកម្មហើយ។</string>
     <string name="auth_msg_social_soon">ការចូលដោយប្រើ %s នឹងមកដល់ឆាប់ៗនេះ។</string>
     <string name="auth_msg_validation_title">ពិនិត្យមើលព័ត៌មានរបស់អ្នក</string>
+    <!-- Business owners use the web Business Hub; the mobile app is for travellers only. -->
+    <string name="auth_business_account_title">គណនីអាជីវកម្ម</string>
+    <string name="auth_business_account_web">កម្មវិធីនេះសម្រាប់អ្នកដំណើរ។ សូមចូលគេហទំព័រ AngkorVerses (Business Hub) ដើម្បីគ្រប់គ្រងអាជីវកម្មរបស់អ្នក។</string>
 </resources>

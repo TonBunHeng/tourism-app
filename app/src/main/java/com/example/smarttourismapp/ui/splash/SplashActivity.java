@@ -13,7 +13,9 @@ import androidx.core.splashscreen.SplashScreen;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.local.preferences.SessionManager;
-import com.example.smarttourismapp.ui.business.BusinessMainActivity;
+import com.example.smarttourismapp.data.repository.AuthRepository;
+import com.example.smarttourismapp.ui.auth.SignInActivity;
+import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.example.smarttourismapp.ui.onboarding.OnboardingActivity;
 import com.example.smarttourismapp.ui.traveller.TravellerMainActivity;
 
@@ -43,11 +45,14 @@ public class SplashActivity extends AppCompatActivity {
                 return;
             }
             SessionManager session = SessionManager.getInstance(this);
+            if (session.isLoggedIn() && session.isBusinessOwner()) {
+                // Saved by an older version of the app. Owners use the web Business Hub now.
+                signOutBusinessOwner();
+                return;
+            }
             Class<?> nextActivity;
             if (session.isLoggedIn()) {
-                nextActivity = session.isBusinessOwner()
-                        ? BusinessMainActivity.class
-                        : TravellerMainActivity.class;
+                nextActivity = TravellerMainActivity.class;
             } else {
                 nextActivity = OnboardingActivity.class;
             }
@@ -56,6 +61,23 @@ public class SplashActivity extends AppCompatActivity {
             startActivity(intent);
             finish();
         }, 2000);
+    }
+
+    private void signOutBusinessOwner() {
+        new AuthRepository(this).logout(() -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            Intent intent = new Intent(SplashActivity.this, SignInActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
+            ActionMessage.putPendingInfo(
+                    intent,
+                    getString(R.string.auth_business_account_title),
+                    getString(R.string.auth_business_account_web)
+            );
+            startActivity(intent);
+            finish();
+        });
     }
 
     /** Fades a view in while it rises a little into place. */

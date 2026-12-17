@@ -14,7 +14,9 @@
     <string name="auth_msg_password_updated_title">Mot de passe mis à jour</string>
     <string name="auth_msg_signed_out_title">Déconnecté</string>
     <string name="auth_msg_signed_out_traveller">Vous êtes déconnecté de votre compte voyageur.</string>
-    <string name="auth_msg_signed_out_business">Vous êtes déconnecté de votre compte professionnel.</string>
     <string name="auth_msg_social_soon">La connexion avec %s arrive bientôt.</string>
     <string name="auth_msg_validation_title">Vérifiez votre saisie</string>
+    <!-- Business owners use the web Business Hub; the mobile app is for travellers only. -->
+    <string name="auth_business_account_title">Compte professionnel</string>
+    <string name="auth_business_account_web">Cette application est réservée aux voyageurs. Connectez-vous au site web AngkorVerses (Business Hub) pour gérer votre entreprise.</string>
 </resources>

@@ -46,13 +46,15 @@ public final class SavedRepository {
 
     private final List<SavedCollection> collections = new ArrayList<>();
     private final List<SavedPlace> savedPlaces = new ArrayList<>();
-    private final MutableLiveData<List<SavedPlace>> savedPlacesLiveData = new MutableLiveData<>();
+    private final MutableLiveData<List<SavedPlace>> savedPlacesLiveData;
     private boolean usingRemoteFavorites = false;
 
     private SavedRepository() {
         seedCollections();
         seedSavedPlaces();
-        savedPlacesLiveData.setValue(getSavedPlaces());
+        // Constructor value instead of setValue(): the first getInstance() can run on an
+        // OkHttp thread (the 401 handler in ApiClient), where setValue() throws.
+        savedPlacesLiveData = new MutableLiveData<>(getSavedPlaces());
     }
 
     public static SavedRepository getInstance() {

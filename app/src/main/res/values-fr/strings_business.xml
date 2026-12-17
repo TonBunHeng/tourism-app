@@ -48,9 +48,6 @@
     <string name="common_btn_sign_in">Se connecter</string>
     <string name="common_btn_sign_up">S\'inscrire</string>
     <string name="common_btn_continue_with_google">Continuer avec Google</string>
-    <string name="common_btn_back">Retour</string>
-    <string name="common_bnt_tourism">Voyageur</string>
-    <string name="common_btn_owner">Propriétaire</string>
 
     <!-- Common Text Label -->
     <string name="common_label_name">Nom</string>
@@ -59,10 +56,7 @@
     <string name="common_label_confirm_password">Confirmer le mot de passe</string>
     <string name="common_label_phone">Téléphone</string>
     <string name="common_label_dob">Date de naissance</string>
-    <string name="common_label_business_owner">Propriétaire d\'entreprise</string>
-    <string name="common_label_business_owner_name">Nom du propriétaire</string>
     <string name="common_label_address">Adresse</string>
-    <string name="common_label_type_of_business">Type d\'entreprise</string>
 
     <!-- Common Text Input Hint -->
     <string name="common_hint_email">Entrez votre e-mail</string>
@@ -72,13 +66,6 @@
     <string name="common_hint_last_name">Nom de famille</string>
     <string name="common_hint_phone">### ### ###</string>
     <string name="common_hint_dob">MM/JJ/AAAA</string>
-    <string name="common_hint_street_address">Adresse de rue</string>
-    <string name="common_hint_street_address_line_2">Complément d\'adresse</string>
-    <string name="common_hint_city">Ville</string>
-    <string name="common_hint_state_province">Région / Province</string>
-    <string name="common_hint_postal_zip">Code postal</string>
-    <string name="common_hint_country">Pays</string>
-    <string name="common_hint_choose_business_type">Choisissez votre type d\'entreprise</string>
 
     <!-- Common Check Box -->
     <string name="common_check_box_remember">Se souvenir de moi</string>
@@ -93,199 +80,35 @@
     <string name="onboarding_description3">Recherchez le bouton Journey pour une visite multimédia immersive, pensée pour la nouvelle génération de voyageurs.</string>
     <string name="onboarding_description4">Gérez pass, billets, chat en direct 24/7, répertoires d\'attractions et cartes. Tout en une seule application.</string>
 
-    <!-- Bottom Navigation -->
-    <string name="biz_nav_home">Accueil</string>
-    <string name="biz_nav_dashboard">Tableau de bord</string>
-    <string name="biz_nav_message">Messages</string>
-    <string name="biz_nav_review">Avis</string>
-    <string name="biz_nav_profile">Profil</string>
 
     <!-- Business Home Screen -->
-    <string name="biz_eyebrow_daily_ops">ENTREPRISE / OPÉRATIONS QUOTIDIENNES</string>
-    <string name="biz_home_greeting">Bonjour, Alex</string>
-    <string name="biz_home_search_hint">Rechercher commandes, factures ou personnel</string>
-    <string name="biz_hero_eyebrow">OPÉRATIONS DU JOUR</string>
-    <string name="biz_hero_title">Gardez les commandes en mouvement.\nRestez synchronisé avec votre équipe.</string>
-    <string name="biz_hero_subtitle">12 commandes prêtes pour expédition</string>
-    <string name="biz_section_daily_priorities">Priorités du jour</string>
-    <string name="biz_action_view_all">Tout voir</string>
-    <string name="biz_priority_tag">OPÉRATIONS • AUJOURD\'HUI</string>
-    <string name="biz_priority_title">Traiter 12 commandes avant 17h00</string>
-    <string name="biz_priority_meta">Entrepôt A · 3 employés assignés</string>
-    <string name="biz_section_recent_activity">Activité récente</string>
-    <string name="biz_action_see_feed">Voir le flux</string>
     <string name="biz_activity_initials">JL</string>
     <string name="biz_activity_title">Jamie Lee · Il y a 2h</string>
     <string name="biz_activity_subtitle">Inventaire synchronisé. Stock à jour.</string>
 
     <!-- Business Dashboard Screen -->
     <string name="biz_eyebrow_performance">ENTREPRISE / PERFORMANCE</string>
-    <string name="biz_dashboard_title">Vue d\'ensemble</string>
-    <string name="biz_kpi_revenue_value">12,4k $</string>
-    <string name="biz_kpi_revenue_label">Revenu mensuel</string>
-    <string name="biz_kpi_customers_value">1 240</string>
-    <string name="biz_kpi_customers_label">Clients ce mois-ci</string>
-    <string name="biz_chart_title">Croissance des revenus</string>
-    <string name="biz_chart_growth" formatted="false">↑ 12 % ce mois-ci</string>
-    <string name="biz_chart_insight">Ventes maximales le samedi. Ajuster le marketing week-end.</string>
-    <string name="biz_section_transactions">Transactions récentes</string>
-    <string name="biz_tx_1_title">Fournitures de bureau</string>
-    <string name="biz_tx_1_meta">Fournisseur : Staples · 14 oct.</string>
-    <string name="biz_tx_1_amount">-450 $</string>
-    <string name="biz_tx_2_title">Services marketing</string>
-    <string name="biz_tx_2_meta">Fournisseur : Agence pub · 13 oct.</string>
-    <string name="biz_tx_2_amount">-1 200 $</string>
 
-    <!-- Business Message Inbox Screen -->
-    <string name="biz_inbox_title">Boîte de réception</string>
-    <string name="biz_inbox_search_hint">Rechercher clients, fournisseurs, équipe&#8230;</string>
-    <string name="biz_filter_all">Tous</string>
-    <string name="biz_filter_unread">Non lus 8</string>
-    <string name="biz_filter_staff">Personnel</string>
-    <string name="biz_inbox_footer">Gérez votre entreprise, un message à la fois.</string>
 
-    <!-- Business Chat Detail Screen -->
-    <string name="biz_chat_msg_1">Bonjour Alex, peux-tu confirmer si la commande #1024 pour Wat Bo est sur la tournée tuk-tuk de l\'après-midi ?</string>
-    <string name="biz_chat_msg_2">Bonjour Jamie ! Oui, notre chauffeur vient de la récupérer à l\'agence Pub Street.</string>
-    <string name="biz_chat_msg_3">Arrivée estimée vers 14h15. J\'envoie le suivi en direct sous peu.</string>
-    <string name="biz_chat_msg_4">Merci beaucoup pour la réponse rapide !</string>
-    <string name="biz_chat_msg_5">Merci d\'ajouter 2 couverts supplémentaires si possible.</string>
-    <string name="biz_chat_msg_6">C\'est fait — le coursier a été prévenu avant son départ.</string>
 
     <!-- Business Review Screen -->
-    <string name="biz_owner_badge_role">PROPRIÉTAIRE KH</string>
-    <string name="biz_owner_badge_city"> | Siem Reap</string>
     <string name="biz_review_eyebrow">EXPÉRIENCE CLIENT • SIEM REAP</string>
-    <string name="biz_review_title">Avis clients &amp;\nCommentaires</string>
-    <string name="biz_review_subtitle">Notes en temps réel, recommandations et réclamations dans les agences de Siem Reap.</string>
-    <string name="biz_tab_all_reviews">Tous les avis</string>
-    <string name="biz_tab_recommendations">Recommandations</string>
-    <string name="biz_tab_complaints">Réclamations</string>
-    <string name="biz_tab_complaints_count">14</string>
-    <string name="biz_rating_score">4.8</string>
-    <string name="biz_rating_out_of">/ 5.0</string>
-    <string name="biz_rating_trend">↑ +0.3 vs mois dernier</string>
-    <string name="biz_rating_summary">342 avis au total dans les agences de Siem Reap ce mois-ci</string>
-    <string name="biz_stat_recommended_val">286</string>
-    <string name="biz_stat_recommended_lbl">Recommandés</string>
-    <string name="biz_stat_complaints_val">14</string>
-    <string name="biz_stat_complaints_lbl">Réclamations</string>
-    <string name="biz_stat_pending_val">8</string>
-    <string name="biz_stat_pending_lbl">En attente de réponse</string>
-    <string name="biz_section_latest_feedback">Derniers retours clients</string>
-    <string name="biz_action_filter_branch">Filtrer par agence</string>
 
-    <!-- Business Profile Screen -->
-    <string name="biz_account_title">Compte professionnel</string>
-    <string name="biz_owner_name">Alex Morgan</string>
-    <string name="biz_owner_role">Propriétaire &amp; Fondateur</string>
-    <string name="biz_owner_business_name">Groupe Tourisme &amp; Restauration KH</string>
-    <string name="biz_owner_verified_badge">Partenaire vérifié • Ouvert</string>
-    <string name="biz_owner_location">Siem Reap, Cambodge</string>
-    <string name="biz_owner_hours">07h00 – 22h00</string>
-    <string name="biz_owner_bio">Gestion des opérations quotidiennes, performance d\'équipe et santé financière sur tous les sites.</string>
-    <string name="biz_stat_staff_val">12</string>
-    <string name="biz_stat_staff_lbl">Employés actifs</string>
-    <string name="biz_stat_locations_val">4</string>
-    <string name="biz_stat_locations_lbl">Sites</string>
-    <string name="biz_stat_revenue_val">12,4k $</string>
-    <string name="biz_stat_revenue_lbl">Revenu total</string>
-    <string name="biz_btn_manage_settings">Gérer les paramètres d\'entreprise</string>
 
     <!-- Business Settings Section -->
-    <string name="biz_section_settings">PARAMÈTRES D\'ENTREPRISE</string>
-    <string name="biz_setting_profile_title">Profil d\'entreprise &amp; Horaires</string>
     <string name="biz_setting_branches_title">Agences actives &amp; Entrepôts</string>
     <string name="biz_setting_branches_sub">Pub Street, Vieux Marché, Wat Bo, Entrepôt A</string>
-    <string name="biz_setting_auto_accept_title">Accepter automatiquement les commandes</string>
-    <string name="biz_setting_auto_accept_sub">Confirmer les visites et repas standard automatiquement</string>
-    <string name="biz_setting_currency_title">Règlement &amp; Devise</string>
-    <string name="biz_setting_auto_flag_title">Signaler les notes faibles</string>
-    <string name="biz_setting_auto_flag_sub">Mettre en avant les avis sous 3.0★ pour réponse immédiate</string>
 
     <!-- Business Management & Menu Section -->
-    <string name="biz_section_menu">GESTION &amp; MENU</string>
-    <string name="biz_menu_notification_center">Centre de notifications</string>
-    <string name="biz_menu_notification_center_sub">Alertes commandes, stock faible &amp; avis</string>
-    <string name="biz_menu_team">Gestion de l\'équipe &amp; du personnel</string>
-    <string name="biz_menu_team_sub">12 employés actifs répartis sur 4 agences</string>
-    <string name="biz_menu_branch_directory">Répertoire des agences</string>
-    <string name="biz_menu_branch_directory_sub">Statut d\'activité, capacité &amp; responsables</string>
-    <string name="biz_menu_payouts">Versements &amp; Facturation</string>
-    <string name="biz_menu_payouts_sub">Prochain versement : 3 850 $ vendredi</string>
-    <string name="biz_menu_notifications">Notifications professionnelles</string>
-    <string name="biz_menu_notifications_sub">Alertes push pour les opérations et les avis</string>
-    <string name="biz_menu_notifications_on">Activé</string>
-    <string name="biz_menu_security">Sécurité &amp; Accès</string>
-    <string name="biz_menu_security_sub">2FA activé • Autorisations totales</string>
-    <string name="biz_menu_support">Support &amp; Aide aux propriétaires</string>
-    <string name="biz_menu_support_sub">Ligne prioritaire • +855 63 960 400</string>
-    <string name="biz_version_label">Opérations d\'entreprise v2.0</string>
     <string name="biz_sign_out">Déconnexion</string>
 
-    <!-- Business Notifications Screen -->
-    <string name="biz_notif_eyebrow">ENTREPRISE / ALERTES</string>
-    <string name="biz_notif_title">Notifications</string>
-    <string name="biz_notif_mark_read">Tout marquer comme lu</string>
-    <string name="biz_notif_tab_all">Tous</string>
-    <string name="biz_notif_tab_orders">Commandes</string>
-    <string name="biz_notif_tab_reviews">Avis</string>
-    <string name="biz_notif_tab_system">Système</string>
-    <string name="biz_notif_empty_title">Vous êtes à jour</string>
-    <string name="biz_notif_empty_sub">Aucune notification ne correspond à ce filtre.</string>
 
-    <!-- Business Review Search Screen -->
-    <string name="biz_review_search_eyebrow">EXPÉRIENCE CLIENT / RECHERCHE</string>
-    <string name="biz_review_search_title">Rechercher des avis</string>
-    <string name="biz_review_search_hint">Rechercher un client, une agence ou un mot-clé&#8230;</string>
-    <string name="biz_review_search_empty_title">Aucun retour correspondant</string>
-    <string name="biz_review_search_empty_sub">Essayez un autre mot-clé, nom de client ou réinitialisez le filtre d\'agence.</string>
-    <string name="biz_review_search_reset">Réinitialiser la recherche</string>
 
     <!-- Business Toasts & Dialogs -->
-    <string name="biz_dialog_sign_out_msg">Vous reviendrez à l\'écran de connexion de l\'espace professionnel de %s.</string>
-    <string name="biz_toast_auto_accept_on">Acceptation automatique des commandes activée</string>
-    <string name="biz_toast_auto_accept_off">Confirmation manuelle des commandes activée</string>
-    <string name="biz_toast_auto_flag_on">Notes faibles (&lt;3.0★) signalées automatiquement</string>
-    <string name="biz_toast_auto_flag_off">Signalement automatique désactivé</string>
-    <string name="biz_toast_notif_enabled">Notifications professionnelles activées</string>
-    <string name="biz_toast_notif_muted">Notifications professionnelles coupées</string>
-    <string name="biz_toast_settings_saved">Paramètres d\'entreprise enregistrés</string>
-    <string name="biz_toast_2fa_enabled">Authentification à deux facteurs activée</string>
-    <string name="biz_toast_2fa_disabled">Authentification à deux facteurs désactivée</string>
-    <string name="biz_toast_biometric_enabled">Verrouillage biométrique activé</string>
-    <string name="biz_toast_biometric_disabled">Verrouillage biométrique désactivé</string>
-    <string name="biz_dialog_pwd_reset_title">RÉINITIALISATION DU MOT DE PASSE</string>
-    <string name="biz_dialog_pwd_reset_subtitle">Changer le mot de passe propriétaire</string>
     <string name="biz_dialog_pwd_reset_msg">Nous enverrons un lien de vérification sécurisé à l\'e-mail enregistré de %s.</string>
     <string name="biz_toast_pwd_link_sent">Lien de réinitialisation envoyé</string>
-    <string name="biz_dialog_ticket_title">DEMANDE ENVOYÉE</string>
-    <string name="biz_dialog_ticket_subtitle">Demande de support reçue</string>
-    <string name="biz_dialog_ticket_msg">Notre bureau partenaire de Siem Reap a bien reçu votre message et vous répondra sous peu.</string>
-    <string name="biz_dialog_branch_eyebrow">AGENCE DE SIEM REAP</string>
-    <string name="biz_dialog_staff_eyebrow">MEMBRE DU PERSONNEL</string>
-    <string name="biz_dialog_ledger_title">REGISTRE FINANCIER</string>
-    <string name="biz_dialog_ledger_subtitle">Transactions récentes</string>
-    <string name="biz_dialog_ledger_msg">Dernières dépenses et règlements dans vos agences :</string>
     <string name="biz_dialog_search_eyebrow">RECHERCHE RAPIDE</string>
 
     <!-- Business Account & Edit Owner Profile -->
     <string name="biz_eyebrow_account">ENTREPRISE / COMPTE</string>
-    <string name="biz_dashboard_subtitle">Revenus, réservations et croissance</string>
-    <string name="biz_settings_subtitle">Horaires, agences et opérations</string>
-    <string name="biz_notif_subtitle">Commandes, avis et alertes système</string>
-    <string name="biz_edit_profile_title">Modifier le profil</string>
-    <string name="biz_edit_profile_subtitle">Coordonnées du propriétaire</string>
-    <string name="biz_edit_profile_owner_info">Informations propriétaire</string>
-    <string name="biz_edit_profile_owner_badge">PROFIL PROPRIÉTAIRE</string>
-    <string name="biz_edit_profile_location">Lieu / Ville</string>
-    <string name="biz_edit_profile_location_hint">ex. Siem Reap, Cambodge</string>
-    <string name="biz_edit_profile_bio">Biographie</string>
-    <string name="biz_edit_profile_bio_hint">Décrivez votre rôle et vos opérations…</string>
-    <string name="biz_menu_account_info">Informations du compte</string>
-    <string name="biz_menu_account_info_sub">Mettre à jour profil, bio &amp; photo</string>
-    <string name="biz_menu_about">À propos du portail pro</string>
-    <string name="biz_menu_about_sub">Version et informations partenaire</string>
-    <string name="biz_dialog_about_title">À PROPOS DU PORTAIL PRO</string>
-    <string name="biz_dialog_about_msg">Gérez vos réservations, équipes, versements et avis clients à travers le Cambodge.</string>
 </resources>

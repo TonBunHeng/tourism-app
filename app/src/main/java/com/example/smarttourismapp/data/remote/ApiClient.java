@@ -53,7 +53,6 @@ public final class ApiClient {
     private static volatile OkHttpClient httpClientInstance;
     private static volatile ApiService apiService;
     private static volatile TravelApi travelApi;
-    private static volatile BusinessApi businessApi;
     private static volatile Retrofit aiRetrofit;
     private static volatile AiApiService aiApiService;
     private static Context appContext;
@@ -228,7 +227,8 @@ public final class ApiClient {
                         }
 
                         String sentToken = null;
-                        if (appContext != null) {
+                        // A request may carry its own token (e.g. revoking a token that was never saved).
+                        if (appContext != null && original.header("Authorization") == null) {
                             String token = SessionManager.getInstance(appContext).getToken();
                             if (token != null && !token.isEmpty()) {
                                 sentToken = token;
@@ -284,18 +284,6 @@ public final class ApiClient {
             }
         }
         return travelApi;
-    }
-
-    /** Business Owner endpoints ({@code /api/business/*}). */
-    public static BusinessApi getBusinessApi() {
-        if (businessApi == null) {
-            synchronized (ApiClient.class) {
-                if (businessApi == null) {
-                    businessApi = getRetrofit().create(BusinessApi.class);
-                }
-            }
-        }
-        return businessApi;
     }
 
     /**

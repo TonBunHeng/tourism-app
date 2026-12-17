@@ -65,12 +65,6 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Business Screen -->
-        <activity
-            android:name=".ui.business.BusinessMainActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
         <!-- Register Screen -->
         <activity
             android:name=".ui.auth.RegisterActivity"

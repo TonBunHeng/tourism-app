@@ -17,10 +17,8 @@
     <color name="text_secondary">#94A3B8</color>
     <color name="text_disable">#64748B</color>
     <color name="text_hint">#64748B</color>
-    <color name="text_subdued">#94A3B8</color>
 
     <!-- Component Specific Colors -->
-    <color name="toggle_container_bg">#1A2538</color>
     <color name="divider_color">#334155</color>
 
     <!-- Status -->
@@ -38,7 +36,6 @@
     <color name="notif_accent_blue">#60A5FA</color>
     <color name="notif_accent_orange">#FB923C</color>
     <color name="notif_accent_gold">#FBBF24</color>
-    <color name="notif_badge_new_bg">#2563EB</color>
     <color name="notif_badge_new_text">#FFFFFF</color>
     <color name="notif_badge_count_bg">#2563EB</color>
     <color name="notif_tab_active_bg">#2563EB</color>
@@ -106,7 +103,6 @@
 
     <!-- Shared Theme-Aware Semantic Tokens -->
     <color name="app_divider">#223048</color>
-    <color name="app_divider_biz">#223048</color>
     <color name="app_border">#2B3B55</color>
     <color name="app_icon_circle_bg">#1A2B45</color>
     <color name="app_surface_subtle">#182336</color>
@@ -126,19 +122,7 @@
     <color name="app_pill_tag_bg">#1E293B</color>
 
     <!-- Business Semantic Tokens -->
-    <color name="biz_hero_bg">#16253D</color>
-    <color name="biz_hero_stroke">#253B5E</color>
-    <color name="biz_stat_bg">#182336</color>
-    <color name="biz_stat_stroke">#24334D</color>
-    <color name="biz_avatar_blue_bg">#1E3557</color>
-    <color name="biz_avatar_lavender_bg">#1E293B</color>
-    <color name="biz_chat_bubble_bg">#1E293B</color>
-    <color name="biz_chat_avatar_bg">#2B3B55</color>
-    <color name="biz_bar_normal">#284878</color>
     <color name="biz_growth_bg">#133629</color>
-    <color name="biz_growth_text">#6EE7B7</color>
-    <color name="biz_complaint_bg">#3B2B10</color>
-    <color name="biz_complaint_text">#FCD34D</color>
     <color name="biz_notif_indigo">#818CF8</color>
     <color name="biz_notif_amber">#FBBF24</color>
 

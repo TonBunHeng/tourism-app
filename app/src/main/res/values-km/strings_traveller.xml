@@ -207,12 +207,9 @@
     <!-- Common Dialog Actions -->
     <string name="common_ok">យល់ព្រម</string>
     <string name="common_done">រួចរាល់</string>
-    <string name="common_close">បិទ</string>
     <string name="common_cancel">បោះបង់</string>
     <string name="common_dismiss">បដិសេធ</string>
     <string name="common_open_settings">បើកការកំណត់</string>
-    <string name="common_open_dashboard">បើកផ្ទាំងគ្រប់គ្រង</string>
-    <string name="common_open_reviews">បើកការវាយតម្លៃ</string>
     <string name="common_send_link">ផ្ញើតំណ</string>
     <string name="common_got_it">យល់ហើយ</string>
 

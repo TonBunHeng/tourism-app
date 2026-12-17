@@ -660,8 +660,6 @@ public class TravellerChatFragment extends Fragment {
         tvInitial.setText(name.substring(0, 1).toUpperCase(Locale.getDefault()));
         if (user == null) {
             tvType.setText(R.string.chat_account_guest);
-        } else if (session.isBusinessOwner()) {
-            tvType.setText(R.string.chat_account_business);
         } else {
             tvType.setText(R.string.chat_account_tourist);
         }

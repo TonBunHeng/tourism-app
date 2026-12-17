@@ -35,8 +35,6 @@
     <dimen name="round_sm">8dp</dimen>
     <dimen name="round_md">12dp</dimen>
     <dimen name="round_lg">16dp</dimen>
-    <dimen name="round_xl">20dp</dimen>
-    <dimen name="round_xxl">24dp</dimen>
 
     <!-- Component Dimensions -->
     <dimen name="icon_xxl">64dp</dimen>
@@ -45,8 +43,6 @@
     <dimen name="nav_label_size">11sp</dimen>
 
     <dimen name="button_height">52dp</dimen>
-    <dimen name="toggle_min_width">92dp</dimen>
-    <dimen name="toggle_padding_horizontal">18dp</dimen>
     <dimen name="divider_width">200dp</dimen>
     <dimen name="divider_line_height">1dp</dimen>
     <dimen name="input_corner_radius">12dp</dimen>

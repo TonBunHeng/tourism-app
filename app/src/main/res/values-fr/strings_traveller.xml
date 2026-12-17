@@ -175,12 +175,9 @@
     <!-- Common Dialog Actions -->
     <string name="common_ok">OK</string>
     <string name="common_done">Terminé</string>
-    <string name="common_close">Fermer</string>
     <string name="common_cancel">Annuler</string>
     <string name="common_dismiss">Ignorer</string>
     <string name="common_open_settings">Ouvrir les paramètres</string>
-    <string name="common_open_dashboard">Ouvrir le tableau de bord</string>
-    <string name="common_open_reviews">Ouvrir les avis</string>
     <string name="common_send_link">Envoyer le lien</string>
     <string name="common_got_it">Compris</string>
 

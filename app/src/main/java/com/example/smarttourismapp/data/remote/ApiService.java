@@ -7,12 +7,6 @@ import com.example.smarttourismapp.data.remote.requests.UpdatePasswordRequest;
 import com.example.smarttourismapp.data.remote.requests.UpdateProfileRequest;
 import com.example.smarttourismapp.data.remote.response.ApiResponse;
 import com.example.smarttourismapp.data.remote.response.AuthData;
-import com.example.smarttourismapp.data.remote.response.BusinessBookingStatsDto;
-import com.example.smarttourismapp.data.remote.response.BusinessListData;
-import com.example.smarttourismapp.data.remote.response.BusinessPayoutsDto;
-import com.example.smarttourismapp.data.remote.response.BusinessProfileData;
-import com.example.smarttourismapp.data.remote.response.BusinessReportDto;
-import com.example.smarttourismapp.data.remote.response.BusinessTeamDto;
 import com.example.smarttourismapp.data.remote.response.CategoryDto;
 import com.example.smarttourismapp.data.remote.response.FavoriteDto;
 import com.example.smarttourismapp.data.remote.response.FavoriteToggleData;
@@ -31,6 +25,7 @@ import retrofit2.http.Body;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.Multipart;
+import retrofit2.http.Header;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Part;
@@ -45,9 +40,6 @@ public interface ApiService {
 
     @GET("travel/sync/pulse")
     Call<SyncPulseResponse> getTravelSyncPulse();
-
-    @GET("business/sync/pulse")
-    Call<SyncPulseResponse> getBusinessSyncPulse();
 
     // ==================== Authentication ====================
     @POST("travel/auth/login")
@@ -80,6 +72,10 @@ public interface ApiService {
 
     @POST("travel/auth/logout")
     Call<ApiResponse<Object>> logout();
+
+    /** Revokes a token that was never saved, e.g. a business owner signing in to the traveller app. */
+    @POST("travel/auth/logout")
+    Call<ApiResponse<Object>> logoutToken(@Header("Authorization") String bearerToken);
 
     // ==================== Places, Categories & Provinces ====================
     @GET("travel/places")
@@ -119,30 +115,4 @@ public interface ApiService {
     // ==================== Support / Contact ====================
     @POST("travel/contact")
     Call<ApiResponse<SupportTicketDto>> submitContactMessage(@Body ContactRequest request);
-
-    // ==================== Business Owner ====================
-    @GET("business/profile")
-    Call<ApiResponse<BusinessProfileData>> getBusinessProfile();
-
-    @GET("business/bookings/statistics")
-    Call<ApiResponse<BusinessBookingStatsDto>> getBusinessBookingStats();
-
-    @GET("business/reports")
-    Call<ApiResponse<BusinessReportDto>> getBusinessReports();
-
-    @GET("business/businesses")
-    Call<ApiResponse<BusinessListData>> getBusinessBusinesses();
-
-    @Multipart
-    @POST("business/businesses/{id}/images")
-    Call<ApiResponse<Object>> uploadBusinessImage(
-            @Path("id") long businessId,
-            @Part MultipartBody.Part image
-    );
-
-    @GET("business/payouts")
-    Call<ApiResponse<BusinessPayoutsDto>> getBusinessPayouts();
-
-    @GET("business/staff")
-    Call<ApiResponse<BusinessTeamDto>> getBusinessStaff();
 }
