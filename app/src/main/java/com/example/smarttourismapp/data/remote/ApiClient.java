@@ -1,5 +1,7 @@
 package com.example.smarttourismapp.data.remote;
 
+import com.example.smarttourismapp.BuildConfig;
+
 import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.Network;
@@ -33,15 +35,14 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public final class ApiClient {
 
     /**
-     * Physical device over Wi-Fi: your Mac's current LAN IP (it changes when you switch
-     * networks; check with {@code ipconfig getifaddr en0}). Leave null to use
-     * http://127.0.0.1:8000/api/ with a USB cable and {@code adb reverse tcp:8000 tcp:8000}.
-     * The emulator ignores this and always uses 10.0.2.2, its fixed alias for the host Mac,
-     * so Wi-Fi changes never break it.
+     * Physical device over Wi-Fi: the API on your computer's LAN IP. The build fills it in
+     * (BuildConfig.API_BASE_URL, see app/build.gradle): {@code api.baseUrl} from local.properties
+     * if set, otherwise the computer's current Wi-Fi IP, so after switching networks just rebuild.
+     * Empty means http://127.0.0.1:8000/api/ with a USB cable and {@code adb reverse tcp:8000 tcp:8000}.
+     * The emulator ignores this and always uses 10.0.2.2, its fixed alias for the host computer.
      * AI requests go through the same Laravel API ({@code travel/ai/*}), see {@link AiApiService}.
      */
-    private static final String CUSTOM_BASE_URL = "http://10.20.2.184:8000/api/";
-//    private static final String CUSTOM_BASE_URL = null;
+    private static final String CUSTOM_BASE_URL = BuildConfig.API_BASE_URL;
     private static final String EMULATOR_BASE_URL = "http://10.0.2.2:8000/api/";
     private static final String LOCAL_LOOPBACK_URL = "http://127.0.0.1:8000/api/";
 
