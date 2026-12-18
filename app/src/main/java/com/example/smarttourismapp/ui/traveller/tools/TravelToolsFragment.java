@@ -1,7 +1,12 @@
 package com.example.smarttourismapp.ui.traveller.tools;
 
+import android.Manifest;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.location.Location;
+import android.location.LocationManager;
+import android.os.Bundle;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.text.format.DateUtils;
@@ -14,11 +19,15 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
+import androidx.core.location.LocationManagerCompat;
+import androidx.core.os.CancellationSignal;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.remote.ApiClient;
@@ -27,6 +36,8 @@ import com.example.smarttourismapp.ui.traveller.ai.AiToolsFragment;
 import com.example.smarttourismapp.ui.traveller.base.BaseDetailFragment;
 import com.example.smarttourismapp.ui.traveller.base.TravellerNav;
 import com.example.smarttourismapp.ui.traveller.base.UiKit;
+import com.example.smarttourismapp.ui.traveller.discover.EventDetailFragment;
+import com.example.smarttourismapp.ui.traveller.discover.PlaceLinks;
 import com.example.smarttourismapp.utils.Json;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.google.android.material.button.MaterialButton;
@@ -46,9 +57,13 @@ import java.util.regex.Pattern;
 import retrofit2.Call;
 
 /**
- * Travel utilities on one page: links into the AI tools ({@link AiToolsFragment}), weather
- * ({@code travel/weather}), exchange rate ({@code travel/currency}), transport options
- * ({@code travel/transport}) and festivals from the AI events index ({@code travel/ai/events}).
+ * Travel utilities. The main page lists the eight travel tools - For you, itinerary, search,
+ * summary ({@link AiToolsFragment}), exchange rate, getting around, festivals & events and
+ * weather - and shows the weather card inline; each listed travel tool opens this fragment again
+ * with one section ({@link #newInstance(String)}).
+ * Sources: picks ({@code travel/ai/for-you}), weather ({@code travel/weather}, by province or by
+ * the device's location), exchange rate ({@code travel/currency}), transport options
+ * ({@code travel/transport}) and dated events from the calendar ({@code travel/ai/events}).
  * {@code travel/settings} only raises a notice when maintenance mode is on.
  * Every card loads on its own, so one failing source never blanks the page, and failures show a
  * plain message with a retry instead of the server's error text.
@@ -57,12 +72,52 @@ public class TravelToolsFragment extends BaseDetailFragment {
 
     private static final Pattern DAY_N = Pattern.compile("(?i)day\\s*(\\d+)");
 
+    private static final String ARG_SECTION = "section";
+    /** The full page: the tools list and the weather card. */
+    public static final String SECTION_ALL = "all";
+    public static final String SECTION_CURRENCY = "currency";
+    public static final String SECTION_TRANSPORT = "transport";
+    public static final String SECTION_EVENTS = "events";
+    public static final String SECTION_FOR_YOU = "for_you";
+    public static final String SECTION_WEATHER = "weather";
+    private static final int EVENTS_PAGE_SIZE = 10;
+
     private LinearLayout notices;
     private EditText weatherProvince;
     private EditText transportFrom;
     private EditText transportTo;
     private EditText transportTravelers;
     private EditText eventsProvince;
+    /** Where the weather result goes; the location lookup fills it too. */
+    private LinearLayout weatherResult;
+    private int weatherDays = 3;
+    @Nullable
+    private CancellationSignal locating;
+
+    private final ActivityResultLauncher<String[]> locationPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), granted -> {
+                if (hasLocationPermission()) {
+                    weatherHere();
+                } else if (weatherResult != null) {
+                    showWeatherNotice(R.string.ix_tools_location_denied);
+                }
+            });
+
+    /** Opens one tool from the list on a screen of its own. */
+    @NonNull
+    public static TravelToolsFragment newInstance(@NonNull String section) {
+        Bundle args = new Bundle();
+        args.putString(ARG_SECTION, section);
+        TravelToolsFragment f = new TravelToolsFragment();
+        f.setArguments(args);
+        return f;
+    }
+
+    @NonNull
+    private String section() {
+        String s = getArguments() == null ? null : getArguments().getString(ARG_SECTION);
+        return s == null ? SECTION_ALL : s;
+    }
 
     /** Draws a successful payload into its card. */
     private interface Renderer {
@@ -72,7 +127,14 @@ public class TravelToolsFragment extends BaseDetailFragment {
     @NonNull
     @Override
     protected String screenTitle() {
-        return getString(R.string.ix_tools_title);
+        switch (section()) {
+            case SECTION_CURRENCY: return getString(R.string.ix_tools_currency);
+            case SECTION_TRANSPORT: return getString(R.string.ix_tools_transport);
+            case SECTION_EVENTS: return getString(R.string.ix_tools_events);
+            case SECTION_FOR_YOU: return getString(R.string.ix_ai_tool_recommend);
+            case SECTION_WEATHER: return getString(R.string.ix_tools_weather);
+            default: return getString(R.string.ix_tools_title);
+        }
     }
 
     @Override
@@ -85,29 +147,56 @@ public class TravelToolsFragment extends BaseDetailFragment {
         notices.setOrientation(LinearLayout.VERTICAL);
         content.addView(notices);
 
-        buildAiTools(c, false);
-        buildWeather(c);
-        buildCurrency(c);
-        buildTransport(c);
-        buildEvents(c);
+        switch (section()) {
+            case SECTION_CURRENCY:
+                buildCurrency(c);
+                break;
+            case SECTION_TRANSPORT:
+                buildTransport(c);
+                break;
+            case SECTION_EVENTS:
+                buildEvents(c);
+                break;
+            case SECTION_FOR_YOU:
+                buildForYou(c);
+                break;
+            case SECTION_WEATHER:
+                buildWeather(c, false, 5);
+                break;
+            default:
+                buildAiTools(c, false);
+                buildWeather(c, true, 3);
+                break;
+        }
 
         loadMaintenanceNotice();
     }
 
     // ------------------------------------------------------------------ sections
 
-    /** The AI tools, each opening on its own screen. */
+    /** The AI and travel tools, each opening on its own screen. */
     private void buildAiTools(Context c, boolean spaced) {
         content.addView(UiKit.groupLabel(c, getString(R.string.ix_ai_tools_title), spaced));
         LinearLayout card = UiKit.groupCard(c);
-        addAiRow(card, AiToolsFragment.TOOL_RECOMMEND, R.drawable.ic_ai_sparkle,
-                R.string.ix_ai_tool_recommend, R.string.ix_ai_desc_recommend, true);
+        LinearLayout forYou = UiKit.iconRow(c, R.drawable.ic_ai_sparkle, getString(R.string.ix_ai_tool_recommend),
+                getString(R.string.ix_tools_desc_for_you), false);
+        forYou.addView(UiKit.chevron(c));
+        UiKit.makeTappable(forYou, v -> TravellerNav.push(this, newInstance(SECTION_FOR_YOU)));
+        card.addView(forYou);
         addAiRow(card, AiToolsFragment.TOOL_ITINERARY, R.drawable.ic_calendar,
                 R.string.ix_ai_tool_itinerary, R.string.ix_ai_desc_itinerary, false);
         addAiRow(card, AiToolsFragment.TOOL_SEARCH, R.drawable.ic_search,
                 R.string.ix_ai_tool_search, R.string.ix_ai_desc_search, false);
         addAiRow(card, AiToolsFragment.TOOL_SUMMARY, R.drawable.ic_document,
                 R.string.ix_ai_tool_summary, R.string.ix_ai_desc_summary, false);
+        addSectionRow(card, SECTION_CURRENCY, R.drawable.ic_biz_wallet,
+                R.string.ix_tools_currency, R.string.ix_tools_desc_currency);
+        addSectionRow(card, SECTION_TRANSPORT, R.drawable.ic_mode_bus,
+                R.string.ix_tools_transport, R.string.ix_tools_desc_transport);
+        addSectionRow(card, SECTION_EVENTS, R.drawable.ic_nav_events,
+                R.string.ix_tools_events, R.string.ix_tools_desc_events);
+        addSectionRow(card, SECTION_WEATHER, R.drawable.ic_profile_sun,
+                R.string.ix_tools_weather, R.string.ix_tools_desc_weather);
         content.addView(card);
     }
 
@@ -123,30 +212,176 @@ public class TravelToolsFragment extends BaseDetailFragment {
         card.addView(row);
     }
 
-    private void buildWeather(Context c) {
-        content.addView(UiKit.groupLabel(c, getString(R.string.ix_tools_weather), true));
+    private void addSectionRow(LinearLayout card, String section, @DrawableRes int icon, @StringRes int title,
+                               @StringRes int hint) {
+        Context c = card.getContext();
+        card.addView(UiKit.groupDivider(c));
+        LinearLayout row = UiKit.iconRow(c, icon, getString(title), getString(hint), false);
+        row.addView(UiKit.chevron(c));
+        UiKit.makeTappable(row, v -> TravellerNav.push(this, newInstance(section)));
+        card.addView(row);
+    }
+
+    /**
+     * Province search plus "use my location", which sends the device's coordinates; the server
+     * answers with the nearest province's live reading.
+     */
+    private void buildWeather(Context c, boolean labelled, int days) {
+        if (labelled) {
+            content.addView(UiKit.groupLabel(c, getString(R.string.ix_tools_weather), true));
+        }
+        weatherDays = days;
         LinearLayout card = paddedCard(c);
         weatherProvince = UiKit.input(c, getString(R.string.ix_ai_province_hint),
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         weatherProvince.setText(getString(R.string.ix_default_city));
-        LinearLayout result = holder(c, 16);
+        weatherResult = holder(c, 16);
         Runnable check = () -> {
             String province = text(weatherProvince);
             if (province.isEmpty()) {
                 weatherProvince.setError(getString(R.string.parity_error_required));
                 return;
             }
-            fetch(result, ApiClient.getTravelApi().getWeather(province, 3), this::renderWeather,
+            cancelLocating();
+            fetch(weatherResult, ApiClient.getTravelApi().getWeather(province, weatherDays), this::renderWeather,
                     R.string.ix_tools_unavailable);
         };
         card.addView(searchRow(c, weatherProvince, check));
-        card.addView(result);
+        TextView here = retryLink(c);
+        here.setText(R.string.ix_tools_use_location);
+        here.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_location_pin, 0, 0, 0);
+        here.setCompoundDrawablePadding(UiKit.dp(c, 6));
+        androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(here,
+                ColorStateList.valueOf(ContextCompat.getColor(c, R.color.app_dialog_accent)));
+        here.setOnClickListener(v -> {
+            KeyboardUtils.hideKeyboard(v);
+            if (hasLocationPermission()) {
+                weatherHere();
+            } else {
+                locationPermission.launch(new String[]{
+                        Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION});
+            }
+        });
+        card.addView(here);
+        card.addView(weatherResult);
         content.addView(card);
         check.run();
     }
 
+    private boolean hasLocationPermission() {
+        Context c = getContext();
+        return c != null && (ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED
+                || ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED);
+    }
+
+    /** A fresh network/GPS fix (a recent last-known fix if none comes), then that place's weather. */
+    @SuppressWarnings("MissingPermission")
+    private void weatherHere() {
+        Context c = getContext();
+        if (c == null || weatherResult == null) {
+            return;
+        }
+        LocationManager lm = (LocationManager) c.getSystemService(Context.LOCATION_SERVICE);
+        if (lm == null || !LocationManagerCompat.isLocationEnabled(lm)) {
+            showWeatherNotice(R.string.ix_tools_location_off);
+            return;
+        }
+        cancelLocating();
+        weatherResult.removeAllViews();
+        weatherResult.addView(UiKit.caption(c, getString(R.string.ix_tools_locating)));
+        String provider = lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+                ? LocationManager.NETWORK_PROVIDER : LocationManager.GPS_PROVIDER;
+        CancellationSignal signal = new CancellationSignal();
+        locating = signal;
+        try {
+            LocationManagerCompat.getCurrentLocation(lm, provider, signal, ContextCompat.getMainExecutor(c), fix -> {
+                if (signal.isCanceled() || !isAdded()) {
+                    return;
+                }
+                locating = null;
+                Location use = fix != null ? fix : lastKnown(lm);
+                if (use == null) {
+                    showWeatherNotice(R.string.ix_tools_location_failed);
+                    return;
+                }
+                fetch(weatherResult, ApiClient.getTravelApi().getWeatherAt(use.getLatitude(), use.getLongitude(),
+                        weatherDays), this::renderWeather, R.string.ix_tools_unavailable);
+            });
+        } catch (SecurityException | IllegalArgumentException e) {
+            locating = null;
+            showWeatherNotice(R.string.ix_tools_location_failed);
+        }
+    }
+
+    @Nullable
+    @SuppressWarnings("MissingPermission")
+    private static Location lastKnown(LocationManager lm) {
+        Location best = null;
+        for (String p : lm.getProviders(true)) {
+            try {
+                Location l = lm.getLastKnownLocation(p);
+                if (l != null && (best == null || l.getTime() > best.getTime())) {
+                    best = l;
+                }
+            } catch (SecurityException | IllegalArgumentException ignored) {
+                // provider not allowed with the granted permission
+            }
+        }
+        // An hour-old fix still names the right province; older ones may not.
+        return best != null && System.currentTimeMillis() - best.getTime() < DateUtils.HOUR_IN_MILLIS ? best : null;
+    }
+
+    private void cancelLocating() {
+        if (locating != null) {
+            locating.cancel();
+            locating = null;
+        }
+    }
+
+    private void showWeatherNotice(@StringRes int message) {
+        if (weatherResult == null || !isAdded()) {
+            return;
+        }
+        weatherResult.removeAllViews();
+        weatherResult.addView(notice(requireContext(), R.drawable.ic_msg_info, getString(message), false));
+    }
+
+    @Override
+    public void onDestroyView() {
+        cancelLocating();
+        super.onDestroyView();
+    }
+
+    /** Picks for the traveller, why each was picked, and what is coming up. */
+    private void buildForYou(Context c) {
+        LinearLayout card = paddedCard(c);
+        EditText province = UiKit.input(c, getString(R.string.ix_tools_any_province),
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        LinearLayout result = holder(c, 14);
+        Runnable check = () -> {
+            Map<String, String> q = new HashMap<>();
+            String p = text(province);
+            if (!p.isEmpty()) {
+                q.put("province", p);
+            }
+            q.put("limit", "12");
+            fetch(result, ApiClient.getTravelApi().getForYou(q), this::renderForYou, R.string.ix_tools_unavailable);
+        };
+        card.addView(searchRow(c, province, check));
+        card.addView(result);
+        content.addView(card);
+        // Custom picks by interest, style and trip length stay one tap away.
+        TextView custom = retryLink(c);
+        custom.setText(R.string.ix_tools_custom_picks);
+        custom.setOnClickListener(v -> TravellerNav.push(this,
+                AiToolsFragment.newInstance(AiToolsFragment.TOOL_RECOMMEND)));
+        content.addView(custom);
+        check.run();
+    }
+
     private void buildCurrency(Context c) {
-        content.addView(UiKit.groupLabel(c, getString(R.string.ix_tools_currency), true));
         LinearLayout card = paddedCard(c);
         LinearLayout result = holder(c, 0);
         card.addView(result);
@@ -161,7 +396,6 @@ public class TravelToolsFragment extends BaseDetailFragment {
     }
 
     private void buildTransport(Context c) {
-        content.addView(UiKit.groupLabel(c, getString(R.string.ix_tools_transport), true));
         LinearLayout card = paddedCard(c);
         int type = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS;
         transportFrom = UiKit.input(c, getString(R.string.ix_tools_from), type);
@@ -213,7 +447,6 @@ public class TravelToolsFragment extends BaseDetailFragment {
     }
 
     private void buildEvents(Context c) {
-        content.addView(UiKit.groupLabel(c, getString(R.string.ix_tools_events), true));
         LinearLayout card = paddedCard(c);
         TextView hint = UiKit.caption(c, getString(R.string.ix_tools_events_hint));
         ((LinearLayout.LayoutParams) hint.getLayoutParams()).bottomMargin = UiKit.dp(c, 10);
@@ -221,7 +454,7 @@ public class TravelToolsFragment extends BaseDetailFragment {
         eventsProvince = UiKit.input(c, getString(R.string.ix_ai_province_hint),
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         LinearLayout result = holder(c, 14);
-        Runnable check = () -> fetch(result, ApiClient.getTravelApi().getAiEvents(eventsQuery()),
+        Runnable check = () -> fetch(result, ApiClient.getTravelApi().getAiEvents(eventsQuery(1)),
                 this::renderEvents, R.string.ix_tools_events_unavailable);
         card.addView(searchRow(c, eventsProvince, check));
         card.addView(result);
@@ -229,12 +462,14 @@ public class TravelToolsFragment extends BaseDetailFragment {
         check.run();
     }
 
-    private Map<String, String> eventsQuery() {
+    private Map<String, String> eventsQuery(int page) {
         Map<String, String> q = new HashMap<>();
         String province = text(eventsProvince);
         if (!province.isEmpty()) {
             q.put("province", province);
         }
+        q.put("limit", String.valueOf(EVENTS_PAGE_SIZE));
+        q.put("page", String.valueOf(page));
         return q;
     }
 
@@ -330,6 +565,17 @@ public class TravelToolsFragment extends BaseDetailFragment {
             holder.addView(row);
         }
 
+        if ("coordinates".equals(Json.str(w, "located_by")) && Json.has(w, "distance_to_province_km")) {
+            TextView near = UiKit.caption(c, getString(R.string.ix_tools_nearest_province, province,
+                    (int) Math.round(Json.num(w, "distance_to_province_km"))));
+            ((LinearLayout.LayoutParams) near.getLayoutParams()).topMargin = UiKit.dp(c, 12);
+            holder.addView(near);
+        }
+        if (Json.bool(w, "stale")) {
+            View box = notice(c, R.drawable.ic_msg_warning, getString(R.string.ix_tools_weather_stale), true);
+            ((LinearLayout.LayoutParams) box.getLayoutParams()).topMargin = UiKit.dp(c, 12);
+            holder.addView(box);
+        }
         String source = Json.str(w, "source");
         if (!source.isEmpty()) {
             TextView f = UiKit.caption(c, source);
@@ -444,6 +690,11 @@ public class TravelToolsFragment extends BaseDetailFragment {
         row.addView(texts, xlp);
         holder.addView(row);
 
+        if (Json.bool(r, "stale")) {
+            View box = notice(c, R.drawable.ic_msg_warning, getString(R.string.ix_tools_rate_stale), true);
+            ((LinearLayout.LayoutParams) box.getLayoutParams()).topMargin = UiKit.dp(c, 12);
+            holder.addView(box);
+        }
         StringBuilder footer = new StringBuilder(Json.str(r, "source"));
         String updated = formatTimestamp(c, Json.str(r, "last_updated"));
         if (!updated.isEmpty()) {
@@ -563,6 +814,11 @@ public class TravelToolsFragment extends BaseDetailFragment {
         return out.toString();
     }
 
+    /**
+     * Calendar events ({@code title, start_date, end_date, location, province, status}) with
+     * the page's {@code meta} for "show more"; festival-guide items ({@code name, typical_period})
+     * are read too. Dated events open their detail screen.
+     */
     private void renderEvents(@NonNull LinearLayout holder, @NonNull JsonElement data) {
         Context c = holder.getContext();
         List<JsonObject> events = Json.list(data, "events", "data", "items");
@@ -570,7 +826,7 @@ public class TravelToolsFragment extends BaseDetailFragment {
             holder.addView(UiKit.body(c, getString(R.string.ix_tools_events_empty)));
             return;
         }
-        boolean khmer = "km".equals(getResources().getConfiguration().locale.getLanguage());
+        boolean khmer = isKhmer();
         for (int i = 0; i < events.size(); i++) {
             JsonObject e = events.get(i);
             if (i > 0) {
@@ -587,20 +843,36 @@ public class TravelToolsFragment extends BaseDetailFragment {
             row.addView(UiKit.iconCircle(c, R.drawable.ic_calendar, 36, false));
             LinearLayout texts = new LinearLayout(c);
             texts.setOrientation(LinearLayout.VERTICAL);
-            String name = khmer ? Json.str(e, "name_km", "name", "title") : Json.str(e, "name", "title", "name_km");
+            String name = khmer ? Json.str(e, "name_km", "title", "name") : Json.str(e, "title", "name", "name_km");
             texts.addView(UiKit.text(c, name, 14f, R.color.traveller_text_dark, true));
-            StringBuilder meta = new StringBuilder(Json.str(e, "typical_period", "date", "month"));
-            String where = Json.str(e, "location", "province");
-            if (!where.isEmpty()) {
-                if (meta.length() > 0) {
-                    meta.append(" · ");
-                }
-                meta.append(where);
+            String when = dateRange(Json.str(e, "start_date"), Json.str(e, "end_date"));
+            boolean dated = !when.isEmpty();
+            if (!dated) {
+                when = Json.str(e, "typical_period", "date", "month");
             }
-            if (meta.length() > 0) {
+            String meta = joinNonEmpty(" · ", when, Json.str(e, "location", "province"));
+            if (!meta.isEmpty()) {
                 TextView m = UiKit.text(c, meta, 12f, R.color.traveller_navy, true);
                 m.setPadding(0, UiKit.dp(c, 3), 0, 0);
                 texts.addView(m);
+            }
+            LinearLayout pills = UiKit.pillRow(c);
+            String status = Json.str(e, "status");
+            if (!status.isEmpty()) {
+                UiKit.addPill(pills, "Ongoing".equalsIgnoreCase(status) ? getString(R.string.ix_tools_event_ongoing)
+                        : getString(R.string.ix_tools_event_upcoming),
+                        "Ongoing".equalsIgnoreCase(status) ? UiKit.Tone.SUCCESS : UiKit.Tone.INFO);
+            }
+            if (!dated) {
+                UiKit.addPill(pills, getString(R.string.ix_tools_event_typical), UiKit.Tone.WARNING);
+            }
+            String price = Json.str(e, "price");
+            if (!price.isEmpty()) {
+                UiKit.addPill(pills, price, UiKit.Tone.NEUTRAL);
+            }
+            if (pills.getChildCount() > 0) {
+                ((LinearLayout.LayoutParams) pills.getLayoutParams()).topMargin = UiKit.dp(c, 6);
+                texts.addView(pills);
             }
             String description = Json.str(e, "description", "summary");
             if (!description.isEmpty()) {
@@ -614,7 +886,100 @@ public class TravelToolsFragment extends BaseDetailFragment {
             LinearLayout.LayoutParams xlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             xlp.setMarginStart(UiKit.dp(c, 14));
             row.addView(texts, xlp);
+            long id = dated ? Json.id(e, "id") : 0;
+            if (id > 0) {
+                UiKit.makeTappable(row, v -> TravellerNav.push(this, EventDetailFragment.newInstance(id)));
+            }
             holder.addView(row);
+        }
+
+        // Paging: "meta" sits beside "data" in the response body.
+        JsonObject meta = lastBody == null ? null : Json.obj(lastBody, "meta");
+        int page = Json.integer(meta, "current_page");
+        if (page > 0 && page < Json.integer(meta, "last_page")) {
+            TextView more = retryLink(c);
+            more.setText(R.string.ix_tools_show_more);
+            holder.addView(more);
+            more.setOnClickListener(v -> {
+                holder.removeView(more);
+                LinearLayout next = holder(c, 12);
+                holder.addView(next);
+                fetch(next, ApiClient.getTravelApi().getAiEvents(eventsQuery(page + 1)), this::renderEvents,
+                        R.string.ix_tools_events_unavailable);
+            });
+        }
+    }
+
+    /** Picks with their reasons, a note when they are not personal yet, and upcoming events. */
+    private void renderForYou(@NonNull LinearLayout holder, @NonNull JsonElement data) {
+        Context c = holder.getContext();
+        JsonObject f = Json.obj(data);
+        List<JsonObject> items = Json.list(f == null ? null : f.get("items"));
+        if (f != null && !Json.bool(f, "personalized")) {
+            holder.addView(notice(c, R.drawable.ic_msg_info, getString(R.string.ix_tools_for_you_popular), false));
+        }
+        if (items.isEmpty()) {
+            holder.addView(UiKit.body(c, getString(R.string.ix_tools_for_you_empty)));
+            return;
+        }
+        boolean khmer = isKhmer();
+        for (JsonObject item : items) {
+            JsonObject place = Json.obj(item, "place");
+            if (place == null) {
+                continue;
+            }
+            holder.addView(PlaceLinks.row(this, place));
+            StringBuilder why = new StringBuilder();
+            for (JsonObject reason : Json.list(item.get("reasons"))) {
+                String text = khmer ? Json.str(reason, "text_km", "text") : Json.str(reason, "text", "text_km");
+                if (!text.isEmpty()) {
+                    if (why.length() > 0) {
+                        why.append(" · ");
+                    }
+                    why.append(text);
+                }
+            }
+            if (why.length() > 0) {
+                TextView w = UiKit.text(c, why, 12f, R.color.traveller_navy, false);
+                w.setPadding(UiKit.dp(c, 8), UiKit.dp(c, 4), UiKit.dp(c, 8), 0);
+                holder.addView(w);
+            }
+        }
+        List<JsonObject> events = Json.list(f.get("events"));
+        if (!events.isEmpty()) {
+            TextView label = UiKit.text(c, getString(R.string.ix_tools_coming_up), 13f, R.color.traveller_text_dark, true);
+            label.setPadding(0, UiKit.dp(c, 18), 0, UiKit.dp(c, 4));
+            holder.addView(label);
+            for (JsonObject e : events) {
+                String meta = joinNonEmpty(" · ", dateRange(Json.str(e, "start_date"), Json.str(e, "end_date")),
+                        Json.str(e, "province", "location"));
+                LinearLayout row = UiKit.iconRow(c, R.drawable.ic_calendar, Json.str(e, "title", "name"), meta, false);
+                long id = Json.id(e, "id");
+                if (id > 0) {
+                    row.addView(UiKit.chevron(c));
+                    UiKit.makeTappable(row, v -> TravellerNav.push(this, EventDetailFragment.newInstance(id)));
+                }
+                holder.addView(row);
+            }
+        }
+    }
+
+    /** "2027-04-13", "2027-04-16" → "13 Apr – 16 Apr 2027" in the app's language; "" if unreadable. */
+    private static String dateRange(String start, String end) {
+        SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        try {
+            Date a = start == null || start.isEmpty() ? null : iso.parse(start);
+            if (a == null) {
+                return "";
+            }
+            SimpleDateFormat full = new SimpleDateFormat("d MMM yyyy", Locale.getDefault());
+            Date b = end == null || end.isEmpty() ? null : iso.parse(end);
+            if (b == null || b.equals(a)) {
+                return full.format(a);
+            }
+            return new SimpleDateFormat("d MMM", Locale.getDefault()).format(a) + " – " + full.format(b);
+        } catch (ParseException | IllegalArgumentException e) {
+            return "";
         }
     }
 
@@ -642,7 +1007,14 @@ public class TravelToolsFragment extends BaseDetailFragment {
 
     // ------------------------------------------------------------------ loading
 
-    /** Loads one endpoint into {@code holder}: loading line, then the renderer or a friendly error. */
+    /** The response body being rendered, for renderers that need more than {@code data} (paging). */
+    @Nullable
+    private JsonObject lastBody;
+
+    /**
+     * Loads one endpoint into {@code holder}: loading line, then the renderer, or the message for
+     * the API's error code (see {@link ToolErrors}) with a retry when retrying can help.
+     */
     private void fetch(LinearLayout holder, Call<JsonObject> call, Renderer renderer, @StringRes int errorText) {
         Context c = requireContext();
         holder.removeAllViews();
@@ -656,7 +1028,9 @@ public class TravelToolsFragment extends BaseDetailFragment {
                     holder.addView(UiKit.body(c, getString(R.string.ix_ai_no_result)));
                     return;
                 }
+                lastBody = body;
                 renderer.render(holder, data);
+                lastBody = null;
                 if (holder.getChildCount() == 0) {
                     holder.addView(UiKit.body(c, getString(R.string.ix_ai_no_result)));
                 }
@@ -664,12 +1038,19 @@ public class TravelToolsFragment extends BaseDetailFragment {
 
             @Override
             public void onError(@NonNull String message) {
-                // The server's text can be a raw connection error; show a plain message instead.
+                onError(message, null);
+            }
+
+            @Override
+            public void onError(@NonNull String message, @Nullable String code) {
+                // The server's text can be a raw connection error; show the code's plain message instead.
                 holder.removeAllViews();
-                holder.addView(UiKit.body(c, getString(errorText)));
-                TextView retry = retryLink(c);
-                retry.setOnClickListener(v -> fetch(holder, call.clone(), renderer, errorText));
-                holder.addView(retry);
+                holder.addView(UiKit.body(c, getString(ToolErrors.message(code, errorText))));
+                if (ToolErrors.retryable(code)) {
+                    TextView retry = retryLink(c);
+                    retry.setOnClickListener(v -> fetch(holder, call.clone(), renderer, errorText));
+                    holder.addView(retry);
+                }
             }
         });
     }

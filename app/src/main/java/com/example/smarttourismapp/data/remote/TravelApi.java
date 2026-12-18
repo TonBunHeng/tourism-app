@@ -258,20 +258,33 @@ public interface TravelApi {
     @POST("travel/deletion-requests")
     Call<JsonObject> createDeletionRequest(@Body JsonObject body);
 
-    // Utilities (public). Shapes come from the AI service or Laravel's fallback, so they vary.
+    // Travel tools (public). Shapes and error codes: docs/ai-travel-services.md in the web repo.
     @GET("travel/settings")
     Call<JsonObject> getPublicSettings();
 
     @GET("travel/weather")
     Call<JsonObject> getWeather(@Query("province") String province, @Query("days") int days);
 
+    /** Weather for coordinates inside Cambodia: the nearest province's live reading. */
+    @GET("travel/weather")
+    Call<JsonObject> getWeatherAt(@Query("lat") double lat, @Query("lon") double lon, @Query("days") int days);
+
     @GET("travel/currency")
     Call<JsonObject> getCurrencyRate();
+
+    /**
+     * Places picked for the traveller (from saved places, trips, interests and AI chats when
+     * signed in; the most popular places otherwise), each with reasons, plus upcoming events.
+     * Query: province, limit.
+     */
+    @GET("travel/ai/for-you")
+    Call<JsonObject> getForYou(@QueryMap Map<String, String> query);
 
     @GET("travel/transport")
     Call<JsonObject> getTransport(@Query("origin") String origin, @Query("destination") String destination,
                                   @Query("travelers") int travelers);
 
+    /** Upcoming events from the calendar. Query: province, month (1-12 or name), query, limit, page. */
     @GET("travel/ai/events")
     Call<JsonObject> getAiEvents(@QueryMap Map<String, String> query);
 

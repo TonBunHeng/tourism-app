@@ -30,7 +30,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Renders AI chat answers like the live web chat's MarkdownRenderer (angkorvers.vercel.app):
+ * Renders AI chat answers like the web chat's MarkdownRenderer:
  * headings, dot bullets, "1." lists, quotes, rules, tables, dark code blocks, bold, italic,
  * strikethrough, purple inline code and underlined links.
  * The message text itself stays raw Markdown, so copy and history are unchanged.

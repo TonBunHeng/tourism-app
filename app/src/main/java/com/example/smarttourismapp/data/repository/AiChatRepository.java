@@ -117,6 +117,7 @@ public final class AiChatRepository {
         private final AiItineraryData itinerary;
         private final List<String> suggestions;
         private final List<AiSource> sources;
+        private final JsonArray tools;
 
         private AiReply(
                 boolean success,
@@ -126,7 +127,8 @@ public final class AiChatRepository {
                 @Nullable List<AiPlaceSuggestion> places,
                 @Nullable AiItineraryData itinerary,
                 @Nullable List<String> suggestions,
-                @Nullable List<AiSource> sources
+                @Nullable List<AiSource> sources,
+                @Nullable JsonArray tools
         ) {
             this.success = success;
             this.networkError = networkError;
@@ -136,6 +138,7 @@ public final class AiChatRepository {
             this.itinerary = itinerary;
             this.suggestions = suggestions != null ? suggestions : Collections.emptyList();
             this.sources = sources != null ? sources : Collections.emptyList();
+            this.tools = tools != null ? tools : new JsonArray();
         }
 
         static AiReply success(@NonNull AiChatResponseData data) {
@@ -147,12 +150,13 @@ public final class AiChatRepository {
                     data.getPlaceSuggestions(),
                     data.getItinerary(),
                     data.getSuggestions(),
-                    data.getSources()
+                    data.getSources(),
+                    data.getTools()
             );
         }
 
         static AiReply failure(boolean networkError) {
-            return new AiReply(false, networkError, "", null, null, null, null, null);
+            return new AiReply(false, networkError, "", null, null, null, null, null, null);
         }
 
         public boolean isSuccess() {
@@ -188,6 +192,12 @@ public final class AiChatRepository {
 
         public List<AiSource> getSources() {
             return sources;
+        }
+
+        /** The reply's travel tool results (weather, exchange rate, transport, events, ...). */
+        @NonNull
+        public JsonArray getTools() {
+            return tools;
         }
     }
 

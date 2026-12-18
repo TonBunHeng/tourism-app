@@ -385,6 +385,8 @@ public final class AiChatHistoryStore {
                     return ChatMessage.aiText(text, time, sources);
                 case ChatMessage.TYPE_AI_ITINERARY:
                     return ChatMessage.aiItinerary(badge, title, duration, text, time);
+                case ChatMessage.TYPE_AI_TOOL:
+                    return ChatMessage.aiTool(badge, title, duration, text, time);
                 case ChatMessage.TYPE_AI_PLACES:
                     return placeSuggestions == null || placeSuggestions.isEmpty()
                             ? null : ChatMessage.aiPlaces(new ArrayList<>(placeSuggestions));

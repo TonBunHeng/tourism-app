@@ -15,6 +15,11 @@ public class ChatMessage {
     public static final int TYPE_AI_ITINERARY = 4;
     /** Horizontal row of destination cards attached to an AI reply. */
     public static final int TYPE_AI_PLACES = 5;
+    /**
+     * A travel tool result (weather, exchange rate, transport, events) or an "unavailable" notice,
+     * drawn with the itinerary card layout. Unlike the itinerary, it is not sent back as history.
+     */
+    public static final int TYPE_AI_TOOL = 6;
 
     private final int type;
     private final String message;
@@ -87,6 +92,16 @@ public class ChatMessage {
             String timestamp
     ) {
         return new ChatMessage(TYPE_AI_ITINERARY, body, timestamp, badge, title, duration, null, null, null);
+    }
+
+    /**
+     * @param badge   the tool's name
+     * @param title   the headline value ("Siem Reap · 27°C Overcast")
+     * @param pill    live / last reading / typical fares
+     * @param body    detail lines
+     */
+    public static ChatMessage aiTool(String badge, String title, String pill, String body, String timestamp) {
+        return new ChatMessage(TYPE_AI_TOOL, body, timestamp, badge, title, pill, null, null, null);
     }
 
     public int getType() {

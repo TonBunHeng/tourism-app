@@ -201,7 +201,7 @@
     <color name="aichat_sparkle">#F59E0B</color>
     <color name="aichat_link">#2563EB</color>
     <color name="aichat_code_bg">#F4F4F5</color>
-    <!-- AI chat (live angkorvers.vercel.app): slate / navy accents used inside AI replies -->
+    <!-- AI chat: slate / navy accents used inside AI replies -->
     <color name="aichat_slate_border">#E2E8F0</color>
     <color name="aichat_slate_divider">#F1F5F9</color>
     <color name="aichat_slate_tile">#F1F5F9</color>

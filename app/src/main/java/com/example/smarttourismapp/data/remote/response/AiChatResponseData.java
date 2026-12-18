@@ -1,5 +1,6 @@
 package com.example.smarttourismapp.data.remote.response;
 
+import com.google.gson.JsonArray;
 import com.google.gson.annotations.SerializedName;
 
 import java.util.Collections;
@@ -36,6 +37,17 @@ public class AiChatResponseData {
     /** Structured day-by-day plan, present for itinerary requests. */
     @SerializedName("itinerary")
     private AiItineraryData itinerary;
+
+    /**
+     * Every travel tool the assistant used for this reply: {tool, status (ok|empty|unavailable|
+     * error), data, source, is_live, error?}. Rendered as cards by ChatToolCards.
+     */
+    @SerializedName("tools")
+    private JsonArray tools;
+
+    public JsonArray getTools() {
+        return tools != null ? tools : new JsonArray();
+    }
 
     public String getBestReplyText() {
         if (reply != null && !reply.trim().isEmpty()) {

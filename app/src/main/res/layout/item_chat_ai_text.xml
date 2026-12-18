@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Assistant message, styled like the live web chat (angkorvers.vercel.app): name + Online badge,
+<!-- Assistant message, styled like the web chat: name + Online badge,
      a white bubble (rounded-2xl, sharp top-left) at most 85% wide holding the answer, the
      "AI Tourism Source" cards and the follow-up topics, then copy / regenerate / thumbs. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"

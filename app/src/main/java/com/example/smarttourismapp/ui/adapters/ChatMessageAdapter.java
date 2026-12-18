@@ -95,6 +95,7 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
                         inflater.inflate(R.layout.item_chat_user_text, parent, false)
                 );
             case ChatMessage.TYPE_AI_ITINERARY:
+            case ChatMessage.TYPE_AI_TOOL:
                 return new AiItineraryViewHolder(
                         inflater.inflate(R.layout.item_chat_ai_itinerary, parent, false)
                 );
@@ -813,7 +814,12 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             tvRouteBadge.setText(item.getBadge());
             tvCardTitle.setText(item.getTitle());
             tvDurationBadge.setText(item.getDuration());
+            // Tool cards may have no pill or no detail lines.
+            boolean hasPill = item.getDuration() != null && !item.getDuration().isEmpty();
+            tvDurationBadge.setVisibility(hasPill ? View.VISIBLE : View.GONE);
             tvCardBody.setText(item.getMessage());
+            boolean hasBody = item.getMessage() != null && !item.getMessage().isEmpty();
+            tvCardBody.setVisibility(hasBody ? View.VISIBLE : View.GONE);
         }
     }
 

@@ -18,7 +18,7 @@ Business owners manage their businesses on the website only (the Business Hub). 
 | Trips | Trip planner with days, stops, budget, reordering and AI-made plans |
 | Bookings and payments | Book places, tours, guides and businesses; pay with ABA KHQR or a card; vouchers, cancellation and refunds |
 | Profile | Edit profile and photo, payment history, wishlist, travel badges, notifications and settings, help centre, account deletion request |
-| AI | Chat with the AI assistant (history saved per account), plus travel tools: recommendations, itineraries, weather, currency, transport |
+| AI | Chat with the AI assistant (history saved per account; weather, exchange rate, transport and event cards, and notices when a source is unavailable), plus Travel Tools: For you, itinerary, search, summary, exchange rate, getting around, festivals & events, weather (by province or your location). Same API as the web; contract and error codes in the web repo's `docs/ai-travel-services.md` |
 
 ## Build and run
 

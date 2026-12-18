@@ -329,8 +329,16 @@ public final class ApiClient {
             return fallback;
         }
         try {
-            String raw = errorBody.string();
-            if (raw.isEmpty()) {
+            return parseErrorMessage(errorBody.string(), fallback);
+        } catch (IOException | RuntimeException ignored) {
+            return fallback;
+        }
+    }
+
+    /** {@link #parseErrorMessage(Response, String)} for an error body already read as text. */
+    public static String parseErrorMessage(@androidx.annotation.Nullable String raw, String fallback) {
+        try {
+            if (raw == null || raw.isEmpty()) {
                 return fallback;
             }
             // Parsed loosely: "errors" is usually {field: [messages]}, but some endpoints
@@ -353,8 +361,34 @@ public final class ApiClient {
                     return message.getAsString();
                 }
             }
-        } catch (IOException | RuntimeException ignored) {
+        } catch (RuntimeException ignored) {
         }
         return fallback;
+    }
+
+    /**
+     * The machine-readable {@code error.code} of an API error body (ai_unavailable,
+     * weather_unavailable, exchange_rate_unavailable, unknown_location, ai_rate_limited, ...),
+     * or null when the body has none. See docs/ai-travel-services.md.
+     */
+    @androidx.annotation.Nullable
+    public static String parseErrorCode(@androidx.annotation.Nullable String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return null;
+        }
+        try {
+            com.google.gson.JsonElement root = com.google.gson.JsonParser.parseString(raw);
+            if (root != null && root.isJsonObject()) {
+                com.google.gson.JsonElement error = root.getAsJsonObject().get("error");
+                if (error != null && error.isJsonObject()) {
+                    com.google.gson.JsonElement code = error.getAsJsonObject().get("code");
+                    if (code != null && code.isJsonPrimitive()) {
+                        return code.getAsString();
+                    }
+                }
+            }
+        } catch (RuntimeException ignored) {
+        }
+        return null;
     }
 }

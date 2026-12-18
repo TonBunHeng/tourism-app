@@ -40,6 +40,7 @@ import com.example.smarttourismapp.data.remote.response.AiPlaceSuggestion;
 import com.example.smarttourismapp.data.repository.AiChatHistoryRepository;
 import com.example.smarttourismapp.data.repository.AiChatRepository;
 import com.example.smarttourismapp.model.AiChatSession;
+import com.example.smarttourismapp.ui.traveller.tools.ChatToolCards;
 import com.example.smarttourismapp.model.ChatMessage;
 import com.example.smarttourismapp.model.User;
 import com.example.smarttourismapp.ui.adapters.ChatMessageAdapter;
@@ -1008,6 +1009,8 @@ public class TravellerChatFragment extends Fragment {
         boolean hasItinerary = itinerary != null && !itinerary.buildBody().isEmpty();
         List<AiPlaceSuggestion> places = reply.getPlaces();
         List<String> chips = reply.getSuggestions();
+        // Weather, exchange rate, transport and events the assistant looked up (or could not).
+        List<ChatMessage> toolCards = ChatToolCards.build(reply.getTools(), chatLabels(), timestamp);
 
         if (answer.isEmpty() && !hasItinerary && places.isEmpty()) {
             updateAiMessageAtIndex(targetIndex,
@@ -1020,7 +1023,7 @@ public class TravellerChatFragment extends Fragment {
         ChatMessage primary;
         if (!answer.isEmpty()) {
             // Web: source cards sit in the answer bubble when no other card is attached.
-            boolean hasCards = hasItinerary || !places.isEmpty();
+            boolean hasCards = hasItinerary || !places.isEmpty() || !toolCards.isEmpty();
             primary = ChatMessage.aiText(answer, timestamp,
                     hasCards ? null : new ArrayList<>(reply.getSources()));
         } else if (hasItinerary) {
@@ -1032,6 +1035,7 @@ public class TravellerChatFragment extends Fragment {
         int primaryIndex = setMessageAt(targetIndex, primary);
 
         List<ChatMessage> extras = new ArrayList<>();
+        extras.addAll(toolCards);
         if (!answer.isEmpty() && hasItinerary) {
             extras.add(buildItineraryMessage(itinerary, timestamp));
         }
@@ -1048,6 +1052,23 @@ public class TravellerChatFragment extends Fragment {
             rvChatMessages.smoothScrollToPosition(primaryIndex + extras.size());
         }
         persistConversation();
+    }
+
+    @NonNull
+    private ChatToolCards.Labels chatLabels() {
+        boolean khmer = "km".equals(getResources().getConfiguration().locale.getLanguage());
+        return new ChatToolCards.Labels() {
+            @NonNull
+            @Override
+            public String get(int id, Object... args) {
+                return getString(id, args);
+            }
+
+            @Override
+            public boolean khmer() {
+                return khmer;
+            }
+        };
     }
 
     private ChatMessage buildItineraryMessage(@NonNull AiItineraryData itinerary, String timestamp) {

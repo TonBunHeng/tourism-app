@@ -39,6 +39,7 @@ import com.example.smarttourismapp.ui.traveller.base.JsonViews;
 import com.example.smarttourismapp.ui.traveller.base.TravellerNav;
 import com.example.smarttourismapp.ui.traveller.trips.SaveToTrip;
 import com.example.smarttourismapp.ui.traveller.base.UiKit;
+import com.example.smarttourismapp.ui.traveller.tools.ToolErrors;
 import com.example.smarttourismapp.utils.Json;
 import com.example.smarttourismapp.utils.KeyboardUtils;
 import com.example.smarttourismapp.utils.LocaleHelper;
@@ -67,9 +68,9 @@ import retrofit2.Call;
  * rules before sending, and only one request runs at a time (the AI routes are rate limited).
  * Opened without a tool, the screen is a menu that opens each tool on its own screen.
  *
- * <p>No budget or summary length is sent: the backend accepts them but the AI service either
- * ignores them or (for itineraries) rejects the word budget and the backend then answers with a
- * fixed sample plan instead of a generated one.
+ * <p>The itinerary sends a budget tier (budget, moderate or luxury) and the app's language; the
+ * backend maps the tier to a travel style. Failures carry an {@code error.code} and are shown with
+ * {@link ToolErrors}: the backend has no canned fallback answers, so an error is never a fake plan.
  */
 public class AiToolsFragment extends BaseDetailFragment {
 
@@ -100,6 +101,7 @@ public class AiToolsFragment extends BaseDetailFragment {
     private EditText amount;
     private EditText query;
     private String fromCurrency = "USD";
+    private String budgetTier = "moderate";
 
     private LinearLayout formCard;
     private LinearLayout results;
@@ -249,6 +251,9 @@ public class AiToolsFragment extends BaseDetailFragment {
                 formHeader(c, R.drawable.ic_calendar, R.string.ix_ai_tool_itinerary, R.string.ix_ai_desc_itinerary);
                 field(c, R.string.ix_ai_destination, place, getString(R.string.ix_ai_destination_hint), true);
                 field(c, R.string.ix_ai_days, days, "3", false);
+                choiceSpaced(c, R.string.ix_ai_budget_tier, new String[]{"budget", "moderate", "luxury"},
+                        new String[]{getString(R.string.ix_ai_tier_budget), getString(R.string.ix_ai_tier_moderate),
+                                getString(R.string.ix_ai_tier_luxury)}, budgetTier, v -> budgetTier = v);
                 field(c, R.string.ix_ai_style, style, null, false);
                 field(c, R.string.ix_ai_interests, interests, null, false);
                 setPrimary(getString(R.string.ix_ai_generate), v -> run());
@@ -306,6 +311,29 @@ public class AiToolsFragment extends BaseDetailFragment {
         List<TextView> chips = new ArrayList<>();
         for (String value : values) {
             TextView chip = UiKit.chip(c, value, value.equals(selected));
+            chip.setOnClickListener(v -> {
+                listener.onChoice(value);
+                for (TextView t : chips) {
+                    UiKit.setChipSelected(t, t == chip);
+                }
+            });
+            chips.add(chip);
+            row.addView(chip);
+        }
+        formCard.addView(row);
+    }
+
+    /** Like {@link #choice}, with display labels for the values and space above. */
+    private void choiceSpaced(Context c, int label, String[] values, String[] labels, String selected, OnChoice listener) {
+        TextView l = UiKit.label(c, getString(label));
+        ((LinearLayout.LayoutParams) l.getLayoutParams()).topMargin = UiKit.dp(c, 14);
+        formCard.addView(l);
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        List<TextView> chips = new ArrayList<>();
+        for (int i = 0; i < values.length; i++) {
+            String value = values[i];
+            TextView chip = UiKit.chip(c, labels[i], value.equals(selected));
             chip.setOnClickListener(v -> {
                 listener.onChoice(value);
                 for (TextView t : chips) {
@@ -390,12 +418,21 @@ public class AiToolsFragment extends BaseDetailFragment {
 
             @Override
             public void onError(@NonNull String message) {
+                onError(message, null);
+            }
+
+            @Override
+            public void onError(@NonNull String message, @Nullable String code) {
                 finish();
                 if (!toolAtStart.equals(tool)) {
                     return;
                 }
                 results.removeAllViews();
-                results.addView(messageCard(c, friendlyError(message), () -> send(call.clone(), renderer)));
+                // A known code has its own message; otherwise keep useful validation text.
+                String text = code != null ? getString(ToolErrors.message(code, R.string.ix_ai_unavailable))
+                        : friendlyError(message);
+                results.addView(messageCard(c, text,
+                        ToolErrors.retryable(code) ? () -> send(call.clone(), renderer) : null));
             }
         });
     }
@@ -428,8 +465,10 @@ public class AiToolsFragment extends BaseDetailFragment {
                 }
                 putIfPresent(body, "destination", place);
                 body.addProperty("days", d);
+                body.addProperty("budget", budgetTier);
                 putIfPresent(body, "travel_style", style);
                 putInterests(body);
+                body.addProperty("language", LocaleHelper.getCurrentLanguageTag(requireContext()));
                 return body;
             }
             case TOOL_CURRENCY: {
@@ -741,9 +780,41 @@ public class AiToolsFragment extends BaseDetailFragment {
         results.addView(card);
     }
 
+    /**
+     * Structured summary (title, description, facts[{label, value}], source) when the service
+     * sends it; the markdown text otherwise. "found": false shows the service's not-found line.
+     */
     private void renderSummary(@NonNull Context c, @NonNull JsonElement data) {
         JsonObject s = Json.obj(data);
         String text = Json.str(s, "summary_text", "summary", "content");
+        if (s != null && s.has("found") && !Json.bool(s, "found")) {
+            results.addView(messageCard(c, text.isEmpty() ? getString(R.string.ix_ai_no_result) : text, null));
+            return;
+        }
+        List<JsonObject> facts = Json.list(s == null ? null : s.get("facts"));
+        if (!facts.isEmpty()) {
+            LinearLayout card = paddedCard(c);
+            card.addView(UiKit.text(c, Json.str(s, "title", "topic"), 17f, R.color.traveller_text_dark, true));
+            String description = Json.str(s, "description");
+            if (!description.isEmpty()) {
+                TextView d = UiKit.text(c, description, 13.5f, R.color.traveller_text_muted, false);
+                d.setLineSpacing(UiKit.dp(c, 3), 1f);
+                d.setPadding(0, UiKit.dp(c, 8), 0, UiKit.dp(c, 4));
+                card.addView(d);
+            }
+            for (JsonObject f : facts) {
+                UiKit.addInfo(card, Json.str(f, "label"), Json.str(f, "value"));
+            }
+            String source = Json.str(s, "source");
+            if (!source.isEmpty()) {
+                TextView src = UiKit.caption(c, getString(R.string.ix_ai_source, source));
+                ((LinearLayout.LayoutParams) src.getLayoutParams()).topMargin = UiKit.dp(c, 10);
+                card.addView(src);
+            }
+            results.addView(UiKit.groupLabel(c, getString(R.string.ix_ai_result), true));
+            results.addView(card);
+            return;
+        }
         if (text.isEmpty()) {
             return;
         }
