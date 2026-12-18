@@ -81,7 +81,6 @@
     <string name="bk_list_title">My Bookings</string>
     <string name="bk_list_empty">No bookings yet. Book a place, tour, guide or business to see it here.</string>
     <string name="bk_tickets_empty">No tickets yet. Confirmed and paid bookings show up here with their QR code.</string>
-    <string name="bk_tickets_all_bookings">See all bookings</string>
     <string name="bk_status_pending">Pending</string>
     <string name="bk_status_confirmed">Confirmed</string>
     <string name="bk_status_completed">Completed</string>

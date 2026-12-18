@@ -1,138 +1,122 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Compact two-column grid card: photo, name, province, rating and entry fee. The whole card opens the place. -->
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<!-- Place card for Home / Explore, one per row, in the same style as the Events cards
+     (item_parity_card_large): inset rounded photo, category pill, name, province, then rating
+     and entry fee. The whole card opens the place; the heart saves it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/cardDestination"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="6dp"
-    android:layout_marginBottom="12dp"
+    android:layout_marginBottom="14dp"
+    android:background="@drawable/bg_profile_card"
     android:clickable="true"
     android:focusable="true"
-    app:cardBackgroundColor="@color/traveller_card_bg"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/traveller_card_border"
-    app:strokeWidth="1dp">
+    android:foreground="?attr/selectableItemBackground"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <!-- Photo with rounded corners (clipped in DestinationAdapter) and the save heart. -->
+    <FrameLayout
+        android:id="@+id/imageFrame"
+        android:layout_width="match_parent"
+        android:layout_height="180dp">
+
+        <ImageView
+            android:id="@+id/ivDestination"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_shimmer_image_placeholder"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            tools:src="@drawable/img_koh_rong" />
+
+        <ImageButton
+            android:id="@+id/btnBookmark"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="10dp"
+            android:background="@drawable/bg_circle_white"
+            android:contentDescription="@string/cd_bookmark"
+            android:padding="7dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_saved_heart_outline" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingHorizontal="4dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="2dp">
 
-        <FrameLayout
+        <TextView
+            android:id="@+id/tvCategory"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/bg_tag_default"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="2dp"
+            android:textColor="@color/traveller_tag_text"
+            android:textSize="10.5sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:text="Temple"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/tvTitle"
             android:layout_width="match_parent"
-            android:layout_height="128dp">
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/traveller_text_dark"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            tools:text="Koh Rong Sanloem (Saracen Bay)" />
 
-            <ImageView
-                android:id="@+id/ivDestination"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:contentDescription="@null"
-                android:scaleType="centerCrop"
-                tools:src="@drawable/img_koh_rong" />
-
-            <ImageButton
-                android:id="@+id/btnBookmark"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:layout_gravity="top|end"
-                android:layout_margin="8dp"
-                android:background="@drawable/bg_circle_white"
-                android:contentDescription="@string/cd_bookmark"
-                android:padding="7dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_saved_heart_outline" />
-
-        </FrameLayout>
+        <TextView
+            android:id="@+id/tvProvince"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/traveller_text_muted"
+            android:textSize="13sp"
+            tools:text="Preah Sihanouk" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="12dp">
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/tvTitle"
-                android:layout_width="match_parent"
+                android:id="@+id/tvRating"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:ellipsize="end"
-                android:lineSpacingExtra="1dp"
-                android:maxLines="2"
-                android:minLines="2"
-                android:textColor="@color/traveller_text_dark"
+                android:maxLines="1"
+                android:textColor="@color/traveller_text_hint"
+                android:textSize="12.5sp"
+                tools:text="★ 4.9 (780)" />
+
+            <TextView
+                android:id="@+id/tvPrice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textColor="@color/app_dialog_accent"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                tools:text="Koh Rong Sanloem (Saracen Bay)" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="12dp"
-                    android:layout_height="12dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_location_pin"
-                    app:tint="@color/traveller_card_pin" />
-
-                <TextView
-                    android:id="@+id/tvProvince"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/traveller_text_muted"
-                    android:textSize="12sp"
-                    tools:text="Preah Sihanouk" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="13dp"
-                    android:layout_height="13dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_star" />
-
-                <TextView
-                    android:id="@+id/tvRating"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/traveller_text_dark"
-                    android:textSize="12sp"
-                    tools:text="4.8 (2.5k)" />
-
-                <TextView
-                    android:id="@+id/tvPrice"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:textColor="@color/app_dialog_accent"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    tools:text="$45" />
-
-            </LinearLayout>
-
+                tools:text="$37" />
         </LinearLayout>
-
     </LinearLayout>
 
-</com.google.android.material.card.MaterialCardView>
+</LinearLayout>

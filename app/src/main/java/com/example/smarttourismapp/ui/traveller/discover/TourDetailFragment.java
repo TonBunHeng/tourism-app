@@ -1,6 +1,7 @@
 package com.example.smarttourismapp.ui.traveller.discover;
 
 import android.content.Context;
+import android.content.Intent;
 import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
@@ -77,6 +78,22 @@ public class TourDetailFragment extends JsonDetailFragment {
 
         setPrimary(getString(R.string.dc_book_tour), v ->
                 TravellerNav.pushSignedIn(this, BookingFormFragment.forTour(t)));
+        // Same two-button bar as the Event page: Share beside the main action.
+        setSecondary(getString(R.string.dc_share), v -> {
+            StringBuilder text = new StringBuilder(Json.str(t, "title"));
+            for (String line : new String[]{
+                    Json.str(t, "destination", "province"),
+                    Json.str(t, "duration"),
+                    Json.num(t, "price") > 0 ? Json.money(Json.num(t, "price"), Json.str(t, "currency")) : ""}) {
+                if (!line.isEmpty()) {
+                    text.append('\n').append(line);
+                }
+            }
+            Intent share = new Intent(Intent.ACTION_SEND);
+            share.setType("text/plain");
+            share.putExtra(Intent.EXTRA_TEXT, text.toString());
+            startActivity(Intent.createChooser(share, getString(R.string.dc_share)));
+        });
     }
 
     private void addBullets(Context c, String title, List<String> items) {

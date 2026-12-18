@@ -81,6 +81,10 @@ public class BusinessDetailFragment extends JsonDetailFragment {
         UiKit.addInfo(main, getString(R.string.dc_province), Json.str(b, "province"));
         UiKit.addInfo(main, getString(R.string.common_label_address), Json.str(b, "address"));
         UiKit.addInfo(main, getString(R.string.common_label_phone), Json.str(b, "phone"));
+        // The owner's Website Builder site, sent only while it is published and live.
+        String siteUrl = Json.str(b, "site_url");
+        UiKit.addLinkInfo(main, getString(R.string.dc_website), siteUrl.replaceFirst("^https?://", ""),
+                v -> openExternal(siteUrl));
         UiKit.addInfo(main, getString(R.string.common_label_email), Json.str(b, "email"));
         UiKit.addInfo(main, getString(R.string.dc_website), Json.str(b, "website"));
         String description = Json.str(b, "description");

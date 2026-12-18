@@ -26,7 +26,6 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 
@@ -130,7 +129,8 @@ public class TravellerHomeFragment extends Fragment {
     private View layoutEmptyState;
     private View layoutLoadMore;
     private com.google.android.material.button.MaterialButton btnSeeAllPlaces;
-    private ProgressBar progressLoadMore;
+    /** Shimmer placeholder shown under the list while the next page loads. */
+    private View progressLoadMore;
     private View skeletonHome;
     private View contentHome;
     private SwipeRefreshLayout swipeRefresh;
@@ -857,6 +857,9 @@ public class TravellerHomeFragment extends Fragment {
             return;
         }
         if (isLoadingMore) {
+            // Placeholder in the current view mode: a row of two grid cards or one list card.
+            progressLoadMore.findViewById(R.id.skeletonLoadMoreGrid).setVisibility(isGridMode ? View.VISIBLE : View.GONE);
+            progressLoadMore.findViewById(R.id.skeletonLoadMoreList).setVisibility(isGridMode ? View.GONE : View.VISIBLE);
             layoutLoadMore.setVisibility(View.VISIBLE);
             progressLoadMore.setVisibility(View.VISIBLE);
         } else {
@@ -1434,10 +1437,8 @@ public class TravellerHomeFragment extends Fragment {
                     if (desc.isEmpty()) {
                         desc = getString(R.string.home_business_default_desc);
                     }
+                    // Only the backend's price range; the card hides the price when there is none.
                     String priceRange = Json.str(o, "price_range");
-                    if (priceRange.isEmpty()) {
-                        priceRange = "$$";
-                    }
                     businessShowcaseItems.add(new HomeShowcaseAdapter.ShowcaseItem(
                             id,
                             Json.str(o, "name", "title"),

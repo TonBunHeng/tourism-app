@@ -26,6 +26,8 @@ public abstract class BaseDetailFragment extends Fragment {
     protected LinearLayout content;
     private SwipeRefreshLayout swipeRefresh;
     private ProgressBar progress;
+    /** Shimmer placeholder for the first load, while the body is still empty. */
+    private View skeleton;
     private View bottomBar;
     private MaterialButton btnPrimary;
     private MaterialButton btnSecondary;
@@ -56,6 +58,20 @@ public abstract class BaseDetailFragment extends Fragment {
         content = view.findViewById(R.id.content);
         swipeRefresh = view.findViewById(R.id.swipeRefresh);
         progress = view.findViewById(R.id.progress);
+        skeleton = view.findViewById(R.id.skeletonDetail);
+        // The placeholder goes as soon as the body gets anything (content, a message, an error).
+        content.setOnHierarchyChangeListener(new ViewGroup.OnHierarchyChangeListener() {
+            @Override
+            public void onChildViewAdded(View parent, View child) {
+                if (skeleton != null) {
+                    skeleton.setVisibility(View.GONE);
+                }
+            }
+
+            @Override
+            public void onChildViewRemoved(View parent, View child) {
+            }
+        });
         bottomBar = view.findViewById(R.id.bottomBar);
         btnPrimary = view.findViewById(R.id.btnPrimary);
         btnSecondary = view.findViewById(R.id.btnSecondary);
@@ -133,7 +149,12 @@ public abstract class BaseDetailFragment extends Fragment {
         if (show && swipeRefresh.isRefreshing()) {
             return;
         }
-        progress.setVisibility(show ? View.VISIBLE : View.GONE);
+        // Nothing on screen yet: shimmer placeholder. Busy on a filled page (save, cancel...): spinner.
+        boolean empty = content == null || content.getChildCount() == 0;
+        if (skeleton != null) {
+            skeleton.setVisibility(show && empty ? View.VISIBLE : View.GONE);
+        }
+        progress.setVisibility(show && !empty ? View.VISIBLE : View.GONE);
         if (!show) {
             swipeRefresh.setRefreshing(false);
         }
@@ -155,8 +176,9 @@ public abstract class BaseDetailFragment extends Fragment {
         content.removeAllViews();
         TextView tv = UiKit.body(requireContext(), message);
         tv.setGravity(android.view.Gravity.CENTER);
-        tv.setPadding(0, UiKit.dp(requireContext(), 60), 0, 0);
-        content.addView(tv);
+        // Fill the remaining height and center, like the list screens' empty state.
+        tv.setPadding(UiKit.dp(requireContext(), 20), 0, UiKit.dp(requireContext(), 20), UiKit.dp(requireContext(), 48));
+        content.addView(tv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
     }
 
     protected void goBack() {

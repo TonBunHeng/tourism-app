@@ -1,7 +1,12 @@
 package com.example.smarttourismapp.ui.common.loading;
 
+import android.content.Context;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
@@ -23,6 +28,34 @@ public final class SkeletonHelper {
         }
         swipeRefresh.setColorSchemeResources(R.color.primary, R.color.traveller_badge_blue_text);
         swipeRefresh.setProgressBackgroundColorSchemeResource(R.color.traveller_card_bg);
+    }
+
+    /**
+     * Adds {@code count} placeholder cards (the row or the large card look) to {@code into},
+     * replacing whatever it held. Put {@code into} inside a {@link ShimmerLayout} to animate it.
+     */
+    public static void fillCards(@NonNull LinearLayout into, boolean large, int count) {
+        into.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(into.getContext());
+        int layout = large ? R.layout.item_skeleton_card_large : R.layout.item_skeleton_card_row;
+        for (int i = 0; i < count; i++) {
+            into.addView(inflater.inflate(layout, into, false));
+        }
+    }
+
+    /** A shimmering stack of placeholder cards, e.g. the footer shown while the next page loads. */
+    @NonNull
+    public static ShimmerLayout cardSkeleton(@NonNull Context context, boolean large, int count) {
+        ShimmerLayout shimmer = new ShimmerLayout(context);
+        shimmer.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        shimmer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        LinearLayout column = new LinearLayout(context);
+        column.setOrientation(LinearLayout.VERTICAL);
+        shimmer.addView(column, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        fillCards(column, large, count);
+        return shimmer;
     }
 
     public static void showSkeleton(@Nullable View skeletonView, @Nullable View contentView) {

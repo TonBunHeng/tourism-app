@@ -47,6 +47,7 @@
 
     <!-- Scrollable content: profile card, then grouped menus (travel, tools, account, app) and sign out. -->
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/profileScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"

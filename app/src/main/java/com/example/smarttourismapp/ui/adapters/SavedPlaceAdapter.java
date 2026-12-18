@@ -5,10 +5,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
@@ -46,6 +46,16 @@ public class SavedPlaceAdapter extends RecyclerView.Adapter<SavedPlaceAdapter.Vi
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_saved_place, parent, false);
+        // Rounded photo corners, like the Events cards.
+        View imageFrame = view.findViewById(R.id.imageFrame);
+        final float radius = 12 * parent.getResources().getDisplayMetrics().density;
+        imageFrame.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View v, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
+            }
+        });
+        imageFrame.setClipToOutline(true);
         return new ViewHolder(view);
     }
 
@@ -65,18 +75,20 @@ public class SavedPlaceAdapter extends RecyclerView.Adapter<SavedPlaceAdapter.Vi
         } else {
             holder.ivPlaceImage.setImageResource(item.getImageResId());
         }
-        holder.tvBadgeLabel.setText(item.getBadgeLabel());
+        // Events-style card: category pill, name, location, "★ rating (reviews)" and the price.
+        String category = titleCase(item.getBadgeLabel());
+        holder.tvCategoryTag.setText(category);
+        UiKit.stylePill(holder.tvCategoryTag, UiKit.Tone.INFO);
+        holder.tvCategoryTag.setVisibility(category.isEmpty() ? View.INVISIBLE : View.VISIBLE);
         holder.tvPlaceTitle.setText(item.getTitle());
         holder.tvPlaceLocation.setText(item.getLocation());
-        holder.tvRating.setText(String.format(Locale.US, "%.1f", item.getRating()));
-        holder.tvReviewCount.setText(String.format(Locale.US, "(%s)", item.getReviewCount()));
-        holder.tvCategoryTag.setText(item.getTagLabel());
+        holder.tvRating.setText(item.getRating() > 0
+                ? String.format(Locale.US, "★ %.1f (%s)", item.getRating(), item.getReviewCount())
+                : "");
         // A place's price is its entrance fee (as on the website), not a daily rate.
         holder.tvPrice.setText(item.getPrice() > 0
                 ? String.format(Locale.US, "$%d", item.getPrice())
                 : holder.itemView.getContext().getString(R.string.ix_free));
-        holder.tvPriceUnit.setText(R.string.ix_entry_fee);
-        holder.tvPriceUnit.setVisibility(item.getPrice() > 0 ? View.VISIBLE : View.GONE);
 
         holder.btnHeart.setImageResource(
                 item.isSaved() ? R.drawable.ic_saved_heart_filled : R.drawable.ic_saved_heart_outline
@@ -114,7 +126,22 @@ public class SavedPlaceAdapter extends RecyclerView.Adapter<SavedPlaceAdapter.Vi
             }
         };
         holder.itemView.setOnClickListener(openDetail);
-        holder.btnDetails.setOnClickListener(openDetail);
+    }
+
+    /** "TEMPLE" or "eco tourism" -> "Temple" / "Eco Tourism", like the Events category pills. */
+    @NonNull
+    private static String titleCase(@Nullable String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return "";
+        }
+        StringBuilder out = new StringBuilder();
+        for (String word : raw.trim().toLowerCase(Locale.ROOT).split("\\s+")) {
+            if (out.length() > 0) {
+                out.append(' ');
+            }
+            out.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+        }
+        return out.toString();
     }
 
     @Override
@@ -124,32 +151,24 @@ public class SavedPlaceAdapter extends RecyclerView.Adapter<SavedPlaceAdapter.Vi
 
     static class ViewHolder extends RecyclerView.ViewHolder {
         final ImageView ivPlaceImage;
-        final TextView tvBadgeLabel;
         final TextView tvPlaceTitle;
         final ImageButton btnHeart;
         final TextView tvPlaceLocation;
         final TextView btnVisited;
         final TextView tvRating;
-        final TextView tvReviewCount;
         final TextView tvCategoryTag;
         final TextView tvPrice;
-        final TextView tvPriceUnit;
-        final LinearLayout btnDetails;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             ivPlaceImage = itemView.findViewById(R.id.ivPlaceImage);
-            tvBadgeLabel = itemView.findViewById(R.id.tvBadgeLabel);
             tvPlaceTitle = itemView.findViewById(R.id.tvPlaceTitle);
             btnHeart = itemView.findViewById(R.id.btnHeart);
             tvPlaceLocation = itemView.findViewById(R.id.tvPlaceLocation);
             btnVisited = itemView.findViewById(R.id.btnVisited);
             tvRating = itemView.findViewById(R.id.tvRating);
-            tvReviewCount = itemView.findViewById(R.id.tvReviewCount);
             tvCategoryTag = itemView.findViewById(R.id.tvCategoryTag);
             tvPrice = itemView.findViewById(R.id.tvPrice);
-            tvPriceUnit = itemView.findViewById(R.id.tvPriceUnit);
-            btnDetails = itemView.findViewById(R.id.btnDetails);
         }
     }
 }

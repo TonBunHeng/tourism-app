@@ -50,8 +50,7 @@ public final class SavedRepository {
     private boolean usingRemoteFavorites = false;
 
     private SavedRepository() {
-        seedCollections();
-        seedSavedPlaces();
+        // No built-in saved places: the list is filled from the backend favorites.
         // Constructor value instead of setValue(): the first getInstance() can run on an
         // OkHttp thread (the 401 handler in ApiClient), where setValue() throws.
         savedPlacesLiveData = new MutableLiveData<>(getSavedPlaces());
@@ -300,7 +299,7 @@ public final class SavedRepository {
                 rawCategory.toUpperCase(Locale.US),
                 filterCategory,
                 rawCategory,
-                place.getRating() > 0 ? place.getRating() : 4.7,
+                Math.max(0d, place.getRating()),
                 reviews,
                 price,
                 priceUnit,
@@ -361,7 +360,7 @@ public final class SavedRepository {
             } catch (NumberFormatException ignored) {
             }
         }
-        return 15;
+        return 0;
     }
 
     private String formatReviewCount(int count) {
@@ -429,72 +428,5 @@ public final class SavedRepository {
                     finalImageUrl
             ));
         }
-    }
-
-    private void seedCollections() {
-        collections.clear();
-        collections.add(new SavedCollection(
-                "island_escapes",
-                "Island Escapes",
-                "Koh Rong & Sanloem",
-                4,
-                R.drawable.img_koh_rong
-        ));
-        collections.add(new SavedCollection(
-                "temple_heritage",
-                "Temple Heritage",
-                "Angkor & Siem Reap",
-                5,
-                R.drawable.img_angkor_wat
-        ));
-    }
-
-    private void seedSavedPlaces() {
-        savedPlaces.clear();
-        savedPlaces.add(new SavedPlace(
-                "saved_koh_rong_sanloem",
-                "koh_rong",
-                "Koh Rong Sanloem Island",
-                "Preah Sihanouk Province",
-                "BEACHFRONT",
-                CATEGORY_BEACHES,
-                "Beach",
-                4.8,
-                "2.5k",
-                45,
-                "/ night",
-                R.drawable.img_koh_rong,
-                true
-        ));
-        savedPlaces.add(new SavedPlace(
-                "saved_royal_palace",
-                "royal_palace",
-                "Royal Palace & Silver Pagoda",
-                "Phnom Penh, Riverfront",
-                "PALACE",
-                CATEGORY_TEMPLES,
-                "Cultural",
-                4.7,
-                "1.9k",
-                40,
-                "/ entry",
-                R.drawable.img_phnom_penh,
-                true
-        ));
-        savedPlaces.add(new SavedPlace(
-                "saved_angkor_wat",
-                "angkor_wat",
-                "Angkor Wat Heritage",
-                "Siem Reap Province",
-                "TEMPLE",
-                CATEGORY_TEMPLES,
-                "UNESCO",
-                4.9,
-                "8.1k",
-                37,
-                "/ entry",
-                R.drawable.img_angkor_wat,
-                true
-        ));
     }
 }

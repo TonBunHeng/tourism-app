@@ -65,17 +65,6 @@ public class TicketsFragment extends BaseListFragment {
         return getString(R.string.bk_tickets_empty);
     }
 
-    @Nullable
-    @Override
-    protected String emptyActionLabel() {
-        return getString(R.string.bk_tickets_all_bookings);
-    }
-
-    @Override
-    protected void onEmptyAction() {
-        TravellerNav.push(this, new BookingsFragment());
-    }
-
     @Override
     protected void onItemClick(@NonNull CardItem item) {
         TravellerNav.push(this, VoucherFragment.newInstance(item.id));

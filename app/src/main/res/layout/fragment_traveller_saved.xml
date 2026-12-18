@@ -135,14 +135,14 @@
 
                 <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="match_parent">
 
                     <include layout="@layout/layout_skeleton_traveller_saved" />
 
                     <LinearLayout
                         android:id="@+id/contentSaved"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:orientation="vertical"
                         android:paddingBottom="80dp">
 
@@ -156,13 +156,13 @@
                             android:nestedScrollingEnabled="false"
                             android:paddingHorizontal="20dp" />
 
-                        <!-- Empty State -->
+                        <!-- Empty State: fills the space below the chips, content centered like other screens -->
                         <LinearLayout
                             android:id="@+id/layoutEmptyState"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="0dp"
+                            android:layout_weight="1"
                             android:layout_marginHorizontal="20dp"
-                            android:layout_marginTop="24dp"
                             android:gravity="center"
                             android:orientation="vertical"
                             android:padding="24dp"
@@ -207,7 +207,8 @@
                                 android:paddingVertical="9dp"
                                 android:text="@string/saved_browse_explore"
                                 android:textColor="#FFFFFF"
-                                android:textSize="13sp" />
+                                android:textSize="13sp"
+                                android:visibility="gone" />
 
                         </LinearLayout>
 

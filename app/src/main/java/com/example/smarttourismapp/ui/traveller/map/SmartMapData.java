@@ -244,7 +244,7 @@ public final class SmartMapData {
         double rating = Json.num(p, "rating");
         return new MapPlace("place-" + id, id, SOURCE_CATALOG, TYPE_PLACE, name, key, rawCat,
                 orDefault(Json.str(p, "address"), orDefault(province, "Cambodia")),
-                rating > 0 ? rating : 4.6, Json.str(p, "image_url", "image"), description,
+                Math.max(0d, rating), Json.str(p, "image_url", "image"), description,
                 c[0], c[1], c[2] == 1, p);
     }
 
@@ -263,7 +263,7 @@ public final class SmartMapData {
         double rating = Json.num(b, "rating");
         return new MapPlace("biz-" + id, id, SOURCE_CATALOG, TYPE_BUSINESS, name, key, rawCat,
                 orDefault(Json.str(b, "address"), orDefault(Json.str(b, "province_name", "province"), "Cambodia")),
-                rating > 0 ? rating : 4.5, Json.str(b, "cover_image_url", "image_url", "logo_url"), description,
+                Math.max(0d, rating), Json.str(b, "cover_image_url", "image_url", "logo_url"), description,
                 c[0], c[1], c[2] == 1, b);
     }
 

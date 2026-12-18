@@ -21,7 +21,6 @@ import com.example.smarttourismapp.model.CategoryChip;
 import com.example.smarttourismapp.model.Destination;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -157,7 +156,7 @@ public final class DestinationRepository {
     private String knownPlacesStamp = null;
 
     private DestinationRepository() {
-        seedDestinations();
+        // No built-in places: everything shown comes from the backend (or its disk cache).
         seedDefaultCategories();
         destinationsLiveData.setValue(getDestinations());
         categoriesLiveData.setValue(getCategoryChips());
@@ -1017,7 +1016,7 @@ public final class DestinationRepository {
     private Destination mapPlaceDto(PlaceDto dto, boolean bookmarked) {
         String rawCategory = dto.getCategoryName() != null && !dto.getCategoryName().isEmpty()
                 ? dto.getCategoryName()
-                : "Historical";
+                : "Place";
         String mappedCategory = mapCategory(rawCategory, dto.getName());
         String province = dto.getProvinceName() != null && !dto.getProvinceName().isEmpty()
                 ? dto.getProvinceName()
@@ -1025,10 +1024,10 @@ public final class DestinationRepository {
 
         String duration = dto.getDuration() != null && !dto.getDuration().isEmpty()
                 ? dto.getDuration()
-                : "2 - 3 Hours";
+                : "";
         String bestTime = dto.getBestTime() != null && !dto.getBestTime().isEmpty()
                 ? dto.getBestTime()
-                : "Morning";
+                : "";
 
         List<String> tags = new ArrayList<>();
         tags.add(rawCategory);
@@ -1050,7 +1049,7 @@ public final class DestinationRepository {
                 mappedCategory,
                 dto.getCategoryId(),
                 rawCategory,
-                dto.getRating() > 0 ? dto.getRating() : 4.7,
+                Math.max(0d, dto.getRating()),
                 reviewFormatted,
                 duration,
                 bestTime,
@@ -1143,7 +1142,7 @@ public final class DestinationRepository {
             } catch (NumberFormatException ignored) {
             }
         }
-        return 15;
+        return 0;
     }
 
     private String formatReviewCount(int count) {
@@ -1155,80 +1154,7 @@ public final class DestinationRepository {
 
     private void seedDefaultCategories() {
         cachedCategories.clear();
-        cachedCategories.addAll(Arrays.asList(
-                new CategoryChip("All", "All", 0, false),
-                new CategoryChip("Historical", "Historical", R.color.traveller_dot_historical, true),
-                new CategoryChip("Nature", "Nature", R.color.traveller_dot_nature, true),
-                new CategoryChip("Culture", "Culture", R.color.traveller_dot_culture, true),
-                new CategoryChip("Beaches", "Beaches", R.color.traveller_dot_beaches, true)
-        ));
-    }
-
-    private void seedDestinations() {
-        destinations.clear();
-        destinations.add(new Destination(
-                "koh_rong",
-                "Koh Rong Island",
-                "Preah Sihanouk Province",
-                "Beaches",
-                4.8,
-                "2.5k",
-                "45m Catamaran",
-                "45m Fast Catamaran",
-                R.drawable.ic_boat,
-                Arrays.asList("White Sand", "Crystal Water"),
-                "Bioluminescent",
-                45,
-                R.drawable.img_koh_rong,
-                false
-        ));
-        destinations.add(new Destination(
-                "angkor_wat",
-                "Angkor Wat Heritage",
-                "Siem Reap Province",
-                "Historical",
-                4.9,
-                "8.1k",
-                "Guided Sunrise",
-                "Guided Sunrise Tour",
-                R.drawable.ic_badge_sunrise,
-                Arrays.asList("UNESCO", "Sunrise Tour"),
-                "Historical",
-                37,
-                R.drawable.img_angkor_wat,
-                false
-        ));
-        destinations.add(new Destination(
-                "bokor_park",
-                "Bokor National Park",
-                "Kampot Province",
-                "Nature",
-                4.7,
-                "1.2k",
-                "Cloud Forest",
-                "Cloud Forest Trail",
-                R.drawable.ic_badge_forest,
-                Collections.singletonList("Mist Mountains"),
-                "Hiking",
-                39,
-                R.drawable.img_kampot,
-                false
-        ));
-        destinations.add(new Destination(
-                "royal_palace",
-                "Royal Palace Heritage",
-                "Phnom Penh",
-                "Culture",
-                4.6,
-                "3.2k",
-                "10m Cyclo",
-                "10m City Cyclo",
-                R.drawable.ic_badge_culture,
-                Arrays.asList("Silver Pagoda", "Riverfront"),
-                "Culture",
-                22,
-                R.drawable.img_phnom_penh,
-                false
-        ));
+        // Only the "All" filter until the backend sends the real categories.
+        cachedCategories.add(new CategoryChip(0L, "All", "All", 0, false));
     }
 }

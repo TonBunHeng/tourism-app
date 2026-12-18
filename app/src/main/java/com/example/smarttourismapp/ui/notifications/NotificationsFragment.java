@@ -480,7 +480,6 @@ public class NotificationsFragment extends Fragment {
         boolean isEmpty = filtered.isEmpty();
         rvNotifications.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
         layoutEmptyNotifications.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
-        boolean hasActiveFilter = (activeTab != TAB_ALL || unreadOnly) && !allNotifications.isEmpty();
-        btnResetEmptyFilter.setVisibility(isEmpty && hasActiveFilter ? View.VISIBLE : View.GONE);
+        btnResetEmptyFilter.setVisibility(View.GONE);
     }
 }

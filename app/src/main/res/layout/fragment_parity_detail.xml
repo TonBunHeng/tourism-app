@@ -28,13 +28,16 @@
                 <LinearLayout
                     android:id="@+id/content"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:orientation="vertical"
                     android:paddingHorizontal="20dp"
                     android:paddingTop="@dimen/screen_header_content_gap"
                     android:paddingBottom="28dp" />
             </androidx.core.widget.NestedScrollView>
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <!-- First load: shimmering page placeholder. Actions on a filled page use the spinner below. -->
+        <include layout="@layout/layout_skeleton_parity_detail" />
 
         <ProgressBar
             android:id="@+id/progress"

@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.ui.traveller.base.UiKit;
 import com.example.smarttourismapp.data.remote.ApiClient;
 
 import java.util.List;
@@ -74,6 +75,16 @@ public class HomeShowcaseAdapter extends RecyclerView.Adapter<HomeShowcaseAdapte
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_home_showcase_card, parent, false);
+        // Rounded photo corners, like the Events cards.
+        View imageFrame = view.findViewById(R.id.imageFrame);
+        final float radius = 12 * parent.getResources().getDisplayMetrics().density;
+        imageFrame.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View v, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
+            }
+        });
+        imageFrame.setClipToOutline(true);
         return new ViewHolder(view);
     }
 
@@ -95,25 +106,16 @@ public class HomeShowcaseAdapter extends RecyclerView.Adapter<HomeShowcaseAdapte
             holder.ivImage.setImageResource(R.drawable.img_angkor_wat);
         }
 
-        if (item.badge.isEmpty()) {
-            holder.tvBadge.setVisibility(View.GONE);
-        } else {
-            holder.tvBadge.setVisibility(View.VISIBLE);
-            holder.tvBadge.setText(item.badge);
-        }
-
-        if (item.rating > 0) {
-            holder.layoutRating.setVisibility(View.VISIBLE);
-            holder.tvRating.setText(String.format(Locale.US, "%.1f", item.rating));
-        } else {
-            holder.layoutRating.setVisibility(View.GONE);
-        }
-
-        holder.tvLocation.setText(item.location);
+        // Events-style card: pill, name, location, then "★ rating" and the price.
+        holder.tvBadge.setText(item.badge);
+        UiKit.stylePill(holder.tvBadge, UiKit.Tone.INFO);
+        // INVISIBLE keeps every card in the row the same height.
+        holder.tvBadge.setVisibility(item.badge.isEmpty() ? View.INVISIBLE : View.VISIBLE);
         holder.tvTitle.setText(item.title);
-        holder.tvSubtitle.setText(item.subtitle);
+        holder.tvLocation.setText(item.location);
+        holder.tvRating.setText(item.rating > 0 ? String.format(Locale.US, "★ %.1f", item.rating) : "");
         holder.tvPrice.setText(item.priceLabel);
-        holder.btnAction.setText(item.actionLabel);
+        holder.tvPrice.setVisibility(item.priceLabel.isEmpty() ? View.GONE : View.VISIBLE);
 
         holder.itemView.setOnClickListener(v -> listener.onItemClick(item));
     }
@@ -126,25 +128,19 @@ public class HomeShowcaseAdapter extends RecyclerView.Adapter<HomeShowcaseAdapte
     static class ViewHolder extends RecyclerView.ViewHolder {
         final ImageView ivImage;
         final TextView tvBadge;
-        final View layoutRating;
         final TextView tvRating;
         final TextView tvLocation;
         final TextView tvTitle;
-        final TextView tvSubtitle;
         final TextView tvPrice;
-        final TextView btnAction;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             ivImage = itemView.findViewById(R.id.ivShowcaseImage);
             tvBadge = itemView.findViewById(R.id.tvShowcaseBadge);
-            layoutRating = itemView.findViewById(R.id.layoutShowcaseRating);
             tvRating = itemView.findViewById(R.id.tvShowcaseRating);
             tvLocation = itemView.findViewById(R.id.tvShowcaseLocation);
             tvTitle = itemView.findViewById(R.id.tvShowcaseTitle);
-            tvSubtitle = itemView.findViewById(R.id.tvShowcaseSubtitle);
             tvPrice = itemView.findViewById(R.id.tvShowcasePrice);
-            btnAction = itemView.findViewById(R.id.btnShowcaseAction);
         }
     }
 }

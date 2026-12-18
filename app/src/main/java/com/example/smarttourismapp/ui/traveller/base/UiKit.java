@@ -163,6 +163,20 @@ public final class UiKit {
         }
     }
 
+    /** Adds a tappable info row, its value shown as a link, only when the value is present. */
+    public static void addLinkInfo(@NonNull ViewGroup parent, @NonNull CharSequence label,
+                                   @Nullable CharSequence value, @NonNull View.OnClickListener listener) {
+        if (value == null || value.length() == 0) {
+            return;
+        }
+        LinearLayout row = infoRow(parent.getContext(), label, value);
+        TextView tvValue = (TextView) row.getChildAt(1);
+        tvValue.setTextColor(color(parent.getContext(), R.color.primary));
+        tvValue.setPaintFlags(tvValue.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+        makeTappable(row, listener);
+        parent.addView(row);
+    }
+
     @NonNull
     public static View divider(@NonNull Context c) {
         View v = new View(c);

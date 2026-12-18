@@ -328,7 +328,7 @@
                 tools:itemCount="2"
                 tools:listitem="@layout/item_destination_list" />
 
-            <!-- Pagination Footer (Loading Animation Only, No Text) -->
+            <!-- Pagination Footer (shimmer placeholder cards, no text) -->
             <LinearLayout
                 android:id="@+id/layoutLoadMore"
                 android:layout_width="match_parent"
@@ -336,17 +336,12 @@
                 android:layout_marginHorizontal="20dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="4dp"
-                android:gravity="center"
-                android:orientation="horizontal"
+                android:orientation="vertical"
                 android:paddingVertical="8dp"
                 android:visibility="gone">
 
-                <ProgressBar
-                    android:id="@+id/progressLoadMore"
-                    style="?android:attr/progressBarStyleSmall"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:indeterminateTint="@color/app_dialog_accent" />
+                <!-- Shimmering placeholder cards while the next page loads -->
+                <include layout="@layout/layout_skeleton_load_more_destinations" />
 
             </LinearLayout>
 
@@ -400,7 +395,8 @@
                     android:paddingVertical="10dp"
                     android:text="@string/traveller_reset_filters"
                     android:textColor="#FFFFFF"
-                    android:textSize="13sp" />
+                    android:textSize="13sp"
+                    android:visibility="gone" />
 
             </LinearLayout>
 

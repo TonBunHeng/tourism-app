@@ -923,6 +923,19 @@ public class BookingFormFragment extends BaseDetailFragment {
         String name = etName.getText().toString().trim();
         String phone = etPhone.getText().toString().trim();
         String email = etEmail.getText().toString().trim();
+        // Transport bookings need a real route: the fields sit above the contact card, so check them first.
+        boolean needsRoute = MODE_BUSINESS.equals(mode) && "transport".equals(businessType)
+                && etPickup != null && etDropoff != null;
+        if (needsRoute && etPickup.getText().toString().trim().isEmpty()) {
+            etPickup.setError(getString(R.string.parity_error_required));
+            etPickup.requestFocus();
+            return;
+        }
+        if (needsRoute && etDropoff.getText().toString().trim().isEmpty()) {
+            etDropoff.setError(getString(R.string.parity_error_required));
+            etDropoff.requestFocus();
+            return;
+        }
         if (name.isEmpty()) {
             etName.setError(getString(R.string.parity_error_required));
             etName.requestFocus();
@@ -979,10 +992,9 @@ public class BookingFormFragment extends BaseDetailFragment {
             }
             body.addProperty("unit_count", hotel || "attraction".equals(businessType) ? units : 1);
             if ("transport".equals(businessType)) {
-                String pickup = etPickup.getText().toString().trim();
-                String dropoff = etDropoff.getText().toString().trim();
-                body.addProperty("pickup_location", pickup.isEmpty() ? "Hotel Lobby" : pickup);
-                body.addProperty("dropoff_location", dropoff.isEmpty() ? "Angkor Archaeological Park" : dropoff);
+                // Both are required (checked above), so only what the traveller typed is sent.
+                body.addProperty("pickup_location", etPickup.getText().toString().trim());
+                body.addProperty("dropoff_location", etDropoff.getText().toString().trim());
             }
             if ("tour".equals(businessType)) {
                 body.addProperty("preferred_language", language);

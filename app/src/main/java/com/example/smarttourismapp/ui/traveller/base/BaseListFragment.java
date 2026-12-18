@@ -5,7 +5,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -16,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.smarttourismapp.R;
+import com.example.smarttourismapp.ui.common.loading.SkeletonHelper;
 import com.example.smarttourismapp.data.remote.JsonCall;
 import com.example.smarttourismapp.utils.Json;
 import com.google.gson.JsonObject;
@@ -32,7 +32,8 @@ import retrofit2.Call;
 public abstract class BaseListFragment extends Fragment {
 
     private SwipeRefreshLayout swipeRefresh;
-    private ProgressBar progress;
+    /** Shimmering placeholder cards shown on the first load. */
+    private View progress;
     private TextView tvEmpty;
     private View layoutEmpty;
     private android.widget.Button btnEmptyAction;
@@ -44,6 +45,8 @@ public abstract class BaseListFragment extends Fragment {
     private int page = 1;
     private int lastPage = 1;
     private boolean loading;
+    /** True once a page has arrived; the items then outlive the view, so Back shows them at once. */
+    private boolean loaded;
     @Nullable
     private Call<JsonObject> inFlight;
 
@@ -98,6 +101,11 @@ public abstract class BaseListFragment extends Fragment {
         return getArguments() != null && getArguments().getBoolean(ARG_AS_TAB, false);
     }
 
+    /** Override to show items as full-width cards (picture on top), one per row. */
+    protected boolean largeCards() {
+        return false;
+    }
+
     /** Override to show the header's right-hand action (e.g. "New trip"). */
     protected void configureHeaderAction(@NonNull TextView action) {
     }
@@ -121,6 +129,7 @@ public abstract class BaseListFragment extends Fragment {
 
         swipeRefresh = view.findViewById(R.id.swipeRefresh);
         progress = view.findViewById(R.id.progress);
+        SkeletonHelper.fillCards(view.findViewById(R.id.skeletonListItems), largeCards(), largeCards() ? 3 : 6);
         tvEmpty = view.findViewById(R.id.tvEmpty);
         layoutEmpty = view.findViewById(R.id.layoutEmpty);
         btnEmptyAction = view.findViewById(R.id.btnEmptyAction);
@@ -128,14 +137,22 @@ public abstract class BaseListFragment extends Fragment {
         RecyclerView recycler = view.findViewById(R.id.recycler);
         LinearLayoutManager lm = new LinearLayoutManager(requireContext());
         recycler.setLayoutManager(lm);
-        adapter = new CardAdapter(this::onItemClick);
+        boolean returning = loaded && adapter != null;
+        if (!returning) {
+            adapter = new CardAdapter(this::onItemClick, largeCards());
+        }
         recycler.setAdapter(adapter);
         recycler.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
                 if (dy > 0 && !loading && page < lastPage
-                        && lm.findLastVisibleItemPosition() >= adapter.getItemCount() - 3) {
-                    load(page + 1);
+                        && lm.findLastVisibleItemPosition() >= adapter.getDataCount() - 3) {
+                    // Posted: adding the loading footer inside a scroll callback is not allowed.
+                    rv.post(() -> {
+                        if (!loading && page < lastPage && isAdded()) {
+                            load(page + 1);
+                        }
+                    });
                 }
             }
         });
@@ -143,7 +160,15 @@ public abstract class BaseListFragment extends Fragment {
         swipeRefresh.setOnRefreshListener(this::reload);
 
         setupFilters(view);
-        load(1);
+        if (!returning) {
+            load(1);
+        } else if (adapter.getDataCount() == 0) {
+            String label = emptyActionLabel();
+            showEmpty(emptyMessage(), label, label == null ? null : v -> onEmptyAction());
+        } else if (page == 1) {
+            // Back from a detail screen: keep the list and its scroll, refresh it quietly.
+            load(1);
+        }
     }
 
     private void setupFilters(@NonNull View view) {
@@ -184,8 +209,10 @@ public abstract class BaseListFragment extends Fragment {
         }
         loading = true;
         if (targetPage == 1 && !swipeRefresh.isRefreshing()) {
-            progress.setVisibility(adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
+            progress.setVisibility(adapter.getDataCount() == 0 ? View.VISIBLE : View.GONE);
         }
+        // Placeholder cards under the list while the next page loads; a fresh page 1 drops them.
+        adapter.setLoadingMore(targetPage > 1);
         layoutEmpty.setVisibility(View.GONE);
         Call<JsonObject> call = request(targetPage, filterKey);
         inFlight = call;
@@ -193,6 +220,7 @@ public abstract class BaseListFragment extends Fragment {
             @Override
             public void onSuccess(@NonNull JsonObject body) {
                 finish();
+                loaded = true;
                 page = targetPage;
                 lastPage = Math.max(targetPage, readLastPage(body));
                 List<CardItem> items = parse(body);
@@ -201,7 +229,7 @@ public abstract class BaseListFragment extends Fragment {
                 } else {
                     adapter.addItems(items);
                 }
-                if (adapter.getItemCount() == 0) {
+                if (adapter.getDataCount() == 0) {
                     String label = emptyActionLabel();
                     showEmpty(emptyMessage(), label, label == null ? null : v -> onEmptyAction());
                 }
@@ -210,8 +238,8 @@ public abstract class BaseListFragment extends Fragment {
             @Override
             public void onError(@NonNull String message) {
                 finish();
-                if (adapter.getItemCount() == 0) {
-                    showEmpty(message, getString(R.string.pay_try_again), v -> reload());
+                if (adapter.getDataCount() == 0) {
+                    showEmpty(message, null, null); // no button: pull down to refresh
                 }
             }
         });
@@ -234,6 +262,9 @@ public abstract class BaseListFragment extends Fragment {
         loading = false;
         inFlight = null;
         progress.setVisibility(View.GONE);
+        if (adapter != null) {
+            adapter.setLoadingMore(false);
+        }
         swipeRefresh.setRefreshing(false);
     }
 
@@ -260,6 +291,11 @@ public abstract class BaseListFragment extends Fragment {
         if (inFlight != null) {
             inFlight.cancel();
             inFlight = null;
+        }
+        // The adapter outlives the view: drop the footer so a returning list does not show it.
+        loading = false;
+        if (adapter != null) {
+            adapter.setLoadingMore(false);
         }
         chips.clear();
         super.onDestroyView();

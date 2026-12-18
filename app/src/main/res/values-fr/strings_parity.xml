@@ -80,7 +80,6 @@
     <string name="bk_list_title">Mes réservations</string>
     <string name="bk_list_empty">Aucune réservation. Réservez un lieu, un circuit, un guide ou un établissement pour le voir ici.</string>
     <string name="bk_tickets_empty">Aucun billet pour le moment. Les réservations confirmées et payées apparaissent ici avec leur code QR.</string>
-    <string name="bk_tickets_all_bookings">Voir toutes les réservations</string>
     <string name="bk_status_pending">En attente</string>
     <string name="bk_status_confirmed">Confirmée</string>
     <string name="bk_status_completed">Terminée</string>

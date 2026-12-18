@@ -25,8 +25,9 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
+import com.example.smarttourismapp.ui.traveller.base.ScrollMemory;
 import com.example.smarttourismapp.ui.traveller.map.SmartMapFragment;
-import com.example.smarttourismapp.ui.traveller.trips.TripsFragment;
+import com.example.smarttourismapp.ui.traveller.discover.DiscoverListFragment;
 
 import com.example.smarttourismapp.R;
 import com.example.smarttourismapp.data.remote.RealtimeProfileManager;
@@ -42,7 +43,7 @@ public class TravellerMainActivity extends AppCompatActivity {
     private static final int TAB_HOME = 0;
     private static final int TAB_EXPLORE = 1;
     private static final int TAB_MAP = 2;
-    private static final int TAB_TRIPS = 3;
+    private static final int TAB_EVENTS = 3;
     private static final int TAB_PROFILE = 4;
     /** Full-screen AI chat: opened from Home (no bar item); Back returns to the previous tab. */
     private static final int TAB_CHAT = 5;
@@ -50,14 +51,14 @@ public class TravellerMainActivity extends AppCompatActivity {
     private View rootMain;
     private View navHostFragment;
     private LinearLayout bottomNavBar;
-    private ImageView ivNavHome, ivNavExplore, ivNavMap, ivNavTrips, ivNavProfile;
-    private TextView tvNavHome, tvNavExplore, tvNavMap, tvNavTrips, tvNavProfile;
+    private ImageView ivNavHome, ivNavExplore, ivNavMap, ivNavEvents, ivNavProfile;
+    private TextView tvNavHome, tvNavExplore, tvNavMap, tvNavEvents, tvNavProfile;
 
     private Fragment homeFragment;
     private Fragment exploreFragment;
     private Fragment chatFragment;
     private Fragment mapFragment;
-    private Fragment tripsFragment;
+    private Fragment eventsFragment;
     private Fragment profileFragment;
 
     /** Floating AI chat button shown over every traveller screen except the chat. */
@@ -84,6 +85,8 @@ public class TravellerMainActivity extends AppCompatActivity {
                 }
             });
 
+    private ScrollMemory scrollMemory;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -95,6 +98,8 @@ public class TravellerMainActivity extends AppCompatActivity {
                 SystemBarStyle.dark(navyColor)
         );
         setContentView(R.layout.activity_traveller_main);
+        // Back returns every screen to where it was scrolled, even after it reloads its content.
+        scrollMemory = ScrollMemory.install(this, R.id.navHostFragment);
 
         rootMain = findViewById(R.id.main);
         navHostFragment = findViewById(R.id.navHostFragment);
@@ -200,8 +205,8 @@ public class TravellerMainActivity extends AppCompatActivity {
         switchTab(TAB_MAP, mapFragment, "MAP");
     }
 
-    public void openTripsTab() {
-        switchTab(TAB_TRIPS, tripsFragment, "TRIPS");
+    public void openEventsTab() {
+        switchTab(TAB_EVENTS, eventsFragment, "EVENTS");
     }
 
     /**
@@ -220,13 +225,13 @@ public class TravellerMainActivity extends AppCompatActivity {
         ivNavHome = findViewById(R.id.ivNavHome);
         ivNavExplore = findViewById(R.id.ivNavExplore);
         ivNavMap = findViewById(R.id.ivNavMap);
-        ivNavTrips = findViewById(R.id.ivNavTrips);
+        ivNavEvents = findViewById(R.id.ivNavEvents);
         ivNavProfile = findViewById(R.id.ivNavProfile);
 
         tvNavHome = findViewById(R.id.tvNavHome);
         tvNavExplore = findViewById(R.id.tvNavExplore);
         tvNavMap = findViewById(R.id.tvNavMap);
-        tvNavTrips = findViewById(R.id.tvNavTrips);
+        tvNavEvents = findViewById(R.id.tvNavEvents);
         tvNavProfile = findViewById(R.id.tvNavProfile);
     }
 
@@ -239,7 +244,7 @@ public class TravellerMainActivity extends AppCompatActivity {
             exploreFragment = new TravellerExploreFragment();
             chatFragment = new TravellerChatFragment();
             mapFragment = new SmartMapFragment();
-            tripsFragment = TripsFragment.asTab();
+            eventsFragment = DiscoverListFragment.asTab(DiscoverListFragment.KIND_EVENTS);
             profileFragment = new TravellerProfileFragment();
 
             fm.beginTransaction()
@@ -264,9 +269,9 @@ public class TravellerMainActivity extends AppCompatActivity {
             if (mapFragment == null) {
                 mapFragment = new SmartMapFragment();
             }
-            tripsFragment = fm.findFragmentByTag("TRIPS");
-            if (tripsFragment == null) {
-                tripsFragment = TripsFragment.asTab();
+            eventsFragment = fm.findFragmentByTag("EVENTS");
+            if (eventsFragment == null) {
+                eventsFragment = DiscoverListFragment.asTab(DiscoverListFragment.KIND_EVENTS);
             }
             profileFragment = fm.findFragmentByTag("PROFILE");
             if (profileFragment == null) {
@@ -279,13 +284,13 @@ public class TravellerMainActivity extends AppCompatActivity {
         LinearLayout navHome = findViewById(R.id.navHome);
         LinearLayout navExplore = findViewById(R.id.navExplore);
         LinearLayout navMap = findViewById(R.id.navMap);
-        LinearLayout navTrips = findViewById(R.id.navTrips);
+        LinearLayout navEvents = findViewById(R.id.navEvents);
         LinearLayout navProfile = findViewById(R.id.navProfile);
 
         navHome.setOnClickListener(v -> switchTab(TAB_HOME, homeFragment, "HOME"));
         navExplore.setOnClickListener(v -> switchTab(TAB_EXPLORE, exploreFragment, "EXPLORE"));
         navMap.setOnClickListener(v -> switchTab(TAB_MAP, mapFragment, "MAP"));
-        navTrips.setOnClickListener(v -> switchTab(TAB_TRIPS, tripsFragment, "TRIPS"));
+        navEvents.setOnClickListener(v -> switchTab(TAB_EVENTS, eventsFragment, "EVENTS"));
         navProfile.setOnClickListener(v -> switchTab(TAB_PROFILE, profileFragment, "PROFILE"));
     }
 
@@ -327,6 +332,8 @@ public class TravellerMainActivity extends AppCompatActivity {
 
         FragmentTransaction tx = fm.beginTransaction();
         tx.replace(R.id.navHostFragment, targetFragment, tag);
+        // A bottom tab opens afresh, at the top.
+        tx.runOnCommit(scrollMemory::forgetAll);
         tx.commit();
 
         updateNavSelection(tabIndex);
@@ -355,7 +362,7 @@ public class TravellerMainActivity extends AppCompatActivity {
     }
 
     /**
-     * The AI chat button belongs to the Home, Explore, Trips and Profile tabs only: not on Map,
+     * The AI chat button belongs to the Home, Explore, Events and Profile tabs only: not on Map,
      * the chat itself or any screen opened from a tab, and not while the keyboard is open.
      */
     private void updateAiChatButton() {
@@ -366,7 +373,7 @@ public class TravellerMainActivity extends AppCompatActivity {
         boolean onTabRoot = screen != null
                 && (screen == homeFragment
                 || screen == exploreFragment
-                || screen == tripsFragment
+                || screen == eventsFragment
                 || screen == profileFragment);
         boolean show = onTabRoot && !imeVisible;
         if (show && fabAiChat.getVisibility() == View.GONE) {
@@ -439,8 +446,8 @@ public class TravellerMainActivity extends AppCompatActivity {
                 return chatFragment;
             case TAB_MAP:
                 return mapFragment;
-            case TAB_TRIPS:
-                return tripsFragment;
+            case TAB_EVENTS:
+                return eventsFragment;
             case TAB_PROFILE:
                 return profileFragment;
             case TAB_HOME:
@@ -457,8 +464,8 @@ public class TravellerMainActivity extends AppCompatActivity {
                 return "CHAT";
             case TAB_MAP:
                 return "MAP";
-            case TAB_TRIPS:
-                return "TRIPS";
+            case TAB_EVENTS:
+                return "EVENTS";
             case TAB_PROFILE:
                 return "PROFILE";
             case TAB_HOME:
@@ -474,7 +481,7 @@ public class TravellerMainActivity extends AppCompatActivity {
         setTabState(ivNavHome, tvNavHome, selectedTab == TAB_HOME, activeColor, inactiveColor);
         setTabState(ivNavExplore, tvNavExplore, selectedTab == TAB_EXPLORE, activeColor, inactiveColor);
         setTabState(ivNavMap, tvNavMap, selectedTab == TAB_MAP, activeColor, inactiveColor);
-        setTabState(ivNavTrips, tvNavTrips, selectedTab == TAB_TRIPS, activeColor, inactiveColor);
+        setTabState(ivNavEvents, tvNavEvents, selectedTab == TAB_EVENTS, activeColor, inactiveColor);
         setTabState(ivNavProfile, tvNavProfile, selectedTab == TAB_PROFILE, activeColor, inactiveColor);
     }
 

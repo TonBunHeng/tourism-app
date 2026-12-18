@@ -419,17 +419,12 @@ public class AchievementsFragment extends BaseDetailFragment {
         Context c = requireContext();
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER_HORIZONTAL);
-        box.setPadding(0, UiKit.dp(c, 60), 0, 0);
+        box.setGravity(Gravity.CENTER);
+        box.setPadding(0, 0, 0, UiKit.dp(c, 48));
         TextView tv = UiKit.body(c, message);
         tv.setGravity(Gravity.CENTER);
         box.addView(tv);
-        MaterialButton retry = UiKit.button(c, getString(R.string.ix_tools_try_again), false);
-        retry.setOnClickListener(v -> load());
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = UiKit.dp(c, 14);
-        box.addView(retry, lp);
-        content.addView(box);
+        // Fill the remaining height so the message sits in the middle of the screen.
+        content.addView(box, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
     }
 }

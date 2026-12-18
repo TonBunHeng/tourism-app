@@ -12,7 +12,6 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.ProgressBar;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 
@@ -84,7 +83,8 @@ public class TravellerExploreFragment extends Fragment {
     private RecyclerView rvCategories;
     private View layoutEmptyState;
     private View layoutLoadMore;
-    private ProgressBar progressLoadMore;
+    /** Shimmer placeholder shown under the list while the next page loads. */
+    private View progressLoadMore;
     private View skeletonExplore;
     private View contentExplore;
     private SwipeRefreshLayout swipeRefresh;
@@ -768,6 +768,9 @@ public class TravellerExploreFragment extends Fragment {
             return;
         }
         if (isLoadingMore) {
+            // Placeholder in the current view mode: a row of two grid cards or one list card.
+            progressLoadMore.findViewById(R.id.skeletonLoadMoreGrid).setVisibility(isGridMode ? View.VISIBLE : View.GONE);
+            progressLoadMore.findViewById(R.id.skeletonLoadMoreList).setVisibility(isGridMode ? View.GONE : View.VISIBLE);
             layoutLoadMore.setVisibility(View.VISIBLE);
             progressLoadMore.setVisibility(View.VISIBLE);
         } else {

@@ -43,6 +43,7 @@ import com.example.smarttourismapp.ui.common.message.ActionMessage;
 import com.google.android.material.chip.ChipGroup;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -258,31 +259,17 @@ public class TravellerDestinationDetailFragment extends Fragment {
     }
 
     private void bindInitialUi() {
-        DestinationDetailData detailData = DestinationDetailData.forDestination(
-                destinationId,
-                title,
-                province,
-                rawCategory != null && !rawCategory.isEmpty() ? rawCategory : category,
-                imageResId
-        );
-
         tvHeaderTitle.setText(title);
         tvDetailTitle.setText(title);
         tvShortLocation.setText(address != null && !address.isEmpty() ? address : province);
         tvDetailRating.setText(String.format(Locale.US, "%.1f", rating));
         tvDetailReviews.setText(getString(R.string.detail_reviews_format, reviewCount));
 
-        if (bestTime != null && !bestTime.isEmpty()) {
-            tvTagline.setText(duration != null && !duration.isEmpty()
-                    ? bestTime + " • " + duration
-                    : bestTime);
-        } else {
-            tvTagline.setText(detailData.getTagline());
-        }
+        bindTagline();
 
         tvAboutDescription.setText(description != null && !description.isEmpty()
                 ? description
-                : detailData.getAboutDescription());
+                : getString(R.string.ix_no_description));
 
         if (pricePerDay > 0) {
             btnBookPackage.setText(getString(R.string.detail_book_package_format, pricePerDay));
@@ -299,12 +286,12 @@ public class TravellerDestinationDetailFragment extends Fragment {
             urls.add(imageUrl);
             bindGalleryUrls(urls);
         } else {
-            attachGallery(new DetailGalleryAdapter(detailData.getGalleryImages()));
+            attachGallery(new DetailGalleryAdapter(Collections.singletonList(imageResId)));
         }
 
-        List<String> tags = buildTagsList(rawCategory, province, duration, false, detailData.getTags());
+        List<String> tags = buildTagsList(rawCategory, province, duration, false, null);
         bindDetailTags(chipGroupDetailTags, tags);
-        bindHighlights(llHighlights, buildHighlightsList(bestTime, duration, priceLabel, detailData.getHighlights()));
+        bindHighlights(llHighlights, buildHighlightsList(bestTime, duration, priceLabel, null));
     }
 
     private void fetchPlaceDetailsFromApi(long placeId, boolean forceRefresh) {
@@ -383,11 +370,7 @@ public class TravellerDestinationDetailFragment extends Fragment {
         if (place.getDuration() != null) {
             duration = place.getDuration();
         }
-        if (bestTime != null && !bestTime.isEmpty()) {
-            tvTagline.setText(duration != null && !duration.isEmpty()
-                    ? bestTime + " • " + duration
-                    : bestTime);
-        }
+        bindTagline();
         if (place.getDescription() != null && !place.getDescription().isEmpty()) {
             StringBuilder about = new StringBuilder(place.getDescription());
             if (place.getProvinceDetail() != null
@@ -473,26 +456,22 @@ public class TravellerDestinationDetailFragment extends Fragment {
             String priceStr,
             @Nullable List<DestinationDetailData.HighlightItem> fallback
     ) {
-        if (remoteId <= 0 && fallback != null) {
-            return fallback;
-        }
+        // Only facts the backend sent; nothing is invented for missing fields.
         List<DestinationDetailData.HighlightItem> items = new ArrayList<>();
-        items.add(new DestinationDetailData.HighlightItem(
-                R.drawable.ic_hl_sun,
-                bestTimeStr != null && !bestTimeStr.isEmpty() ? shortLabel(bestTimeStr) : getString(R.string.dest_highlight_best_morning)
-        ));
-        items.add(new DestinationDetailData.HighlightItem(
-                R.drawable.ic_hl_camera,
-                durationStr != null && !durationStr.isEmpty() ? durationStr : getString(R.string.dest_highlight_default_duration)
-        ));
-        items.add(new DestinationDetailData.HighlightItem(
-                R.drawable.ic_hl_temple,
-                priceStr != null && !priceStr.isEmpty() ? priceStr : (pricePerDay > 0 ? "$" + pricePerDay : getString(R.string.dest_highlight_free_entry))
-        ));
-        items.add(new DestinationDetailData.HighlightItem(
-                R.drawable.ic_hl_mountain,
-                province != null ? province : getString(R.string.dest_highlight_default_province)
-        ));
+        if (bestTimeStr != null && !bestTimeStr.isEmpty()) {
+            items.add(new DestinationDetailData.HighlightItem(R.drawable.ic_hl_sun, shortLabel(bestTimeStr)));
+        }
+        if (durationStr != null && !durationStr.isEmpty()) {
+            items.add(new DestinationDetailData.HighlightItem(R.drawable.ic_hl_camera, durationStr));
+        }
+        if (priceStr != null && !priceStr.isEmpty()) {
+            items.add(new DestinationDetailData.HighlightItem(R.drawable.ic_hl_temple, priceStr));
+        } else if (pricePerDay > 0) {
+            items.add(new DestinationDetailData.HighlightItem(R.drawable.ic_hl_temple, "$" + pricePerDay));
+        }
+        if (province != null && !province.isEmpty()) {
+            items.add(new DestinationDetailData.HighlightItem(R.drawable.ic_hl_mountain, province));
+        }
         return items;
     }
 
@@ -597,16 +576,16 @@ public class TravellerDestinationDetailFragment extends Fragment {
     private void readArguments(@Nullable Bundle savedInstanceState) {
         Bundle args = getArguments();
         if (args != null) {
-            destinationId = args.getString(ARG_ID, "koh_rong");
+            destinationId = args.getString(ARG_ID, "");
             remoteId = args.getLong(ARG_REMOTE_ID, 0L);
-            title = args.getString(ARG_TITLE, "Koh Rong Island");
-            province = args.getString(ARG_PROVINCE, "Preah Sihanouk Province");
-            category = args.getString(ARG_CATEGORY, "Beaches");
+            title = args.getString(ARG_TITLE, "");
+            province = args.getString(ARG_PROVINCE, "");
+            category = args.getString(ARG_CATEGORY, "");
             rawCategory = args.getString(ARG_RAW_CATEGORY, category);
-            rating = args.getDouble(ARG_RATING, 4.8);
-            reviewCount = args.getString(ARG_REVIEWS, "2.5k");
-            pricePerDay = args.getInt(ARG_PRICE, 45);
-            priceLabel = args.getString(ARG_PRICE_LABEL, "$" + pricePerDay);
+            rating = args.getDouble(ARG_RATING, 0d);
+            reviewCount = args.getString(ARG_REVIEWS, "0");
+            pricePerDay = args.getInt(ARG_PRICE, 0);
+            priceLabel = args.getString(ARG_PRICE_LABEL, null);
             imageResId = args.getInt(ARG_IMAGE, R.drawable.img_koh_rong);
             imageUrl = args.getString(ARG_IMAGE_URL, null);
             description = args.getString(ARG_DESCRIPTION, null);
@@ -675,8 +654,21 @@ public class TravellerDestinationDetailFragment extends Fragment {
         }
     }
 
+    /** "Best time • duration" from the backend; hidden when neither was sent. */
+    private void bindTagline() {
+        boolean hasBest = bestTime != null && !bestTime.isEmpty();
+        boolean hasDuration = duration != null && !duration.isEmpty();
+        if (hasBest && hasDuration) {
+            tvTagline.setText(bestTime + " • " + duration);
+        } else if (hasBest || hasDuration) {
+            tvTagline.setText(hasBest ? bestTime : duration);
+        }
+        tvTagline.setVisibility(hasBest || hasDuration ? View.VISIBLE : View.GONE);
+    }
+
     private void bindHighlights(LinearLayout container, List<DestinationDetailData.HighlightItem> highlights) {
         container.removeAllViews();
+        container.setVisibility(highlights.isEmpty() ? View.GONE : View.VISIBLE);
         int boxSize = dpToPx(58);
         int iconSize = dpToPx(24);
         int topMarginLabel = dpToPx(8);

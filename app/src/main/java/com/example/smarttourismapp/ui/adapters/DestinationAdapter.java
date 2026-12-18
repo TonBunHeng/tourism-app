@@ -40,6 +40,10 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
     private final List<Destination> destinations;
     private final OnDestinationActionListener listener;
     private boolean isGridMode = false;
+    /** Cards per row in grid mode. Home and Explore show one wide picture card per row. */
+    private int gridColumns = DEFAULT_GRID_COLUMNS;
+
+    public static final int DEFAULT_GRID_COLUMNS = 1;
 
     public DestinationAdapter(List<Destination> destinations, OnDestinationActionListener listener) {
         this.destinations = destinations;
@@ -57,6 +61,14 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
         return isGridMode;
     }
 
+    public void setGridColumns(int columns) {
+        int next = Math.max(1, columns);
+        if (gridColumns != next) {
+            gridColumns = next;
+            notifyDataSetChanged();
+        }
+    }
+
     @Override
     public int getItemViewType(int position) {
         return isGridMode ? VIEW_TYPE_GRID : VIEW_TYPE_LIST;
@@ -69,7 +81,20 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
                 ? R.layout.item_destination_grid
                 : R.layout.item_destination_list;
         View view = LayoutInflater.from(parent.getContext()).inflate(layoutRes, parent, false);
-        return new ViewHolder(view);
+        ViewHolder holder = new ViewHolder(view);
+        if (viewType == VIEW_TYPE_GRID) {
+            // Rounded photo corners, like the Events cards.
+            View imageFrame = view.findViewById(R.id.imageFrame);
+            final float radius = dpToPx(parent.getContext(), 12);
+            imageFrame.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override
+                public void getOutline(View v, android.graphics.Outline outline) {
+                    outline.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
+                }
+            });
+            imageFrame.setClipToOutline(true);
+        }
+        return holder;
     }
 
     @Override
@@ -94,13 +119,30 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
         }
         holder.tvProvince.setText(item.getProvince());
         holder.tvTitle.setText(item.getTitle());
-        holder.tvRating.setText(String.format(Locale.US, "%.1f (%s)", item.getRating(), item.getReviewCount()));
+        if (holder.tvCategory != null) {
+            // Events-style card: category pill and a plain "★ rating (reviews)" meta line.
+            String category = item.getRawCategoryName() != null && !item.getRawCategoryName().isEmpty()
+                    ? item.getRawCategoryName() : item.getCategory();
+            holder.tvCategory.setText(category);
+            com.example.smarttourismapp.ui.traveller.base.UiKit.stylePill(
+                    holder.tvCategory, com.example.smarttourismapp.ui.traveller.base.UiKit.Tone.INFO);
+            holder.tvCategory.setVisibility(category == null || category.isEmpty() ? View.GONE : View.VISIBLE);
+            holder.tvRating.setText(item.getRating() > 0
+                    ? String.format(Locale.US, "★ %.1f (%s)", item.getRating(), item.getReviewCount())
+                    : "");
+        } else {
+            holder.tvRating.setText(String.format(Locale.US, "%.1f (%s)", item.getRating(), item.getReviewCount()));
+        }
         holder.tvPrice.setText(item.getPricePerDay() > 0
                 ? String.format(Locale.US, "$%d", item.getPricePerDay())
                 : context.getString(R.string.ix_free));
         // The compact grid card has no transport pill, tags or details button.
         if (holder.tvTransport != null) {
-            holder.tvTransport.setText(isGridMode ? item.getTransportGridLabel() : item.getTransportListLabel());
+            String transport = isGridMode ? item.getTransportGridLabel() : item.getTransportListLabel();
+            holder.tvTransport.setText(transport);
+            // Hide the pill when the backend sent no duration instead of showing an empty badge.
+            View badge = (View) holder.tvTransport.getParent();
+            badge.setVisibility(transport == null || transport.trim().isEmpty() ? View.GONE : View.VISIBLE);
         }
 
         holder.btnBookmark.setImageResource(
@@ -139,13 +181,20 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
      * list padding shrinks by the same amount to keep the cards on the screen's 20dp edge.
      */
     public static void applyLayout(@NonNull RecyclerView recyclerView, boolean gridMode) {
+        applyLayout(recyclerView, gridMode, DEFAULT_GRID_COLUMNS);
+    }
+
+    /** @param gridColumns cards per row in grid mode */
+    public static void applyLayout(@NonNull RecyclerView recyclerView, boolean gridMode, int gridColumns) {
         Context context = recyclerView.getContext();
         RecyclerView.LayoutManager current = recyclerView.getLayoutManager();
         boolean isGrid = current instanceof GridLayoutManager;
         if (current == null || isGrid != gridMode) {
             recyclerView.setLayoutManager(gridMode
-                    ? new GridLayoutManager(context, 2)
+                    ? new GridLayoutManager(context, gridColumns)
                     : new LinearLayoutManager(context));
+        } else if (isGrid && ((GridLayoutManager) current).getSpanCount() != gridColumns) {
+            ((GridLayoutManager) current).setSpanCount(gridColumns);
         }
         int padH = Math.round((gridMode ? 14 : 20) * context.getResources().getDisplayMetrics().density);
         recyclerView.setPadding(padH, recyclerView.getPaddingTop(), padH, recyclerView.getPaddingBottom());
@@ -222,6 +271,8 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
         final TextView tvProvince;
         final TextView tvRating;
         final TextView tvTitle;
+        /** Category pill; only on the Events-style picture card. */
+        final TextView tvCategory;
         final ChipGroup chipGroupTags;
         final TextView tvPrice;
         final LinearLayout btnExplore;
@@ -235,6 +286,7 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
             tvProvince = itemView.findViewById(R.id.tvProvince);
             tvRating = itemView.findViewById(R.id.tvRating);
             tvTitle = itemView.findViewById(R.id.tvTitle);
+            tvCategory = itemView.findViewById(R.id.tvCategory);
             chipGroupTags = itemView.findViewById(R.id.chipGroupTags);
             tvPrice = itemView.findViewById(R.id.tvPrice);
             btnExplore = itemView.findViewById(R.id.btnExplore);

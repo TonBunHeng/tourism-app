@@ -37,6 +37,15 @@ public final class CardItem {
     public final int accentIcon;
     /** Shows a play mark over the picture. */
     public final boolean video;
+    /**
+     * Website-style card: title over the picture, badge as a count pill, meta as the description
+     * and a footer of {@link #footer} with {@link #value} as a button. {@link #fallbackIcon} sits on
+     * a soft wash when there is no picture.
+     */
+    public final boolean showcase;
+    @NonNull
+    public final String footer;
+    public final int fallbackIcon;
     @NonNull
     public final JsonObject source;
 
@@ -54,6 +63,9 @@ public final class CardItem {
         this.accentColor = b.accentColor;
         this.accentIcon = b.accentIcon;
         this.video = b.video;
+        this.showcase = b.showcase;
+        this.footer = b.footer;
+        this.fallbackIcon = b.fallbackIcon;
         this.source = b.source;
     }
 
@@ -76,6 +88,9 @@ public final class CardItem {
         private int accentColor;
         private int accentIcon;
         private boolean video;
+        private boolean showcase;
+        private String footer = "";
+        private int fallbackIcon;
 
         private Builder(long id, JsonObject source) {
             this.id = id;
@@ -127,6 +142,14 @@ public final class CardItem {
         public Builder accent(int color, int iconRes) {
             accentColor = color;
             accentIcon = iconRes;
+            return this;
+        }
+
+        /** See {@link CardItem#showcase}. */
+        public Builder showcase(@Nullable String footerLabel, int fallbackIconRes) {
+            showcase = true;
+            footer = footerLabel == null ? "" : footerLabel;
+            fallbackIcon = fallbackIconRes;
             return this;
         }
 

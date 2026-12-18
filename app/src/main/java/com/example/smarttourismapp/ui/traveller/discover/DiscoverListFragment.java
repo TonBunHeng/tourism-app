@@ -60,6 +60,14 @@ public class DiscoverListFragment extends BaseListFragment {
         return f;
     }
 
+    /** The list as a bottom-bar tab root (no back arrow). */
+    @NonNull
+    public static DiscoverListFragment asTab(@NonNull String kind) {
+        DiscoverListFragment f = newInstance(kind);
+        f.requireArguments().putBoolean(ARG_AS_TAB, true);
+        return f;
+    }
+
     private String kind() {
         return getArguments() != null ? getArguments().getString(ARG_KIND, KIND_TOURS) : KIND_TOURS;
     }
@@ -76,6 +84,11 @@ public class DiscoverListFragment extends BaseListFragment {
             case KIND_CATEGORIES: return getString(R.string.ix_categories_title);
             default: return getString(R.string.dc_tours_title);
         }
+    }
+
+    @Override
+    protected boolean largeCards() {
+        return true; // every directory screen shows full-width cards
     }
 
     @Nullable
@@ -181,22 +194,32 @@ public class DiscoverListFragment extends BaseListFragment {
                                 Json.str(o, "price_range")))
                         .image(Json.str(o, "cover_image_url"))
                         .build();
-            case KIND_PROVINCES:
+            case KIND_PROVINCES: {
+                // As on the website's province cards.
+                String description = Json.str(o, "description");
                 return b.title(Json.str(o, "name"))
                         .subtitle(Json.humanize(Json.str(o, "type")))
-                        .meta(join(ratingText,
-                                getString(R.string.ix_places_count, Json.integer(o, "places_count")),
-                                getString(R.string.ix_events_count, Json.integer(o, "events_count"))))
-                        .noImage()
+                        .badge(getString(R.string.ix_places_count, Json.integer(o, "places_count")),
+                                UiKit.Tone.INFO)
+                        .meta(description.isEmpty() ? getString(R.string.ix_no_description) : description)
+                        .value(getString(R.string.ix_view_places))
+                        .image(Json.str(o, "image", "image_url"))
+                        .showcase(getString(R.string.ix_regional_sites), R.drawable.ic_profile_globe)
                         .build();
-            case KIND_CATEGORIES:
+            }
+            case KIND_CATEGORIES: {
                 // Each travel style carries its own color, as on the website's category cards.
+                String description = Json.str(o, "description");
                 return b.title(Json.str(o, "name"))
-                        .subtitle(Json.str(o, "description"))
-                        .meta(getString(R.string.ix_places_count, Json.integer(o, "places_count")))
+                        .badge(getString(R.string.ix_places_count, Json.integer(o, "places_count")),
+                                UiKit.Tone.INFO)
+                        .meta(description.isEmpty() ? getString(R.string.ix_no_description) : description)
+                        .value(getString(R.string.ix_view_places))
                         .image(Json.str(o, "image_url", "image"))
                         .accent(categoryColor(Json.str(o, "color")), R.drawable.ic_tag)
+                        .showcase(getString(R.string.ix_explore_category), R.drawable.ic_tag)
                         .build();
+            }
             case KIND_GALLERIES: {
                 boolean video = "video".equalsIgnoreCase(Json.str(o, "type", "media_type"));
                 return b.title(Json.str(o, "title"))

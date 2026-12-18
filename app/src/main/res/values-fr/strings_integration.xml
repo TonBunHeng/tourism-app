@@ -153,6 +153,7 @@ Date : %3$s</string>
     <string name="ix_unit_hour">h</string>
     <string name="ix_nav_map">Carte</string>
     <string name="ix_nav_trips">Voyages</string>
+    <string name="ix_nav_events">Événements</string>
     <string name="ix_notif_more">Plus d’options</string>
     <string name="ix_notif_settings_title">Préférences de notification</string>
     <string name="ix_notif_clear_all">Tout effacer</string>
@@ -362,4 +363,8 @@ Date : %3$s</string>
     <string name="ix_ai_trip_new_sub">%1$s · %2$d étapes</string>
     <string name="ix_ai_trip_partial">Seules %1$d étapes sur %2$d ont été ajoutées. Veuillez réessayer.</string>
     <string name="ix_ai_trip_start">Quand commence le voyage ?</string>
+    <string name="ix_regional_sites">Sites régionaux</string>
+    <string name="ix_view_places">Voir les lieux</string>
+    <string name="ix_no_description">Aucune description pour le moment.</string>
+    <string name="ix_explore_category">Explorer la catégorie</string>
 </resources>

@@ -153,6 +153,7 @@
     <string name="ix_unit_hour">ម៉ោង</string>
     <string name="ix_nav_map">ផែនទី</string>
     <string name="ix_nav_trips">ដំណើរ</string>
+    <string name="ix_nav_events">ព្រឹត្តិការណ៍</string>
     <string name="ix_notif_more">ជម្រើសបន្ថែម</string>
     <string name="ix_notif_settings_title">ការកំណត់ការជូនដំណឹង</string>
     <string name="ix_notif_clear_all">លុបការជូនដំណឹងទាំងអស់</string>
@@ -362,4 +363,8 @@
     <string name="ix_ai_trip_new_sub">%1$s · %2$d កន្លែងឈប់</string>
     <string name="ix_ai_trip_partial">បានបញ្ចូលតែ %1$d ក្នុងចំណោម %2$d កន្លែងឈប់ប៉ុណ្ណោះ។ សូមព្យាយាមម្តងទៀត។</string>
     <string name="ix_ai_trip_start">តើដំណើរចាប់ផ្តើមនៅថ្ងៃណា?</string>
+    <string name="ix_regional_sites">តំបន់ទេសចរណ៍ក្នុងខេត្ត</string>
+    <string name="ix_view_places">មើលកន្លែង</string>
+    <string name="ix_no_description">មិនទាន់មានការពិពណ៌នានៅឡើយទេ។</string>
+    <string name="ix_explore_category">ស្វែងរកប្រភេទនេះ</string>
 </resources>

@@ -153,6 +153,7 @@ Date: %3$s</string>
     <string name="ix_unit_hour">h</string>
     <string name="ix_nav_map">Map</string>
     <string name="ix_nav_trips">Trips</string>
+    <string name="ix_nav_events">Events</string>
     <string name="ix_notif_more">More notification options</string>
     <string name="ix_notif_settings_title">Notification preferences</string>
     <string name="ix_notif_clear_all">Clear all notifications</string>
@@ -362,4 +363,8 @@ Date: %3$s</string>
     <string name="ix_ai_trip_new_sub">%1$s · %2$d stops</string>
     <string name="ix_ai_trip_partial">Only %1$d of %2$d stops were added. Please try again.</string>
     <string name="ix_ai_trip_start">When does the trip start?</string>
+    <string name="ix_regional_sites">Regional Sites</string>
+    <string name="ix_view_places">View Places</string>
+    <string name="ix_no_description">No description yet.</string>
+    <string name="ix_explore_category">Explore Category</string>
 </resources>

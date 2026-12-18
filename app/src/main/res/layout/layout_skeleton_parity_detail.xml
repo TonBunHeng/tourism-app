@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-load placeholder for the detail screens (BaseDetailFragment): a picture, a title block
+     and two content cards, shimmering until the body is built. -->
+<com.example.smarttourismapp.ui.common.loading.ShimmerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/skeletonDetail"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:importantForAccessibility="noHideDescendants"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="@dimen/screen_header_content_gap">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:background="@drawable/bg_skeleton_rect_lg" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="20dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginEnd="80dp"
+            android:background="@drawable/bg_skeleton_rect_sm" />
+
+        <View
+            android:layout_width="150dp"
+            android:layout_height="13dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_skeleton_rect_sm" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_profile_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <View
+                android:layout_width="110dp"
+                android:layout_height="14dp"
+                android:background="@drawable/bg_skeleton_rect_sm" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="12dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_skeleton_rect_sm" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="12dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="40dp"
+                android:background="@drawable/bg_skeleton_rect_sm" />
+
+            <View
+                android:layout_width="180dp"
+                android:layout_height="12dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_skeleton_rect_sm" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_profile_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <View
+                android:layout_width="90dp"
+                android:layout_height="14dp"
+                android:background="@drawable/bg_skeleton_rect_sm" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="96dp"
+                    android:layout_height="12dp"
+                    android:background="@drawable/bg_skeleton_rect_sm" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <View
+                    android:layout_width="64dp"
+                    android:layout_height="12dp"
+                    android:background="@drawable/bg_skeleton_rect_sm" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="120dp"
+                    android:layout_height="12dp"
+                    android:background="@drawable/bg_skeleton_rect_sm" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <View
+                    android:layout_width="52dp"
+                    android:layout_height="12dp"
+                    android:background="@drawable/bg_skeleton_rect_sm" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+</com.example.smarttourismapp.ui.common.loading.ShimmerLayout>
