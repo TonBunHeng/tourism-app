@@ -3,6 +3,7 @@
      (item_parity_card_large): inset rounded photo, category pill, name, province, then rating
      and entry fee. The whole card opens the place; the heart saves it. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/cardDestination"
     android:layout_width="match_parent"
@@ -88,6 +89,37 @@
             android:textColor="@color/traveller_text_muted"
             android:textSize="13sp"
             tools:text="Preah Sihanouk" />
+
+        <!-- Opening hours; only the home food card turns this on (DestinationAdapter). -->
+        <LinearLayout
+            android:id="@+id/layoutHours"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:layout_width="13dp"
+                android:layout_height="13dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_biz_clock"
+                app:tint="@color/traveller_text_muted" />
+
+            <TextView
+                android:id="@+id/tvHours"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/traveller_text_muted"
+                android:textSize="12.5sp"
+                tools:text="Lunch &amp; Sunset (11:00 AM - 6:00 PM)" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"

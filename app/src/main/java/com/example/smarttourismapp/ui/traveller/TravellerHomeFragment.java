@@ -51,7 +51,6 @@ import com.example.smarttourismapp.model.CategoryChip;
 import com.example.smarttourismapp.model.Destination;
 import com.example.smarttourismapp.ui.adapters.CategoryAdapter;
 import com.example.smarttourismapp.ui.adapters.DestinationAdapter;
-import com.example.smarttourismapp.ui.adapters.FoodHighlightAdapter;
 import com.example.smarttourismapp.ui.adapters.HomeShowcaseAdapter;
 import com.example.smarttourismapp.ui.common.dialog.ModernDialog;
 import com.example.smarttourismapp.ui.common.loading.ShimmerLayout;
@@ -98,7 +97,8 @@ public class TravellerHomeFragment extends Fragment {
     /**
      * The Must-Try Food row shows a single API page worth of spots.
      */
-    private static final int HOME_FOOD_LIMIT = 10;
+    /** The food section shows a single card, styled like the Popular Destinations cards. */
+    private static final int HOME_FOOD_LIMIT = 1;
 
     /**
      * Same rating-first ordering the Explore screen uses, so the best food spots lead the row.
@@ -139,7 +139,7 @@ public class TravellerHomeFragment extends Fragment {
     private FavoriteActionHelper favoriteActionHelper;
 
     private final List<Destination> foodHighlights = new ArrayList<>();
-    private FoodHighlightAdapter foodAdapter;
+    private DestinationAdapter foodAdapter;
     private RecyclerView rvFoodHighlights;
     private View layoutFoodLoading;
     private TextView tvFoodState;
@@ -294,26 +294,30 @@ public class TravellerHomeFragment extends Fragment {
         rvFoodHighlights = view.findViewById(R.id.rvFoodHighlights);
         layoutFoodLoading = view.findViewById(R.id.layoutFoodLoading);
         tvFoodState = view.findViewById(R.id.tvFoodState);
-        rvFoodHighlights.setLayoutManager(
-                new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
-        );
-        foodAdapter = new FoodHighlightAdapter(
-                foodHighlights,
-                new FoodHighlightAdapter.OnFoodActionListener() {
-                    @Override
-                    public void onFoodClicked(Destination food) {
-                        if (favoriteActionHelper != null) {
-                            favoriteActionHelper.dismiss();
-                        }
-                        openDestinationDetail(food);
-                    }
-
-                    @Override
-                    public void onDirectionsClicked(Destination food) {
-                        openDirections(food);
-                    }
+        // Same picture card as Popular Destinations (grid mode, one card per row).
+        foodAdapter = new DestinationAdapter(foodHighlights, new DestinationAdapter.OnDestinationActionListener() {
+            @Override
+            public void onDestinationClicked(Destination food) {
+                if (favoriteActionHelper != null) {
+                    favoriteActionHelper.dismiss();
                 }
-        );
+                openDestinationDetail(food);
+            }
+
+            @Override
+            public void onBookmarkToggled(Destination food, int position) {
+                if (favoriteActionHelper != null) {
+                    favoriteActionHelper.handleDestinationLoveToggle(
+                            food,
+                            savedOnly,
+                            TravellerHomeFragment.this::applyFilters
+                    );
+                }
+            }
+        });
+        foodAdapter.setGridMode(true);
+        foodAdapter.setShowPriceRangeAndHours(true);
+        DestinationAdapter.applyLayout(rvFoodHighlights, true);
         rvFoodHighlights.setAdapter(foodAdapter);
         tvFoodState.setOnClickListener(v -> {
             if (foodHighlights.isEmpty()) {
@@ -435,6 +439,9 @@ public class TravellerHomeFragment extends Fragment {
                 .observe(getViewLifecycleOwner(), savedPlaces -> {
                     if (destinationAdapter != null) {
                         applyFilters();
+                    }
+                    if (foodAdapter != null) {
+                        foodAdapter.notifyDataSetChanged();
                     }
                 });
 
@@ -1171,30 +1178,6 @@ public class TravellerHomeFragment extends Fragment {
         }
         return matches;
     }
-
-    private void openDirections(@NonNull Destination destination) {
-        String uri;
-        if (destination.getLatitude() != 0.0 || destination.getLongitude() != 0.0) {
-            uri = String.format(
-                    Locale.US,
-                    "geo:%f,%f?q=%f,%f(%s)",
-                    destination.getLatitude(),
-                    destination.getLongitude(),
-                    destination.getLatitude(),
-                    destination.getLongitude(),
-                    Uri.encode(destination.getTitle())
-            );
-        } else {
-            uri = "geo:0,0?q=" + Uri.encode(
-                    destination.getTitle() + ", " + destination.getProvince() + ", Cambodia");
-        }
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(uri)));
-        } catch (ActivityNotFoundException e) {
-            openDestinationDetail(destination);
-        }
-    }
-
 
     private void openNotifications() {
         requireActivity().getSupportFragmentManager()

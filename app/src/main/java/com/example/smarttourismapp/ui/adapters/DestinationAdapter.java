@@ -45,6 +45,9 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
 
     public static final int DEFAULT_GRID_COLUMNS = 1;
 
+    /** Food places: show the price range label and the opening hours on the picture card. */
+    private boolean showPriceRangeAndHours = false;
+
     public DestinationAdapter(List<Destination> destinations, OnDestinationActionListener listener) {
         this.destinations = destinations;
         this.listener = listener;
@@ -53,6 +56,13 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
     public void setGridMode(boolean gridMode) {
         if (this.isGridMode != gridMode) {
             this.isGridMode = gridMode;
+            notifyDataSetChanged();
+        }
+    }
+
+    public void setShowPriceRangeAndHours(boolean show) {
+        if (showPriceRangeAndHours != show) {
+            showPriceRangeAndHours = show;
             notifyDataSetChanged();
         }
     }
@@ -133,9 +143,20 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
         } else {
             holder.tvRating.setText(String.format(Locale.US, "%.1f (%s)", item.getRating(), item.getReviewCount()));
         }
-        holder.tvPrice.setText(item.getPricePerDay() > 0
-                ? String.format(Locale.US, "$%d", item.getPricePerDay())
-                : context.getString(R.string.ix_free));
+        String priceRange = item.getPriceLabel();
+        if (showPriceRangeAndHours && priceRange != null && !priceRange.trim().isEmpty()) {
+            holder.tvPrice.setText(priceRange.trim());
+        } else {
+            holder.tvPrice.setText(item.getPricePerDay() > 0
+                    ? String.format(Locale.US, "$%d", item.getPricePerDay())
+                    : context.getString(R.string.ix_free));
+        }
+        if (holder.layoutHours != null) {
+            String hours = item.getBestTime();
+            boolean showHours = showPriceRangeAndHours && hours != null && !hours.trim().isEmpty();
+            holder.tvHours.setText(showHours ? hours.trim() : "");
+            holder.layoutHours.setVisibility(showHours ? View.VISIBLE : View.GONE);
+        }
         // The compact grid card has no transport pill, tags or details button.
         if (holder.tvTransport != null) {
             String transport = isGridMode ? item.getTransportGridLabel() : item.getTransportListLabel();
@@ -276,6 +297,9 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
         final ChipGroup chipGroupTags;
         final TextView tvPrice;
         final LinearLayout btnExplore;
+        /** Opening-hours row; only on the picture card. */
+        final View layoutHours;
+        final TextView tvHours;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -290,6 +314,8 @@ public class DestinationAdapter extends RecyclerView.Adapter<DestinationAdapter.
             chipGroupTags = itemView.findViewById(R.id.chipGroupTags);
             tvPrice = itemView.findViewById(R.id.tvPrice);
             btnExplore = itemView.findViewById(R.id.btnExplore);
+            layoutHours = itemView.findViewById(R.id.layoutHours);
+            tvHours = itemView.findViewById(R.id.tvHours);
         }
     }
 }

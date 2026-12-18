@@ -31,7 +31,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The backend must be running (see the [platform README](../tourism/README.md)):
+The backend must be running (see the [platform README](../tourism/docs/README.md)):
 
 ```bash
 cd ../tourism/tourism-backend-api && php artisan serve --host=0.0.0.0 --port=8000
