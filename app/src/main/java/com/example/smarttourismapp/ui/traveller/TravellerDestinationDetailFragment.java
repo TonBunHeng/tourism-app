@@ -7,6 +7,9 @@ import com.example.smarttourismapp.ui.traveller.trips.AddToTrip;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -97,6 +100,23 @@ public class TravellerDestinationDetailFragment extends Fragment {
     private ImageButton btnFavorite;
     private LinearLayout layoutDots;
     private ViewPager2 vpGallery;
+    private ViewPager2.OnPageChangeCallback galleryPageCallback;
+    /** Gallery auto-play: slide to the next picture every few seconds, always forward. */
+    private static final long GALLERY_AUTO_PLAY_MS = 3500L;
+    private final Handler galleryHandler = new Handler(Looper.getMainLooper());
+    private boolean galleryTouched;
+    private final Runnable galleryAutoPlay = new Runnable() {
+        @Override
+        public void run() {
+            if (vpGallery == null || !(vpGallery.getAdapter() instanceof DetailGalleryAdapter)) {
+                return;
+            }
+            DetailGalleryAdapter adapter = (DetailGalleryAdapter) vpGallery.getAdapter();
+            if (adapter.isLooping() && !galleryTouched && isResumed()) {
+                vpGallery.setCurrentItem(vpGallery.getCurrentItem() + 1, true);
+            }
+        }
+    };
     private TextView tvHeaderTitle;
     private TextView tvShortLocation;
     private TextView tvDetailTitle;
@@ -279,15 +299,7 @@ public class TravellerDestinationDetailFragment extends Fragment {
             urls.add(imageUrl);
             bindGalleryUrls(urls);
         } else {
-            List<Integer> galleryImages = detailData.getGalleryImages();
-            vpGallery.setAdapter(new DetailGalleryAdapter(galleryImages));
-            setupCarouselDots(galleryImages.size(), 0);
-            vpGallery.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
-                @Override
-                public void onPageSelected(int position) {
-                    setupCarouselDots(galleryImages.size(), position);
-                }
-            });
+            attachGallery(new DetailGalleryAdapter(detailData.getGalleryImages()));
         }
 
         List<String> tags = buildTagsList(rawCategory, province, duration, false, detailData.getTags());
@@ -405,7 +417,14 @@ public class TravellerDestinationDetailFragment extends Fragment {
         bindHighlights(llHighlights, buildHighlightsList(bestTime, duration, priceLabel, null));
 
         List<String> urls = new ArrayList<>();
-        if (place.getImageUrl() != null && !place.getImageUrl().isEmpty()) {
+        if (place.getImages() != null) {
+            for (String url : place.getImages()) {
+                if (url != null && !url.isEmpty() && !urls.contains(url)) {
+                    urls.add(url);
+                }
+            }
+        }
+        if (urls.isEmpty() && place.getImageUrl() != null && !place.getImageUrl().isEmpty()) {
             urls.add(place.getImageUrl());
         }
         if (place.getGallery() != null) {
@@ -486,14 +505,71 @@ public class TravellerDestinationDetailFragment extends Fragment {
     }
 
     private void bindGalleryUrls(List<String> urls) {
-        vpGallery.setAdapter(new DetailGalleryAdapter(urls, imageResId));
-        setupCarouselDots(urls.size(), 0);
-        vpGallery.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+        attachGallery(new DetailGalleryAdapter(urls, imageResId));
+    }
+
+    private void attachGallery(DetailGalleryAdapter adapter) {
+        // The gallery is rebound when the API answers and on every live refresh:
+        // stay on the picture being shown when it still exists.
+        int keepIndex = 0;
+        if (vpGallery.getAdapter() instanceof DetailGalleryAdapter) {
+            DetailGalleryAdapter previous = (DetailGalleryAdapter) vpGallery.getAdapter();
+            keepIndex = previous.toRealIndex(vpGallery.getCurrentItem());
+        }
+        int count = adapter.getRealCount();
+        if (keepIndex >= count) {
+            keepIndex = 0;
+        }
+
+        // Replace the page callback instead of stacking one per bind.
+        if (galleryPageCallback != null) {
+            vpGallery.unregisterOnPageChangeCallback(galleryPageCallback);
+        }
+        vpGallery.setAdapter(adapter);
+        vpGallery.setCurrentItem(adapter.getStartPosition(keepIndex), false);
+        setupCarouselDots(count, keepIndex);
+
+        galleryPageCallback = new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int position) {
-                setupCarouselDots(urls.size(), position);
+                setupCarouselDots(count, adapter.toRealIndex(position));
+                scheduleGalleryAutoPlay();
             }
-        });
+
+            @Override
+            public void onPageScrollStateChanged(int state) {
+                // Hold auto-play while a finger is on the gallery, then start counting again.
+                if (state == ViewPager2.SCROLL_STATE_DRAGGING) {
+                    galleryTouched = true;
+                    stopGalleryAutoPlay();
+                } else if (state == ViewPager2.SCROLL_STATE_IDLE) {
+                    galleryTouched = false;
+                    scheduleGalleryAutoPlay();
+                }
+            }
+        };
+        vpGallery.registerOnPageChangeCallback(galleryPageCallback);
+        scheduleGalleryAutoPlay();
+    }
+
+    private void scheduleGalleryAutoPlay() {
+        stopGalleryAutoPlay();
+        if (vpGallery == null || !isResumed() || galleryTouched || animationsDisabled()
+                || !(vpGallery.getAdapter() instanceof DetailGalleryAdapter)
+                || !((DetailGalleryAdapter) vpGallery.getAdapter()).isLooping()) {
+            return;
+        }
+        galleryHandler.postDelayed(galleryAutoPlay, GALLERY_AUTO_PLAY_MS);
+    }
+
+    private void stopGalleryAutoPlay() {
+        galleryHandler.removeCallbacks(galleryAutoPlay);
+    }
+
+    /** Respect "Remove animations" in the device's accessibility settings. */
+    private boolean animationsDisabled() {
+        return Settings.Global.getFloat(requireContext().getContentResolver(),
+                Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
     }
 
     private void openOnMap() {
@@ -651,7 +727,24 @@ public class TravellerDestinationDetailFragment extends Fragment {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        scheduleGalleryAutoPlay();
+    }
+
+    @Override
+    public void onPause() {
+        stopGalleryAutoPlay();
+        super.onPause();
+    }
+
+    @Override
     public void onDestroyView() {
+        stopGalleryAutoPlay();
+        if (vpGallery != null && galleryPageCallback != null) {
+            vpGallery.unregisterOnPageChangeCallback(galleryPageCallback);
+            galleryPageCallback = null;
+        }
         if (favoriteActionHelper != null) {
             favoriteActionHelper.destroy();
             favoriteActionHelper = null;

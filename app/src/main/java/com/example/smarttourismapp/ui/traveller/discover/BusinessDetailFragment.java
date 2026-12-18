@@ -1,6 +1,7 @@
 package com.example.smarttourismapp.ui.traveller.discover;
 
 import android.content.Context;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
@@ -187,6 +188,15 @@ public class BusinessDetailFragment extends JsonDetailFragment {
         LinearLayout card = UiKit.card(c);
         card.addView(UiKit.sectionTitle(c, getString(R.string.dc_promotions)));
         for (JsonObject p : promos) {
+            // Promotion banner picture, as on the web business page.
+            String banner = Json.str(p, "banner_url");
+            if (!banner.isEmpty()) {
+                ImageView bannerView = UiKit.heroImage(c, banner, 140);
+                ((LinearLayout.LayoutParams) bannerView.getLayoutParams()).topMargin = UiKit.dp(c, 6);
+                ((LinearLayout.LayoutParams) bannerView.getLayoutParams()).bottomMargin = UiKit.dp(c, 8);
+                bannerView.setContentDescription(Json.str(p, "title"));
+                card.addView(bannerView);
+            }
             double pct = Json.num(p, "discount_percentage");
             double amount = Json.num(p, "discount_amount");
             String discount = pct > 0 ? String.format(Locale.US, "-%.0f%%", pct) : amount > 0 ? "-" + Json.money(amount, "USD") : "";

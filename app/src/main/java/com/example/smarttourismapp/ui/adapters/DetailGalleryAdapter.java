@@ -19,6 +19,12 @@ import java.util.List;
 
 public class DetailGalleryAdapter extends RecyclerView.Adapter<DetailGalleryAdapter.ViewHolder> {
 
+    /**
+     * With more than one picture the pager holds many copies of the list, so auto-play and
+     * swipes can keep moving forward: after the last picture comes the first one again.
+     */
+    private static final int LOOP_COPIES = 1000;
+
     private final List<Integer> imageResIds;
     private final List<String> imageUrls;
     @DrawableRes
@@ -44,8 +50,34 @@ public class DetailGalleryAdapter extends RecyclerView.Adapter<DetailGalleryAdap
         return new ViewHolder(view);
     }
 
+    /** Number of distinct pictures, without the loop copies. */
+    public int getRealCount() {
+        return !imageUrls.isEmpty() ? imageUrls.size() : imageResIds.size();
+    }
+
+    public boolean isLooping() {
+        return getRealCount() > 1;
+    }
+
+    /** Picture index shown at a pager position. */
+    public int toRealIndex(int position) {
+        int count = getRealCount();
+        return count == 0 ? 0 : position % count;
+    }
+
+    /** A pager position in the middle of the loop that shows the given picture. */
+    public int getStartPosition(int realIndex) {
+        if (!isLooping()) {
+            return 0;
+        }
+        int count = getRealCount();
+        int middle = getItemCount() / 2;
+        return middle - (middle % count) + (realIndex % count);
+    }
+
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        position = toRealIndex(position);
         if (!imageUrls.isEmpty()) {
             String resolvedUrl = ApiClient.resolveMediaUrl(imageUrls.get(position));
             if (resolvedUrl != null) {
@@ -67,7 +99,8 @@ public class DetailGalleryAdapter extends RecyclerView.Adapter<DetailGalleryAdap
 
     @Override
     public int getItemCount() {
-        return !imageUrls.isEmpty() ? imageUrls.size() : imageResIds.size();
+        int count = getRealCount();
+        return count > 1 ? count * LOOP_COPIES : count;
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {

@@ -59,6 +59,10 @@ public class PlaceDto {
     @SerializedName("image_url")
     private String imageUrl;
 
+    /** Every picture the admin added, cover first. Older API versions omit it. */
+    @SerializedName("images")
+    private List<String> images;
+
     @SerializedName("is_featured")
     private boolean isFeatured;
 
@@ -144,6 +148,10 @@ public class PlaceDto {
 
     public String getImageUrl() {
         return imageUrl;
+    }
+
+    public List<String> getImages() {
+        return images;
     }
 
     public boolean isFeatured() {
