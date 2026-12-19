@@ -360,6 +360,9 @@
     <string name="ix_ai_pdf_failed">មិនអាចរក្សាទុក PDF បានទេ។ សូមព្យាយាមម្តងទៀត។</string>
     <string name="ix_ai_pdf_generated">បានបង្កើតនៅ %1$s</string>
     <string name="ix_ai_pdf_recommend_title">កន្លែងដែលបានណែនាំ</string>
+    <string name="ix_tools_good_sightseeing">ល្អសម្រាប់ការទស្សនា</string>
+    <string name="ix_tools_rain_caution">ប្រយ័ត្ន (អាចមានភ្លៀង)</string>
+    <string name="ix_tools_warm_sunny">ក្តៅ / មានពន្លឺថ្ងៃ</string>
     <string name="ix_tools_rain">ភ្លៀង %1$d%%</string>
     <string name="ix_tools_wind">ខ្យល់ %1$d គ.ម/ម៉ោង</string>
     <string name="ix_ai_save_trip">រក្សាទុកក្នុងដំណើរ</string>

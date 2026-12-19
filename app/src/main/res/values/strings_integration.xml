@@ -360,6 +360,9 @@ Date: %3$s</string>
     <string name="ix_ai_pdf_failed">Couldn\'t save the PDF. Please try again.</string>
     <string name="ix_ai_pdf_generated">Generated %1$s</string>
     <string name="ix_ai_pdf_recommend_title">Recommended places</string>
+    <string name="ix_tools_good_sightseeing">Ideal for sightseeing</string>
+    <string name="ix_tools_rain_caution">Caution: rain likely</string>
+    <string name="ix_tools_warm_sunny">Warm and sunny</string>
     <string name="ix_tools_rain">Rain %1$d%%</string>
     <string name="ix_tools_wind">Wind %1$d km/h</string>
     <string name="ix_ai_save_trip">Save to trip</string>

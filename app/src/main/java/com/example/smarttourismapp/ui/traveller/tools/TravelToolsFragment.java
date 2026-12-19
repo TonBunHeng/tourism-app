@@ -537,7 +537,7 @@ public class TravelToolsFragment extends BaseDetailFragment {
         if (!suitability.isEmpty()) {
             String lower = suitability.toLowerCase(Locale.US);
             boolean caution = lower.contains("caution") || lower.contains("avoid") || lower.contains("warning");
-            UiKit.addPill(pills, suitability, caution ? UiKit.Tone.WARNING : UiKit.Tone.SUCCESS);
+            UiKit.addPill(pills, suitabilityLabel(suitability), caution ? UiKit.Tone.WARNING : UiKit.Tone.SUCCESS);
         }
         if (pills.getChildCount() > 0) {
             ((LinearLayout.LayoutParams) pills.getLayoutParams()).topMargin = UiKit.dp(c, 12);
@@ -643,6 +643,16 @@ public class TravelToolsFragment extends BaseDetailFragment {
             // fall through
         }
         return index == 0 ? getString(R.string.ix_today) : getString(R.string.ix_tools_day_n, index + 1);
+    }
+
+    /** The API's English verdict in the app's language; an unknown one is shown as sent. */
+    private String suitabilityLabel(String verdict) {
+        switch (verdict) {
+            case "Ideal for Sightseeing": return getString(R.string.ix_tools_good_sightseeing);
+            case "Caution (Rain / Shower Risk)": return getString(R.string.ix_tools_rain_caution);
+            case "Warm / Sunny": return getString(R.string.ix_tools_warm_sunny);
+            default: return verdict;
+        }
     }
 
     private void renderCurrency(@NonNull LinearLayout holder, @NonNull JsonElement data) {

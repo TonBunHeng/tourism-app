@@ -360,6 +360,9 @@ Date : %3$s</string>
     <string name="ix_ai_pdf_failed">Impossible d\'enregistrer le PDF. Veuillez réessayer.</string>
     <string name="ix_ai_pdf_generated">Généré le %1$s</string>
     <string name="ix_ai_pdf_recommend_title">Lieux recommandés</string>
+    <string name="ix_tools_good_sightseeing">Idéal pour les visites</string>
+    <string name="ix_tools_rain_caution">Prudence : pluie probable</string>
+    <string name="ix_tools_warm_sunny">Chaud et ensoleillé</string>
     <string name="ix_tools_rain">Pluie %1$d %%</string>
     <string name="ix_tools_wind">Vent %1$d km/h</string>
     <string name="ix_ai_save_trip">Ajouter au voyage</string>
