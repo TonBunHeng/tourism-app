@@ -1,5 +1,7 @@
 package com.example.smarttourismapp.ui.traveller;
 
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -59,7 +61,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * AngkorVers AI chat. Conversations are kept as sessions, like the web chat:
+ * Angkor Verse AI chat. Conversations are kept as sessions, like the web chat:
  * every chat is saved on the device ({@link AiChatHistoryStore}), synced with the account's
  * server history when signed in, and listed in a left drawer (New Chat, search, rename, delete).
  */
@@ -128,11 +130,22 @@ public class TravellerChatFragment extends Fragment {
         return inflater.inflate(R.layout.fragment_traveller_chat, container, false);
     }
 
+    private void loadWelcomeTopics() {
+        String language = LocaleHelper.getCurrentLanguageTag(requireContext());
+        Configuration config = new Configuration(getResources().getConfiguration());
+        config.setLocale(Locale.forLanguageTag(language));
+        Resources resources = requireContext().createConfigurationContext(config).getResources();
+        welcomeTopicTitles = resources.getStringArray(R.array.chat_welcome_topic_titles);
+        welcomeTopicPrompts = resources.getStringArray(R.array.chat_welcome_topic_prompts);
+        quickSuggestions.clear();
+        quickSuggestions.addAll(Arrays.asList(resources.getStringArray(R.array.chat_default_suggestions)));
+        pickWelcomeTopics();
+    }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Gives the repository the app context it needs to resolve the active language.
         AiChatRepository.init(requireContext());
         historyRepository = new AiChatHistoryRepository(requireContext());
         historyStore = historyRepository.getStore();
@@ -151,11 +164,6 @@ public class TravellerChatFragment extends Fragment {
         layoutComposer = view.findViewById(R.id.layoutComposer);
         RecyclerView rvEmptySuggestedTopics = view.findViewById(R.id.rvEmptySuggestedTopics);
         View btnRefreshEmptySuggestions = view.findViewById(R.id.btnRefreshEmptySuggestions);
-
-        if (quickSuggestions.isEmpty()) {
-            String[] defaultSuggestions = getResources().getStringArray(R.array.chat_default_suggestions);
-            quickSuggestions.addAll(Arrays.asList(defaultSuggestions));
-        }
 
         rvChatMessages.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new ChatMessageAdapter(messages, new ChatMessageAdapter.OnQueryClickListener() {
@@ -195,9 +203,7 @@ public class TravellerChatFragment extends Fragment {
         resolveAbandonedPlaceholders();
 
         // Welcome topics come from a local pool in the current language (web: 4 random picks).
-        welcomeTopicTitles = getResources().getStringArray(R.array.chat_welcome_topic_titles);
-        welcomeTopicPrompts = getResources().getStringArray(R.array.chat_welcome_topic_prompts);
-        pickWelcomeTopics();
+        loadWelcomeTopics();
 
         if (rvEmptySuggestedTopics != null) {
             // One column, like the web topic grid on phone widths.
@@ -1048,8 +1054,11 @@ public class TravellerChatFragment extends Fragment {
         insertReplyExtras(primaryIndex + 1, extras);
         adapter.refreshSuggestionVisibility();
 
-        if (!extras.isEmpty()) {
-            rvChatMessages.smoothScrollToPosition(primaryIndex + extras.size());
+        // Keep the beginning of a long answer in view, above the cards and suggestions.
+        RecyclerView.LayoutManager manager = rvChatMessages.getLayoutManager();
+        if (manager instanceof LinearLayoutManager) {
+            rvChatMessages.stopScroll();
+            ((LinearLayoutManager) manager).scrollToPositionWithOffset(primaryIndex, 0);
         }
         persistConversation();
     }

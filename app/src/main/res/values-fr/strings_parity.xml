@@ -139,6 +139,12 @@
     <string name="pay_card_message">Votre carte est traitée en toute sécurité par ABA PayWay avec 3-D Secure.</string>
     <string name="pay_card_button">Payer %1$s</string>
     <string name="pay_card_pending">L\'autorisation de la carte est en attente. Veuillez réessayer.</string>
+    <string name="pay_card_unavailable">Le paiement par carte est indisponible pour le moment. Veuillez payer avec ABA KHQR.</string>
+    <string name="pay_card_unfinished">Paiement par carte pas encore reçu. Si vous avez payé, il sera bientôt confirmé ici.</string>
+    <string name="pay_card_declined">Votre paiement par carte a été refusé ou annulé. Appuyez sur Payer pour réessayer.</string>
+    <string name="pay_card_leave_title">Quitter le paiement par carte ?</string>
+    <string name="pay_card_leave_message">Si vous n\'avez pas terminé, votre carte ne sera pas débitée. Sinon, nous vérifierons le paiement auprès de la banque.</string>
+    <string name="pay_card_leave_confirm">Quitter</string>
     <string name="pay_transaction">Transaction</string>
     <string name="pay_cd_qr">Code de paiement KHQR</string>
     <string name="pay_success_title">Paiement confirmé</string>

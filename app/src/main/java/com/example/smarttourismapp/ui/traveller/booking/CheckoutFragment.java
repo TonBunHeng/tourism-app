@@ -40,17 +40,19 @@ import com.google.android.material.button.MaterialButton;
 import com.google.gson.JsonObject;
 
 import java.util.Locale;
+import java.util.function.Consumer;
 
 /**
  * Pays a booking with ABA PayWay, mirroring the web's CheckoutPayment page: KHQR (QR drawn
  * on device, ABA app deeplink, automatic status polling every 4 s, manual verify, retry when
- * expired) or card.
+ * expired) or card, entered on ABA's own page ({@link CardPageDialog}).
  */
 public class CheckoutFragment extends BaseDetailFragment {
 
     private static final String ARG_BOOKING_ID = "booking_id";
     private static final String METHOD_KHQR = "abapay_khqr";
     private static final String METHOD_CARD = "cards";
+    private static final String STATE_CARD_PAYMENT = "card_payment_id";
     private static final long POLL_INTERVAL_MS = 4000;
 
     private long bookingId;
@@ -65,6 +67,13 @@ public class CheckoutFragment extends BaseDetailFragment {
     private boolean expired;
     private boolean initiating;
     private boolean verifying;
+    /** Sandbox demo: the card payment is confirmed here, without ABA's card page. */
+    private boolean simulation;
+    /** ABA's card page was opened for {@link #payment}. ABA takes a transaction id only once. */
+    private boolean cardOpened;
+    private boolean cardPageShowing;
+    /** Card payment that was under way when the system closed the app; 0 when there is none. */
+    private long restoredCardPayment;
     @Nullable
     private String errorMessage;
     /** Public PayWay settings from {@code payments/config}; null until loaded or when unavailable. */
@@ -100,9 +109,58 @@ public class CheckoutFragment extends BaseDetailFragment {
     }
 
     @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            restoredCardPayment = savedInstanceState.getLong(STATE_CARD_PAYMENT);
+        }
+        getChildFragmentManager().setFragmentResultListener(CardPageDialog.RESULT, this,
+                (key, result) -> onCardPageClosed(result.getBoolean(CardPageDialog.RESULT_LOAD_FAILED)));
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putLong(STATE_CARD_PAYMENT, unfinishedCardPayment());
+    }
+
+    private long unfinishedCardPayment() {
+        return cardOpened && !paid ? Json.id(payment) : restoredCardPayment;
+    }
+
+    /**
+     * Loads the booking. A card payment left half-way is checked with the bank first (which also
+     * settles it), so a booking that was just paid is not charged again.
+     */
+    @Override
     protected void load() {
         bookingId = getArguments() != null ? getArguments().getLong(ARG_BOOKING_ID) : 0;
         showLoading(true);
+        long cardPayment = unfinishedCardPayment();
+        if (cardPayment <= 0) {
+            loadBooking();
+            return;
+        }
+        JsonCall.enqueue(this, ApiClient.getTravelApi().getPaymentStatus(cardPayment), new JsonCall.Result() {
+            @Override
+            public void onSuccess(@NonNull JsonObject body) {
+                restoredCardPayment = 0;
+                loadBooking();
+            }
+
+            @Override
+            public void onError(@NonNull String message) {
+                showLoading(false);
+                showMessage(message);
+                setPrimary(getString(R.string.pay_try_again), v -> {
+                    setPrimary(null, null);
+                    load();
+                });
+            }
+        });
+    }
+
+    private void loadBooking() {
         JsonCall.enqueue(this, ApiClient.getTravelApi().getBooking(bookingId), new JsonCall.Result() {
             @Override
             public void onSuccess(@NonNull JsonObject body) {
@@ -170,6 +228,7 @@ public class CheckoutFragment extends BaseDetailFragment {
         expired = false;
         payment = null;
         gateway = null;
+        cardOpened = false;
         render();
         JsonObject body = new JsonObject();
         body.addProperty("payment_method", method);
@@ -194,6 +253,8 @@ public class CheckoutFragment extends BaseDetailFragment {
     private void applyPaymentResponse(@Nullable JsonObject data) {
         payment = Json.obj(data, "payment");
         gateway = Json.obj(data, "gateway");
+        simulation = Json.bool(data, "simulation");
+        cardOpened = false;
         if ("paid".equalsIgnoreCase(Json.str(payment, "status"))) {
             paid = true;
         }
@@ -202,6 +263,11 @@ public class CheckoutFragment extends BaseDetailFragment {
     }
 
     private void retry() {
+        retry(null);
+    }
+
+    /** Replaces the payment with a new one, then runs {@code then} if it is ready to be paid. */
+    private void retry(@Nullable Runnable then) {
         long paymentId = Json.id(payment);
         if (paymentId <= 0) {
             initiate();
@@ -217,6 +283,9 @@ public class CheckoutFragment extends BaseDetailFragment {
             public void onSuccess(@NonNull JsonObject response) {
                 initiating = false;
                 applyPaymentResponse(JsonCall.dataObject(response));
+                if (then != null && !paid) {
+                    then.run();
+                }
             }
 
             @Override
@@ -228,10 +297,93 @@ public class CheckoutFragment extends BaseDetailFragment {
         });
     }
 
+    // region Card
+
+    private void payByCard() {
+        if (simulation) {
+            verify(true);
+        } else if (cardOpened) {
+            // The earlier attempt may have gone through after all: ask the bank before a new one.
+            checkCard(status -> retry(this::openCardPage));
+        } else {
+            openCardPage();
+        }
+    }
+
+    private void openCardPage() {
+        String url = Json.str(gateway, "checkout_url");
+        JsonObject params = Json.obj(gateway, "params");
+        if (url.isEmpty() || params == null) {
+            ActionMessage.showError(this, getString(R.string.pay_card_unavailable));
+            return;
+        }
+        if (cardPageShowing || getChildFragmentManager().isStateSaved()) {
+            return;
+        }
+        stopPolling();
+        cardOpened = true;
+        cardPageShowing = true;
+        CardPageDialog.newInstance(url, params).show(getChildFragmentManager(), CardPageDialog.TAG);
+    }
+
+    private void onCardPageClosed(boolean loadFailed) {
+        cardPageShowing = false;
+        if (!cardOpened || paid) {
+            return; // restored after the app was closed: load() looks the payment up
+        }
+        checkCard(status -> {
+            boolean open = isOpen(status);
+            ActionMessage.showWarning(this, getString(!open ? R.string.pay_card_declined
+                    : loadFailed ? R.string.parity_error_network : R.string.pay_card_unfinished));
+            if (open) {
+                startPollingIfNeeded();
+            }
+        });
+    }
+
+    /** Whether the bank may still confirm a payment in this status. */
+    private static boolean isOpen(@NonNull String status) {
+        return "pending".equalsIgnoreCase(status) || "processing".equalsIgnoreCase(status);
+    }
+
+    /** Asks the bank about the card payment; {@code notPaid} gets its status when it isn't paid. */
+    private void checkCard(@NonNull Consumer<String> notPaid) {
+        if (verifying) {
+            return;
+        }
+        verifying = true;
+        stopPolling();
+        setBusy(true);
+        JsonCall.enqueue(this, ApiClient.getTravelApi().getPaymentStatus(Json.id(payment)), new JsonCall.Result() {
+            @Override
+            public void onSuccess(@NonNull JsonObject body) {
+                verifying = false;
+                setBusy(false);
+                JsonObject data = JsonCall.dataObject(body);
+                if (Json.bool(data, "is_paid")) {
+                    onPaid();
+                } else {
+                    notPaid.accept(Json.str(data, "status"));
+                }
+            }
+
+            @Override
+            public void onError(@NonNull String message) {
+                verifying = false;
+                setBusy(false);
+                ActionMessage.showError(CheckoutFragment.this, message);
+                startPollingIfNeeded();
+            }
+        });
+    }
+
+    // endregion
+
     // region Status
 
     private void startPollingIfNeeded() {
-        if (!polling && !paid && !expired && METHOD_KHQR.equals(method) && Json.id(payment) > 0 && isResumed()) {
+        boolean waiting = METHOD_KHQR.equals(method) || (cardOpened && !cardPageShowing);
+        if (!polling && !paid && !expired && waiting && Json.id(payment) > 0 && isResumed()) {
             polling = true;
             handler.postDelayed(poller, POLL_INTERVAL_MS);
         }
@@ -256,6 +408,15 @@ public class CheckoutFragment extends BaseDetailFragment {
                     onPaid();
                     return;
                 }
+                if (!polling || paymentId != Json.id(payment)) {
+                    return; // late answer about a payment that was replaced meanwhile
+                }
+                if (METHOD_CARD.equals(method) && !isOpen(status)) {
+                    // Declined, cancelled or expired: Pay starts a new card payment.
+                    stopPolling();
+                    ActionMessage.showWarning(CheckoutFragment.this, getString(R.string.pay_card_declined));
+                    return;
+                }
                 if ("expired".equalsIgnoreCase(status)) {
                     stopPolling();
                     expired = true;
@@ -276,7 +437,7 @@ public class CheckoutFragment extends BaseDetailFragment {
         });
     }
 
-    /** "I've paid" for KHQR, or the card checkout — both confirm through the verify endpoint. */
+    /** "I've paid" for KHQR, or a simulated card payment — both confirm through the verify endpoint. */
     private void verify(boolean card) {
         if (verifying) {
             return;
@@ -663,7 +824,7 @@ public class CheckoutFragment extends BaseDetailFragment {
             card.addView(box);
         }
         content.addView(card);
-        setPrimary(getString(R.string.pay_card_button, Json.money(amount(), currency())), v -> verify(true));
+        setPrimary(getString(R.string.pay_card_button, Json.money(amount(), currency())), v -> payByCard());
     }
 
     private void renderPaid(Context c) {

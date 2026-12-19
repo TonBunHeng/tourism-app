@@ -140,6 +140,12 @@
     <string name="pay_card_message">Your card is processed securely by ABA PayWay with 3-D Secure.</string>
     <string name="pay_card_button">Pay %1$s</string>
     <string name="pay_card_pending">Card authorization is still pending. Please try again.</string>
+    <string name="pay_card_unavailable">Card payment isn\'t available right now. Please pay with ABA KHQR.</string>
+    <string name="pay_card_unfinished">We haven\'t received your card payment yet. If you paid, it will be confirmed here shortly.</string>
+    <string name="pay_card_declined">Your card payment was declined or cancelled. Tap Pay to try again.</string>
+    <string name="pay_card_leave_title">Leave card payment?</string>
+    <string name="pay_card_leave_message">If you haven\'t finished, your card won\'t be charged. If you have, we\'ll check the payment with the bank.</string>
+    <string name="pay_card_leave_confirm">Leave</string>
     <string name="pay_transaction">Transaction</string>
     <string name="pay_cd_qr">KHQR payment code</string>
     <string name="pay_success_title">Payment confirmed</string>

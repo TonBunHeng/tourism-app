@@ -88,7 +88,7 @@
     <string name="cd_bookmark">ចំណាំគោលដៅ</string>
 
     <!-- AI Travel Guide Chat -->
-    <string name="chat_title">AngkorVers AI</string>
+    <string name="chat_title">Angkor Verse AI</string>
     <string name="chat_subtitle">អនឡាញ</string>
     <string name="chat_status_online">អនឡាញ</string>
     <string name="chat_badge_expert">អ្នកជំនាញ UNESCO</string>
@@ -97,16 +97,16 @@
     <string name="chat_just_now">ទើបតែឥឡូវនេះ</string>
     <string name="chat_suggested_queries_label">✨ ប្រធានបទដែលបានណែនាំ</string>
     <string name="chat_refresh">ផ្លាស់ប្តូរ</string>
-    <string name="chat_hero_title">តើខ្ញុំអាចជួយអ្នករុករក ឬដោះស្រាយអ្វីខ្លះនៅថ្ងៃនេះ?</string>
-    <string name="chat_hero_subtitle">ចំណេះដឹងទូទៅ ការសរសេរកូដ គណិតវិទ្យា ការបកប្រែ និងជំនាញស៊ីជម្រៅអំពីប្រទេសកម្ពុជា។</string>
-    <string name="chat_input_hint">ផ្ញើសារទៅកាន់ AngkorVers AI…</string>
+    <string name="chat_hero_title">តើអ្នកចង់ទៅលេងកន្លែងណានៅកម្ពុជា?</string>
+    <string name="chat_hero_subtitle">ស្វែងរកកន្លែងទស្សនា ម្ហូបខ្មែរ និងទីស្នាក់នៅ ឬរៀបចំដំណើរកម្សាន្តរបស់អ្នក។</string>
+    <string name="chat_input_hint">ផ្ញើសារទៅកាន់ Angkor Verse AI…</string>
     <string-array name="chat_default_suggestions">
         <item>🌴 ដំណើរកម្សាន្តតាមកោះ និងឆ្នេរសមុទ្រកោះរ៉ុង</item>
         <item>💸 គន្លឹះថវិកាធ្វើដំណើរកម្សាន្ត និងការប្រើប្រាស់ប្រាក់នៅកម្ពុជា</item>
         <item>🏛️ ទស្សនាថ្ងៃរះនៅប្រាសាទអង្គរវត្ត</item>
         <item>🧭 រថភ្លើងឫស្សីបាត់ដំបង និងរូងភ្នំប្រជៀវ</item>
     </string-array>
-    <string name="chat_error_network">មិនអាចភ្ជាប់ទៅកាន់ AngkorVers AI backend បានទេ។ សូមពិនិត្យមើលបណ្តាញអ៊ីនធឺណិតរបស់អ្នក ហើយសាកល្បងម្តងទៀត។</string>
+    <string name="chat_error_network">មិនអាចភ្ជាប់ទៅកាន់ Angkor Verse AI backend បានទេ។ សូមពិនិត្យមើលបណ្តាញអ៊ីនធឺណិតរបស់អ្នក ហើយសាកល្បងម្តងទៀត។</string>
     <string name="chat_error_general">សូមអភ័យទោស មិនអាចដំណើរការសំណើរបស់អ្នកបានទេនៅពេលនេះ។ សូមសាកល្បងម្តងទៀត។</string>
     <string name="chat_welcome_message">ជំរាបសួរ linart! 🙏 ខ្ញុំជាមគ្គុទ្ទេសក៍ទេសចរណ៍ AI របស់អ្នកនៅកម្ពុជា។ មិនថាអ្នកត្រូវការមើលថ្ងៃរះនៅប្រាសាទ កាណូតល្បឿនលឿនទៅកោះរ៉ុង ឬគម្រោងដំណើរកម្សាន្តនៅសៀមរាប និងភ្នំពេញ ខ្ញុំត្រៀមខ្លួនជួយជានិច្ច!</string>
     <string name="chat_sample_user_query">តើអ្នកអាចណែនាំគម្រោងដំណើរកម្សាន្ត ១ ថ្ងៃល្អបំផុតសម្រាប់ប្រាសាទអង្គរដោយចាប់ផ្តើមពីថ្ងៃរះបានទេ?</string>

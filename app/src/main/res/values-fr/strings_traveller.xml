@@ -244,7 +244,7 @@
     <string name="traveller_km_unit">km</string>
 
     <!-- AI chat -->
-    <string name="chat_title">AngkorVers AI</string>
+    <string name="chat_title">Angkor Verse AI</string>
     <string name="chat_subtitle">En ligne</string>
     <string name="chat_status_online">En ligne</string>
     <string name="chat_badge_expert">Expert UNESCO</string>
@@ -253,16 +253,16 @@
     <string name="chat_just_now">À l\'instant</string>
     <string name="chat_suggested_queries_label">✨ SUJETS SUGGÉRÉS</string>
     <string name="chat_refresh">Actualiser</string>
-    <string name="chat_hero_title">Que puis-je vous aider à explorer ou à résoudre aujourd\'hui ?</string>
-    <string name="chat_hero_subtitle">Culture générale, programmation, mathématiques, traduction et expertise approfondie du Cambodge.</string>
-    <string name="chat_input_hint">Écrire à AngkorVers AI…</string>
+    <string name="chat_hero_title">Où souhaitez-vous aller au Cambodge ?</string>
+    <string name="chat_hero_subtitle">Posez vos questions de voyage en khmer ou en anglais.</string>
+    <string name="chat_input_hint">Écrire à Angkor Verse AI…</string>
     <string-array name="chat_default_suggestions">
         <item>🌴 Koh Rong &amp; escapades sur les îles paradisiaques</item>
         <item>💸 Budget de voyage &amp; conseils sur la monnaie au Cambodge</item>
         <item>🏛️ Explorer Angkor Wat &amp; les meilleurs spots au lever du soleil</item>
         <item>🧭 Train de bambou de Battambang &amp; grottes aux chauves-souris</item>
     </string-array>
-    <string name="chat_error_network">Impossible de se connecter au serveur AngkorVers AI. Vérifiez votre connexion et réessayez.</string>
+    <string name="chat_error_network">Impossible de se connecter au serveur Angkor Verse AI. Vérifiez votre connexion et réessayez.</string>
     <string name="chat_error_general">Désolé, je ne peux pas traiter votre demande pour le moment. Veuillez réessayer.</string>
     <string name="chat_welcome_message">Choum Reap Sour, linart ! 🙏 Je suis votre guide de voyage IA au Cambodge. Que vous cherchiez des reflets secrets de temples au lever du soleil, des bateaux rapides pour Koh Rong ou des itinéraires sur mesure entre Siem Reap &amp; Phnom Penh, je suis prêt à vous aider !</string>
     <string name="chat_sample_user_query">Pouvez-vous me recommander le meilleur itinéraire d\'une journée aux temples d\'Angkor en commençant par le lever du soleil ?</string>

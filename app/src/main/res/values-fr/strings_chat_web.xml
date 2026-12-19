@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- AI chat texts shared with the web chat (tourism-travel AIChat). -->
 <resources>
-    <string name="chat_ai_thinking">AngkorVers AI réfléchit...</string>
-    <string name="chat_disclaimer">AngkorVers AI peut se tromper. Vérifiez les informations importantes.</string>
-    <string name="chat_welcome_badge">Assistant AngkorVers AI</string>
+    <string name="chat_ai_thinking">Angkor Verse AI réfléchit...</string>
+    <string name="chat_disclaimer">Angkor Verse AI peut se tromper. Vérifiez les informations importantes.</string>
+    <string name="chat_welcome_badge">Assistant Angkor Verse AI</string>
     <string name="chat_suggested_topics">Sujets suggérés</string>
     <string name="chat_ai_source">Source touristique IA :</string>
     <string name="chat_source_website">Site web</string>

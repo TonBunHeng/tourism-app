@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- AI chat texts shared with the web chat (tourism-travel AIChat). -->
 <resources>
-    <string name="chat_ai_thinking">AngkorVers AI is thinking...</string>
-    <string name="chat_disclaimer">AngkorVers AI can make mistakes. Verify important facts.</string>
-    <string name="chat_welcome_badge">AngkorVers AI Assistant</string>
+    <string name="chat_ai_thinking">Angkor Verse AI is thinking...</string>
+    <string name="chat_disclaimer">Angkor Verse AI can make mistakes. Verify important facts.</string>
+    <string name="chat_welcome_badge">Angkor Verse AI</string>
     <string name="chat_suggested_topics">Suggested Topics</string>
-    <string name="chat_ai_name" translatable="false">AngkorVers AI</string>
+    <string name="chat_ai_name" translatable="false">Angkor Verse AI</string>
     <string name="chat_ai_source">AI Tourism Source:</string>
     <string name="chat_source_website">Website</string>
     <string name="chat_source_photo">Photo</string>

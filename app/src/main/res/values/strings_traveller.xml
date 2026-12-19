@@ -88,7 +88,7 @@
     <string name="cd_bookmark">Bookmark destination</string>
 
     <!-- AI Travel Guide Chat -->
-    <string name="chat_title">AngkorVers AI</string>
+    <string name="chat_title">Angkor Verse AI</string>
     <string name="chat_subtitle">Online</string>
     <string name="chat_status_online">Online</string>
     <string name="chat_badge_expert">UNESCO Expert</string>
@@ -97,16 +97,16 @@
     <string name="chat_just_now">Just now</string>
     <string name="chat_suggested_queries_label">✨ SUGGESTED TOPICS</string>
     <string name="chat_refresh">Refresh</string>
-    <string name="chat_hero_title">What can I help you explore or solve today?</string>
-    <string name="chat_hero_subtitle">General intelligence, programming, math, translation, and deep Cambodia expertise.</string>
-    <string name="chat_input_hint">Message AngkorVers AI…</string>
+    <string name="chat_hero_title">Where would you like to go in Cambodia?</string>
+    <string name="chat_hero_subtitle">Plan a trip, find a place to stay, or discover Khmer food and culture.</string>
+    <string name="chat_input_hint">Message Angkor Verse AI…</string>
     <string-array name="chat_default_suggestions">
         <item>🌴 Koh Rong &amp; island paradise getaways</item>
         <item>💸 Cambodia travel budget &amp; currency tips</item>
         <item>🏛️ Explore Angkor Wat &amp; sunrise spots</item>
         <item>🧭 Battambang Bamboo Train &amp; bat caves</item>
     </string-array>
-    <string name="chat_error_network">Unable to connect to AngkorVers AI backend. Please check your network and try again.</string>
+    <string name="chat_error_network">Unable to connect to Angkor Verse AI backend. Please check your network and try again.</string>
     <string name="chat_error_general">Sorry, I couldn\'t process your request right now. Please try again.</string>
     <string name="chat_welcome_message">Choum Reap Sour, linart! 🙏 I\'m your Cambodia AI Travel Guide. Whether you need secret temple sunrise reflections, fast Koh Rong speedboats, or curated itineraries across Siem Reap &amp; Phnom Penh, I\'m ready to assist!</string>
     <string name="chat_sample_user_query">Can you recommend the best 1-day itinerary for Angkor temples starting with sunrise?</string>

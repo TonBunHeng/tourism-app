@@ -122,7 +122,7 @@ public class BookingDetailFragment extends BaseDetailFragment {
 
         boolean isFinal = FINAL_STATUSES.contains(status);
         boolean canPay = !isFinal && !"refund_pending".equals(status) && !"paid".equals(paymentStatus) && total > 0;
-        boolean canCancel = !isFinal && !"refund_pending".equals(status);
+        boolean canCancel = BookingText.canCancel(b);
         boolean canRefund = paidAmount > 0 && !"refund_pending".equals(status) && !"refunded".equals(status);
 
         setPrimary(canPay ? getString(R.string.bk_pay_now) : null,

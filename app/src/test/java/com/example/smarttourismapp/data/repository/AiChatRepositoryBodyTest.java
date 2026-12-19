@@ -31,6 +31,14 @@ public class AiChatRepositoryBodyTest {
     }
 
     @Test
+    public void chatAndSuggestionsAlwaysUseAutomaticDetection() {
+        assertEquals("auto", AiChatRepository.chatBody("សួស្តី", null, AiChatRepository.REPLY_LANGUAGE)
+                .get("language").getAsString());
+        assertEquals("auto", AiChatRepository.suggestionsBody("Hello", "", AiChatRepository.REPLY_LANGUAGE, false, null)
+                .get("language").getAsString());
+    }
+
+    @Test
     public void chatBody_omitsEmptySessionAndLanguage() {
         JsonObject body = AiChatRepository.chatBody("Hi", "", null);
         assertFalse(body.has("session_id"));

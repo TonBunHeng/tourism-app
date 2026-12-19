@@ -15,7 +15,10 @@ import java.util.List;
  */
 public class AiItineraryData {
 
-    private static final int MAX_DAYS_IN_CARD = 7;
+    private static final int MAX_DAYS_IN_CARD = 14;
+
+    @SerializedName("language")
+    private String language;
 
     @SerializedName("title")
     private String title;
@@ -78,7 +81,7 @@ public class AiItineraryData {
     public String getDurationLabel() {
         if (durationDays != null && durationDays > 0) {
             int value = (int) Math.round(durationDays);
-            return value + (value == 1 ? " day" : " days");
+            return value + ("km".equals(language) ? " ថ្ងៃ" : (value == 1 ? " day" : " days"));
         }
         int size = days != null ? days.size() : 0;
         return size > 0 ? size + (size == 1 ? " day" : " days") : "Itinerary";
@@ -100,7 +103,7 @@ public class AiItineraryData {
                 if (builder.length() > 0) {
                     builder.append("\n\n");
                 }
-                builder.append("Day ")
+                builder.append("km".equals(language) ? "ថ្ងៃទី " : "Day ")
                         .append(day.day > 0 ? day.day : (i + 1));
                 if (isNotBlank(day.theme)) {
                     builder.append(" — ").append(day.theme.trim());
@@ -126,7 +129,7 @@ public class AiItineraryData {
             if (builder.length() > 0) {
                 builder.append("\n\n");
             }
-            builder.append("Estimated budget: ").append(formattedTotalBudget.trim());
+            builder.append("km".equals(language) ? "ថវិកាប៉ាន់ស្មាន៖ " : "Estimated budget: ").append(formattedTotalBudget.trim());
         }
         if (builder.length() == 0 && isNotBlank(recommendationNote)) {
             builder.append(recommendationNote.trim());

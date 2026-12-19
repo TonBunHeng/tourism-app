@@ -146,6 +146,29 @@ final class BookingText {
                 || "paid".equals(key(Json.str(booking, "payment_status"))));
     }
 
+    /**
+     * Whether the traveller can cancel this booking themselves. The API refuses once money is
+     * held for it: a paid booking is cancelled by requesting a refund instead.
+     */
+    static boolean canCancel(@Nullable com.google.gson.JsonObject booking) {
+        if (booking == null) {
+            return false;
+        }
+        switch (key(Json.str(booking, "status"))) {
+            case "cancelled":
+            case "canceled":
+            case "completed":
+            case "rejected":
+            case "expired":
+            case "refund_pending":
+            case "refunded":
+                return false;
+            default:
+                return Json.num(booking, "paid_amount") <= 0
+                        || "refunded".equals(key(Json.str(booking, "payment_status")));
+        }
+    }
+
     @NonNull
     private static String key(@Nullable String raw) {
         return raw == null ? "" : raw.trim().toLowerCase(Locale.US);

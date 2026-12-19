@@ -79,26 +79,10 @@
             android:textSize="15sp"
             android:textStyle="bold" />
 
-        <!-- Status square (web mobile status icon) -->
-        <FrameLayout
-            android:id="@+id/layoutStatus"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_aichat_status_tile"
-            android:contentDescription="@string/chat_status_online">
-
-            <View
-                android:layout_width="8dp"
-                android:layout_height="8dp"
-                android:layout_gravity="center"
-                android:background="@drawable/bg_aichat_online_dot" />
-
-        </FrameLayout>
-
         <!-- New Chat (web header outline button) -->
         <LinearLayout
             android:id="@+id/btnNewChat"
+            android:contentDescription="@string/chat_new_chat"
             android:layout_width="wrap_content"
             android:layout_height="32dp"
             android:layout_marginStart="8dp"
@@ -115,15 +99,6 @@
                 android:contentDescription="@null"
                 android:src="@drawable/ic_ai_plus"
                 app:tint="@color/aichat_text_hint" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:text="@string/chat_new_chat"
-                android:textColor="@color/aichat_text_secondary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
 
         </LinearLayout>
 
@@ -156,7 +131,7 @@
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="24dp">
 
-                <!-- 🇰🇭 AngkorVers AI Assistant -->
+                <!-- 🇰🇭 Angkor Verse AI -->
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

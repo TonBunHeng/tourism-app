@@ -21,7 +21,6 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.example.smarttourismapp.utils.LocaleHelper;
 
 import java.io.IOException;
 import java.util.Collections;
@@ -57,8 +56,7 @@ public final class AiChatRepository {
     private static final Gson GSON = new Gson();
 
     private static volatile AiChatRepository instance;
-    @Nullable
-    private static volatile Context appContext;
+    static final String REPLY_LANGUAGE = "auto";
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
@@ -66,18 +64,8 @@ public final class AiChatRepository {
     }
 
     public static void init(@NonNull Context context) {
-        appContext = context.getApplicationContext();
-        ApiClient.init(appContext);
+        ApiClient.init(context.getApplicationContext());
         getInstance();
-    }
-
-    /**
-     * Language the backend should answer in, resolved from the app locale on every request so a
-     * language switch applies to the next message without any extra wiring.
-     */
-    @NonNull
-    private static String currentLanguage() {
-        return LocaleHelper.getCurrentLanguageTag(appContext);
     }
 
     public static AiChatRepository getInstance() {
@@ -259,7 +247,7 @@ public final class AiChatRepository {
             return;
         }
         AiApiService service = ApiClient.getAiApiService();
-        Call<JsonObject> call = service.sendAiChat(chatBody(message, sessionId, currentLanguage()));
+        Call<JsonObject> call = service.sendAiChat(chatBody(message, sessionId, REPLY_LANGUAGE));
         handle.track(call);
         final int currentAttempt = attempt;
         Log.d(TAG, "chat attempt " + currentAttempt + "/" + MAX_ATTEMPTS
@@ -335,11 +323,11 @@ public final class AiChatRepository {
             return;
         }
         Call<AiSuggestionsResponse> call = ApiClient.getAiApiService()
-                .getAiSuggestions(suggestionsBody(message, answer, currentLanguage(), refresh, currentSuggestions));
+                .getAiSuggestions(suggestionsBody(message, answer, REPLY_LANGUAGE, refresh, currentSuggestions));
         handle.track(call);
         final int currentAttempt = attempt;
         Log.d(TAG, "suggestions attempt " + currentAttempt + (refresh ? " (refresh)" : "")
-                + " language=" + currentLanguage());
+                + " language=" + REPLY_LANGUAGE);
 
         call.enqueue(new Callback<AiSuggestionsResponse>() {
             @Override

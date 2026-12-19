@@ -139,6 +139,12 @@
     <string name="pay_card_message">កាតរបស់អ្នកត្រូវបានដំណើរការដោយសុវត្ថិភាពតាម ABA PayWay ជាមួយ 3-D Secure។</string>
     <string name="pay_card_button">បង់ %1$s</string>
     <string name="pay_card_pending">ការអនុញ្ញាតកាតកំពុងរង់ចាំ។ សូមព្យាយាមម្តងទៀត។</string>
+    <string name="pay_card_unavailable">ការបង់ប្រាក់តាមកាតមិនអាចប្រើបាននៅពេលនេះទេ។ សូមបង់តាម ABA KHQR។</string>
+    <string name="pay_card_unfinished">យើងមិនទាន់ទទួលបានការបង់ប្រាក់តាមកាតទេ។ បើអ្នកបានបង់រួច វានឹងបញ្ជាក់នៅទីនេះឆាប់ៗ។</string>
+    <string name="pay_card_declined">ការបង់ប្រាក់តាមកាតត្រូវបានបដិសេធ ឬបានបោះបង់។ សូមចុចបង់ម្តងទៀត។</string>
+    <string name="pay_card_leave_title">ចាកចេញពីការបង់ប្រាក់តាមកាត?</string>
+    <string name="pay_card_leave_message">ប្រសិនបើអ្នកមិនទាន់បញ្ចប់ កាតរបស់អ្នកនឹងមិនត្រូវកាត់ប្រាក់ទេ។ ប្រសិនបើបានបញ្ចប់ យើងនឹងពិនិត្យការបង់ប្រាក់ជាមួយធនាគារ។</string>
+    <string name="pay_card_leave_confirm">ចាកចេញ</string>
     <string name="pay_transaction">ប្រតិបត្តិការ</string>
     <string name="pay_cd_qr">កូដបង់ប្រាក់ KHQR</string>
     <string name="pay_success_title">បានបញ្ជាក់ការបង់ប្រាក់</string>
